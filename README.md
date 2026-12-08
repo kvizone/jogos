@@ -6,7 +6,7 @@ Cada jogo fica numa pasta própria, com um `index.html` que roda sozinho no nave
 |---|---|---|
 | Tacada (sinuca) | `sinuca/` | https://www.prismo.space/jogos/sinuca/ |
 | Chora, Hermano! (futebol estilo Arkanoid) | `chora-hermano/` | https://www.prismo.space/jogos/chora-hermano/ |
-| Flecha Ruiva (raposa arqueira, balões) | `flecha-ruiva/` | https://www.prismo.space/jogos/flecha-ruiva/ |
+| Flechinha (raposa arqueira, balões) | `flechinha/` | https://www.prismo.space/jogos/flechinha/ |
 
 ## Banco de dados
 

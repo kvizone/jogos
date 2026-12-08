@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#0e2218">
-  <title>Flecha Ruiva</title>
+  <title>Flechinha</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Pixelify+Sans:wght@400;600&display=swap" rel="stylesheet">
@@ -344,7 +344,7 @@
 
       <section id="tela-fim" class="oculto">
         <p class="faixa" id="fim-faixa">FIM DE JOGO</p>
-        <p id="fim-titulo">FLECHA RUIVA</p>
+        <p id="fim-titulo">FLECHINHA</p>
         <p id="fim-placar">0</p>
         <p id="fim-extra"></p>
         <div id="fim-salvar">
@@ -363,7 +363,7 @@
     <div class="coluna">
       <header class="logo">
         <canvas id="vitrine" width="180" height="96" aria-hidden="true"></canvas>
-        <div class="titulo">FLECHA<span>RUIVA</span></div>
+        <div class="titulo">FLECHI<span style="display:inline">NHA</span></div>
         <div class="sub">ESTOURA OS BALÕES</div>
       </header>
 
@@ -388,18 +388,14 @@
     // Textos desenhados no canvas usam a fonte pixel, sem acento.
     // ============================================================
     const CONFIG = {
-      idDoJogo: "flecha-ruiva",        // pasta no banco: jogos/<idDoJogo>/ranking
-      nomeDoJogo: "Flecha Ruiva",
+      idDoJogo: "flechinha",        // pasta no banco: jogos/<idDoJogo>/ranking
+      nomeDoJogo: "Flechinha",
       coracoes: 5,                     // cada balão vermelho que foge tira um
 
       // Historinha do começo (toca a cada partida, dá pra pular)
       historia: [
-        "Ei, psiu! Aqui embaixo! Eu sou a Ruiva e cuido dessa floresta.",
-        "Hoje era a festa dos bichos, e alguém soltou TODOS os balões vermelhos da decoração.",
-        "Se eles subirem demais, enroscam nos galhos e assustam os passarinhos. Um caos!",
-        "Me empresta tua mira? Segura na tela, mira no balão e solta pra atirar.",
-        "A flecha demora um tiquinho pra chegar. Mira um pouco acima do balão!",
-        "Balão dourado dá flecha extra. E nada de gastar flecha à toa, hein. Bora?"
+        "Psiu! Sou a Ruiva. Soltaram todos os balões da festa da floresta!",
+        "Segura na tela, mira um pouco acima do balão e solta. Bora?"
       ],
 
       // Frases da Ruiva no começo de cada onda (sem acento: canvas)
