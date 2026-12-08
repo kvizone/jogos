@@ -625,6 +625,8 @@
 
     let mira = { ativa: false, id: null, x: 0, y: 0 };
     let golpe = null;          // animação do taco antes da bola sair
+    let ultimaDir = { x: 0, y: -1 };  // taco em repouso aponta pra onde foi a última tacada
+    let liberadoDesde = 0;            // quando o taco voltou a aparecer (pra fazer fade-in)
     let avisoTexto = "";
     let avisoCor = "#fff";
     let avisoInicio = 0;
@@ -828,6 +830,8 @@
     function prepararPartida(novoModo) {
       geracao += 1;
       modo = novoModo;
+      ultimaDir = { x: 0, y: -1 };
+      liberadoDesde = 0;
       tacadas = 0;
       jogador = 0;
       sequencia = 0;
@@ -930,6 +934,7 @@
 
     function disparar(t) {
       const branca = bolaPorId(0);
+      ultimaDir = { x: t.dirX, y: t.dirY };
       branca.vx = t.dirX * t.forca * FISICA.velMax;
       branca.vy = t.dirY * t.forca * FISICA.velMax;
       tacadas += 1;
@@ -1981,6 +1986,7 @@
       if (mira.ativa) desenharMira();
       if (golpe) desenharTacoGolpe();
       if (mira.ativa) desenharTacoMira();
+      else desenharTacoRepouso();
 
       for (const p of particulas) {
         ctx.globalAlpha = Math.max(0, Math.min(1, p.vida / p.max * 1.5));
@@ -2209,6 +2215,27 @@
       // brilho
       ctx.fillStyle = "rgba(255,255,255,0.45)";
       for (let i = 10; i < 88; i += 6) ctx.fillRect(Math.round(bx + tras.x * (inicio + i)), Math.round(by + tras.y * (inicio + i)) - 1, 1, 1);
+    }
+
+    // Quando dá pra tacar, o taco aparece encostado na branca, respirando de leve.
+    function desenharTacoRepouso() {
+      const agora = performance.now();
+      if (!podeMirar()) { liberadoDesde = 0; return; }
+      if (!liberadoDesde) liberadoDesde = agora;
+      const branca = bolaPorId(0);
+      const k = Math.min(1, (agora - liberadoDesde) / 250);
+      const vai = Math.sin((agora - liberadoDesde) / 260) * 2.5;
+      ctx.save();
+      ctx.globalAlpha = k;
+      // anel pulsando em volta da branca: "toque aqui"
+      const p = ((agora - liberadoDesde) % 1200) / 1200;
+      ctx.strokeStyle = "rgba(255,255,255," + (0.55 * (1 - p)) + ")";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(branca.x, branca.y, branca.r + 2 + p * 8, 0, Math.PI * 2);
+      ctx.stroke();
+      desenharTaco(branca.x, branca.y, ultimaDir.x, ultimaDir.y, 5 + vai + (1 - k) * 20, 0);
+      ctx.restore();
     }
 
     function desenharTacoMira() {
