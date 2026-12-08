@@ -369,7 +369,7 @@
         linhaDaArea: 234       // se o pé de algum hermano passar daqui, invadiram a área
       },
       // Quantos toques cada hermano aguenta. Capitão aguenta um a mais.
-      hermanos: { toques: 2 },
+      hermanos: { toques: 2, fileirasIniciais: 5, fileirasMaximas: 6 },
       capitaes: { aPartirDaRodada: 2 },
 
       // Paleta do goleiro: camisa azul do Brasil (sem escudo), calção branco
@@ -552,7 +552,7 @@
     // ============================================================
     function formação(n) {
       // linhas e "buracos" mudam por rodada pra não ficar sempre igual
-      const linhas = Math.min(6, 2 + n);
+      const linhas = Math.min(CONFIG.hermanos.fileirasMaximas, CONFIG.hermanos.fileirasIniciais + n - 1);
       const modelos = [
         (l, c) => true,
         (l, c) => (l + c) % 2 === 0 || l === 0,
