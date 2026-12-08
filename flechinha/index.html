@@ -90,7 +90,7 @@
     #btn-som { left: 4px; }
     #btn-sair { right: 4px; color: var(--laranja); border-color: var(--laranja); }
 
-    /* ---------- HISTÓRIA (modal da Ruiva) ---------- */
+    /* ---------- HISTÓRIA (modal da Pitú) ---------- */
     #historia {
       position: absolute;
       inset: 0;
@@ -334,7 +334,7 @@
         <div class="caixa">
           <canvas id="retrato" width="22" height="22" aria-hidden="true"></canvas>
           <div class="fala">
-            <span class="nome">RUIVA</span>
+            <span class="nome">PITÚ</span>
             <p id="fala-texto"></p>
           </div>
           <span id="fala-seta">▼</span>
@@ -369,7 +369,7 @@
 
       <button id="btn-jogar" class="btn-grande" type="button">
         <span class="icone">🏹</span>
-        <span><span class="t">JOGAR</span><span class="s">Ajuda a Ruiva a estourar os balões antes que eles fujam da floresta</span></span>
+        <span><span class="t">JOGAR</span><span class="s">Ajuda a Pitú a estourar os balões antes que eles fujam da floresta</span></span>
       </button>
 
       <section class="cartao ranking" aria-labelledby="t-ranking">
@@ -394,11 +394,11 @@
 
       // Historinha do começo (toca a cada partida, dá pra pular)
       historia: [
-        "Psiu! Sou a Ruiva. Soltaram todos os balões da festa da floresta!",
+        "Psiu! Sou a Pitú. Soltaram todos os balões da festa da floresta!",
         "Segura na tela, mira um pouco acima do balão e solta. Bora?"
       ],
 
-      // Frases da Ruiva no começo de cada onda (sem acento: canvas)
+      // Frases da Pitú no começo de cada onda (sem acento: canvas)
       frasesOnda: [
         "Primeira leva! Mira com calma.",
         "Tem balao dourado no meio. Pega ele!",
@@ -448,7 +448,7 @@
         ondaPerfeita: 100
       },
 
-      // Paleta da Ruiva (raposa)
+      // Paleta da Pitú (raposa)
       paletaRaposa: {
         k: "#1b0f0a", o: "#ea7a2e", O: "#b4521c", i: "#f2a8a0", w: "#fbe8d0",
         n: "#1b0f0a", e: "#2a1a10", g: "#ffffff", r: "#d8323c", R: "#9a1f2a"
@@ -497,7 +497,7 @@
     }
     const espelhar = (meias) => meias.map((r) => r + [...r].reverse().join(""));
 
-    // Ruiva: só a metade esquerda, o código espelha.
+    // Pitú: só a metade esquerda, o código espelha.
     const RAPOSA_MEIA = [
       "...k.......",
       "..kOk......",
@@ -562,6 +562,21 @@
       ];
       SPR.balao = criarSprite(BALAO_LINHAS, { k: "#3a0a10", w: "#ffd0c8", r: "#e8333f", D: "#a81f2c", R: "#7a1420" });
       SPR.dourado = criarSprite(BALAO_LINHAS, { k: "#4a3200", w: "#fffbe0", r: "#ffd23f", D: "#d49a12", R: "#9a6a00" });
+      const PATA = [
+        "...kkkkk...",
+        "..kdhhhdk..",
+        ".kdhhdddkk.",
+        "kdhddkdddck",
+        "kddddkdddck",
+        "kdhdddkddck",
+        "kddddddkdck",
+        ".kddddddddk",
+        "..kdddddk..",
+        "...kkkkk..."
+      ];
+      const corPata = { k: "#1b0f0a", d: "#3a2418", h: "#5e3c26", c: "#efe4cf" };
+      SPR.pata = criarSprite(PATA, corPata);
+      SPR.pataEspelhada = criarSprite(PATA.map((l) => [...l].reverse().join("")), corPata);
       SPR.coracao = criarSprite(CORACAO_LINHAS, { k: "#1b0f0a", w: "#ffd0c8", r: "#e8333f" });
       SPR.coracaoVazio = criarSprite(CORACAO_LINHAS, { k: "#1b0f0a", w: "#3a2a24", r: "#3a2a24" });
     }
@@ -1003,7 +1018,7 @@
       document.getElementById("fim-faixa").textContent = "FIM DE JOGO · ONDA " + onda;
       document.getElementById("fim-titulo").textContent = bom ? "A FLORESTA AGRADECE" : "OS BALÕES FUGIRAM";
       document.getElementById("fim-placar").textContent = pontos + " PTS";
-      document.getElementById("fim-extra").textContent = bom ? "A Ruiva ficou orgulhosa. Bora pro ranking!" : "Mira um tiquinho acima, que a flecha demora";
+      document.getElementById("fim-extra").textContent = bom ? "A Pitú ficou orgulhosa. Bora pro ranking!" : "Mira um tiquinho acima, que a flecha demora";
       document.getElementById("fim-status").textContent = "";
       const btn = document.getElementById("btn-salvar");
       btn.disabled = false;
@@ -1278,9 +1293,7 @@
       const N = { x: G.x + lado.x * (3 + puxa * 9) + 2 + puxa * 3, y: G.y + lado.y * (3 + puxa * 9) + puxa * 10 + 4 };
 
       // braço da frente (esquerdo), vem do canto de baixo
-      linhaPixel(G.x - 34, H + 8, G.x - 2, G.y + 6, "#1b0f0a", 9);
-      linhaPixel(G.x - 34, H + 8, G.x - 2, G.y + 6, "#ea7a2e", 7);
-      linhaPixel(G.x - 30, H + 8, G.x - 4, G.y + 9, "#b4521c", 2);
+      const cabo = ponto(0);
 
       // corda
       linhaPixel(topo.x, topo.y, N.x, N.y, "#fbf3e6", 1);
@@ -1323,27 +1336,56 @@
         }
       }
 
-      // patinha da frente segurando o arco
-      ctx.fillStyle = "#1b0f0a";
-      ctx.fillRect(Math.round(G.x - 4), Math.round(G.y - 3), 8, 8);
-      ctx.fillStyle = "#ea7a2e";
-      ctx.fillRect(Math.round(G.x - 3), Math.round(G.y - 2), 6, 6);
-      ctx.fillStyle = "#fbe8d0";
-      ctx.fillRect(Math.round(G.x + 1), Math.round(G.y - 2), 2, 2);
-      ctx.fillRect(Math.round(G.x + 1), Math.round(G.y + 1), 2, 2);
+      // braço da frente por cima da parte de baixo do arco, patinha fechada no cabo
+      braco(cabo.x - 36, H + 10, cabo.x, cabo.y + 3, -1, false);
+      ctx.drawImage(SPR.pata, Math.round(cabo.x - 5), Math.round(cabo.y - 5));
 
-      // braço de trás (direito) puxando a corda
-      linhaPixel(W + 14, H + 8, N.x + 3, N.y + 4, "#1b0f0a", 10);
-      linhaPixel(W + 14, H + 8, N.x + 3, N.y + 4, "#ea7a2e", 8);
-      linhaPixel(W + 12, H + 12, N.x + 6, N.y + 9, "#b4521c", 2);
-      ctx.fillStyle = "#1b0f0a";
-      ctx.fillRect(Math.round(N.x - 2), Math.round(N.y - 2), 8, 7);
-      ctx.fillStyle = "#ea7a2e";
-      ctx.fillRect(Math.round(N.x - 1), Math.round(N.y - 1), 6, 5);
-      ctx.fillStyle = "#fbe8d0";
-      ctx.fillRect(Math.round(N.x - 1), Math.round(N.y), 2, 2);
-      // manguinha vermelha (lenço amarrado no braço)
-      linhaPixel(N.x + 7, N.y + 8, N.x + 11, N.y + 13, "#d8323c", 3);
+      // braço de trás (direito) puxando a corda, com fitinha vermelha
+      braco(W + 16, H + 10, N.x + 4, N.y + 4, 1, true);
+      ctx.drawImage(SPR.pataEspelhada, Math.round(N.x - 3), Math.round(N.y - 4));
+    }
+
+    // Braço peludo: laranja com luz em cima, sombra embaixo e a "meia" escura
+    // perto da pata (raposa tem as patas pretinhas).
+    function braco(ax, ay, px, py, fora, fita) {
+      const dx = px - ax, dy = py - ay, d = Math.hypot(dx, dy) || 1;
+      const ux = dx / d, uy = dy / d;
+      let nx = -uy, ny = ux;
+      if (ny > 0) { nx = -nx; ny = -ny; }            // n aponta pro lado de cima (luz)
+      const meia = Math.max(0, d - 15);
+      const sx = ax + ux * meia, sy = ay + uy * meia;
+      const C = { contorno: "#1b0f0a", pelo: "#ea7a2e", luz: "#ffa45c", brilho: "#ffd0a0", sombra: "#b4521c", meia: "#3a2418", meiaLuz: "#5e3c26" };
+
+      linhaPixel(ax, ay, px, py, C.contorno, 12);
+      // tufinhos de pelo no lado de fora
+      for (let t = 8; t < meia - 3; t += 7) {
+        const bx = ax + ux * t + nx * fora * -6, by = ay + uy * t + ny * fora * -6;
+        ctx.fillStyle = C.contorno;
+        ctx.fillRect(Math.round(bx - 1.5), Math.round(by - 1.5), 3, 3);
+        ctx.fillStyle = C.pelo;
+        ctx.fillRect(Math.round(bx - 0.5), Math.round(by - 0.5), 1, 1);
+      }
+      linhaPixel(ax, ay, sx, sy, C.pelo, 10);
+      linhaPixel(ax - nx * 3, ay - ny * 3, sx - nx * 3, sy - ny * 3, C.sombra, 3);
+      linhaPixel(ax + nx * 2.5, ay + ny * 2.5, sx + nx * 2.5, sy + ny * 2.5, C.luz, 2);
+      // brilho em risquinhos, cara de pelo
+      for (let t = 4; t < meia - 4; t += 5) pixel(ax + ux * t + nx * 3.5, ay + uy * t + ny * 3.5, C.brilho, 1);
+      // meia escura
+      linhaPixel(sx, sy, px, py, C.meia, 10);
+      linhaPixel(sx + nx * 2.5, sy + ny * 2.5, px + nx * 2.5, py + ny * 2.5, C.meiaLuz, 2);
+      // divisa irregular entre o laranja e a meia
+      for (let k = -4; k <= 4; k++) {
+        const o = k % 2 === 0 ? 1.5 : -1.5;
+        pixel(sx + nx * k + ux * o, sy + ny * k + uy * o, o > 0 ? C.pelo : C.meia, 1);
+      }
+      if (fita) {
+        const fx = sx - ux * 4, fy = sy - uy * 4;
+        linhaPixel(fx + nx * 5, fy + ny * 5, fx - nx * 5, fy - ny * 5, C.contorno, 4);
+        linhaPixel(fx + nx * 4.5, fy + ny * 4.5, fx - nx * 4.5, fy - ny * 4.5, "#d8323c", 2);
+        pixel(fx + nx * 3, fy + ny * 3, "#ff6b74", 1);
+        // pontinhas do nó
+        linhaPixel(fx - nx * 5, fy - ny * 5, fx - nx * 5 + ux * 3 + 2, fy - ny * 5 + uy * 3 + 3, "#d8323c", 2);
+      }
     }
 
     function desenharFlechas() {
@@ -1569,7 +1611,7 @@
       ctx.scale(0.6 + k * 0.4, 0.6 + k * 0.4);
       textoPixel(CONFIG.textos.onda + " " + onda, 0, 0, 11, "#ff8a3d");
       ctx.restore();
-      // balãozinho de fala da Ruiva
+      // balãozinho de fala da Pitú
       const y0 = 252 + (1 - k) * 30 + saindo * 30;
       ctx.globalAlpha = 1 - saindo;
       ctx.fillStyle = "#1b120c";
@@ -1591,7 +1633,7 @@
       ctx.textBaseline = "top";
       ctx.fillStyle = "#ff8a3d";
       ctx.font = '4px "Press Start 2P", monospace';
-      ctx.fillText("RUIVA", 42, y0 + 4);
+      ctx.fillText("PITU", 42, y0 + 4);
       ctx.font = fonte;
       ctx.fillStyle = "#fbe8d0";
       linhas.slice(0, 3).forEach((l, i) => ctx.fillText(l, 42, y0 + 10 + i * 8));
@@ -1610,7 +1652,7 @@
       atualizarJuice(dt);
     }
 
-    // Vitrine animada do menu: Ruiva e os balões subindo
+    // Vitrine animada do menu: Pitú e os balões subindo
     const vitrine = document.getElementById("vitrine");
     const vctx = vitrine.getContext("2d");
     vitrine.width = 180 * 3;
