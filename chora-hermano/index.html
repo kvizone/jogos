@@ -350,10 +350,10 @@
       },
 
       bola: {
-        velocidade: 205,       // px/s na rodada 1
-        aumentoPorRodada: 15,
-        aumentoPorAcerto: 1.2,
-        velocidadeMaxima: 345
+        velocidade: 255,       // px/s na rodada 1
+        aumentoPorRodada: 18,
+        aumentoPorAcerto: 1.5,
+        velocidadeMaxima: 420
       },
 
       // largura = de luva a luva. Encolhe a cada rodada até o mínimo.
@@ -368,7 +368,9 @@
         avançoMaximo: 6,
         linhaDaArea: 234       // se o pé de algum hermano passar daqui, invadiram a área
       },
-      capitaes: { aPartirDaRodada: 2 },   // capitão precisa de 2 toques
+      // Quantos toques cada hermano aguenta. Capitão aguenta um a mais.
+      hermanos: { toques: 2 },
+      capitaes: { aPartirDaRodada: 2 },
 
       // Paleta do goleiro: camisa azul do Brasil (sem escudo), calção branco
       paletaGoleiro: {
@@ -568,7 +570,7 @@
           const x = 22 + c * 36 + desloc;
           if (x + HW > W - 6) continue;
           const capitao = n >= CONFIG.capitaes.aPartirDaRodada && (l * 4 + c + n) % 5 === 0;
-          lista.push({ x, y: 42 + l * 26, v: (l * 5 + c * 3 + n) % 4, vivo: true, vida: capitao ? 2 : 1, capitao, brilho: 0, entrada: (l * 4 + c) * 40 });
+          lista.push({ x, y: 42 + l * 26, v: (l * 5 + c * 3 + n) % 4, vivo: true, vida: CONFIG.hermanos.toques + (capitao ? 1 : 0), capitao, machucado: false, brilho: 0, entrada: (l * 4 + c) * 40 });
         }
       }
       return lista;
@@ -811,13 +813,20 @@
       const px0 = p.x + formacao.ox, py0 = p.y + formacao.oy;
       if (p.vida > 1) {
         p.vida -= 1;
-        p.capitao = false;          // perde a braçadeira
         p.brilho = 1;
         bola.amassa = 1;
-        tremer(1);
-        tocar("capitao");
-        flutuar(px0 + HW / 2, py0 - 4, CONFIG.textos.capitao, "#ffd23f", 6);
-        for (let i = 0; i < 8; i++) soltar(px0 + HW / 2, py0 + 6, (Math.random() - 0.5) * 80, -Math.random() * 60, 0.3, "#ffd23f", 1, 120);
+        if (p.capitao) {
+          p.capitao = false;        // perde a braçadeira
+          tremer(1);
+          tocar("capitao");
+          flutuar(px0 + HW / 2, py0 - 4, CONFIG.textos.capitao, "#ffd23f", 6);
+          for (let i = 0; i < 8; i++) soltar(px0 + HW / 2, py0 + 6, (Math.random() - 0.5) * 80, -Math.random() * 60, 0.3, "#ffd23f", 1, 120);
+        } else {
+          p.machucado = true;       // fica com cara de susto até cair
+          tremer(0.6);
+          tocar("tranco");
+          for (let i = 0; i < 6; i++) soltar(px0 + HW / 2, py0 + 8, (Math.random() - 0.5) * 70, -Math.random() * 50, 0.25, "#f4f7fb", 1, 120);
+        }
         return;
       }
       p.vivo = false;
@@ -1144,7 +1153,7 @@
         ctx.fillStyle = "rgba(0,0,0,0.25)";
         const hx = p.x + formacao.ox, hy = p.y + formacao.oy;
         ctx.fillRect(snap(hx) + 1, snap(hy) + 19, 13, 3);
-        const spr = p.brilho > 0 ? SPR.susto[p.v] : SPR.normal[p.v];
+        const spr = (p.brilho > 0 || p.machucado) ? SPR.susto[p.v] : SPR.normal[p.v];
         ctx.drawImage(spr, snap(hx), snap(hy - bob - queda));
         if (p.capitao) {
           // braçadeira amarela com C
@@ -1396,6 +1405,10 @@
           ruido(t, 0.9, 0.12, 800, 0.4);
           nota(220, t, 0.25, 0.1, "sawtooth", 160);
           nota(160, t + 0.25, 0.45, 0.1, "sawtooth", 90);
+          break;
+        case "tranco":
+          nota(520, t, 0.05, 0.07, "square", 380);
+          ruido(t, 0.04, 0.08, 1800, 1.5);
           break;
         case "capitao":
           nota(880, t, 0.06, 0.08, "square", 660);
