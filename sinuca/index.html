@@ -89,7 +89,17 @@
       touch-action: manipulation;
     }
     .btn-hud:active { transform: translate(1px, 1px); }
+    .btn-icone {
+      width: 24px;
+      height: 22px;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .btn-icone svg { width: 14px; height: 14px; shape-rendering: crispEdges; display: block; }
     #btn-som { left: 6px; }
+    #btn-mira { left: 34px; }
     #btn-sair { right: 6px; color: var(--amarelo); border-color: var(--amarelo); }
 
     /* Tela de fim, dentro do quadro */
@@ -381,7 +391,8 @@
   <div id="palco">
     <div id="quadro">
       <canvas id="mesa" width="270" height="480"></canvas>
-      <button id="btn-som" class="btn-hud" type="button" aria-label="Ligar ou desligar som">SOM</button>
+      <button id="btn-som" class="btn-hud btn-icone" type="button" aria-label="Som ligado"></button>
+      <button id="btn-mira" class="btn-hud btn-icone" type="button" aria-label="Ajuda da mira: fácil"></button>
       <button id="btn-sair" class="btn-hud" type="button">MENU</button>
 
       <section id="tela-fim" class="oculto">
@@ -541,8 +552,9 @@
     // Física. Não faz parte da marca do cliente.
     const FISICA = {
       raio: 10,
-      atrito: 92,
-      parada: 16,
+      atrito: 60,          // freio constante do pano (px/s²)
+      arrasto: 0.28,       // freio proporcional à velocidade: rápida perde mais, lenta desliza até parar
+      parada: 3,
       restituicaoParede: 0.78,
       restituicaoBola: 0.96,
       velMax: 540,
@@ -579,8 +591,15 @@
     // ============================================================
     const canvas = document.getElementById("mesa");
     const ctx = canvas.getContext("2d");
-    const W = canvas.width;
-    const H = canvas.height;
+    // O jogo pensa em 270x480, mas o canvas tem 4x mais pixels:
+    // assim a bola anda em frações de pixel e a rolagem fica lisa,
+    // sem perder o visual pixelado.
+    const W = 270;
+    const H = 480;
+    const Q = 4;
+    canvas.width = W * Q;
+    canvas.height = H * Q;
+    const snap = (v) => Math.round(v * Q) / Q;
 
     const TELA = { menu: "menu", jogo: "jogo", fim: "fim" };
     const MODO = { solo: "solo", dois: "dois" };
@@ -836,8 +855,8 @@
     function paraCanvas(e) {
       const rect = canvas.getBoundingClientRect();
       return {
-        x: (e.clientX - rect.left) * (canvas.width / rect.width),
-        y: (e.clientY - rect.top) * (canvas.height / rect.height)
+        x: (e.clientX - rect.left) * (W / rect.width),
+        y: (e.clientY - rect.top) * (H / rect.height)
       };
     }
 
@@ -879,7 +898,7 @@
       const t = vetorTacada(p.x, p.y);
       if (t) {
         const degrau = Math.floor(t.forca * 8);
-        if (degrau !== ultimoTique) { ultimoTique = degrau; tocar("tique", t.forca); }
+        if (degrau !== ultimoTique) { if (degrau >= 7 && ultimoTique < 7) tocar("tique", 1); ultimoTique = degrau; }
       }
       e.preventDefault();
     }
@@ -923,11 +942,13 @@
       };
       inicioTacada = performance.now();
       tocar("taco", t.forca);
-      tremer(1 + t.forca * 3);
-      // pó de giz azul na ponta do taco
-      for (let i = 0; i < 6 + t.forca * 10; i++) {
+      // Tacada normal é limpa. Só a tacada no máximo ganha tremor e pó de giz.
+      if (t.forca < 0.98) return;
+      tremer(4);
+      congeladoAte = performance.now() + 50;
+      for (let i = 0; i < 18; i++) {
         const a = Math.atan2(-t.dirY, -t.dirX) + (Math.random() - 0.5) * 1.6;
-        const v = 20 + Math.random() * 60 * (0.4 + t.forca);
+        const v = 30 + Math.random() * 80;
         soltar(branca.x - t.dirX * branca.r, branca.y - t.dirY * branca.r, Math.cos(a) * v, Math.sin(a) * v,
           0.35 + Math.random() * 0.3, Math.random() < 0.5 ? "#6fc8ff" : "#d8f2ff", 1 + (Math.random() < 0.3 ? 1 : 0));
       }
@@ -953,6 +974,7 @@
         atualizarBotaoSom();
         tocar("botao");
       });
+      document.getElementById("btn-mira").addEventListener("click", () => { garantirAudio(); trocarMira(); });
       document.addEventListener("pointerdown", garantirAudio);
       ligarMural();
     }
@@ -1000,7 +1022,7 @@
     function aplicarAtrito(b, h) {
       const v = Math.hypot(b.vx, b.vy);
       if (v === 0) return;
-      const nv = v - FISICA.atrito * h;
+      const nv = v - (FISICA.atrito + FISICA.arrasto * v) * h;
       if (nv <= FISICA.parada) { b.vx = 0; b.vy = 0; return; }
       const s = nv / v;
       b.vx *= s;
@@ -1780,8 +1802,44 @@
       try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) { /* ignora */ }
     }
 
+    // Ícones em pixel (grade 12x12)
+    const ICONES = {
+      somLigado: '<svg viewBox="0 0 12 12"><path fill="currentColor" d="M1 4h2l3-3h1v10H6L3 8H1z"/><path fill="currentColor" d="M8 5h1v2H8zM10 3h1v6h-1z"/></svg>',
+      somDesligado: '<svg viewBox="0 0 12 12"><path fill="currentColor" d="M1 4h2l3-3h1v10H6L3 8H1z"/><path fill="#ff4f6d" d="M8 4h1v1H8zM11 4h1v1h-1zM9 5h2v2H9zM8 7h1v1H8zM11 7h1v1h-1z"/></svg>',
+      // fácil: linha + bola fantasma
+      miraFacil: '<svg viewBox="0 0 12 12"><path fill="currentColor" d="M1 10h2v2H1zM3 8h2v2H3zM5 6h2v2H5z"/><path fill="#ffd23f" d="M8 1h3v1H8zM7 2h1v3H7zM11 2h1v3h-1zM8 5h3v1H8z"/></svg>',
+      // médio: só a linha
+      miraMedio: '<svg viewBox="0 0 12 12"><path fill="currentColor" d="M1 10h2v2H1zM3 8h2v2H3zM5 6h2v2H5zM7 4h2v2H7zM9 2h2v2H9z"/></svg>',
+      // sem linha: olho fechado
+      miraSem: '<svg viewBox="0 0 12 12"><path fill="currentColor" d="M1 5h1v1H1zM2 6h2v1H2zM4 7h4v1H4zM8 6h2v1H8zM10 5h1v1h-1zM3 8h1v2H3zM6 8h1v2H6zM8 8h1v2H8z"/></svg>'
+    };
+
     function atualizarBotaoSom() {
-      document.getElementById("btn-som").textContent = somLigado ? "SOM" : "MUDO";
+      const b = document.getElementById("btn-som");
+      b.innerHTML = somLigado ? ICONES.somLigado : ICONES.somDesligado;
+      b.setAttribute("aria-label", somLigado ? "Som ligado" : "Som desligado");
+    }
+
+    // Ajuda da mira: "facil" (linha + bola fantasma + rumo da bola alvo),
+    // "medio" (só a linha até o alvo), "sem" (nenhuma linha). Fica salva no aparelho.
+    const MODOS_MIRA = ["facil", "medio", "sem"];
+    const NOMES_MIRA = { facil: "MIRA FACIL", medio: "MIRA MEDIA", sem: "SEM MIRA" };
+    let modoMira = (() => {
+      try { const v = localStorage.getItem("tacada-mira"); return MODOS_MIRA.includes(v) ? v : "facil"; } catch (e) { return "facil"; }
+    })();
+
+    function atualizarBotaoMira() {
+      const b = document.getElementById("btn-mira");
+      b.innerHTML = modoMira === "facil" ? ICONES.miraFacil : modoMira === "medio" ? ICONES.miraMedio : ICONES.miraSem;
+      b.setAttribute("aria-label", "Ajuda da mira: " + { facil: "fácil", medio: "médio", sem: "sem linha" }[modoMira]);
+    }
+
+    function trocarMira() {
+      modoMira = MODOS_MIRA[(MODOS_MIRA.indexOf(modoMira) + 1) % MODOS_MIRA.length];
+      try { localStorage.setItem("tacada-mira", modoMira); } catch (e) { /* ignora */ }
+      atualizarBotaoMira();
+      tocar("botao");
+      avisar(NOMES_MIRA[modoMira], CONFIG.cores.neonCiano);
     }
 
     // ============================================================
@@ -1832,6 +1890,7 @@
       document.getElementById("titulo").textContent = CONFIG.nomeDoJogo;
       document.getElementById("frase").textContent = CONFIG.fraseDeHistoria;
       atualizarBotaoSom();
+      atualizarBotaoMira();
     }
 
     function abrirMenu() {
@@ -1880,6 +1939,7 @@
     // DESENHO
     // ============================================================
     function desenhar() {
+      ctx.setTransform(Q, 0, 0, Q, 0, 0);
       ctx.imageSmoothingEnabled = false;
       ctx.save();
       if (tremor > 0.05) {
@@ -2051,8 +2111,8 @@
       g.fillStyle = cor;
       const r = Math.ceil(raio);
       const r2 = raio * raio;
-      const cx = Math.round(x);
-      const cy = Math.round(y);
+      const cx = snap(x);
+      const cy = snap(y);
       for (let dy = -r; dy <= r; dy++) {
         const resto = r2 - dy * dy;
         if (resto < 0) continue;
@@ -2090,7 +2150,7 @@
     function desenharMira() {
       const t = vetorTacada(mira.x, mira.y);
       const branca = bolaPorId(0);
-      if (!t || !branca) return;
+      if (!t || !branca || modoMira === "sem") return;
       const toque = primeiroToque(branca.x, branca.y, t.dirX, t.dirY);
       const parede = distParede(branca.x, branca.y, t.dirX, t.dirY, branca.r);
       const alcance = toque ? Math.min(toque.t, parede) : parede;
@@ -2100,7 +2160,7 @@
       for (let i = branca.r + 4; i < alcance; i += 5) {
         ctx.fillRect(Math.round(branca.x + t.dirX * i), Math.round(branca.y + t.dirY * i), 2, 2);
       }
-      if (toque && toque.t <= parede) {
+      if (modoMira === "facil" && toque && toque.t <= parede) {
         const gx = branca.x + t.dirX * toque.t;
         const gy = branca.y + t.dirY * toque.t;
         // bola fantasma
@@ -2215,15 +2275,15 @@
 
     function desenharSombra(b) {
       ctx.fillStyle = "rgba(0,0,0,0.35)";
-      const x = Math.round(b.x) + 2, y = Math.round(b.y) + 3;
+      const x = snap(b.x) + 2, y = snap(b.y) + 3;
       ctx.fillRect(x - 6, y + 4, 13, 3);
       ctx.fillRect(x - 8, y - 2, 17, 6);
       ctx.fillRect(x - 6, y - 5, 13, 3);
     }
 
     function desenharBola(b) {
-      const x = Math.round(b.x);
-      const y = Math.round(b.y);
+      const x = snap(b.x);
+      const y = snap(b.y);
       const r = b.r;
       const img = imagens[b.id];
       if (img) {
@@ -2241,8 +2301,8 @@
         const fase = Math.sin(b.giro);
         const frente = Math.cos(b.giro) > -0.2;
         if (frente) {
-          const ox = Math.round(b.dirX * fase * 4);
-          const oy = Math.round(b.dirY * fase * 4);
+          const ox = snap(b.dirX * fase * 4);
+          const oy = snap(b.dirY * fase * 4);
           const cx = x + ox, cy = y + oy;
           pintarDisco(ctx, cx, cy, 4.6, "#f8f4ea");
           desenharNumero(b.rotulo, cx, cy, b.tipo === "preta" ? "#1a1a22" : "#1a1210");
@@ -2253,8 +2313,8 @@
     function desenharNumero(rotulo, cx, cy, cor) {
       const digs = String(rotulo).split("");
       const largura = digs.length * 4 - 1;
-      let x = Math.round(cx - largura / 2);
-      const y = Math.round(cy - 2);
+      let x = snap(cx - largura / 2);
+      const y = snap(cy - 2);
       ctx.fillStyle = cor;
       for (const d of digs) {
         const grade = DIGITOS[d];
