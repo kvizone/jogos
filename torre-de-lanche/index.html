@@ -1,0 +1,1244 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content" />
+  <meta name="theme-color" content="#140e0b" />
+  <title>Torre de Lanche</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --fundo: #140e0b;
+      --destaque: #ffd56a;
+      --creme: #f6efe2;
+      --fonte: "Press Start 2P", monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      background: #070504;
+      color: var(--creme);
+      font-family: var(--fonte);
+      overflow: hidden;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #palco {
+      position: relative;
+      width: min(100vw, calc(100dvh * 9 / 16));
+      height: min(100dvh, calc(100vw * 16 / 9));
+      background: var(--fundo);
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    #btn-mudo {
+      position: absolute;
+      z-index: 5;
+      top: max(10px, env(safe-area-inset-top));
+      right: 10px;
+      min-width: 58px;
+      padding: 10px 8px;
+      font-size: 8px;
+      background: #070504;
+      color: var(--destaque);
+      box-shadow: inset 0 0 0 3px var(--destaque);
+    }
+
+    .tela {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: max(22px, env(safe-area-inset-top)) 18px 18px;
+      pointer-events: none;
+    }
+
+    .tela[hidden] { display: none !important; }
+    .tela button, .tela input, .tela label, .painel { pointer-events: auto; }
+
+    .marca {
+      color: var(--destaque);
+      font-size: 10px;
+      letter-spacing: 3px;
+      margin-bottom: 12px;
+      text-shadow: 3px 3px 0 #070504;
+    }
+
+    h1 {
+      font-size: 15px;
+      line-height: 1.65;
+      text-align: center;
+      width: 100%;
+      padding: 0 8px;
+      text-wrap: balance;
+      text-shadow: 3px 3px 0 #070504;
+    }
+
+    .acoes {
+      width: min(100%, 250px);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 11px;
+      line-height: 1.4;
+      color: #1a100c;
+      background: var(--destaque);
+      border: none;
+      padding: 14px 10px;
+      cursor: pointer;
+      box-shadow: 4px 4px 0 #000;
+    }
+
+    button.secundario {
+      background: transparent;
+      color: var(--destaque);
+      box-shadow: inset 0 0 0 3px var(--destaque);
+    }
+
+    button:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 #000; }
+    button:disabled { opacity: 0.45; cursor: default; transform: none; }
+
+    .painel {
+      width: min(100%, 300px);
+      margin: auto;
+      max-height: calc(100% - 8px);
+      overflow: auto;
+      touch-action: pan-y;
+      background: #1a100c;
+      border: 4px solid var(--destaque);
+      box-shadow: 6px 6px 0 #000;
+      padding: 16px 14px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .painel h2 { font-size: 12px; text-align: center; line-height: 1.55; }
+
+    .placar {
+      font-size: 22px;
+      text-align: center;
+      color: var(--destaque);
+      line-height: 1.3;
+    }
+
+    .detalhe, .vazio {
+      text-align: center;
+      font-size: 8px;
+      line-height: 1.7;
+      color: var(--destaque);
+    }
+
+    #salvar-sessao {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    #salvar-sessao button { width: 100%; }
+
+    label { font-size: 8px; color: var(--destaque); text-align: center; }
+
+    input {
+      font-family: inherit;
+      font-size: 12px;
+      width: 100%;
+      padding: 10px;
+      text-align: center;
+      text-transform: uppercase;
+      color: var(--creme);
+      background: #070504;
+      border: 3px solid var(--destaque);
+      border-radius: 0;
+      touch-action: auto;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    input:focus { outline: none; }
+
+    ol {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 36dvh;
+      overflow: auto;
+      touch-action: pan-y;
+    }
+
+    li {
+      display: grid;
+      grid-template-columns: 28px 1fr auto;
+      gap: 8px;
+      align-items: center;
+      font-size: 8px;
+      line-height: 1.4;
+    }
+
+    li span:last-child { color: var(--destaque); }
+
+    .tela a { pointer-events: auto; color: var(--destaque); }
+    .nome-aviso { font-size: 7px; line-height: 1.7; text-align: center; color: var(--creme); opacity: 0.8; margin-top: -4px; }
+    .nome-aviso.erro { color: #ff6b5a; opacity: 1; }
+    #nome-jogador.treme { animation: treme 0.35s; border-color: #ff6b5a; }
+    @keyframes treme { 25% { transform: translateX(-6px); } 50% { transform: translateX(6px); } 75% { transform: translateX(-3px); } }
+    .rodape {
+      margin-top: auto;
+      font-size: 7px;
+      line-height: 1.8;
+      color: var(--creme);
+      text-shadow: 2px 2px 0 #070504;
+      pointer-events: auto;
+    }
+    .status { min-height: 14px; color: #8dce6a; }
+    .reset { color: #ff9a6a; }
+    li.ouro span:first-child { color: var(--destaque); }
+
+    #aviso {
+      position: absolute;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%);
+      z-index: 6;
+      pointer-events: none;
+      background: var(--destaque);
+      color: #1a100c;
+      font-size: 8px;
+      line-height: 1.6;
+      padding: 8px 10px;
+      box-shadow: 3px 3px 0 #000;
+      max-width: calc(100% - 28px);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div id="palco">
+    <canvas id="tela" width="360" height="640"></canvas>
+    <button id="btn-mudo" type="button">SOM</button>
+
+    <section id="tela-inicio" class="tela">
+      <p id="marca" class="marca"></p>
+      <h1 id="titulo"></h1>
+      <div class="acoes">
+        <label for="nome-jogador">SEU NOME NO RANKING</label>
+        <input id="nome-jogador" maxlength="12" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="DIGITA AQUI" enterkeyhint="go" />
+        <p id="nome-aviso" class="nome-aviso">Tua melhor pontuação da semana vai pro ranking sozinha</p>
+        <button id="btn-jogar" type="button"></button>
+        <button id="btn-ranking" type="button" class="secundario"></button>
+      </div>
+      <p class="rodape">Feito por <a href="https://prismo.space" target="_blank" rel="noopener">PRISMO</a> 💜 <a href="https://www.instagram.com/prismo.br/" target="_blank" rel="noopener">@prismo.br</a></p>
+    </section>
+
+    <section id="tela-fim" class="tela" hidden>
+      <div class="painel">
+        <h2 id="titulo-fim"></h2>
+        <p id="pontos-fim" class="placar">0</p>
+        <p id="detalhe-fim" class="detalhe"></p>
+        <p id="recorde-fim" class="detalhe"></p>
+        <div id="salvar-sessao">
+          <p id="status-ranking" class="detalhe status"></p>
+          <button id="btn-salvar" type="button" class="secundario" hidden>TENTAR DE NOVO</button>
+        </div>
+        <button id="btn-de-novo" type="button"></button>
+        <button id="btn-compartilhar" type="button" class="secundario"></button>
+        <button id="btn-ranking-fim" type="button" class="secundario"></button>
+      </div>
+    </section>
+
+    <section id="tela-ranking" class="tela" hidden>
+      <div class="painel">
+        <h2 id="titulo-ranking"></h2>
+        <p id="recorde-ranking" class="vazio"></p>
+        <p id="reset-ranking" class="vazio reset"></p>
+        <p id="vazio-ranking" class="vazio" hidden></p>
+        <ol id="lista-ranking"></ol>
+        <button id="btn-voltar" type="button" class="secundario"></button>
+      </div>
+    </section>
+
+    <p id="aviso" hidden></p>
+  </div>
+
+  <script>
+    /* ============================================================
+       CONFIG
+       Nome, ingredientes, velocidade e textos.
+       A lista de ingredientes se repete conforme a torre cresce.
+       forma: pao, carne, queijo, alface, tomate ou emoji.
+       ============================================================ */
+    const CONFIG = {
+      nomeJogo: "Torre de Lanche",
+      marca: "PRISMO",
+
+      corFundo: "#140e0b",
+      corDestaque: "#ffd56a",
+      fonte: '"Press Start 2P", monospace',
+
+      paleta: {
+        creme: "#f6efe2",
+        mesa: "#2c1b12",
+        mesaClara: "#4a3222",
+      },
+
+      ingredientes: [
+        { nome: "Pão", forma: "pao", cor: "#f0c36a", sombra: "#c4843a", detalhe: "#fff3c4" },
+        { nome: "Carne", forma: "carne", cor: "#a24b38", sombra: "#5c2418", detalhe: "#3d1812" },
+        { nome: "Queijo", forma: "queijo", cor: "#ffd56a", sombra: "#e09a20", detalhe: "#fff1b0" },
+        { nome: "Alface", forma: "alface", cor: "#8dce6a", sombra: "#3f8f45", detalhe: "#d8ffb0" },
+        { nome: "Tomate", forma: "tomate", cor: "#e85d4c", sombra: "#a83228", detalhe: "#ffd0c8" },
+      ],
+
+      larguraInicial: 136,
+      larguraMaxima: 168,
+      alturaCamada: 20,
+      velocidadeInicial: 148,
+      incremento: 13,
+      velocidadeTeto: 310,
+      folgaPerfeita: 6,
+      bonusLargura: true,
+      ganhoLargura: 8,
+      bonusPerfeito: 1,
+
+      textos: {
+        jogar: "JOGAR",
+        deNovo: "DE NOVO",
+        ranking: "RANKING DA SEMANA",
+        voltar: "VOLTAR",
+        salvar: "SALVAR",
+        salvo: "SALVO",
+        seuNome: "SEU NOME",
+        recorde: "RECORDE",
+        novoRecorde: "NOVO RECORDE",
+        camadas: "CAMADAS",
+        perfeitos: "PERFEITOS",
+        perfeito: "PERFEITO!",
+        pontos: "PONTOS",
+        fim: "A TORRE CAIU",
+        compartilhar: "COMPARTILHAR",
+        compartilhado: "ENVIADO",
+        vazio: "NINGUÉM EMPILHOU ESSA SEMANA. SEJA O PRIMEIRO!",
+        som: "SOM",
+        mudo: "MUDO",
+      },
+    };
+
+    /* ============================================================
+       RANKING DA SEMANA (Firebase, projeto prismo-jogos)
+         jogos/<idDoJogo>/ranking/<doc> { nome, pontos, semana, quando }
+       Maior pontuação vence. Zera toda segunda.
+       A chave web é pública por natureza: quem protege o banco
+       são as regras do Firestore. Sem internet, usa este aparelho.
+       ============================================================ */
+    const ID_DO_JOGO = "torre-de-lanche";
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyCWDUfZ_1tgsIdJMxrP-di5BKiy0IPPHO0",
+      authDomain: "prismo-jogos.firebaseapp.com",
+      projectId: "prismo-jogos",
+      storageBucket: "prismo-jogos.firebasestorage.app",
+      messagingSenderId: "490223082751",
+      appId: "1:490223082751:web:ece7be688abff928a840ca"
+    };
+    const CHAVE_RANKING = "torre_lanche_prismo_ranking_semana";
+    const CHAVE_RECORDE = "torre_lanche_prismo_recorde";
+    const CHAVE_MUDO = "torre_lanche_prismo_mudo";
+
+    const banco = { fs: null, db: null, pronto: null };
+    function conectarBanco() {
+      if (!FIREBASE_CONFIG.apiKey) return Promise.resolve(null);
+      if (banco.pronto) return banco.pronto;
+      banco.pronto = (async () => {
+        const v = "10.12.2";
+        const app = await import(`https://www.gstatic.com/firebasejs/${v}/firebase-app.js`);
+        const fs = await import(`https://www.gstatic.com/firebasejs/${v}/firebase-firestore.js`);
+        banco.fs = fs;
+        banco.db = fs.getFirestore(app.initializeApp(FIREBASE_CONFIG));
+        return banco;
+      })().catch((e) => { console.error("Firebase indisponível:", e); banco.pronto = null; return null; });
+      return banco.pronto;
+    }
+
+    function inicioDaSemana(d = new Date()) {
+      const x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+      x.setDate(x.getDate() - ((x.getDay() + 6) % 7));
+      return x;
+    }
+    function chaveSemana() {
+      const s = inicioDaSemana();
+      return s.getFullYear() + "-" + String(s.getMonth() + 1).padStart(2, "0") + "-" + String(s.getDate()).padStart(2, "0");
+    }
+    function textoReset() {
+      const prox = inicioDaSemana();
+      prox.setDate(prox.getDate() + 7);
+      const ms = prox - new Date();
+      const d = Math.floor(ms / 86400000), h = Math.floor((ms % 86400000) / 3600000);
+      return d > 0 ? "ZERA EM " + d + "D " + h + "H" : "ZERA EM " + h + "H";
+    }
+
+    function lerLocal() { try { return JSON.parse(localStorage.getItem(CHAVE_RANKING) || "[]"); } catch (e) { return []; } }
+    function melhorPorNome(lista) {
+      const ord = lista.slice().sort((a, b) => (b.pontos - a.pontos) || ((a.quando || 0) - (b.quando || 0)));
+      const mapa = new Map();
+      for (const i of ord) if (!mapa.has(i.nome)) mapa.set(i.nome, i);
+      return [...mapa.values()];
+    }
+
+    async function carregarRanking() {
+      const semana = chaveSemana();
+      const b = await conectarBanco();
+      if (b) {
+        const { collection, query, where, limit, getDocs } = b.fs;
+        const snap = await getDocs(query(collection(b.db, "jogos", ID_DO_JOGO, "ranking"), where("semana", "==", semana), limit(300)));
+        return melhorPorNome(snap.docs.map((d) => {
+          const x = d.data();
+          return { nome: String(x.nome || ""), pontos: Number(x.pontos) || 0, quando: x.quando && x.quando.toMillis ? x.quando.toMillis() : 0 };
+        })).slice(0, 10);
+      }
+      return melhorPorNome(lerLocal().filter((x) => x.semana === semana)).slice(0, 10);
+    }
+
+    async function salvarPontuacao(nome, pts) {
+      const semana = chaveSemana();
+      const b = await conectarBanco();
+      if (b) {
+        const { collection, addDoc, serverTimestamp } = b.fs;
+        await addDoc(collection(b.db, "jogos", ID_DO_JOGO, "ranking"), { nome, pontos: Math.round(pts), semana, quando: serverTimestamp() });
+      } else {
+        const lista = lerLocal().filter((x) => x.semana === semana);
+        lista.push({ nome, pontos: pts, semana, quando: Date.now() });
+        try { localStorage.setItem(CHAVE_RANKING, JSON.stringify(lista.slice(-200))); } catch (e) { /* ignora */ }
+      }
+      const top = await carregarRanking();
+      const i = top.findIndex((x) => x.nome === nome);
+      return i >= 0 ? i + 1 : 0;
+    }
+
+    // Nome compartilhado entre os jogos PRISMO
+    function lerNomeGuardado() { try { return localStorage.getItem("prismo-nome") || ""; } catch (e) { return ""; } }
+    function guardarNome(n) { try { localStorage.setItem("prismo-nome", n); } catch (e) { /* ignora */ } }
+    function limparNome(nome) {
+      return String(nome || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().replace(/[^A-Z0-9 ]/g, "").replace(/\s+/g, " ").trim().slice(0, 12);
+    }
+    // Recorde da semana deste aparelho, pra só gravar quando bater
+    function chaveRecordeSemana(nome) { return "prismo-recorde:" + ID_DO_JOGO + ":" + chaveSemana() + ":" + nome; }
+    function lerRecordeSemana(nome) { try { const v = localStorage.getItem(chaveRecordeSemana(nome)); return v === null ? null : Number(v); } catch (e) { return null; } }
+    function gravarRecordeSemana(nome, v) { try { localStorage.setItem(chaveRecordeSemana(nome), String(v)); } catch (e) { /* ignora */ } }
+
+    function carregarRecorde() {
+      try {
+        const valor = Number(localStorage.getItem(CHAVE_RECORDE) || 0);
+        return Number.isFinite(valor) ? valor : 0;
+      } catch (erro) {
+        return 0;
+      }
+    }
+
+    function salvarRecorde(valor) {
+      try {
+        const melhor = Math.max(carregarRecorde(), valor | 0);
+        localStorage.setItem(CHAVE_RECORDE, String(melhor));
+        return melhor;
+      } catch (erro) {
+        return valor | 0;
+      }
+    }
+
+    function lerMudo() {
+      try { return localStorage.getItem(CHAVE_MUDO) === "1"; }
+      catch (erro) { return false; }
+    }
+
+    function gravarMudo(mudo) {
+      try { localStorage.setItem(CHAVE_MUDO, mudo ? "1" : "0"); }
+      catch (erro) { /* segue sem gravar */ }
+    }
+
+    /* ============================================================
+       SOM
+       ============================================================ */
+    const Som = (() => {
+      let ctx = null;
+      let mestre = null;
+      let mudo = false;
+
+      function garantir() {
+        if (mudo) return null;
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          if (!ctx) {
+            ctx = new AC();
+            mestre = ctx.createGain();
+            mestre.gain.value = 0.22;
+            mestre.connect(ctx.destination);
+          }
+          if (ctx.state === "suspended") ctx.resume();
+          return ctx;
+        } catch (erro) {
+          return null;
+        }
+      }
+
+      function tom(freq, dur, tipo, volume, freqFinal) {
+        const c = garantir();
+        if (!c) return;
+        const t0 = c.currentTime;
+        const osc = c.createOscillator();
+        const ganho = c.createGain();
+        osc.type = tipo || "square";
+        osc.frequency.setValueAtTime(Math.max(40, freq), t0);
+        if (freqFinal) osc.frequency.exponentialRampToValueAtTime(Math.max(40, freqFinal), t0 + dur);
+        ganho.gain.setValueAtTime(volume || 0.08, t0);
+        ganho.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+        osc.connect(ganho);
+        ganho.connect(mestre);
+        osc.start(t0);
+        osc.stop(t0 + dur + 0.02);
+      }
+
+      function ruido(dur, volume) {
+        const c = garantir();
+        if (!c) return;
+        const n = Math.max(1, Math.floor(c.sampleRate * dur));
+        const buf = c.createBuffer(1, n, c.sampleRate);
+        const dados = buf.getChannelData(0);
+        for (let i = 0; i < n; i++) dados[i] = Math.random() * 2 - 1;
+        const src = c.createBufferSource();
+        src.buffer = buf;
+        const filtro = c.createBiquadFilter();
+        filtro.type = "bandpass";
+        filtro.frequency.value = 420;
+        const ganho = c.createGain();
+        const t0 = c.currentTime;
+        ganho.gain.setValueAtTime(volume, t0);
+        ganho.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+        src.connect(filtro);
+        filtro.connect(ganho);
+        ganho.connect(mestre);
+        src.start(t0);
+      }
+
+      return {
+        destravar() { garantir(); },
+        empilhar() { tom(210, 0.07, "square", 0.07, 130); },
+        perfeito() {
+          [523, 659, 784].forEach((freq, i) => {
+            setTimeout(() => tom(freq, 0.1, "square", 0.08), i * 55);
+          });
+        },
+        corte() {
+          ruido(0.09, 0.16);
+          tom(160, 0.09, "square", 0.05, 70);
+        },
+        fim() { tom(196, 0.28, "sawtooth", 0.07, 55); },
+        definirMudo(valor) { mudo = valor; },
+        estaMudo() { return mudo; },
+      };
+    })();
+
+    const LARGURA = 360;
+    const ALTURA = 640;
+    const MARGEM_CHAO = 78;
+
+    const canvas = document.getElementById("tela");
+    const ctx = canvas.getContext("2d");
+    const palco = document.getElementById("palco");
+    const aviso = document.getElementById("aviso");
+    const telaInicio = document.getElementById("tela-inicio");
+    const telaFim = document.getElementById("tela-fim");
+    const telaRanking = document.getElementById("tela-ranking");
+    const btnMudo = document.getElementById("btn-mudo");
+    const campoNome = document.getElementById("nome-jogador");
+    const listaRanking = document.getElementById("lista-ranking");
+    const btnSalvar = document.getElementById("btn-salvar");
+
+    ctx.imageSmoothingEnabled = false;
+
+    let estado = "inicio";
+    let origemRanking = "inicio";
+    let pontos = 0;
+    let perfeitos = 0;
+    let recorde = 0;
+    let bateuRecorde = false;
+    let jaSalvou = false;
+    let velocidade = CONFIG.velocidadeInicial;
+    let camera = 0;
+    let tremor = 0;
+    let tempoQueda = 0;
+    let tempoTotal = 0;
+    let ultimoTempo = 0;
+    let avisoTimer = 0;
+    const camadas = [];
+    const quedas = [];
+    const farelos = [];
+    const flutuantes = [];
+    let mover = null;
+
+    function aplicarTema() {
+      const raiz = document.documentElement.style;
+      raiz.setProperty("--fundo", CONFIG.corFundo);
+      raiz.setProperty("--destaque", CONFIG.corDestaque);
+      raiz.setProperty("--creme", CONFIG.paleta.creme);
+      raiz.setProperty("--fonte", CONFIG.fonte);
+      document.title = CONFIG.nomeJogo;
+      document.getElementById("marca").textContent = CONFIG.marca;
+      document.getElementById("titulo").textContent = CONFIG.nomeJogo;
+      document.getElementById("btn-jogar").textContent = CONFIG.textos.jogar;
+      document.getElementById("btn-ranking").textContent = CONFIG.textos.ranking;
+      document.getElementById("titulo-fim").textContent = CONFIG.textos.fim;
+      document.getElementById("btn-de-novo").textContent = CONFIG.textos.deNovo;
+      document.getElementById("btn-compartilhar").textContent = CONFIG.textos.compartilhar;
+      document.getElementById("btn-ranking-fim").textContent = CONFIG.textos.ranking;
+      document.getElementById("titulo-ranking").textContent = CONFIG.textos.ranking;
+      document.getElementById("btn-voltar").textContent = CONFIG.textos.voltar;
+      document.getElementById("vazio-ranking").textContent = CONFIG.textos.vazio;
+      campoNome.value = lerNomeGuardado();
+      atualizarBotaoSom();
+    }
+
+    function atualizarBotaoSom() {
+      btnMudo.textContent = Som.estaMudo() ? CONFIG.textos.mudo : CONFIG.textos.som;
+      btnMudo.setAttribute("aria-label", btnMudo.textContent);
+    }
+
+    function mostrarTela(nome) {
+      telaInicio.hidden = nome !== "inicio";
+      telaFim.hidden = nome !== "fim";
+      telaRanking.hidden = nome !== "ranking";
+    }
+
+    function avisar(texto) {
+      aviso.hidden = false;
+      aviso.textContent = texto;
+      avisoTimer = 1.6;
+    }
+
+    function ingredienteNo(indice) {
+      const lista = CONFIG.ingredientes;
+      if (!lista.length) {
+        return { nome: "Pão", forma: "pao", cor: "#f0c36a", sombra: "#c4843a", detalhe: "#fff3c4" };
+      }
+      return lista[indice % lista.length];
+    }
+
+    function limitarX(x, w) {
+      if (x < 4) return 4;
+      if (x + w > LARGURA - 4) return LARGURA - 4 - w;
+      return x;
+    }
+
+    /* O chão da camada, em pixels da tela. O mundo cresce para cima. */
+    function baseTela(mundoY) {
+      return ALTURA - MARGEM_CHAO - (mundoY - camera);
+    }
+
+    function criarQueda(x, y, w, h, ing, lado, forte) {
+      if (w < 1) return;
+      quedas.push({
+        x, y, w, h, ing,
+        vx: lado * (forte ? 90 : 46 + Math.random() * 24),
+        vy: forte ? 20 : 70,
+        rot: 0,
+        vrot: lado * (forte ? 2.4 : 1.6 + Math.random() * 0.8),
+        vida: 2.1,
+      });
+      const n = forte ? 10 : 6;
+      for (let i = 0; i < n; i++) {
+        farelos.push({
+          x: x + Math.random() * w,
+          y: y + h * 0.5,
+          vx: lado * (20 + Math.random() * 70),
+          vy: 30 + Math.random() * 90,
+          vida: 0.55 + Math.random() * 0.25,
+          cor: ing.cor,
+        });
+      }
+    }
+
+    function spawnMover() {
+      const ant = camadas[camadas.length - 1];
+      const margem = ant.w + 28;
+      const vemDaEsquerda = camadas.length % 2 === 1;
+      mover = {
+        x: vemDaEsquerda ? ant.x - margem : ant.x + margem,
+        y: ant.y + CONFIG.alturaCamada + 8,
+        w: ant.w,
+        h: CONFIG.alturaCamada,
+        dir: vemDaEsquerda ? 1 : -1,
+        ing: ingredienteNo(camadas.length),
+        limiteEsq: ant.x - margem,
+        limiteDir: ant.x + margem,
+      };
+    }
+
+    function iniciarPartida() {
+      camadas.length = 0;
+      quedas.length = 0;
+      farelos.length = 0;
+      flutuantes.length = 0;
+      pontos = 0;
+      perfeitos = 0;
+      bateuRecorde = false;
+      jaSalvou = false;
+      velocidade = CONFIG.velocidadeInicial;
+      camera = 0;
+      tremor = 0;
+      tempoQueda = 0;
+      aviso.hidden = true;
+      camadas.push({
+        x: (LARGURA - CONFIG.larguraInicial) / 2,
+        y: 0,
+        w: CONFIG.larguraInicial,
+        h: CONFIG.alturaCamada,
+        ing: ingredienteNo(0),
+        base: true,
+        flash: 0,
+      });
+      spawnMover();
+      estado = "jogando";
+      mostrarTela(null);
+      Som.destravar();
+    }
+
+    function abrirFim() {
+      estado = "fim";
+      const feitas = Math.max(0, camadas.length - 1);
+      bateuRecorde = pontos > recorde;
+      if (pontos >= recorde) recorde = salvarRecorde(pontos);
+      document.getElementById("pontos-fim").textContent = String(pontos);
+      document.getElementById("detalhe-fim").textContent =
+        feitas + " " + CONFIG.textos.camadas + "  ·  " + perfeitos + " " + CONFIG.textos.perfeitos;
+      document.getElementById("recorde-fim").textContent =
+        (bateuRecorde ? CONFIG.textos.novoRecorde + "  ·  " : "") + CONFIG.textos.recorde + " " + recorde;
+      mostrarTela("fim");
+      salvarAutomatico();
+    }
+
+    async function pintarRanking() {
+      document.getElementById("recorde-ranking").textContent = CONFIG.textos.recorde + " NESTE APARELHO " + recorde;
+      document.getElementById("reset-ranking").textContent = textoReset();
+      const vazio = document.getElementById("vazio-ranking");
+      listaRanking.replaceChildren();
+      vazio.hidden = false;
+      vazio.textContent = "CARREGANDO…";
+      let ranking = [];
+      try { ranking = await carregarRanking(); }
+      catch (e) { console.error(e); vazio.textContent = "NÃO DEU PRA CARREGAR AGORA"; return; }
+      vazio.textContent = CONFIG.textos.vazio;
+      vazio.hidden = ranking.length > 0;
+      ranking.forEach((item, indice) => {
+        const li = document.createElement("li");
+        if (indice === 0) li.className = "ouro";
+        const pos = document.createElement("span");
+        const nome = document.createElement("span");
+        const pts = document.createElement("span");
+        pos.textContent = String(indice + 1).padStart(2, "0");
+        nome.textContent = (indice === 0 ? "👑 " : "") + item.nome;
+        pts.textContent = String(item.pontos);
+        li.append(pos, nome, pts);
+        listaRanking.append(li);
+      });
+    }
+
+    function abrirRanking(origem) {
+      origemRanking = origem;
+      estado = "ranking";
+      pintarRanking();
+      mostrarTela("ranking");
+    }
+
+    function soltar() {
+      if (estado !== "jogando" || !mover) return;
+      const ant = camadas[camadas.length - 1];
+      const centroAnt = ant.x + ant.w / 2;
+      const centroMov = mover.x + mover.w / 2;
+      const perfeito = Math.abs(centroMov - centroAnt) <= CONFIG.folgaPerfeita;
+
+      if (perfeito) {
+        let w = ant.w;
+        let x = centroAnt - w / 2;
+        if (CONFIG.bonusLargura) {
+          const ganho = Math.min(CONFIG.ganhoLargura, CONFIG.larguraMaxima - w);
+          if (ganho > 0) {
+            w += ganho;
+            x = centroAnt - w / 2;
+          }
+        }
+        x = limitarX(x, w);
+        camadas.push({
+          x, y: ant.y + CONFIG.alturaCamada, w, h: mover.h, ing: mover.ing, base: false, flash: 0.45,
+        });
+        pontos += 1 + (CONFIG.bonusPerfeito || 0);
+        perfeitos += 1;
+        flutuantes.push({
+          texto: CONFIG.textos.perfeito,
+          x: x + w / 2,
+          y: mover.y + mover.h + 8,
+          vida: 0.85,
+        });
+        Som.perfeito();
+      } else {
+        const esq = Math.max(ant.x, mover.x);
+        const dir = Math.min(ant.x + ant.w, mover.x + mover.w);
+        const sobre = dir - esq;
+        if (sobre <= 1) {
+          criarQueda(mover.x, mover.y, mover.w, mover.h, mover.ing, centroMov < centroAnt ? -1 : 1, true);
+          mover = null;
+          tremor = 1;
+          tempoQueda = 0.95;
+          estado = "queda";
+          Som.corte();
+          setTimeout(() => { if (estado === "queda" || estado === "fim") Som.fim(); }, 160);
+          return;
+        }
+        if (mover.x < esq - 0.4) {
+          criarQueda(mover.x, mover.y, esq - mover.x, mover.h, mover.ing, -1, false);
+        }
+        if (mover.x + mover.w > dir + 0.4) {
+          criarQueda(dir, mover.y, mover.x + mover.w - dir, mover.h, mover.ing, 1, false);
+        }
+        camadas.push({
+          x: esq, y: ant.y + CONFIG.alturaCamada, w: sobre, h: mover.h, ing: mover.ing, base: false, flash: 0,
+        });
+        pontos += 1;
+        tremor = 0.4;
+        Som.empilhar();
+        Som.corte();
+      }
+
+      velocidade = Math.min(CONFIG.velocidadeTeto, velocidade + CONFIG.incremento);
+      spawnMover();
+    }
+
+    function atualizarMover(dt) {
+      mover.x += mover.dir * velocidade * dt;
+      if (mover.x <= mover.limiteEsq) {
+        mover.x = mover.limiteEsq;
+        mover.dir = 1;
+      } else if (mover.x >= mover.limiteDir) {
+        mover.x = mover.limiteDir;
+        mover.dir = -1;
+      }
+    }
+
+    function atualizarCamera(dt) {
+      const referencia = mover ? mover.y : camadas[camadas.length - 1].y;
+      const alvo = Math.max(0, referencia - 200);
+      camera += (alvo - camera) * (1 - Math.exp(-6 * dt));
+    }
+
+    function atualizar(dt) {
+      tempoTotal += dt;
+      tremor = Math.max(0, tremor - dt * 2.2);
+      if (avisoTimer > 0) {
+        avisoTimer -= dt;
+        if (avisoTimer <= 0) aviso.hidden = true;
+      }
+
+      camadas.forEach((camada) => {
+        if (camada.flash > 0) camada.flash -= dt;
+      });
+
+      for (let i = flutuantes.length - 1; i >= 0; i--) {
+        flutuantes[i].y += 36 * dt;
+        flutuantes[i].vida -= dt;
+        if (flutuantes[i].vida <= 0) flutuantes.splice(i, 1);
+      }
+
+      const simula = estado === "jogando" || estado === "queda" || estado === "fim";
+      if (simula) {
+        if (estado === "jogando" && mover) atualizarMover(dt);
+        atualizarCamera(dt);
+        for (let i = quedas.length - 1; i >= 0; i--) {
+          const peca = quedas[i];
+          peca.vy -= 620 * dt;
+          peca.y += peca.vy * dt;
+          peca.x += peca.vx * dt;
+          peca.rot += peca.vrot * dt;
+          peca.vida -= dt;
+          if (peca.vida <= 0 || baseTela(peca.y) > ALTURA + 80) quedas.splice(i, 1);
+        }
+        for (let i = farelos.length - 1; i >= 0; i--) {
+          const f = farelos[i];
+          f.vy -= 700 * dt;
+          f.y += f.vy * dt;
+          f.x += f.vx * dt;
+          f.vida -= dt;
+          if (f.vida <= 0) farelos.splice(i, 1);
+        }
+      }
+
+      if (estado === "queda") {
+        tempoQueda -= dt;
+        if (tempoQueda <= 0) abrirFim();
+      }
+    }
+
+    function px(x, y, w, h, cor) {
+      if (w < 1 || h < 1) return;
+      ctx.fillStyle = cor;
+      ctx.fillRect(x | 0, y | 0, w | 0, h | 0);
+    }
+
+    /* Silhueta pixel de cada ingrediente. A colisão continua sendo o retângulo. */
+    function desenharIngrediente(ing, x, y, w, h, base) {
+      x = Math.round(x);
+      y = Math.round(y);
+      w = Math.round(w);
+      h = Math.round(h);
+      if (w < 2 || h < 2) return;
+      const cor = ing.cor;
+      const sombra = ing.sombra;
+      const detalhe = ing.detalhe || cor;
+
+      if (ing.forma === "emoji" && ing.emoji) {
+        ctx.fillStyle = cor;
+        ctx.font = h + "px serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "bottom";
+        ctx.fillText(ing.emoji, x + w / 2, y + h);
+        return;
+      }
+
+      if (ing.forma === "pao" && base) {
+        px(x + 2, y + 3, w - 4, h - 3, cor);
+        px(x, y + 6, w, h - 8, cor);
+        px(x, y + h - 5, w, 5, sombra);
+        px(x + 4, y + 1, w - 8, 3, detalhe);
+      } else if (ing.forma === "pao") {
+        if (w < 18) {
+          px(x, y + 2, w, h - 2, cor);
+        } else {
+          px(x + 8, y, w - 16, 4, cor);
+          px(x + 4, y + 3, w - 8, 4, cor);
+          px(x, y + 6, w, h - 6, cor);
+        }
+        px(x, y + h - 4, w, 4, sombra);
+        if (w > 24) {
+          px(x + 10, y + 5, 3, 2, detalhe);
+          px(Math.round(x + w * 0.5), y + 4, 3, 2, detalhe);
+          px(x + w - 16, y + 6, 3, 2, detalhe);
+        }
+      } else if (ing.forma === "carne") {
+        px(x, y + 3, w, h - 3, sombra);
+        px(x + 2, y, w - 4, h - 4, cor);
+        px(x + 2, y, w - 4, 3, sombra);
+        for (let i = 6; i < w - 4; i += 8) px(x + i, y + 5, 2, Math.max(2, h - 9), detalhe);
+      } else if (ing.forma === "queijo") {
+        px(x, y + 1, w, h - 5, cor);
+        px(x, y + 1, w, 2, detalhe);
+        for (let i = 2; i < w - 4; i += 9) px(x + i, y + h - 5, 4, 4, cor);
+      } else if (ing.forma === "alface") {
+        for (let i = 0; i < w; i += 4) {
+          const par = ((i / 4) | 0) % 2 === 0;
+          const onda = par ? 0 : 3;
+          px(x + i, y + onda, Math.min(4, w - i), h - 4, par ? cor : sombra);
+        }
+      } else if (ing.forma === "tomate") {
+        px(x + 3, y, Math.max(1, w - 6), h, cor);
+        px(x, y + 3, w, Math.max(1, h - 6), cor);
+        px(x + 2, y + h - 3, w - 4, 2, sombra);
+        if (w > 16) {
+          px(x + 7, y + 6, 3, 3, detalhe);
+          px(x + w - 12, y + 7, 3, 3, detalhe);
+        }
+      } else {
+        px(x, y, w, h, cor);
+      }
+
+      /* Faixa de cima: dá a leitura de uma fatia vista um pouco de cima. */
+      if (h > 8 && w > 8 && ing.forma !== "alface") {
+        px(x + 3, y - 3, w - 6, 3, detalhe);
+        px(x + w - 1, y - 2, 3, h - 2, sombra);
+      }
+    }
+
+    function desenharPrato(x, y, w) {
+      px(x - 18, y, w + 36, 7, CONFIG.paleta.mesaClara);
+      px(x - 18, y, w + 36, 2, CONFIG.paleta.creme);
+    }
+
+    function desenharTorre() {
+      const chao = baseTela(0);
+      if (chao < ALTURA) {
+        px(0, chao, LARGURA, ALTURA - chao + 8, CONFIG.paleta.mesa);
+        px(0, chao, LARGURA, 4, CONFIG.paleta.mesaClara);
+      }
+
+      camadas.forEach((camada) => {
+        const sy = baseTela(camada.y) - camada.h;
+        if (sy > ALTURA + 30 || sy + camada.h < -40) return;
+        if (camada.flash > 0) {
+          ctx.globalAlpha = Math.min(0.75, camada.flash * 1.6);
+          px(camada.x - 2, sy - 4, camada.w + 4, camada.h + 6, CONFIG.corDestaque);
+          ctx.globalAlpha = 1;
+        }
+        desenharIngrediente(camada.ing, camada.x, sy, camada.w, camada.h, camada.base);
+      });
+
+      if (camadas.length) {
+        const base = camadas[0];
+        const syBase = baseTela(base.y);
+        if (syBase < ALTURA + 10 && syBase > -20) desenharPrato(base.x, syBase, base.w);
+      }
+
+      if (estado === "jogando" && mover && camadas.length) {
+        const ant = camadas[camadas.length - 1];
+        const syAnt = baseTela(ant.y) - ant.h;
+        const centroAnt = ant.x + ant.w / 2;
+        const centroMov = mover.x + mover.w / 2;
+        const alinhado = Math.abs(centroMov - centroAnt) <= CONFIG.folgaPerfeita;
+        ctx.globalAlpha = alinhado ? 0.9 : 0.28;
+        px(mover.x, syAnt - 3, mover.w, 3, alinhado ? CONFIG.corDestaque : "#000000");
+        ctx.globalAlpha = 1;
+        const sy = baseTela(mover.y) - mover.h;
+        desenharIngrediente(mover.ing, mover.x, sy, mover.w, mover.h, false);
+      }
+
+      quedas.forEach((peca) => {
+        const sy = baseTela(peca.y) - peca.h;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, Math.min(1, peca.vida));
+        ctx.translate(Math.round(peca.x + peca.w / 2), Math.round(sy + peca.h / 2));
+        ctx.rotate(peca.rot);
+        desenharIngrediente(peca.ing, -peca.w / 2, -peca.h / 2, peca.w, peca.h, false);
+        ctx.restore();
+      });
+
+      farelos.forEach((f) => {
+        ctx.globalAlpha = Math.max(0, f.vida / 0.7);
+        px(f.x, baseTela(f.y), 3, 3, f.cor);
+      });
+      ctx.globalAlpha = 1;
+
+      flutuantes.forEach((item) => {
+        ctx.globalAlpha = Math.max(0, item.vida / 0.85);
+        ctx.fillStyle = CONFIG.corDestaque;
+        ctx.font = '10px "Press Start 2P", monospace';
+        ctx.textAlign = "center";
+        ctx.textBaseline = "bottom";
+        ctx.fillText(item.texto, Math.round(item.x), Math.round(baseTela(item.y)));
+      });
+      ctx.globalAlpha = 1;
+    }
+
+    function desenharCapa() {
+      px(0, 248, LARGURA, ALTURA - 248, CONFIG.paleta.mesa);
+      px(0, 248, LARGURA, 4, CONFIG.paleta.mesaClara);
+      const largura = 120;
+      const alt = 22;
+      const baseX = 112;
+      const torto = [0, 12, -18, 16, -24, 30];
+      const fundo = 430;
+      desenharPrato(baseX - 8, fundo, largura);
+      for (let i = 0; i < torto.length; i++) {
+        const paoDeCima = i === torto.length - 1;
+        const ing = ingredienteNo(paoDeCima ? 0 : i);
+        const w = largura - (i === 0 ? 0 : 8);
+        const x = baseX + torto[i];
+        const y = fundo - (i + 1) * (alt - 1);
+        desenharIngrediente(ing, x, y, w, alt, i === 0);
+      }
+      const deslize = Math.sin(tempoTotal * 1.8) * 72;
+      const yTopo = fundo - torto.length * (alt - 1) - 20;
+      desenharIngrediente(ingredienteNo(0), baseX + deslize, yTopo, largura, alt, false);
+    }
+
+    function desenharHud() {
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      ctx.font = '8px "Press Start 2P", monospace';
+      ctx.fillStyle = CONFIG.paleta.creme;
+      ctx.fillText(CONFIG.textos.pontos, LARGURA / 2, 16);
+      ctx.font = '16px "Press Start 2P", monospace';
+      ctx.fillStyle = CONFIG.corDestaque;
+      ctx.fillText(String(pontos), LARGURA / 2, 32);
+    }
+
+    function desenhar() {
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = CONFIG.corFundo;
+      ctx.fillRect(0, 0, LARGURA, ALTURA);
+
+      const jogoVisivel = estado === "jogando" || estado === "queda" || estado === "fim" ||
+        (estado === "ranking" && origemRanking === "fim");
+
+      if (jogoVisivel) {
+        ctx.save();
+        if (tremor > 0) {
+          ctx.translate((Math.random() - 0.5) * tremor * 8, (Math.random() - 0.5) * tremor * 4);
+        }
+        desenharTorre();
+        ctx.restore();
+        if (estado === "jogando" || estado === "queda") desenharHud();
+      } else {
+        desenharCapa();
+      }
+
+      if (estado === "fim" || estado === "ranking") {
+        ctx.fillStyle = "rgba(7, 5, 4, 0.72)";
+        ctx.fillRect(0, 0, LARGURA, ALTURA);
+      }
+    }
+
+    function avisoNome(txt, erro) {
+      const el = document.getElementById("nome-aviso");
+      el.textContent = txt;
+      el.classList.toggle("erro", !!erro);
+    }
+    function exigirNome() {
+      if (!limparNome(campoNome.value)) {
+        avisoNome("Escreve teu nome pra entrar no ranking", true);
+        campoNome.classList.remove("treme");
+        void campoNome.offsetWidth;
+        campoNome.classList.add("treme");
+        campoNome.focus();
+        return false;
+      }
+      const nome = limparNome(campoNome.value);
+      campoNome.value = nome;
+      guardarNome(nome);
+      avisoNome("Tua melhor pontuação da semana vai pro ranking sozinha");
+      return true;
+    }
+
+    async function salvarAutomatico() {
+      const status = document.getElementById("status-ranking");
+      btnSalvar.hidden = true;
+      status.textContent = "";
+      const nome = lerNomeGuardado();
+      if (jaSalvou || !nome || pontos <= 0) return;
+      const anterior = lerRecordeSemana(nome);
+      if (anterior !== null && pontos <= anterior) {
+        status.textContent = "TEU RECORDE DA SEMANA SEGUE " + anterior;
+        return;
+      }
+      status.textContent = "SALVANDO NO RANKING…";
+      try {
+        const pos = await salvarPontuacao(nome, pontos);
+        jaSalvou = true;
+        gravarRecordeSemana(nome, pontos);
+        status.textContent = (anterior !== null ? "NOVO RECORDE! " : "SALVO NO RANKING! ") + (pos ? nome + " EM " + pos + "º" : "");
+      } catch (e) {
+        console.error(e);
+        status.textContent = "NÃO DEU PRA SALVAR AGORA";
+        btnSalvar.hidden = false;
+      }
+    }
+
+    async function compartilhar() {
+      const feitas = Math.max(0, camadas.length - 1);
+      const texto = CONFIG.nomeJogo + ": " + pontos + " pontos (" + feitas + " camadas)";
+      try {
+        if (navigator.share) {
+          await navigator.share({ title: CONFIG.nomeJogo, text: texto });
+          avisar(CONFIG.textos.compartilhado);
+          return;
+        }
+      } catch (erro) {
+        if (erro && erro.name === "AbortError") return;
+      }
+      try {
+        await navigator.clipboard.writeText(texto);
+        avisar(CONFIG.textos.compartilhado);
+      } catch (erro) {
+        avisar(texto);
+      }
+    }
+
+    function loop(agora) {
+      if (!ultimoTempo) ultimoTempo = agora;
+      let dt = (agora - ultimoTempo) / 1000;
+      ultimoTempo = agora;
+      if (dt > 0.034) dt = 0.034;
+      if (dt < 0) dt = 0;
+      atualizar(dt);
+      desenhar();
+      requestAnimationFrame(loop);
+    }
+
+    palco.addEventListener("pointerdown", (evento) => {
+      if (evento.target.closest("button, input, label, a")) return;
+      Som.destravar();
+      if (estado === "jogando") soltar();
+    });
+
+    window.addEventListener("keydown", (evento) => {
+      if (evento.target.closest("input, textarea")) return;
+      if (evento.key === " " || evento.key === "Enter") {
+        evento.preventDefault();
+        Som.destravar();
+        if (estado === "jogando") soltar();
+      }
+    });
+
+    palco.addEventListener("contextmenu", (evento) => evento.preventDefault());
+
+    document.getElementById("btn-jogar").addEventListener("click", () => { if (exigirNome()) iniciarPartida(); });
+    document.getElementById("btn-de-novo").addEventListener("click", iniciarPartida);
+    document.getElementById("btn-ranking").addEventListener("click", () => abrirRanking("inicio"));
+    document.getElementById("btn-ranking-fim").addEventListener("click", () => abrirRanking("fim"));
+    document.getElementById("btn-voltar").addEventListener("click", () => {
+      estado = origemRanking;
+      mostrarTela(origemRanking);
+    });
+    btnSalvar.addEventListener("click", salvarAutomatico);
+    campoNome.addEventListener("input", () => { campoNome.classList.remove("treme"); avisoNome("Tua melhor pontuação da semana vai pro ranking sozinha"); });
+    campoNome.addEventListener("keydown", (evento) => {
+      evento.stopPropagation();
+      if (evento.key === "Enter") {
+        evento.preventDefault();
+        document.getElementById("btn-jogar").click();
+      }
+    });
+    document.getElementById("btn-compartilhar").addEventListener("click", () => {
+      compartilhar();
+    });
+    btnMudo.addEventListener("click", () => {
+      const proximo = !Som.estaMudo();
+      Som.definirMudo(proximo);
+      gravarMudo(proximo);
+      atualizarBotaoSom();
+      Som.destravar();
+    });
+
+    recorde = carregarRecorde();
+    Som.definirMudo(lerMudo());
+    aplicarTema();
+    mostrarTela("inicio");
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
