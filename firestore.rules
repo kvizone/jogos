@@ -1,0 +1,38 @@
+rules_version = '2';
+// Regras do banco prismo-jogos (Firebase).
+// Cada jogo grava em jogos/<id-do-jogo>/ranking e jogos/<id-do-jogo>/mural.
+// Todo mundo lê. Só dá pra criar com o formato certo. Ninguém edita nem apaga
+// pelo jogo (pra limpar, use o console do Firebase).
+service cloud.firestore {
+match /databases/{database}/documents {
+match /jogos/{jogo}/ranking/{id} {
+allow read: if true;
+allow create: if request.resource.data.keys().hasOnly(['nome', 'pontos', 'semana', 'quando'])
+&& request.resource.data.nome is string
+&& request.resource.data.nome.size() > 0
+&& request.resource.data.nome.size() <= 12
+&& request.resource.data.pontos is int
+&& request.resource.data.pontos > 0
+&& request.resource.data.pontos < 100000
+&& request.resource.data.semana is string
+&& request.resource.data.semana.size() == 10
+&& request.resource.data.quando == request.time;
+allow update, delete: if false;
+}
+match /jogos/{jogo}/mural/{id} {
+allow read: if true;
+allow create: if request.resource.data.keys().hasOnly(['nome', 'texto', 'quando'])
+&& request.resource.data.nome is string
+&& request.resource.data.nome.size() > 0
+&& request.resource.data.nome.size() <= 12
+&& request.resource.data.texto is string
+&& request.resource.data.texto.size() > 1
+&& request.resource.data.texto.size() <= 90
+&& request.resource.data.quando == request.time;
+allow update, delete: if false;
+}
+match /{document=**} {
+allow read, write: if false;
+}
+}
+}

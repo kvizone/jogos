@@ -1,0 +1,20 @@
+# Jogos PRISMO
+
+Cada jogo fica numa pasta própria, com um `index.html` que roda sozinho no navegador.
+
+| Jogo | Pasta | Link |
+|---|---|---|
+| Tacada (sinuca) | `sinuca/` | https://kvizone.github.io/jogos/sinuca/ |
+
+## Banco de dados
+
+Todos os jogos usam o mesmo projeto do Firebase, `prismo-jogos`, e cada um grava na sua própria pasta dentro do Firestore:
+
+- `jogos/<id-do-jogo>/ranking` — pontuações (com a semana, pra ranking semanal)
+- `jogos/<id-do-jogo>/mural` — recados
+
+As regras de segurança estão em `firestore.rules`: todo mundo lê, só dá pra criar registro no formato certo, ninguém edita ou apaga pelo jogo. Pra apagar um recado ou pontuação, use o console do Firebase.
+
+## Personalizar um jogo
+
+No começo do `<script>` de cada jogo tem um bloco `CONFIG` com nome, cores, textos e marca. É só mexer ali. O `idDoJogo` define a pasta no banco: um jogo novo de cliente precisa de um `idDoJogo` novo (ex.: `sinuca-bar-do-ze`).
