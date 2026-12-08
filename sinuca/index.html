@@ -291,7 +291,7 @@
     }
     .cartao .info { margin: 0 0 12px; font-size: 13px; color: var(--suave); }
 
-    .ranking h2 { color: var(--amarelo); text-shadow: 0 0 10px rgba(255, 210, 63, 0.5); }
+    .ranking h2 { margin-bottom: 12px; color: var(--amarelo); text-shadow: 0 0 10px rgba(255, 210, 63, 0.5); }
     .ranking .selo {
       position: absolute;
       top: -12px;
@@ -429,18 +429,17 @@
       <div class="botoes">
         <button id="btn-solo" class="btn-grande b1" type="button">
           <span class="icone">1</span>
-          <span><span class="t">1 JOGADOR</span><span class="s">Limpe a mesa com o mínimo de tacadas e entre no ranking</span></span>
+          <span><span class="t">JOGADOR</span><span class="s">Limpe a mesa com o mínimo de tacadas e entre no ranking</span></span>
         </button>
         <button id="btn-dois" class="btn-grande b2" type="button">
           <span class="icone">2</span>
-          <span><span class="t">2 JOGADORES</span><span class="s">Lisas contra listradas, passando o celular</span></span>
+          <span><span class="t">JOGADORES</span><span class="s">Lisas contra listradas, passando o celular</span></span>
         </button>
       </div>
 
       <section class="cartao ranking" aria-labelledby="t-ranking">
         <span class="selo" id="selo-reset">ZERA SEG</span>
         <h2 id="t-ranking">RANKING DA SEMANA</h2>
-        <p class="info" id="semana-info">Menos tacadas pra limpar a mesa vence</p>
         <ol id="lista-ranking"><li class="vazio">Carregando…</li></ol>
       </section>
 
