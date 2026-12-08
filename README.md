@@ -4,7 +4,7 @@ Cada jogo fica numa pasta própria, com um `index.html` que roda sozinho no nave
 
 | Jogo | Pasta | Link |
 |---|---|---|
-| Tacada (sinuca) | `sinuca/` | https://kvizone.github.io/jogos/sinuca/ |
+| Tacada (sinuca) | `sinuca/` | https://www.prismo.space/jogos/sinuca/ |
 
 ## Banco de dados
 
