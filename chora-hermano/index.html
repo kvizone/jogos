@@ -350,19 +350,39 @@
       },
 
       bola: {
-        velocidade: 150,       // px/s na rodada 1
-        aumentoPorRodada: 12,
-        aumentoPorAcerto: 0.6,
-        velocidadeMaxima: 260
+        velocidade: 205,       // px/s na rodada 1
+        aumentoPorRodada: 15,
+        aumentoPorAcerto: 1.2,
+        velocidadeMaxima: 345
       },
 
-      goleiro: { largura: 40, y: 276 },
+      // largura = de luva a luva. Encolhe a cada rodada até o mínimo.
+      goleiro: { largura: 46, encolhePorRodada: 2, larguraMinima: 30, y: 268 },
+
+      // Dificuldade da formação dos hermanos
+      formacao: {
+        balançoInicial: 4,     // px pra cada lado na rodada 1
+        balançoPorRodada: 2,
+        balançoMaximo: 12,
+        avançoPorDefesa: 3,    // px que eles descem a cada defesa do goleiro
+        avançoMaximo: 6,
+        linhaDaArea: 234       // se o pé de algum hermano passar daqui, invadiram a área
+      },
+      capitaes: { aPartirDaRodada: 2 },   // capitão precisa de 2 toques
+
+      // Paleta do goleiro: camisa azul do Brasil (sem escudo), calção branco
+      paletaGoleiro: {
+        k: "#111111", h: "#1c120c", s: "#c98c62", S: "#a66e48", w: "#f4f7fb", o: "#7a2424",
+        B: "#2456c9", D: "#173a8f", Y: "#ffd23f"
+      },
 
       textos: {
         puxa: "PUXA E SOLTA!",
         golDeles: "GOL DELES!",
         goleada: "GOLEADA!",
         rodada: "RODADA",
+        invadiram: "INVADIRAM!",
+        capitao: "CAPITAO!",
         fim: "FIM DE JOGO",
         anonimo: "ANONIMO"
       }
@@ -449,13 +469,38 @@
       return c;
     }
 
-    const SPR = { normal: [], susto: [], bola: null };
+    // Goleiro de frente, só cabeça, tronco e pernas. Os braços (que levantam
+    // até as luvas) são desenhados no código, pra esticar conforme a largura.
+    const GOLEIRO_LINHAS = [
+      "....kkkkkkk....",
+      "...khhhhhhhk...",
+      "..khhhhhhhhhk..",
+      "..khhssssshhk..",
+      "..kskwsssskwsk.",
+      "..kskksssskksk.",
+      "..kSsssssssSk..",
+      "..kssssoossssk.",
+      "...kSsssssSk...",
+      "....kkSSSkk....",
+      "..kkBBYYYBBkk..",
+      ".kBBBBBYBBBBBk.",
+      ".kDBBBBBBBBBDk.",
+      "..kDBBBBBBBDk..",
+      "..kwwwwwwwwwk..",
+      "..kwwwk.kwwwk..",
+      "...kBk...kBk...",
+      "...kBk...kBk...",
+      "..kkkk...kkkk.."
+    ];
+
+    const SPR = { normal: [], susto: [], bola: null, goleiro: null };
     function montarSprites() {
       for (let v = 0; v < 4; v++) {
         SPR.normal.push(criarSprite(linhasHermano(v, false), CONFIG.paletaHermano));
         SPR.susto.push(criarSprite(linhasHermano(v, true), CONFIG.paletaHermano));
       }
       SPR.bola = criarSprite(BOLA_LINHAS, { k: "#111111", w: "#ffffff" });
+      SPR.goleiro = criarSprite(GOLEIRO_LINHAS, CONFIG.paletaGoleiro);
     }
 
     // ============================================================
@@ -478,6 +523,8 @@
     let vidas = CONFIG.vidas;
     let rodada = 1;
     let combo = 0;
+    const formacao = { ox: 0, oy: 0, t: 0 };   // deslocamento da formação inteira
+    let inicioRodada = 0;
     let velocidade = CONFIG.bola.velocidade;
     let hermanos = [];
     let voando = [];
@@ -520,7 +567,8 @@
           if (!modelo(l, c)) continue;
           const x = 22 + c * 36 + desloc;
           if (x + HW > W - 6) continue;
-          lista.push({ x, y: 42 + l * 26, v: (l * 5 + c * 3 + n) % 4, vivo: true, entrada: (l * 4 + c) * 40 });
+          const capitao = n >= CONFIG.capitaes.aPartirDaRodada && (l * 4 + c + n) % 5 === 0;
+          lista.push({ x, y: 42 + l * 26, v: (l * 5 + c * 3 + n) % 4, vivo: true, vida: capitao ? 2 : 1, capitao, brilho: 0, entrada: (l * 4 + c) * 40 });
         }
       }
       return lista;
@@ -530,6 +578,12 @@
       rodada = n;
       hermanos = formação(n);
       velocidade = Math.min(CONFIG.bola.velocidadeMaxima, CONFIG.bola.velocidade + (n - 1) * CONFIG.bola.aumentoPorRodada);
+      goleiro.w = Math.max(CONFIG.goleiro.larguraMinima, CONFIG.goleiro.largura - (n - 1) * CONFIG.goleiro.encolhePorRodada);
+      goleiro.alvo = limitarGoleiro(goleiro.alvo);
+      formacao.ox = 0;
+      formacao.oy = 0;
+      formacao.t = 0;
+      inicioRodada = performance.now() + 1300;
       prenderBola();
       estado = "rodada";
       tempoEstado = 0;
@@ -541,7 +595,7 @@
       bola.vx = 0;
       bola.vy = 0;
       bola.x = goleiro.x;
-      bola.y = goleiro.y - 6;
+      bola.y = goleiro.y - 5;
       combo = 0;
       rastro = [];
     }
@@ -657,7 +711,15 @@
       tempoEstado += dt;
 
       if (estado === "rodada" && tempoEstado > 1.3) estado = "mirando";
-      if (bola.presa) { bola.x = goleiro.x; bola.y = goleiro.y - 6; }
+      if (bola.presa) { bola.x = goleiro.x; bola.y = goleiro.y - 5; }
+
+      // formação balança de lado (fica mais larga a cada rodada)
+      if (estado === "mirando" || estado === "rolando") {
+        formacao.t += dt;
+        const f = CONFIG.formacao;
+        const amp = Math.min(f.balançoMaximo, f.balançoInicial + (rodada - 1) * f.balançoPorRodada);
+        formacao.ox = Math.sin(formacao.t * (0.9 + rodada * 0.12)) * amp;
+      }
 
       if (estado === "rolando") {
         let resto = dt;
@@ -694,20 +756,21 @@
       // hermanos
       for (const p of hermanos) {
         if (!p.vivo) continue;
-        const x0 = p.x - 3, y0 = p.y - 3, x1 = p.x + HW + 3, y1 = p.y + HH + 3;
+        const hx = p.x + formacao.ox, hy = p.y + formacao.oy;
+        const x0 = hx - 3, y0 = hy - 3, x1 = hx + HW + 3, y1 = hy + HH + 3;
         if (bola.x > x0 && bola.x < x1 && bola.y > y0 && bola.y < y1) {
           const ox = Math.min(bola.x - x0, x1 - bola.x);
           const oy = Math.min(bola.y - y0, y1 - bola.y);
-          if (ox < oy) bola.vx = bola.x < p.x + HW / 2 ? -Math.abs(bola.vx) : Math.abs(bola.vx);
-          else bola.vy = bola.y < p.y + HH / 2 ? -Math.abs(bola.vy) : Math.abs(bola.vy);
+          if (ox < oy) bola.vx = bola.x < hx + HW / 2 ? -Math.abs(bola.vx) : Math.abs(bola.vx);
+          else bola.vy = bola.y < hy + HH / 2 ? -Math.abs(bola.vy) : Math.abs(bola.vy);
           derrubar(p);
           break;
         }
       }
 
       // goleiro
-      const topo = goleiro.y - 2;
-      if (bola.vy > 0 && bola.y + 4 >= topo && bola.y < goleiro.y + 6 && Math.abs(bola.x - goleiro.x) < goleiro.w / 2 + 5) {
+      const topo = goleiro.y;
+      if (bola.vy > 0 && bola.y + 4 >= topo && bola.y < goleiro.y + 8 && Math.abs(bola.x - goleiro.x) < goleiro.w / 2 + 3) {
         const off = Math.max(-1, Math.min(1, (bola.x - goleiro.x) / (goleiro.w / 2)));
         const ang = off * (55 * Math.PI / 180);
         const v = Math.hypot(bola.vx, bola.vy);
@@ -718,6 +781,12 @@
         amassaGoleiro = 1;
         combo = 0;
         tocar("defesa");
+        // a cada defesa, os hermanos avançam um pouco
+        const f = CONFIG.formacao;
+        formacao.oy += Math.min(f.avançoMaximo, f.avançoPorDefesa + (rodada - 1) * 0.5);
+        const pe = Math.max(...hermanos.filter((q) => q.vivo).map((q) => q.y + HH), 0) + formacao.oy;
+        if (pe >= f.linhaDaArea) { invadiram(); return; }
+        if (pe >= f.linhaDaArea - 16) flutuar(W / 2, 214, "CUIDADO!", "#ff3d7f", 6);
         for (let i = 0; i < 6; i++) soltar(bola.x, topo, (Math.random() - 0.5) * 60, -20 - Math.random() * 30, 0.25, i % 2 ? "#ffd23f" : "#ffffff", 1);
       }
 
@@ -739,6 +808,18 @@
     }
 
     function derrubar(p) {
+      const px0 = p.x + formacao.ox, py0 = p.y + formacao.oy;
+      if (p.vida > 1) {
+        p.vida -= 1;
+        p.capitao = false;          // perde a braçadeira
+        p.brilho = 1;
+        bola.amassa = 1;
+        tremer(1);
+        tocar("capitao");
+        flutuar(px0 + HW / 2, py0 - 4, CONFIG.textos.capitao, "#ffd23f", 6);
+        for (let i = 0; i < 8; i++) soltar(px0 + HW / 2, py0 + 6, (Math.random() - 0.5) * 80, -Math.random() * 60, 0.3, "#ffd23f", 1, 120);
+        return;
+      }
       p.vivo = false;
       combo = Math.min(CONFIG.pontos.comboMaximo, combo + 1);
       const ganho = CONFIG.pontos.porHermano * combo;
@@ -754,21 +835,24 @@
       bola.vy *= nova / v;
       bola.amassa = 1;
       const lado = bola.vx < 0 ? 1 : -1;
-      voando.push({ x: p.x + HW / 2, y: p.y + HH / 2, vx: lado * (40 + Math.random() * 40), vy: -150 - Math.random() * 40, ang: 0, va: lado * (6 + Math.random() * 4), v: p.v });
+      voando.push({ x: px0 + HW / 2, y: py0 + HH / 2, vx: lado * (40 + Math.random() * 40), vy: -150 - Math.random() * 40, ang: 0, va: lado * (6 + Math.random() * 4), v: p.v });
       for (let i = 0; i < 14; i++) {
         const a = Math.random() * Math.PI * 2;
         const s = 40 + Math.random() * 70;
-        soltar(p.x + HW / 2, p.y + HH / 2, Math.cos(a) * s, Math.sin(a) * s, 0.4 + Math.random() * 0.2, ["#74b6e6", "#ffffff", "#ffd23f"][i % 3], 1, 120);
+        soltar(px0 + HW / 2, py0 + HH / 2, Math.cos(a) * s, Math.sin(a) * s, 0.4 + Math.random() * 0.2, ["#74b6e6", "#ffffff", "#ffd23f"][i % 3], 1, 120);
       }
       const grito = CONFIG.gritos[Math.floor(Math.random() * CONFIG.gritos.length)];
-      flutuar(p.x + HW / 2, p.y - 4, grito, "#74b6e6", 7);
-      flutuar(p.x + HW / 2, p.y + HH + 8, "+" + ganho, "#ffd23f", 6);
+      flutuar(px0 + HW / 2, py0 - 4, grito, "#74b6e6", 7);
+      flutuar(px0 + HW / 2, py0 + HH + 8, "+" + ganho, "#ffd23f", 6);
       if (combo === 3) flutuar(W / 2, 118, "TRIPLETA!", "#ffffff", 9, true);
       if (combo === 5) flutuar(W / 2, 118, "SHOW DE BOLA!", "#ffd23f", 9, true);
       if (combo === 8) flutuar(W / 2, 118, "ESTA DE BRINCADEIRA!", "#ff3d7f", 8, true);
 
       if (!hermanos.some((h) => h.vivo)) {
-        const bonus = CONFIG.pontos.porRodada * rodada;
+        // bônus maior quanto mais rápido limpou o campo
+        const segundos = Math.max(0, (performance.now() - inicioRodada) / 1000);
+        const rapidez = Math.max(0, Math.round((300 - segundos * 6) / 10) * 10);
+        const bonus = CONFIG.pontos.porRodada * rodada + rapidez;
         pontos = Math.min(99999, pontos + bonus);
         flutuar(W / 2, 140, CONFIG.textos.goleada, "#ffd23f", 12, true);
         flutuar(W / 2, 160, "+" + bonus, "#ffffff", 8);
@@ -780,6 +864,20 @@
       }
     }
 
+    function invadiram() {
+      vidas -= 1;
+      estado = "gol";
+      tempoEstado = 0;
+      flashGol = 1;
+      tremer(5);
+      vibrar([40, 30, 60]);
+      tocar("gol");
+      mensagemPerda = CONFIG.textos.invadiram;
+      formacao.oy = 0;             // empurra eles de volta pro lugar
+      bola.y = H + 40;             // some com a bola até recomeçar
+    }
+
+    let mensagemPerda = "";
     function tomarGol() {
       if (estado !== "rolando") return;
       vidas -= 1;
@@ -787,6 +885,7 @@
       tempoEstado = 0;
       flashGol = 1;
       redeBalanço = 1;
+      mensagemPerda = CONFIG.textos.golDeles;
       tremer(5);
       vibrar([40, 30, 60]);
       tocar("gol");
@@ -832,6 +931,7 @@
       redeBalanço = Math.max(0, redeBalanço - dt * 1.2);
       pulsoPontos = Math.max(0, pulsoPontos - dt * 4);
       amassaGoleiro = Math.max(0, amassaGoleiro - dt * 6);
+      for (const p of hermanos) if (p.brilho > 0) p.brilho = Math.max(0, p.brilho - dt * 5);
       for (const p of particulas) {
         p.vida -= dt;
         p.x += p.vx * dt;
@@ -933,30 +1033,54 @@
 
     function desenharGoleiro() {
       const sq = amassaGoleiro;
-      const w = goleiro.w + sq * 6;
-      const h = 7 - sq * 2;
-      const x0 = snap(goleiro.x - w / 2);
-      const y = goleiro.y - 2 + sq;
-      ctx.fillStyle = "rgba(0,0,0,0.25)";
-      ctx.fillRect(x0 + 2, y + 3, w, h);
-      ctx.fillStyle = "#111111";
-      ctx.fillRect(x0 - 1, y - 1, w + 2, h + 2);
-      ctx.fillStyle = CONFIG.cores.goleiro;
-      ctx.fillRect(x0, y, w, h);
-      ctx.fillStyle = "#fff3a8";
-      ctx.fillRect(x0 + 2, y + 1, w - 4, 1);
-      ctx.fillStyle = CONFIG.cores.goleiroFaixa;
-      ctx.fillRect(x0 + 3, y + 3, w - 6, 2);
-      // luvas
-      for (const gx of [x0 - 5, x0 + w - 2]) {
-        ctx.fillStyle = "#111111";
-        ctx.fillRect(gx - 1, y - 3, 9, 12);
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect(gx, y - 2, 7, 10);
-        ctx.fillStyle = CONFIG.cores.goleiroFaixa;
-        ctx.fillRect(gx + 2, y, 1, 5);
-        ctx.fillRect(gx + 4, y, 1, 5);
+      const inclina = Math.max(-2, Math.min(2, (goleiro.alvo - goleiro.x) * 0.15));
+      const cx = goleiro.x + inclina;
+      const y = goleiro.y;
+      const caido = estado === "gol" && mensagemPerda === CONFIG.textos.golDeles;
+      ctx.save();
+      if (caido) {
+        // depois do gol ele fica estirado no chão, do lado que a bola passou
+        const lado = bola.x < goleiro.x ? -1 : 1;
+        const k = Math.min(1, tempoEstado / 0.18);
+        ctx.translate(snap(goleiro.x), y + 19);
+        ctx.rotate(lado * k * Math.PI * 0.45);
+        ctx.translate(-snap(goleiro.x), -(y + 19));
       }
+      // sombra
+      ctx.fillStyle = "rgba(0,0,0,0.25)";
+      ctx.fillRect(snap(cx) - 8, y + 18, 18, 3);
+      // braços levantados até as luvas
+      const meia = goleiro.w / 2 - 3;
+      const luvaY = y + 1 + sq;
+      for (const lado of [-1, 1]) {
+        const ox = cx + lado * 6, oy = y + 12;
+        const gx = goleiro.x + lado * meia, gy = luvaY + 3;
+        const passos = Math.ceil(Math.hypot(gx - ox, gy - oy));
+        for (let k = 0; k <= passos; k++) {
+          const t = k / passos;
+          const px = ox + (gx - ox) * t, py = oy + (gy - oy) * t;
+          ctx.fillStyle = "#111111";
+          ctx.fillRect(snap(px) - 1.5, snap(py) - 1.5, 3, 3);
+        }
+        for (let k = 0; k <= passos; k++) {
+          const t = k / passos;
+          const px = ox + (gx - ox) * t, py = oy + (gy - oy) * t;
+          ctx.fillStyle = t < 0.5 ? CONFIG.paletaGoleiro.B : CONFIG.paletaGoleiro.s;
+          ctx.fillRect(snap(px) - 1, snap(py) - 1, 2, 2);
+        }
+        // luva
+        ctx.fillStyle = "#111111";
+        ctx.fillRect(snap(gx) - 4, snap(luvaY) - 1, 8, 8);
+        ctx.fillStyle = "#3dfc8c";
+        ctx.fillRect(snap(gx) - 3, snap(luvaY), 6, 6);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(snap(gx) - 3, snap(luvaY), 6, 1);
+        ctx.fillStyle = "#1b9e57";
+        ctx.fillRect(snap(gx) - 3, snap(luvaY) + 4, 6, 2);
+      }
+      // corpo
+      ctx.drawImage(SPR.goleiro, snap(cx) - 7, y + sq);
+      ctx.restore();
     }
 
     function desenharBola() {
@@ -989,9 +1113,9 @@
       ctx.strokeStyle = v.valido ? CONFIG.cores.rosa : "#7a7a7a";
       ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.moveTo(goleiro.x - goleiro.w / 2 + 1, goleiro.y);
+      ctx.moveTo(goleiro.x - goleiro.w / 2 + 3, goleiro.y + 3);
       ctx.lineTo(hx, hy);
-      ctx.lineTo(goleiro.x + goleiro.w / 2 - 1, goleiro.y);
+      ctx.lineTo(goleiro.x + goleiro.w / 2 - 3, goleiro.y + 3);
       ctx.stroke();
       // pontinhos mostrando a direção
       const cor = v.valido ? "#ffffff" : "#ff5d73";
@@ -1018,8 +1142,23 @@
         const queda = (1 - k) * (1 - k) * 60;
         const bob = Math.floor(agora / 260 + p.x) % 2;
         ctx.fillStyle = "rgba(0,0,0,0.25)";
-        ctx.fillRect(snap(p.x) + 1, snap(p.y) + 19, 13, 3);
-        ctx.drawImage(SPR.normal[p.v], snap(p.x), snap(p.y - bob - queda));
+        const hx = p.x + formacao.ox, hy = p.y + formacao.oy;
+        ctx.fillRect(snap(hx) + 1, snap(hy) + 19, 13, 3);
+        const spr = p.brilho > 0 ? SPR.susto[p.v] : SPR.normal[p.v];
+        ctx.drawImage(spr, snap(hx), snap(hy - bob - queda));
+        if (p.capitao) {
+          // braçadeira amarela com C
+          ctx.fillStyle = "#111111";
+          ctx.fillRect(snap(hx) - 1, snap(hy - bob - queda) + 12, 5, 4);
+          ctx.fillStyle = "#ffd23f";
+          ctx.fillRect(snap(hx), snap(hy - bob - queda) + 13, 3, 2);
+        }
+        if (p.brilho > 0) {
+          ctx.globalAlpha = p.brilho * 0.8;
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(snap(hx) + 2, snap(hy - bob - queda) + 1, 11, 19);
+          ctx.globalAlpha = 1;
+        }
       }
       for (const q of voando) {
         ctx.save();
@@ -1075,13 +1214,18 @@
       ctx.drawImage(campo, 0, 0);
       desenharGol(ctx);
       desenharHermanos();
-      if (estado !== "gol") desenharGoleiro();
-      else {
-        // goleiro caído de lado
-        ctx.globalAlpha = 0.7;
-        desenharGoleiro();
-        ctx.globalAlpha = 1;
+      const vivosH = hermanos.filter((q) => q.vivo);
+      if (vivosH.length && (estado === "rolando" || estado === "mirando")) {
+        const pe = Math.max(...vivosH.map((q) => q.y + HH)) + formacao.oy;
+        const perto = 1 - Math.min(1, Math.max(0, (CONFIG.formacao.linhaDaArea - pe) / 40));
+        if (perto > 0) {
+          ctx.globalAlpha = perto * (0.5 + 0.5 * Math.sin(performance.now() / 120));
+          ctx.fillStyle = "#ff3d7f";
+          for (let x = 34; x < 146; x += 6) ctx.fillRect(x, CONFIG.formacao.linhaDaArea, 4, 1);
+          ctx.globalAlpha = 1;
+        }
       }
+      desenharGoleiro();
       if (estado === "mirando" && mira.ativa) desenharMira();
       else if (estado !== "gol" || bola.presa) desenharBola();
       else if (bola.y < H + 10) desenharBola();
@@ -1112,13 +1256,16 @@
 
       if (estado === "mirando" && !mira.ativa && bola.presa) {
         const pisca = Math.floor(agora / 400) % 2;
-        if (pisca) textoPixel(CONFIG.textos.puxa, W / 2, 230, 6, "#ffffff");
+        if (pisca) textoPixel(CONFIG.textos.puxa, W / 2, 250, 6, "#ffffff");
         // dedinho indicando
         const dy = Math.sin(agora / 200) * 2;
+        // dedinho apontando pra bola, do lado de cima
         ctx.fillStyle = "#111111";
-        ctx.fillRect(snap(bola.x) + 5, snap(bola.y) + 6 + dy, 6, 9);
+        ctx.fillRect(snap(bola.x) + 5, snap(bola.y) - 17 + dy, 6, 10);
         ctx.fillStyle = "#f2c39c";
-        ctx.fillRect(snap(bola.x) + 6, snap(bola.y) + 7 + dy, 4, 7);
+        ctx.fillRect(snap(bola.x) + 6, snap(bola.y) - 16 + dy, 4, 8);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(snap(bola.x) + 6, snap(bola.y) - 9 + dy, 4, 1);
       }
       if (estado === "rodada") {
         const k = Math.min(1, tempoEstado / 0.25);
@@ -1135,7 +1282,7 @@
         ctx.save();
         ctx.translate(W / 2, 170);
         ctx.scale(0.5 + k * 0.6, 0.5 + k * 0.6);
-        textoPixel(CONFIG.textos.golDeles, 0, 0, 12, "#ffffff");
+        textoPixel(mensagemPerda || CONFIG.textos.golDeles, 0, 0, 12, "#ffffff");
         ctx.restore();
         textoPixel(vidas > 0 ? "RESTAM " + vidas : "ACABOU", W / 2, 192, 6, "#ffd23f");
       }
@@ -1249,6 +1396,10 @@
           ruido(t, 0.9, 0.12, 800, 0.4);
           nota(220, t, 0.25, 0.1, "sawtooth", 160);
           nota(160, t + 0.25, 0.45, 0.1, "sawtooth", 90);
+          break;
+        case "capitao":
+          nota(880, t, 0.06, 0.08, "square", 660);
+          ruido(t, 0.05, 0.1, 3000, 2);
           break;
         case "goleada":
           [523, 659, 784, 1047, 1319].forEach((f, i) => nota(f, t + i * 0.08, 0.22, 0.09, "square"));
