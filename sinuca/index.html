@@ -99,7 +99,6 @@
     }
     .btn-icone svg { width: 14px; height: 14px; shape-rendering: crispEdges; display: block; }
     #btn-som { left: 6px; }
-    #btn-mira { left: 34px; }
     #btn-sair { right: 6px; color: var(--amarelo); border-color: var(--amarelo); }
 
     /* Tela de fim, dentro do quadro */
@@ -392,7 +391,6 @@
     <div id="quadro">
       <canvas id="mesa" width="270" height="480"></canvas>
       <button id="btn-som" class="btn-hud btn-icone" type="button" aria-label="Som ligado"></button>
-      <button id="btn-mira" class="btn-hud btn-icone" type="button" aria-label="Ajuda da mira: fácil"></button>
       <button id="btn-sair" class="btn-hud" type="button">MENU</button>
 
       <section id="tela-fim" class="oculto">
@@ -979,7 +977,6 @@
         atualizarBotaoSom();
         tocar("botao");
       });
-      document.getElementById("btn-mira").addEventListener("click", () => { garantirAudio(); trocarMira(); });
       document.addEventListener("pointerdown", garantirAudio);
       ligarMural();
     }
@@ -1885,40 +1882,12 @@
     const ICONES = {
       somLigado: '<svg viewBox="0 0 12 12"><path fill="currentColor" d="M1 4h2l3-3h1v10H6L3 8H1z"/><path fill="currentColor" d="M8 5h1v2H8zM10 3h1v6h-1z"/></svg>',
       somDesligado: '<svg viewBox="0 0 12 12"><path fill="currentColor" d="M1 4h2l3-3h1v10H6L3 8H1z"/><path fill="#ff4f6d" d="M8 4h1v1H8zM11 4h1v1h-1zM9 5h2v2H9zM8 7h1v1H8zM11 7h1v1h-1z"/></svg>',
-      // fácil: linha + bola fantasma
-      miraFacil: '<svg viewBox="0 0 12 12"><path fill="currentColor" d="M1 10h2v2H1zM3 8h2v2H3zM5 6h2v2H5z"/><path fill="#ffd23f" d="M8 1h3v1H8zM7 2h1v3H7zM11 2h1v3h-1zM8 5h3v1H8z"/></svg>',
-      // médio: só a linha
-      miraMedio: '<svg viewBox="0 0 12 12"><path fill="currentColor" d="M1 10h2v2H1zM3 8h2v2H3zM5 6h2v2H5zM7 4h2v2H7zM9 2h2v2H9z"/></svg>',
-      // sem linha: olho fechado
-      miraSem: '<svg viewBox="0 0 12 12"><path fill="currentColor" d="M1 5h1v1H1zM2 6h2v1H2zM4 7h4v1H4zM8 6h2v1H8zM10 5h1v1h-1zM3 8h1v2H3zM6 8h1v2H6zM8 8h1v2H8z"/></svg>'
     };
 
     function atualizarBotaoSom() {
       const b = document.getElementById("btn-som");
       b.innerHTML = somLigado ? ICONES.somLigado : ICONES.somDesligado;
       b.setAttribute("aria-label", somLigado ? "Som ligado" : "Som desligado");
-    }
-
-    // Ajuda da mira: "facil" (linha + bola fantasma + rumo da bola alvo),
-    // "medio" (só a linha até o alvo), "sem" (nenhuma linha). Fica salva no aparelho.
-    const MODOS_MIRA = ["facil", "medio", "sem"];
-    const NOMES_MIRA = { facil: "MIRA FACIL", medio: "MIRA MEDIA", sem: "SEM MIRA" };
-    let modoMira = (() => {
-      try { const v = localStorage.getItem("tacada-mira"); return MODOS_MIRA.includes(v) ? v : "facil"; } catch (e) { return "facil"; }
-    })();
-
-    function atualizarBotaoMira() {
-      const b = document.getElementById("btn-mira");
-      b.innerHTML = modoMira === "facil" ? ICONES.miraFacil : modoMira === "medio" ? ICONES.miraMedio : ICONES.miraSem;
-      b.setAttribute("aria-label", "Ajuda da mira: " + { facil: "fácil", medio: "médio", sem: "sem linha" }[modoMira]);
-    }
-
-    function trocarMira() {
-      modoMira = MODOS_MIRA[(MODOS_MIRA.indexOf(modoMira) + 1) % MODOS_MIRA.length];
-      try { localStorage.setItem("tacada-mira", modoMira); } catch (e) { /* ignora */ }
-      atualizarBotaoMira();
-      tocar("botao");
-      avisar(NOMES_MIRA[modoMira], CONFIG.cores.neonCiano);
     }
 
     // ============================================================
@@ -1969,7 +1938,6 @@
       document.getElementById("titulo").textContent = CONFIG.nomeDoJogo;
       document.getElementById("frase").textContent = CONFIG.fraseDeHistoria;
       atualizarBotaoSom();
-      atualizarBotaoMira();
     }
 
     function abrirMenu() {
@@ -2057,7 +2025,6 @@
       const branca = vivas.find((b) => b.tipo === "branca");
       if (branca && !desenharSurgimento(branca)) desenharBola(branca);
 
-      if (mira.ativa) desenharMira();
       if (golpe) desenharTacoGolpe();
       if (mira.ativa) desenharTacoMira();
       else desenharTacoRepouso();
@@ -2198,65 +2165,6 @@
         if (resto < 0) continue;
         const span = Math.floor(Math.sqrt(resto));
         g.fillRect(cx - span, cy + dy, span * 2 + 1, 1);
-      }
-    }
-
-    // Primeira bola no caminho da branca (pra mira fantasma).
-    function primeiroToque(ox, oy, dx, dy) {
-      let melhor = null;
-      for (const b of bolas) {
-        if (!b.viva || b.id === 0) continue;
-        const fx = ox - b.x, fy = oy - b.y;
-        const R = b.r * 2;
-        const bb = fx * dx + fy * dy;
-        const c = fx * fx + fy * fy - R * R;
-        const disc = bb * bb - c;
-        if (disc < 0) continue;
-        const t = -bb - Math.sqrt(disc);
-        if (t > 0 && (!melhor || t < melhor.t)) melhor = { t, b };
-      }
-      return melhor;
-    }
-
-    function distParede(ox, oy, dx, dy, r) {
-      let t = Infinity;
-      if (dx > 0) t = Math.min(t, (mesa.right - r - ox) / dx);
-      if (dx < 0) t = Math.min(t, (mesa.left + r - ox) / dx);
-      if (dy > 0) t = Math.min(t, (mesa.bottom - r - oy) / dy);
-      if (dy < 0) t = Math.min(t, (mesa.top + r - oy) / dy);
-      return Math.max(0, t);
-    }
-
-    function desenharMira() {
-      const t = vetorTacada(mira.x, mira.y);
-      const branca = bolaPorId(0);
-      if (!t || !branca || modoMira === "sem") return;
-      const toque = primeiroToque(branca.x, branca.y, t.dirX, t.dirY);
-      const parede = distParede(branca.x, branca.y, t.dirX, t.dirY, branca.r);
-      const alcance = toque ? Math.min(toque.t, parede) : parede;
-      const pisca = Math.floor(performance.now() / 90) % 2 === 0;
-      const cor = t.forca >= 1 ? (pisca ? "#ff4f6d" : "#ffffff") : "rgba(255,255,255,0.85)";
-      ctx.fillStyle = cor;
-      for (let i = branca.r + 4; i < alcance; i += 5) {
-        ctx.fillRect(Math.round(branca.x + t.dirX * i), Math.round(branca.y + t.dirY * i), 2, 2);
-      }
-      if (modoMira === "facil" && toque && toque.t <= parede) {
-        const gx = branca.x + t.dirX * toque.t;
-        const gy = branca.y + t.dirY * toque.t;
-        // bola fantasma
-        ctx.strokeStyle = "rgba(255,255,255,0.8)";
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.arc(Math.round(gx) + 0.5, Math.round(gy) + 0.5, branca.r - 0.5, 0, Math.PI * 2);
-        ctx.stroke();
-        // pra onde a bola alvo vai
-        const ax = toque.b.x - gx, ay = toque.b.y - gy;
-        const al = Math.hypot(ax, ay) || 1;
-        const comp = 14 + t.forca * 34;
-        ctx.fillStyle = toque.b.tipo === "preta" ? "#ff4fa3" : CONFIG.cores.destaque;
-        for (let i = toque.b.r + 3; i < toque.b.r + comp; i += 4) {
-          ctx.fillRect(Math.round(toque.b.x + (ax / al) * i), Math.round(toque.b.y + (ay / al) * i), 2, 2);
-        }
       }
     }
 
