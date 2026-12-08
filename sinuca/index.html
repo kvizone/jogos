@@ -1305,10 +1305,74 @@
       const livre = acharVaga(mesa.midX, mesa.top + mesa.mioloH * 0.75, b.r);
       b.x = livre.x;
       b.y = livre.y;
-      for (let i = 0; i < 10; i++) {
-        const a = (i / 10) * Math.PI * 2;
-        soltar(b.x, b.y, Math.cos(a) * 40, Math.sin(a) * 40, 0.3, "#ffffff", 1);
+      // A branca "cai do céu" no lugar novo: feixe de luz, queda, quique e poeira.
+      const agora = performance.now();
+      b.surgiu = agora;
+      bloqueadoAte = Math.max(bloqueadoAte, agora + SURGE_MS + 150);
+      tocar("surge");
+      const gera = geracao;
+      setTimeout(() => {
+        if (gera !== geracao || !b.viva) return;
+        tocar("pousa");
+        tremer(2);
+        vibrar(20);
+        for (let i = 0; i < 18; i++) {
+          const a = (i / 18) * Math.PI * 2;
+          const v = 45 + Math.random() * 35;
+          soltar(b.x + Math.cos(a) * b.r, b.y + Math.sin(a) * b.r, Math.cos(a) * v, Math.sin(a) * v * 0.7,
+            0.35 + Math.random() * 0.2, i % 2 ? "#ffffff" : "#bfefff", 1 + (i % 3 === 0 ? 1 : 0));
+        }
+        flutuar(b.x, b.y - 22, "BRANCA AQUI", "#ffffff");
+      }, SURGE_QUEDA);
+    }
+
+    const SURGE_QUEDA = 380;   // ms até a branca tocar o pano
+    const SURGE_MS = 900;      // duração total do efeito (queda + quique + anel)
+
+    // Desenha a branca chegando. Devolve true se já desenhou (pra não desenhar de novo).
+    function desenharSurgimento(b) {
+      if (!b.surgiu) return false;
+      const t = performance.now() - b.surgiu;
+      if (t > SURGE_MS) { b.surgiu = 0; return false; }
+      const x = snap(b.x), y = snap(b.y);
+      // feixe de luz vindo de cima
+      const feixe = t < SURGE_QUEDA ? 1 : Math.max(0, 1 - (t - SURGE_QUEDA) / 300);
+      if (feixe > 0) {
+        ctx.fillStyle = "rgba(190,240,255," + (0.18 * feixe) + ")";
+        ctx.fillRect(x - b.r, mesa.top, b.r * 2, y - mesa.top);
+        ctx.fillStyle = "rgba(255,255,255," + (0.35 * feixe) + ")";
+        ctx.fillRect(x - 2, mesa.top, 4, y - mesa.top);
       }
+      // alvo no pano mostrando onde ela vai cair
+      const pulso = (t % 300) / 300;
+      ctx.strokeStyle = "rgba(255,255,255," + (0.8 - pulso * 0.5) + ")";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(x, y, b.r + 3 + (t < SURGE_QUEDA ? (1 - t / SURGE_QUEDA) * 10 : pulso * 10), 0, Math.PI * 2);
+      ctx.stroke();
+      // altura: cai acelerando, depois um quique pequeno
+      let altura;
+      if (t < SURGE_QUEDA) {
+        const k = t / SURGE_QUEDA;
+        altura = 60 * (1 - k * k);
+      } else {
+        const k = (t - SURGE_QUEDA) / 260;
+        altura = k < 1 ? Math.sin(k * Math.PI) * 7 : 0;
+      }
+      // sombra cresce conforme chega perto
+      const perto = 1 - Math.min(1, altura / 60);
+      ctx.fillStyle = "rgba(0,0,0," + (0.15 + perto * 0.25) + ")";
+      const sw = 6 + perto * 7;
+      ctx.fillRect(x - sw + 2, y + 1, sw * 2, 4);
+      // a bola (achata um pouco no impacto)
+      const impacto = t >= SURGE_QUEDA && t < SURGE_QUEDA + 70;
+      const sx = impacto ? 1.15 : 1, sy = impacto ? 0.85 : 1;
+      ctx.save();
+      ctx.translate(x, y - altura + (impacto ? 1.5 : 0));
+      ctx.scale(sx, sy);
+      ctx.drawImage(spriteBola(b), -b.r, -b.r);
+      ctx.restore();
+      return true;
     }
 
     function acharVaga(x, y, r) {
@@ -1787,6 +1851,16 @@
           ruido(t, 0.12, 0.1, 5000, 3);
           ruido(t + 0.13, 0.1, 0.08, 4500, 3);
           break;
+        case "surge": // assobio descendo
+          nota(1400, t, 0.36, 0.06, "sine", 500);
+          ruido(t, 0.3, 0.04, 3000, 1.5);
+          break;
+        case "pousa": // tum + plim
+          nota(160, t, 0.12, 0.2, "sine", 80);
+          ruido(t, 0.05, 0.12, 1200, 1);
+          nota(1320, t + 0.05, 0.18, 0.07, "triangle");
+          nota(1760, t + 0.12, 0.2, 0.06, "triangle");
+          break;
         case "botao":
           nota(880, t, 0.05, 0.05, "square");
           break;
@@ -1978,10 +2052,10 @@
       ctx.globalAlpha = 1;
 
       const vivas = bolas.filter((b) => b.viva);
-      for (const b of vivas) desenharSombra(b);
+      for (const b of vivas) if (!b.surgiu) desenharSombra(b);
       for (const b of vivas) if (b.tipo !== "branca") desenharBola(b);
       const branca = vivas.find((b) => b.tipo === "branca");
-      if (branca) desenharBola(branca);
+      if (branca && !desenharSurgimento(branca)) desenharBola(branca);
 
       if (mira.ativa) desenharMira();
       if (golpe) desenharTacoGolpe();
