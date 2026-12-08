@@ -5,6 +5,7 @@ Cada jogo fica numa pasta própria, com um `index.html` que roda sozinho no nave
 | Jogo | Pasta | Link |
 |---|---|---|
 | Tacada (sinuca) | `sinuca/` | https://www.prismo.space/jogos/sinuca/ |
+| Chora, Hermano! (futebol estilo Arkanoid) | `chora-hermano/` | https://www.prismo.space/jogos/chora-hermano/ |
 
 ## Banco de dados
 
