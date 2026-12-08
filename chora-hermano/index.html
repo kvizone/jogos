@@ -259,6 +259,30 @@
     .rodape { text-align: center; font-size: 13px; color: var(--suave); }
     .rodape a { color: var(--celeste); }
 
+    .nome-jogador { display: flex; flex-direction: column; gap: 8px; padding: 14px; }
+    .nome-jogador label { font-family: "Press Start 2P", monospace; font-size: 9px; color: var(--amarelo); }
+    #nome-jogador {
+      font-family: "Press Start 2P", monospace;
+      font-size: 14px;
+      padding: 12px 10px;
+      text-align: center;
+      text-transform: uppercase;
+      color: #fff;
+      background: rgba(0, 0, 0, 0.35);
+      border: 2px solid var(--amarelo);
+      border-radius: 0;
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    #nome-jogador:focus { box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.25); }
+    #nome-jogador.treme { animation: treme 0.35s; border-color: #ff4f6d; }
+    @keyframes treme { 25% { transform: translateX(-6px); } 50% { transform: translateX(6px); } 75% { transform: translateX(-3px); } }
+    #nome-aviso { margin: 0; font-size: 13px; color: var(--suave); }
+    #nome-aviso.erro { color: #ff6b74; }
+    #fim-salvar { border: 0 !important; padding: 0 !important; align-items: center; }
+    #fim-status { font-size: 9px !important; line-height: 1.4; }
+
     .oculto { display: none !important; }
   </style>
 </head>
@@ -275,10 +299,8 @@
         <p id="fim-placar">0</p>
         <p id="fim-extra"></p>
         <div id="fim-salvar">
-          <label for="fim-nome">Seu nome no ranking da semana</label>
-          <input id="fim-nome" maxlength="12" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="SEU NOME">
-          <button id="btn-salvar" class="btn-fim celeste" type="button">SALVAR NO RANKING</button>
           <p id="fim-status"></p>
+          <button id="btn-salvar" class="btn-fim celeste oculto" type="button">TENTAR DE NOVO</button>
         </div>
         <button id="btn-de-novo" class="btn-fim" type="button">JOGAR DE NOVO</button>
         <button id="btn-menu" class="btn-fim fantasma" type="button">MENU</button>
@@ -293,6 +315,12 @@
         <div class="titulo" id="titulo">CHORA,<span>HERMANO!</span></div>
         <div class="sub" id="frase">DERRUBA OS HERMANOS</div>
       </header>
+
+      <section class="cartao nome-jogador">
+        <label for="nome-jogador">SEU NOME NO RANKING</label>
+        <input id="nome-jogador" maxlength="12" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="DIGITA AQUI">
+        <p id="nome-aviso">Tua melhor pontuação da semana vai pro ranking sozinha</p>
+      </section>
 
       <button id="btn-jogar" class="btn-grande" type="button">
         <span class="icone">⚽</span>
@@ -939,12 +967,7 @@
       document.getElementById("fim-titulo").textContent = pontos >= 300 ? "CHOROU, HERMANO!" : "OS HERMANOS RIRAM";
       document.getElementById("fim-placar").textContent = pontos + " PTS";
       document.getElementById("fim-extra").textContent = pontos >= 300 ? "Bora ver se entra no ranking" : "Treina mais que eles caem";
-      document.getElementById("fim-status").textContent = "";
-      const btn = document.getElementById("btn-salvar");
-      btn.disabled = false;
-      btn.textContent = "SALVAR NO RANKING";
-      document.getElementById("fim-salvar").classList.toggle("oculto", pontos <= 0);
-      document.getElementById("fim-nome").value = lerNomeGuardado();
+      salvarAutomatico();
       document.getElementById("tela-fim").classList.remove("oculto");
       document.getElementById("btn-sair").classList.add("oculto");
     }
@@ -1585,26 +1608,59 @@
       }
     }
 
-    async function salvarFim() {
-      if (fimSalvo || pontos <= 0) return;
-      const campo = document.getElementById("fim-nome");
-      if (!campo.value.trim()) { campo.focus(); document.getElementById("fim-status").textContent = "Escreve teu nome aí"; return; }
-      const nome = limparNome(campo.value);
+    // ---- Nome na tela inicial + ranking automático ----
+    const campoNome = () => document.getElementById("nome-jogador");
+    function avisoNome(txt, erro) {
+      const el = document.getElementById("nome-aviso");
+      el.textContent = txt;
+      el.classList.toggle("erro", !!erro);
+    }
+    function exigirNome() {
+      const c = campoNome();
+      if (!c.value.trim()) {
+        avisoNome("Escreve teu nome pra entrar no ranking", true);
+        c.classList.remove("treme");
+        void c.offsetWidth;
+        c.classList.add("treme");
+        c.focus();
+        return false;
+      }
+      const nome = limparNome(c.value);
+      c.value = nome;
       guardarNome(nome);
+      avisoNome("Tua melhor pontuação da semana vai pro ranking sozinha");
+      return true;
+    }
+
+    // Guarda o recorde da semana neste aparelho pra só gravar quando bater.
+    const ehMelhor = (a, b) => a > b;
+    function chaveRecorde(nome) { return "prismo-recorde:" + CONFIG.idDoJogo + ":" + chaveSemana() + ":" + nome; }
+    function lerRecorde(nome) { try { const v = localStorage.getItem(chaveRecorde(nome)); return v === null ? null : Number(v); } catch (e) { return null; } }
+    function gravarRecorde(nome, v) { try { localStorage.setItem(chaveRecorde(nome), String(v)); } catch (e) { /* ignora */ } }
+
+    async function salvarAutomatico() {
+      const status = document.getElementById("fim-status");
       const btn = document.getElementById("btn-salvar");
-      btn.disabled = true;
-      btn.textContent = "SALVANDO…";
+      btn.classList.add("oculto");
+      status.textContent = "";
+      const nome = lerNomeGuardado();
+      if (fimSalvo || !nome || pontos <= 0) return;
+      const anterior = lerRecorde(nome);
+      if (anterior !== null && !ehMelhor(pontos, anterior)) {
+        status.textContent = "Teu recorde da semana segue " + anterior + " pts";
+        return;
+      }
+      status.textContent = "Salvando no ranking…";
       try {
         const pos = await salvarPontuacao(nome, pontos);
         fimSalvo = true;
+        gravarRecorde(nome, pontos);
         tocar("salvou");
-        btn.textContent = "SALVO!";
-        document.getElementById("fim-status").textContent = pos ? "Você está em " + pos + "º esta semana" : "Tá no ranking!";
+        status.textContent = (anterior !== null ? "Novo recorde! " : "Salvo no ranking! ") + (pos ? nome + " em " + pos + "º lugar" : "");
       } catch (e) {
         console.error(e);
-        btn.disabled = false;
-        btn.textContent = "TENTAR DE NOVO";
-        document.getElementById("fim-status").textContent = "Não deu pra salvar agora";
+        status.textContent = "Não deu pra salvar agora";
+        btn.classList.remove("oculto");
       }
     }
 
@@ -1652,12 +1708,14 @@
       canvas.addEventListener("pointerup", onCima);
       canvas.addEventListener("pointercancel", onCima);
       canvas.addEventListener("contextmenu", (e) => e.preventDefault());
-      document.getElementById("btn-jogar").addEventListener("click", () => { garantirAudio(); tocar("botao"); começar(); });
+      document.getElementById("btn-jogar").addEventListener("click", () => { if (!exigirNome()) return; garantirAudio(); tocar("botao"); começar(); });
       document.getElementById("btn-de-novo").addEventListener("click", () => { tocar("botao"); começar(); });
       document.getElementById("btn-menu").addEventListener("click", () => { tocar("botao"); abrirMenu(); });
       document.getElementById("btn-sair").addEventListener("click", () => { tocar("botao"); abrirMenu(); });
-      document.getElementById("btn-salvar").addEventListener("click", salvarFim);
-      document.getElementById("fim-nome").addEventListener("keydown", (e) => { if (e.key === "Enter") salvarFim(); });
+      document.getElementById("btn-salvar").addEventListener("click", salvarAutomatico);
+      campoNome().value = lerNomeGuardado();
+      campoNome().addEventListener("input", () => { campoNome().classList.remove("treme"); avisoNome("Tua melhor pontuação da semana vai pro ranking sozinha"); });
+      campoNome().addEventListener("keydown", (e) => { if (e.key === "Enter") document.getElementById("btn-jogar").click(); });
       document.getElementById("btn-som").addEventListener("click", () => {
         garantirAudio();
         somLigado = !somLigado;
