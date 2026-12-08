@@ -558,12 +558,13 @@
       arrasteMax: 80,
       arrasteMin: 8,
       raioToque: 34,
-      bocaCanto: 15,
-      bocaLateral: 13,
-      captura: 6,
-      capturaLateral: 6,
-      buraco: 8,
-      buracoLateral: 7,
+      // Bola tem 20 de diâmetro. Boca = meia abertura na tabela,
+      // buraco = raio do furo preto (tem que ser maior que a bola).
+      bocaCanto: 19,
+      bocaLateral: 16,
+      buraco: 13,
+      buracoLateral: 12,
+      entra: 2,            // px que o centro passa da tabela, dentro da boca, pra cair
       passo: 1 / 120
     };
 
@@ -1093,12 +1094,12 @@
 
     function listaCacapas() {
       return [
-        { x: mesa.left, y: mesa.top, visual: FISICA.buraco, captura: FISICA.captura, boca: FISICA.bocaCanto },
-        { x: mesa.right, y: mesa.top, visual: FISICA.buraco, captura: FISICA.captura, boca: FISICA.bocaCanto },
-        { x: mesa.left, y: mesa.midY, visual: FISICA.buracoLateral, captura: FISICA.capturaLateral, boca: FISICA.bocaLateral },
-        { x: mesa.right, y: mesa.midY, visual: FISICA.buracoLateral, captura: FISICA.capturaLateral, boca: FISICA.bocaLateral },
-        { x: mesa.left, y: mesa.bottom, visual: FISICA.buraco, captura: FISICA.captura, boca: FISICA.bocaCanto },
-        { x: mesa.right, y: mesa.bottom, visual: FISICA.buraco, captura: FISICA.captura, boca: FISICA.bocaCanto }
+        { x: mesa.left, y: mesa.top, visual: FISICA.buraco, captura: FISICA.buraco, boca: FISICA.buraco + 5 },
+        { x: mesa.right, y: mesa.top, visual: FISICA.buraco, captura: FISICA.buraco, boca: FISICA.buraco + 5 },
+        { x: mesa.left, y: mesa.midY, visual: FISICA.buracoLateral, captura: FISICA.buracoLateral, boca: FISICA.buracoLateral + 4 },
+        { x: mesa.right, y: mesa.midY, visual: FISICA.buracoLateral, captura: FISICA.buracoLateral, boca: FISICA.buracoLateral + 4 },
+        { x: mesa.left, y: mesa.bottom, visual: FISICA.buraco, captura: FISICA.buraco, boca: FISICA.buraco + 5 },
+        { x: mesa.right, y: mesa.bottom, visual: FISICA.buraco, captura: FISICA.buraco, boca: FISICA.buraco + 5 }
       ];
     }
 
@@ -1122,6 +1123,17 @@
       return false;
     }
 
+    // Entrou na boca indo pra fora e passou da linha da tabela: cai na caçapa mais perto.
+    function cairNaMaisPerto(b) {
+      let melhor = null, dMin = Infinity;
+      for (const p of listaCacapas()) {
+        const d = Math.hypot(b.x - p.x, b.y - p.y);
+        if (d < dMin) { dMin = d; melhor = p; }
+      }
+      encaçapar(b, melhor);
+      return true;
+    }
+
     function tratarBordas(b) {
       if (!b.viva) return;
       lado(b, "x", mesa.left, -1);
@@ -1140,7 +1152,7 @@
       if (!invadiu) return;
       const aoLongo = eixo === "x" ? b.y : b.x;
       const velocidade = eixo === "x" ? b.vx : b.vy;
-      const indoParaFora = sentido < 0 ? velocidade < -10 : velocidade > 10;
+      const indoParaFora = sentido < 0 ? velocidade < -2 : velocidade > 2;
 
       if (naAbertura(eixo, aoLongo)) {
         if (engoliu(b)) return;
@@ -1149,11 +1161,8 @@
           else b.y = sentido < 0 ? linha + r : linha - r;
           return;
         }
-        const passouDemais = sentido < 0 ? pos < linha - 4 : pos > linha + 4;
-        if (passouDemais && !engoliu(b)) {
-          if (eixo === "x") { b.x = sentido < 0 ? linha + r : linha - r; b.vx = -velocidade * FISICA.restituicaoParede; }
-          else { b.y = sentido < 0 ? linha + r : linha - r; b.vy = -velocidade * FISICA.restituicaoParede; }
-        }
+        const passou = sentido < 0 ? pos < linha - FISICA.entra : pos > linha + FISICA.entra;
+        if (passou) cairNaMaisPerto(b);
         return;
       }
 
