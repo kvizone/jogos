@@ -450,7 +450,7 @@
       <section class="cartao nome-jogador">
         <label for="nome-jogador">SEU NOME NO RANKING</label>
         <input id="nome-jogador" maxlength="12" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="DIGITA AQUI">
-        <p id="nome-aviso">No modo 1 jogador, tua melhor marca da semana vai pro ranking sozinha</p>
+        <p id="nome-aviso">No modo 1 jogador, tua melhor marca do mês vai pro ranking sozinha</p>
       </section>
 
       <div class="botoes">
@@ -465,8 +465,8 @@
       </div>
 
       <section class="cartao ranking" aria-labelledby="t-ranking">
-        <span class="selo" id="selo-reset">ZERA SEG</span>
-        <h2 id="t-ranking">RANKING DA SEMANA</h2>
+        <span class="selo" id="selo-reset">ZERA DIA 1</span>
+        <h2 id="t-ranking">RANKING DO MÊS</h2>
         <ol id="lista-ranking"><li class="vazio">Carregando…</li></ol>
       </section>
 
@@ -548,6 +548,7 @@
         tacadas: "TACADAS",
         vitoriaSolo: "MESA LIMPA!",
         derrotaPreta: "A PRETA CAIU CEDO",
+        derrotaBranca: "A BRANCA CAIU 3X",
         foul: "FALTA!",
         deNovoVez: "JOGA DE NOVO",
         lisas: "LISAS",
@@ -644,6 +645,8 @@
     let eventos = novoEvento();
     let fotoTacada = null;
     let sequencia = 0;
+    let brancasCaidas = 0;          // solo: na 3ª, perde
+    const LIMITE_BRANCA = 3;
     let geracao = 0;
     let inicioTacada = 0;
     let bloqueadoAte = 0;
@@ -860,6 +863,7 @@
       tacadas = 0;
       jogador = 0;
       sequencia = 0;
+      brancasCaidas = 0;
       grupos = { definidos: false, porJogador: [null, null] };
       tacadaEmCurso = false;
       eventos = novoEvento();
@@ -1269,8 +1273,13 @@
       }
       if (eventos.branca) {
         sequencia = 0;
+        brancasCaidas += 1;
+        if (brancasCaidas >= LIMITE_BRANCA) {
+          perder(CONFIG.textos.derrotaBranca, tacadas + " " + CONFIG.textos.tacadas, "Três brancas na caçapa e a mesa é da casa");
+          return;
+        }
         recolocarBranca();
-        avisar(CONFIG.textos.foul, CONFIG.cores.aviso);
+        avisar("BRANCA " + brancasCaidas + "/" + LIMITE_BRANCA, CONFIG.cores.aviso);
         return;
       }
       if (eventos.ordem.length) {
@@ -1446,12 +1455,12 @@
       setTimeout(() => { if (gera === geracao) terminar(true, titulo, placar, infoRanking, extra); }, 1100);
     }
 
-    function perder(titulo, placar) {
+    function perder(titulo, placar, extra = "Ela só pode cair depois de todas as outras") {
       tocar("derrota");
       tremer(6);
       const gera = geracao;
       bloqueadoAte = performance.now() + 99999;
-      setTimeout(() => { if (gera === geracao) terminar(false, titulo, placar, null, "Ela só pode cair depois de todas as outras"); }, 800);
+      setTimeout(() => { if (gera === geracao) terminar(false, titulo, placar, null, extra); }, 800);
     }
 
     function terminar(vitoria, titulo, placar, infoRanking, extra) {
@@ -1471,7 +1480,7 @@
 
     // ---- Nome na tela inicial + ranking automático (menos tacadas vence) ----
     const campoNome = () => document.getElementById("nome-jogador");
-    const AVISO_NOME = "No modo 1 jogador, tua melhor marca da semana vai pro ranking sozinha";
+    const AVISO_NOME = "No modo 1 jogador, tua melhor marca do mês vai pro ranking sozinha";
     function avisoNome(txt, erro) {
       const el = document.getElementById("nome-aviso");
       el.textContent = txt;
@@ -1496,7 +1505,7 @@
       return true;
     }
 
-    function chaveRecorde(nome) { return "prismo-recorde:" + CONFIG.idDoJogo + ":" + chaveSemana() + ":" + nome; }
+    function chaveRecorde(nome) { return "prismo-recorde:" + CONFIG.idDoJogo + ":" + chaveMes() + ":" + nome; }
     function lerRecorde(nome) { try { const v = localStorage.getItem(chaveRecorde(nome)); return v === null ? null : Number(v); } catch (e) { return null; } }
     function gravarRecorde(nome, v) { try { localStorage.setItem(chaveRecorde(nome), String(v)); } catch (e) { /* ignora */ } }
 
@@ -1510,7 +1519,7 @@
       const tacadasFeitas = fimInfo.pontos;
       const anterior = lerRecorde(nome);
       if (anterior !== null && !(tacadasFeitas < anterior)) {
-        status.textContent = "Teu recorde da semana segue " + anterior + " tacadas";
+        status.textContent = "Teu recorde do mês segue " + anterior + " tacadas";
         return;
       }
       status.textContent = "Salvando no ranking…";
@@ -1555,6 +1564,18 @@
       return banco.pronto;
     }
 
+    // Ranking do MÊS. A chave continua com 10 caracteres (regra do banco):
+    // "2026-12-01". Pontuações salvas por semana neste mês (ex.: "2026-12-07")
+    // continuam valendo, porque a busca pega o intervalo do mês inteiro.
+    function chaveMes(d = new Date()) {
+      return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-01";
+    }
+    function chaveProximoMes(d = new Date()) {
+      const p = new Date(d.getFullYear(), d.getMonth() + 1, 1);
+      return chaveMes(p);
+    }
+    const doMes = (chave) => chave >= chaveMes() && chave < chaveProximoMes();
+
     // Semana começa na segunda. Chave tipo "2026-12-07" (data da segunda).
     function inicioDaSemana(d = new Date()) {
       const x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
@@ -1598,11 +1619,10 @@
     }
 
     async function carregarRankingSemana() {
-      const semana = chaveSemana();
       const b = await conectarBanco();
       if (b) {
         const { collection, query, where, limit, getDocs } = b.fs;
-        const q = query(collection(b.db, "jogos", CONFIG.idDoJogo, "ranking"), where("semana", "==", semana), limit(300));
+        const q = query(collection(b.db, "jogos", CONFIG.idDoJogo, "ranking"), where("semana", ">=", chaveMes()), where("semana", "<", chaveProximoMes()), limit(500));
         const snap = await getDocs(q);
         const lista = snap.docs.map((d) => {
           const x = d.data();
@@ -1610,17 +1630,17 @@
         });
         return melhorPorNome(lista).slice(0, 10);
       }
-      return melhorPorNome(lerLocal(LOCAL_RANKING).filter((x) => x.semana === semana)).slice(0, 10);
+      return melhorPorNome(lerLocal(LOCAL_RANKING).filter((x) => doMes(x.semana))).slice(0, 10);
     }
 
     async function salvarPontuacao(nome, pontos) {
-      const semana = chaveSemana();
+      const semana = chaveMes();
       const b = await conectarBanco();
       if (b) {
         const { collection, addDoc, serverTimestamp } = b.fs;
         await addDoc(collection(b.db, "jogos", CONFIG.idDoJogo, "ranking"), { nome, pontos: Math.round(pontos), semana, quando: serverTimestamp() });
       } else {
-        const lista = lerLocal(LOCAL_RANKING).filter((x) => x.semana === semana);
+        const lista = lerLocal(LOCAL_RANKING).filter((x) => doMes(x.semana));
         lista.push({ nome, pontos, semana, quando: Date.now() });
         gravarLocal(LOCAL_RANKING, lista.slice(-200));
       }
@@ -1694,8 +1714,8 @@
     }
 
     function textoReset() {
-      const prox = inicioDaSemana();
-      prox.setDate(prox.getDate() + 7);
+      const hoje = new Date();
+      const prox = new Date(hoje.getFullYear(), hoje.getMonth() + 1, 1);
       const ms = prox - new Date();
       const d = Math.floor(ms / 86400000);
       const h = Math.floor((ms % 86400000) / 3600000);
@@ -2435,7 +2455,15 @@
         desenharCracha(140, 22, 76, 26, "JOGADOR 2", grupoDo(1), jogador === 1, cor2);
         textoPixel(String(tacadas), 135, 12, 6, "#b9addc", "center");
       } else {
-        textoPixel(CONFIG.textos.tacadas + " " + tacadas, 135, 15, 8, "#ffffff", "center");
+        textoPixel(CONFIG.textos.tacadas + " " + tacadas, 120, 15, 8, "#ffffff", "center");
+        // brancas que ainda pode deixar cair
+        for (let i = 0; i < LIMITE_BRANCA; i++) {
+          const cx = 196 + i * 10, cy = 15;
+          const perdida = i >= LIMITE_BRANCA - brancasCaidas;
+          pintarDisco(ctx, cx, cy, 4, "#0b0710");
+          pintarDisco(ctx, cx, cy, 3, perdida ? "#3a2f55" : "#f4efe2");
+          if (perdida) { ctx.fillStyle = "#ff4f6d"; ctx.fillRect(cx - 3, cy, 7, 1); }
+        }
         // placar de bolas restantes
         const ids = [1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15, 8];
         const x0 = 135 - (ids.length * 9) / 2 + 4;
