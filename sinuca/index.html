@@ -549,6 +549,7 @@
         vitoriaSolo: "MESA LIMPA!",
         derrotaPreta: "A PRETA CAIU CEDO",
         derrotaBranca: "A BRANCA CAIU 3X",
+        derrotaFurada: "ERROU 3X",
         foul: "FALTA!",
         deNovoVez: "JOGA DE NOVO",
         lisas: "LISAS",
@@ -646,6 +647,7 @@
     let fotoTacada = null;
     let sequencia = 0;
     let brancasCaidas = 0;          // solo: 3 brancas na partida inteira = perde
+    let furadas = 0;                // solo: 3 tacadas sem a branca tocar em nada = perde
     const LIMITE_BRANCA = 3;
     let geracao = 0;
     let inicioTacada = 0;
@@ -864,6 +866,7 @@
       jogador = 0;
       sequencia = 0;
       brancasCaidas = 0;
+      furadas = 0;
       grupos = { definidos: false, porJogador: [null, null] };
       tacadaEmCurso = false;
       eventos = novoEvento();
@@ -1095,6 +1098,7 @@
       let dist = Math.hypot(dx, dy);
       const min = a.r + b.r;
       if (dist >= min) return;
+      if (a.tipo === "branca" || b.tipo === "branca") eventos.tocou = true;
       if (dist < 0.0001) { dx = 1; dy = 0; dist = 1; }
       const nx = dx / dist;
       const ny = dy / dist;
@@ -1241,7 +1245,7 @@
     }
 
     function novoEvento() {
-      return { branca: false, preta: false, ordem: [] };
+      return { branca: false, preta: false, ordem: [], tocou: false };
     }
 
     // ============================================================
@@ -1280,6 +1284,16 @@
         }
         recolocarBranca();
         avisar("BRANCA " + brancasCaidas + "/" + LIMITE_BRANCA, CONFIG.cores.aviso);
+        return;
+      }
+      if (!eventos.tocou) {
+        sequencia = 0;
+        furadas += 1;
+        if (furadas >= LIMITE_BRANCA) {
+          perder(CONFIG.textos.derrotaFurada, tacadas + " " + CONFIG.textos.tacadas, "Três tacadas sem encostar em nenhuma bola");
+          return;
+        }
+        avisar("NAO ENCOSTOU " + furadas + "/" + LIMITE_BRANCA, CONFIG.cores.aviso);
         return;
       }
       if (eventos.ordem.length) {
@@ -2455,6 +2469,19 @@
         textoPixel(String(tacadas), 135, 12, 6, "#b9addc", "center");
       } else {
         textoPixel(CONFIG.textos.tacadas + " " + tacadas, 120, 15, 8, "#ffffff", "center");
+        // tacadas furadas (não encostou em nada)
+        for (let i = 0; i < LIMITE_BRANCA; i++) {
+          const x = 34 + i * 10, y = 11;
+          const usada = i < furadas;
+          ctx.fillStyle = "#0b0710";
+          ctx.fillRect(x - 1, y - 1, 9, 9);
+          ctx.fillStyle = usada ? "#ff4f6d" : "#3a2f55";
+          ctx.fillRect(x, y, 7, 7);
+          if (usada) {
+            ctx.fillStyle = "#ffffff";
+            for (let k = 1; k < 6; k++) { ctx.fillRect(x + k, y + k, 1, 1); ctx.fillRect(x + 6 - k, y + k, 1, 1); }
+          }
+        }
         // brancas que ainda pode deixar cair
         for (let i = 0; i < LIMITE_BRANCA; i++) {
           const cx = 196 + i * 10, cy = 15;
