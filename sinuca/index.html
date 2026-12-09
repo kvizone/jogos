@@ -403,6 +403,7 @@
     @keyframes treme { 25% { transform: translateX(-6px); } 50% { transform: translateX(6px); } 75% { transform: translateX(-3px); } }
     #nome-aviso { margin: 0; font-size: 13px; color: var(--suave); }
     #nome-aviso.erro { color: #ff6b74; }
+    #nome-aviso:empty { display: none; }
     #fim-salvar { border: 0 !important; padding: 0 !important; align-items: center; }
 
     .oculto { display: none !important; }
@@ -448,15 +449,15 @@
       </header>
 
       <section class="cartao nome-jogador">
-        <label for="nome-jogador">SEU NOME NO RANKING</label>
+        <label for="nome-jogador">NOME</label>
         <input id="nome-jogador" maxlength="12" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="DIGITA AQUI">
-        <p id="nome-aviso">No modo 1 jogador, tua melhor marca do mês vai pro ranking sozinha</p>
+        <p id="nome-aviso"></p>
       </section>
 
       <div class="botoes">
         <button id="btn-solo" class="btn-grande b1" type="button">
           <span class="icone">1</span>
-          <span><span class="t">JOGADOR</span><span class="s">Limpe a mesa com o mínimo de tacadas e entre no ranking</span></span>
+          <span><span class="t">JOGADOR</span><span class="s">Encaçape todas as bolas da mesa com o mínimo de tacadas e entre no ranking</span></span>
         </button>
         <button id="btn-dois" class="btn-grande b2" type="button">
           <span class="icone">2</span>
@@ -471,7 +472,7 @@
       </section>
 
       <section class="cartao lousa" aria-labelledby="t-mural">
-        <h2 id="t-mural">GIZ NA PAREDE</h2>
+        <h2 id="t-mural">QUADRO</h2>
         <p class="info">Rabisca aqui teu recado pra galera da mesa</p>
         <form id="form-recado" autocomplete="off">
           <input id="recado-nome" maxlength="12" placeholder="Seu nome" aria-label="Seu nome">
@@ -1279,7 +1280,7 @@
         sequencia = 0;
         brancasCaidas += 1;
         if (brancasCaidas >= LIMITE_BRANCA) {
-          perder(CONFIG.textos.derrotaBranca, tacadas + " " + CONFIG.textos.tacadas, "Três brancas na caçapa nessa partida");
+          perder(CONFIG.textos.derrotaBranca, tacadas + " " + CONFIG.textos.tacadas, "");
           return;
         }
         recolocarBranca();
@@ -1293,7 +1294,7 @@
           perder(CONFIG.textos.derrotaFurada, tacadas + " " + CONFIG.textos.tacadas, "Três tacadas sem encostar em nenhuma bola");
           return;
         }
-        avisar("NAO ENCOSTOU " + furadas + "/" + LIMITE_BRANCA, CONFIG.cores.aviso);
+        avisar("ERROU " + furadas + "/" + LIMITE_BRANCA, CONFIG.cores.aviso);
         return;
       }
       if (eventos.ordem.length) {
@@ -1493,7 +1494,7 @@
 
     // ---- Nome na tela inicial + ranking automático (menos tacadas vence) ----
     const campoNome = () => document.getElementById("nome-jogador");
-    const AVISO_NOME = "No modo 1 jogador, tua melhor marca do mês vai pro ranking sozinha";
+    const AVISO_NOME = "";
     function avisoNome(txt, erro) {
       const el = document.getElementById("nome-aviso");
       el.textContent = txt;
@@ -1744,7 +1745,7 @@
         if (!top.length) {
           const li = document.createElement("li");
           li.className = "vazio";
-          li.textContent = "Ninguém limpou a mesa ainda. Seja o primeiro!";
+          li.textContent = "Ninguém encaçapou todas as bolas ainda. Seja o primeiro!";
           ol.appendChild(li);
           return;
         }
@@ -1783,7 +1784,7 @@
         if (!lista.length) {
           const li = document.createElement("li");
           li.className = "vazio";
-          li.textContent = "A parede tá limpinha. Rabisca o primeiro recado!";
+          li.textContent = "O quadro tá vazio. Rabisca o primeiro recado!";
           ul.appendChild(li);
           return;
         }
@@ -2051,7 +2052,7 @@
       document.getElementById("menu").classList.add("oculto");
       document.getElementById("tela-fim").classList.add("oculto");
       document.getElementById("btn-sair").classList.remove("oculto");
-      avisar(novoModo === MODO.solo ? "LIMPE A MESA" : "J1 COMECA", CONFIG.cores.destaque);
+      avisar(novoModo === MODO.solo ? "ENCACAPE TODAS AS BOLAS DA MESA" : "J1 COMECA", CONFIG.cores.destaque);
       ajustarQuadro();
     }
 
@@ -2515,6 +2516,8 @@
         ctx.scale(escala, escala);
         ctx.fillStyle = "rgba(12,8,22,0.7)";
         ctx.font = '10px "Press Start 2P", monospace';
+        const cabe = (mesa.right - mesa.left - 8) / (ctx.measureText(avisoTexto).width + 16);
+        if (cabe < 1) ctx.scale(cabe, cabe);
         const larg = ctx.measureText(avisoTexto).width + 16;
         ctx.fillRect(-larg / 2, -10, larg, 20);
         textoPixel(avisoTexto, 0, 1, 10, avisoCor, "center");
