@@ -645,7 +645,7 @@
     let eventos = novoEvento();
     let fotoTacada = null;
     let sequencia = 0;
-    let brancasCaidas = 0;          // solo: 3 brancas seguidas sem encaçapar nenhuma = perde
+    let brancasCaidas = 0;          // solo: 3 brancas na partida inteira = perde
     const LIMITE_BRANCA = 3;
     let geracao = 0;
     let inicioTacada = 0;
@@ -1275,7 +1275,7 @@
         sequencia = 0;
         brancasCaidas += 1;
         if (brancasCaidas >= LIMITE_BRANCA) {
-          perder(CONFIG.textos.derrotaBranca, tacadas + " " + CONFIG.textos.tacadas, "Três brancas seguidas sem encaçapar nenhuma");
+          perder(CONFIG.textos.derrotaBranca, tacadas + " " + CONFIG.textos.tacadas, "Três brancas na caçapa nessa partida");
           return;
         }
         recolocarBranca();
@@ -1283,9 +1283,6 @@
         return;
       }
       if (eventos.ordem.length) {
-        // acertou: as brancas perdidas voltam
-        if (brancasCaidas > 0) avisar("BRANCAS DE VOLTA", CONFIG.cores.destaque);
-        brancasCaidas = 0;
         sequencia += 1;
         if (sequencia >= 2 && eventos.ordem.length < 2) avisar("SEQUENCIA x" + sequencia, CONFIG.cores.destaque);
         if (outras === 0) avisar("AGORA A PRETA", CONFIG.cores.neonRosa);
