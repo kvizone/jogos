@@ -946,7 +946,8 @@
       sequencia = 0;
       brancasCaidas = 0;
       furadas = 0;
-      grupos = { definidos: false, porJogador: [null, null] };
+      // Em dupla os grupos já vêm divididos: J1 lisas, J2 listradas
+      grupos = modo === MODO.dois ? { definidos: true, porJogador: ["lisa", "listra"] } : { definidos: false, porJogador: [null, null] };
       tacadaEmCurso = false;
       eventos = novoEvento();
       fotoTacada = null;
@@ -1177,7 +1178,11 @@
       let dist = Math.hypot(dx, dy);
       const min = a.r + b.r;
       if (dist >= min) return;
-      if (a.tipo === "branca" || b.tipo === "branca") eventos.tocou = true;
+      if (a.tipo === "branca" || b.tipo === "branca") {
+        eventos.tocou = true;
+        // guarda qual bola a branca acertou primeiro (pra regra de falta em dupla)
+        if (!eventos.primeira) eventos.primeira = a.tipo === "branca" ? b.tipo : a.tipo;
+      }
       if (dist < 0.0001) { dx = 1; dy = 0; dist = 1; }
       const nx = dx / dist;
       const ny = dy / dist;
@@ -1324,14 +1329,16 @@
     }
 
     function novoEvento() {
-      return { branca: false, preta: false, ordem: [], tocou: false };
+      return { branca: false, preta: false, ordem: [], tocou: false, primeira: null };
     }
 
     // ============================================================
     // REGRAS
     // Solo: todas as bolas, a preta por último. Pontos = tacadas.
-    // Dois: a primeira bola encaçapada define o grupo; a preta só
-    //       vale depois do seu grupo acabar.
+    // Dois: J1 fica com as lisas e J2 com as listradas desde o começo.
+    //       Falta (não tocar em nada, acertar primeiro a bola errada ou
+    //       encaçapar a branca): cai a menor bola do adversário e passa a vez.
+    //       A preta só vale depois do seu grupo acabar.
     // ============================================================
     function contarGrupo(tipo) {
       if (!tipo) return 0;
@@ -1406,9 +1413,16 @@
         return;
       }
 
-      if (eventos.branca) {
-        recolocarBranca();
-        avisar(CONFIG.textos.foul, CONFIG.cores.aviso);
+      const meuGrupo = grupos.porJogador[eu];
+      // vale acertar a preta primeiro só quando o meu grupo já acabou
+      const alvoCerto = eventos.primeira === meuGrupo || (eventos.primeira === "preta" && foto.minhasNaMesa === 0);
+      const falta = eventos.branca || !eventos.tocou || !alvoCerto;
+      if (falta) {
+        if (eventos.branca) recolocarBranca();
+        const motivo = eventos.branca ? "BRANCA NA CAÇAPA" : !eventos.tocou ? "NÃO TOCOU EM NADA" : "BOLA ERRADA PRIMEIRO";
+        const brinde = darBolaAoAdversario(outro);
+        avisar(CONFIG.textos.foul + " " + motivo, CONFIG.cores.aviso);
+        if (brinde) setTimeout(() => { if (tela === TELA.jogo) avisar("BOLA " + brinde.rotulo + " PRO J" + (outro + 1), corJogador(outro)); }, 900);
         trocarVez(outro);
         return;
       }
@@ -1420,6 +1434,24 @@
         return;
       }
       trocarVez(outro);
+    }
+
+    // Falta em dupla: a menor bola do adversário que ainda está na mesa cai na caçapa mais perto
+    function darBolaAoAdversario(quem) {
+      const tipo = grupos.porJogador[quem];
+      const daVez = bolas.filter((b) => b.viva && b.tipo === tipo).sort((a, b) => a.id - b.id)[0];
+      if (!daVez) return null;
+      let melhor = null, dMin = Infinity;
+      for (const p of listaCacapas()) {
+        const d = Math.hypot(daVez.x - p.x, daVez.y - p.y);
+        if (d < dMin) { dMin = d; melhor = p; }
+      }
+      daVez.viva = false;
+      daVez.vx = 0; daVez.vy = 0; daVez.rastro = [];
+      afundando.push({ b: daVez, x0: daVez.x, y0: daVez.y, px: melhor.x, py: melhor.y, t0: performance.now() });
+      tocar("cacapa");
+      flutuar(Math.min(mesa.right - 14, Math.max(mesa.left + 14, melhor.x)), melhor.y + (melhor.y < mesa.midY ? 18 : -14), "+1 J" + (quem + 1), corJogador(quem));
+      return daVez;
     }
 
     function trocarVez(proximo) {
