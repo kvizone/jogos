@@ -406,6 +406,85 @@
     #nome-aviso:empty { display: none; }
     #fim-salvar { border: 0 !important; padding: 0 !important; align-items: center; }
 
+
+    /* ===== MENU: mesa de sinuca vista de cima, em pixel art (feltro discreto) ===== */
+    #menu { background: #2a170b; }
+    #menu::before { display: none; }
+    #menu .coluna {
+      max-width: 400px; margin: 10px auto; gap: 22px; padding: 30px 34px 34px;
+      background-color: #2b6b4c;
+      background-image: radial-gradient(#2f7452 1px, transparent 1.2px), radial-gradient(#286349 1px, transparent 1.2px);
+      background-size: 7px 9px, 11px 6px; background-position: 0 0, 3px 4px;
+      border: 12px solid #6e4426;
+      box-shadow: inset 0 0 0 3px #0e2a1f, 0 0 0 4px #2a170b, inset 0 0 0 999px rgba(0,0,0,0);
+      border-image: repeating-linear-gradient(90deg, #6e4426 0 9px, #5c381e 9px 14px, #6e4426 14px 22px) 12;
+    }
+    @media (max-width: 420px) { #menu .coluna { margin: 0 auto; padding: 28px 22px 30px; } }
+    .cacapa { position: absolute; width: 26px; height: 26px; background: #0a0610; z-index: 1;
+      clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%); }
+    .cacapa.c1 { left: -19px; top: -19px; } .cacapa.c2 { right: -19px; top: -19px; }
+    .cacapa.c3 { left: -21px; top: 50%; } .cacapa.c4 { right: -21px; top: 50%; }
+    .cacapa.c5 { left: -19px; bottom: -19px; } .cacapa.c6 { right: -19px; bottom: -19px; }
+    #menu .logo { padding: 0; }
+    #menu .logo .sub { font-size: 7px; letter-spacing: 3px; color: #d9c493; text-shadow: none; margin-bottom: 22px; }
+    #menu .neon {
+      font-size: 38px; letter-spacing: 1px; animation: none; color: #ffe6f5;
+      text-shadow: 2px 0 0 rgba(255,79,208,.75), -2px 0 0 rgba(255,79,208,.75), 0 2px 0 rgba(255,79,208,.75), 0 -2px 0 rgba(255,79,208,.75),
+        4px 0 0 rgba(255,79,208,.3), -4px 0 0 rgba(255,79,208,.3), 0 4px 0 rgba(255,79,208,.3), 0 -4px 0 rgba(255,79,208,.3),
+        3px 3px 0 rgba(255,79,208,.3), -3px 3px 0 rgba(255,79,208,.3), 3px -3px 0 rgba(255,79,208,.3), -3px -3px 0 rgba(255,79,208,.3), 5px 6px 0 #0e2a1f;
+    }
+    #menu .neon span.apagada { color: #5e2a4d; text-shadow: 3px 3px 0 #0e2a1f; }
+    #menu .logo .bolinhas { gap: 4px; margin: 18px 0 0; }
+    .bola-px { width: 14px; height: 14px; image-rendering: pixelated; animation: none; }
+    /* caixas pixel: borda em degrau, sem cantos redondos */
+    #menu .cartao, #menu .btn-grande, #menu #nome-jogador, #menu #form-recado input, #menu #form-recado textarea, #menu #form-recado button {
+      border: 0; border-radius: 0; box-shadow: 0 -4px 0 0 var(--b), 0 4px 0 0 var(--b), -4px 0 0 0 var(--b), 4px 0 0 0 var(--b);
+    }
+    #menu .cartao.nome-jogador { --b: transparent; background: transparent; padding: 0; gap: 8px; box-shadow: none; }
+    #menu .nome-jogador label { font-size: 8px; color: #bcd6c4; }
+    #menu #nome-jogador { --b: #0e2a1f; background: #174d36; color: #f3e6d4; font-size: 12px; }
+    #menu #nome-jogador::placeholder { color: #6f9a80; }
+    #menu #nome-jogador:focus { --b: #e6d3a3; }
+    #menu .botoes { gap: 22px; }
+    #menu .btn-grande { font-family: inherit; --b: #0e2a1f; background: #f3e6d4; color: #1b1b1b; padding: 12px 12px 12px 10px; gap: 12px;
+      box-shadow: 0 -4px 0 0 var(--b), 0 4px 0 0 var(--b), -4px 0 0 0 var(--b), 4px 0 0 0 var(--b), 4px 8px 0 0 rgba(0,0,0,.35); }
+    #menu .btn-grande:active { transform: translateY(3px); }
+    #menu .btn-grande.b2 { --b: #e6d3a3; background: #174d36; color: #f3e6d4; box-shadow: 0 -4px 0 0 var(--b), 0 4px 0 0 var(--b), -4px 0 0 0 var(--b), 4px 0 0 0 var(--b); }
+    #menu .btn-grande .icone { width: 28px; height: 28px; }
+    #menu .btn-grande .t { font-size: 11px; }
+    #menu .btn-grande .s { font-size: 13px; opacity: .8; }
+    #menu .cartao { --b: #0e2a1f; background: #123d2b; padding: 12px; }
+    #menu .rk-topo { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 6px; }
+    #menu .ranking h2 { margin: 0; font-size: 9px; color: #e6d3a3; text-shadow: none; }
+    #menu .ranking .selo { position: static; background: none; color: #bcd6c4; padding: 0; font-size: 7px; box-shadow: none; border: 0; }
+    #menu #lista-ranking { gap: 0; }
+    #menu #lista-ranking li { grid-template-columns: 26px 1fr auto; background: none; padding: 5px 0; font-size: 15px; color: #e9e1d0; border-bottom: 2px solid #0e2a1f; }
+    #menu #lista-ranking li:last-child { border-bottom: 0; }
+    #menu #lista-ranking li .pos { font-size: 8px; color: #7fa58e; }
+    #menu #lista-ranking li:nth-child(-n+3) .pos { color: #e6d3a3; }
+    #menu #lista-ranking li .pts { font-family: inherit; font-size: 15px; color: #e9e1d0; }
+    #menu #lista-ranking li.vazio { border: 0; font-size: 13px; color: #bcd6c4; }
+    #menu .lousa { --b: #2a170b; background: #2e3b33; padding: 12px; }
+    #menu .lousa h2 { font-size: 9px; color: #e9e1d0; text-shadow: none; margin-bottom: 10px; }
+    #menu #form-recado { gap: 10px; margin-bottom: 0; }
+    #menu #form-recado input, #menu #form-recado textarea { --b: #1a2520; background: #24302a; color: #e9e1d0; font-size: 15px; }
+    #menu #form-recado input::placeholder, #menu #form-recado textarea::placeholder { color: #7f8f86; }
+    #menu #form-recado input:focus, #menu #form-recado textarea:focus { --b: #e6d3a3; }
+    #menu .campo-recado { position: relative; }
+    #menu .campo-recado textarea { padding-bottom: 22px; }
+    #menu .campo-recado .contador { position: absolute; right: 8px; bottom: 6px; font-size: 11px; color: #7f8f86; }
+    #menu #form-recado button { --b: #1a2520; width: 100%; background: #e9e1d0; color: #1b1b1b; font-size: 8px; padding: 11px; }
+    #menu #form-recado button:active { transform: translateY(2px); }
+    #menu #recado-status:empty { display: none; }
+    #menu #recado-status { font-size: 13px; color: #e6d3a3; text-align: center; }
+    #menu #lista-recados { gap: 8px; border-top: 2px dashed #4a5a50; margin-top: 14px; padding-top: 12px; }
+    #menu #lista-recados li { transform: none; border: 0; padding: 0; font-size: 14px; color: #e9e1d0; text-shadow: none; }
+    #menu #lista-recados .autor { display: flex; justify-content: space-between; font-size: 14px; color: #e9e1d0; margin: 0 0 2px; }
+    #menu #lista-recados .autor b { font-weight: 700; }
+    #menu #lista-recados .autor i { font-style: normal; opacity: .6; }
+    #menu #lista-recados .txt { display: block; line-height: 1.3; }
+    #menu #lista-recados li.vazio { color: #a9b8ae; text-align: center; }
+    #menu .rodape { color: #d9c493; } #menu .rodape a { color: inherit; }
     .oculto { display: none !important; }
   </style>
 </head>
@@ -435,17 +514,13 @@
   <!-- ===================== MENU ===================== -->
   <div id="menu">
     <div class="coluna">
+      <span class="cacapa c1"></span><span class="cacapa c2"></span><span class="cacapa c3"></span><span class="cacapa c4"></span><span class="cacapa c5"></span><span class="cacapa c6"></span>
       <header class="logo">
+        <div class="sub" id="frase">SINUCA DE BOLSO</div>
         <div class="neon" id="titulo">TACADA</div>
         <div class="bolinhas" aria-hidden="true">
-          <i style="background:#ffd23f;animation-delay:0s"></i>
-          <i style="background:#3c7dff;animation-delay:.12s"></i>
-          <i style="background:#ff3d3d;animation-delay:.24s"></i>
-          <i style="background:#171717;animation-delay:.36s"></i>
-          <i style="background:#2fce4e;animation-delay:.48s"></i>
-          <i style="background:#b44dff;animation-delay:.6s"></i>
+          <canvas class="bola-px" data-bola="0" width="20" height="20"></canvas><canvas class="bola-px" data-bola="1" width="20" height="20"></canvas><canvas class="bola-px" data-bola="2" width="20" height="20"></canvas><canvas class="bola-px" data-bola="3" width="20" height="20"></canvas><canvas class="bola-px" data-bola="4" data-listra="1" width="20" height="20"></canvas><canvas class="bola-px" data-bola="5" data-listra="1" width="20" height="20"></canvas><canvas class="bola-px" data-bola="6" data-listra="1" width="20" height="20"></canvas><canvas class="bola-px" data-bola="7" width="20" height="20"></canvas>
         </div>
-        <div class="sub" id="frase">SINUCA DE BOLSO</div>
       </header>
 
       <section class="cartao nome-jogador">
@@ -456,32 +531,30 @@
 
       <div class="botoes">
         <button id="btn-solo" class="btn-grande b1" type="button">
-          <span class="icone">1</span>
-          <span><span class="t">JOGADOR</span><span class="s">Encaçape todas as bolas da mesa com o mínimo de tacadas e entre no ranking</span></span>
+          <canvas class="icone bola-px" data-bola="0" data-num="1" width="20" height="20"></canvas>
+          <span><span class="t">1 JOGADOR</span><span class="s">limpa a mesa com poucas tacadas e entra no ranking</span></span>
         </button>
         <button id="btn-dois" class="btn-grande b2" type="button">
-          <span class="icone">2</span>
-          <span><span class="t">JOGADORES</span><span class="s">Lisas contra listradas, passando o celular</span></span>
+          <canvas class="icone bola-px" data-bola="1" data-listra="1" data-num="10" width="20" height="20"></canvas>
+          <span><span class="t">2 JOGADORES</span><span class="s">lisas x listradas no mesmo celular</span></span>
         </button>
       </div>
 
       <section class="cartao ranking" aria-labelledby="t-ranking">
-        <span class="selo" id="selo-reset">ZERA DIA 1</span>
-        <h2 id="t-ranking">RANKING DO MÊS</h2>
+        <div class="rk-topo"><h2 id="t-ranking">TOP 10 DO MÊS</h2><span class="selo" id="selo-reset">ZERA DIA 1</span></div>
         <ol id="lista-ranking"><li class="vazio">Carregando…</li></ol>
       </section>
 
       <section class="cartao lousa" aria-labelledby="t-mural">
-        <h2 id="t-mural">QUADRO</h2>
-        <p class="info">Rabisca aqui teu recado pra galera da mesa</p>
+        <h2 id="t-mural">MURAL DE RECADOS</h2>
         <form id="form-recado" autocomplete="off">
-          <input id="recado-nome" maxlength="12" placeholder="Seu nome" aria-label="Seu nome">
-          <textarea id="recado-texto" rows="2" maxlength="90" placeholder="Seu recado (até 90 letras)" aria-label="Seu recado"></textarea>
-          <div class="linha">
-            <button id="btn-recado" type="submit">ESCREVER</button>
-            <span id="recado-status"></span>
+          <input id="recado-nome" maxlength="12" placeholder="teu nome" aria-label="Teu nome">
+          <div class="campo-recado">
+            <textarea id="recado-texto" rows="2" maxlength="90" placeholder="teu recado (até 90 letras)" aria-label="Teu recado"></textarea>
             <span class="contador" id="recado-contador">0/90</span>
           </div>
+          <button id="btn-recado" type="submit">ENVIAR</button>
+          <span id="recado-status"></span>
         </form>
         <ul id="lista-recados"><li class="vazio">Carregando…</li></ul>
       </section>
@@ -1756,13 +1829,13 @@
           else if (i === 2) li.className = "bronze";
           const pos = document.createElement("span");
           pos.className = "pos";
-          pos.textContent = ["1º", "2º", "3º"][i] || (i + 1) + "º";
+          pos.textContent = String(i + 1);
           const nome = document.createElement("span");
           nome.className = "nome";
-          nome.textContent = (i === 0 ? "👑 " : "") + item.nome;
+          nome.textContent = item.nome;
           const pts = document.createElement("span");
           pts.className = "pts";
-          pts.textContent = item.pontos + " TAC";
+          pts.textContent = item.pontos;
           li.append(pos, nome, pts);
           ol.appendChild(li);
         });
@@ -1790,11 +1863,17 @@
         }
         for (const r of lista) {
           const li = document.createElement("li");
-          li.textContent = r.texto;
           const autor = document.createElement("span");
           autor.className = "autor";
-          autor.textContent = "— " + r.nome + " · " + quandoRelativo(r.quando);
-          li.appendChild(autor);
+          const quem = document.createElement("b");
+          quem.textContent = r.nome;
+          const quando = document.createElement("i");
+          quando.textContent = quandoRelativo(r.quando);
+          autor.append(quem, quando);
+          const txt = document.createElement("span");
+          txt.className = "txt";
+          txt.textContent = r.texto;
+          li.append(autor, txt);
           ul.appendChild(li);
         }
       } catch (e) {
@@ -2023,9 +2102,75 @@
     // ============================================================
     // TELAS
     // ============================================================
+    // ---- Letreiro neon do menu: letras que falham, com zumbido de LED ----
+    function montarNeon(nome) {
+      const el = document.getElementById("titulo");
+      el.textContent = "";
+      el.setAttribute("aria-label", nome);
+      [...nome].forEach((ch) => { const sp = document.createElement("span"); sp.textContent = ch; sp.setAttribute("aria-hidden", "true"); el.appendChild(sp); });
+      if (!montarNeon.ligado) { montarNeon.ligado = true; setTimeout(falharNeon, 2500); }
+    }
+    function zumbidoLed(dur) {
+      if (!somLigado || !audioCtx || audioCtx.state !== "running") return;
+      const t = audioCtx.currentTime;
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = "sawtooth"; o.frequency.setValueAtTime(118, t);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.035, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g).connect(audioCtx.destination); o.start(t); o.stop(t + dur + 0.02);
+      if (ruidoBuf) {
+        const r = audioCtx.createBufferSource(), f = audioCtx.createBiquadFilter(), gr = audioCtx.createGain();
+        r.buffer = ruidoBuf; f.type = "bandpass"; f.frequency.value = 3200; f.Q.value = 1.5;
+        gr.gain.setValueAtTime(0.025, t); gr.gain.exponentialRampToValueAtTime(0.0001, t + dur * 0.8);
+        r.connect(f).connect(gr).connect(audioCtx.destination); r.start(t); r.stop(t + dur);
+      }
+    }
+    function falharNeon() {
+      const el = document.getElementById("titulo");
+      const letras = [...el.children];
+      const menuAberto = !document.getElementById("menu").classList.contains("oculto");
+      if (letras.length && menuAberto && !document.hidden) {
+        // uma ou duas letras vizinhas falham juntas, num ritmo torto
+        const i = Math.floor(Math.random() * letras.length);
+        const grupo = letras.slice(i, i + (Math.random() < 0.45 ? 2 : 1));
+        const passos = [70, 60, 140, 50, 90 + Math.random() * 260];
+        let t = 0;
+        passos.forEach((d, k) => {
+          setTimeout(() => {
+            const apaga = k % 2 === 0;
+            grupo.forEach((sp) => sp.classList.toggle("apagada", apaga));
+            if (apaga) zumbidoLed(Math.min(0.12, d / 1000 + 0.03));
+          }, t);
+          t += d;
+        });
+        setTimeout(() => grupo.forEach((sp) => sp.classList.remove("apagada")), t);
+      }
+      setTimeout(falharNeon, 2200 + Math.random() * 4200);
+    }
+    // bolinhas em pixel art (menu)
+    function desenharBolasPx() {
+      const cores = ["#d8b23a", "#3f6fc2", "#c4483f", "#7d4fb0", "#d27a32", "#3f8f55", "#7a2c34", "#1b1b1b"];
+      document.querySelectorAll(".bola-px").forEach((c) => {
+        const g = c.getContext("2d");
+        const px = (x, y, cor) => { g.fillStyle = cor; g.fillRect(x, y, 1, 1); };
+        const disco = (rad, cor, filtro) => { for (let y = -rad; y <= rad; y++) for (let x = -rad; x <= rad; x++) if (x * x + y * y <= rad * rad + rad * 0.6 && (!filtro || filtro(x, y))) px(10 + x, 10 + y, cor); };
+        g.clearRect(0, 0, 20, 20);
+        disco(9, "#0b0710");
+        disco(8, cores[+c.dataset.bola]);
+        if (c.dataset.listra) disco(8, "#ece6d8", (x, y) => Math.abs(y) > 3);
+        if (c.dataset.num) {
+          disco(4, "#ece6d8");
+          g.fillStyle = "#1b1b1b"; g.font = (c.dataset.num.length > 1 ? 5 : 6) + 'px "Press Start 2P"'; g.textAlign = "center"; g.textBaseline = "middle";
+          g.fillText(c.dataset.num, 10, 10.5);
+        }
+        g.fillStyle = "rgba(255,255,255,.8)"; g.fillRect(5, 5, 2, 2);
+      });
+    }
+    if (document.fonts) document.fonts.ready.then(() => desenharBolasPx());
+
     function aplicarTema() {
       document.title = CONFIG.nomeDoJogo + " · Sinuca";
-      document.getElementById("titulo").textContent = CONFIG.nomeDoJogo;
+      montarNeon(CONFIG.nomeDoJogo);
+      desenharBolasPx();
       document.getElementById("frase").textContent = CONFIG.fraseDeHistoria;
       atualizarBotaoSom();
     }
