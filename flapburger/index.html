@@ -452,7 +452,7 @@
        ARTE
        ============================================================ */
     const IMG = {};
-    ["burger", "asa", "caixa-rosa", "caixa-verde", "caixa-creme", "chao", "cidade", "menina-chora", "menina-segura", "menina-torce", "nuvem", "donut", "lua", "painel-feliz", "painel-triste"].forEach((n) => {
+    ["burger", "asa", "caixa-rosa", "caixa-verde", "caixa-creme", "chao", "cidade", "menina-chora", "menina-espanto", "nuvem", "donut", "lua", "painel-feliz", "painel-triste"].forEach((n) => {
       const i = new Image(); i.src = "img/" + n + ".webp"; IMG[n] = i;
     });
     function figura(c, nome, x, y, w, h) { const i = IMG[nome]; if (i.complete && i.naturalWidth) c.drawImage(i, x, y, w, h); }
@@ -832,7 +832,7 @@
     function desenharMundo() {
       pilhas.forEach((p) => desenharPilha(ctx, p));
       // No comecinho, a criança tenta pegar o lanche e fica pra trás
-      if (andou < 260 && !sobeMenina) figura(ctx, "menina-segura", -6 - andou + (estado === "pronto" ? Math.sin(tempoTotal * 3) * 3 : 0), chao() - 122, 150, 160);
+      if (andou < 260 && !sobeMenina) figura(ctx, "menina-espanto", -6 - andou + (estado === "pronto" ? Math.sin(tempoTotal * 3) * 3 : 0), chao() - 122, 150, 160);
       if (sobeMenina) { const y = chao() - 122 + (1 - sobeMenina) * 130 - Math.abs(Math.sin(tempoTotal * 9)) * 3.5; figura(ctx, "menina-chora", -5, y, 150, 160); }
       desenharChao(ctx, chao(), andou);
       if (sobeMenina) {
@@ -875,12 +875,12 @@
       const W = capa.width / ESCALA, H = capa.height / ESCALA, c = cx2; if (!W) return;
       c.setTransform(ESCALA, 0, 0, ESCALA, 0, 0); c.fillStyle = P.laranja; c.fillRect(0, 0, W, H);
       c.imageSmoothingEnabled = false; c.drawImage(pontilhado(P.rosa, "baixo"), 0, H - 150, W, 150); c.imageSmoothingEnabled = true;
-      const base = H - 26, t = H * 0.42 + 28, k = limitar((base - t) / 190, 0.45, 1.05), a = calmo ? 0.5 : Math.sin(tempoTotal * 2.2), vai = Math.sin(tempoTotal * 0.5) * 8;
+      const base = H - 42, t = H * 0.42 + 28, k = limitar((base - t) / 190, 0.45, 1.05), a = calmo ? 0.5 : Math.sin(tempoTotal * 2.2), vai = Math.sin(tempoTotal * 0.5) * 8;
       figura(c, "nuvem", -30 + vai, H * 0.5, 80, 50); figura(c, "nuvem", W * 0.48 - vai, H * 0.47, 64, 40);
       const n = k > 0.8 ? 3 : 2;
       for (let i = 0; i < n; i++) { c.save(); c.translate(W - 58 + (i % 2) * 5, base - 46 * k * 1.15 * (i + 1) + 2); c.scale(k * 1.15, k * 1.15); figura(c, "caixa-" + CORES_CAIXA[i], -36, 0, LC, 50); c.restore(); }
       rosto(c, W - 58 + ((n - 1) % 2) * 5, base - 46 * k * 1.15 * n + 14 * k, a > 0.2 ? "feliz" : "ok", -3, k, n === 3 ? P.preto : P.preto);
-      c.save(); c.translate(70 * k + 4 + a * 3, base - 44 * k); c.scale(k, k); figura(c, "menina-segura", -60, -62 + Math.abs(a) * 3, 150, 160); c.restore();
+      c.save(); c.translate(70 * k + 4 + a * 3, base - 44 * k); c.scale(k, k); figura(c, "menina-espanto", -60, -62 + Math.abs(a) * 3, 150, 160); c.restore();
       const y = t + (base - t) * 0.4 + a * 7, x = W * 0.52;
       c.strokeStyle = P.creme; c.lineWidth = 4; c.lineCap = "round"; c.beginPath(); [[26, 0], [40, 12], [22, 24]].forEach(([l, d]) => { c.moveTo(x - 52 * k, y + 14 * k + d); c.lineTo(x - 52 * k - l * k, y + 14 * k + d + 2); }); c.stroke();
       desenharBurger(c, x, y, 0.74 * k, (tempoTotal % 0.62), -0.16 + a * 0.06, 0, "feliz");
