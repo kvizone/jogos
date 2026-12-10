@@ -123,7 +123,14 @@
     .selo.novo { background: var(--verde); border: calc(var(--u) * 2.6) solid var(--preto); animation: soco .5s .9s; }
     .status { min-height: calc(var(--u) * 16); margin: calc(var(--u) * 5) 0; font-size: calc(var(--u) * 9); font-weight: 800; color: #0134a7; }
     #btn-de-novo { font-size: calc(var(--u) * 17); }
-    #btn-inicio { margin-top: calc(var(--u) * 11); }
+    .botoes { display: flex; flex-direction: column; gap: calc(var(--u) * 11); }
+    .baixo #tela-fim { padding-top: calc(env(safe-area-inset-top) + var(--u) * 6); }
+    .baixo .miolo { padding: calc(var(--u) * 18) calc(var(--u) * 12) calc(var(--u) * 16); }
+    .baixo .botoes { flex-direction: row; gap: calc(var(--u) * 8); }
+    .baixo #btn-de-novo { flex: 1.75; min-height: calc(var(--u) * 46); font-size: calc(var(--u) * 12); }
+    .baixo #btn-inicio { flex: 1; font-size: calc(var(--u) * 11); }
+    .baixo .status:empty { display: none; }
+    .baixo .selo { margin-bottom: calc(var(--u) * 7); }
     #btn-salvar { min-height: calc(var(--u) * 34); margin-bottom: calc(var(--u) * 9); font-size: calc(var(--u) * 10); background: var(--verde); }
 
     #aviso { position: absolute; z-index: 9; left: 50%; bottom: calc(env(safe-area-inset-bottom) + var(--u) * 20); transform: translateX(-50%); pointer-events: none; width: max-content; max-width: 86%; padding: calc(var(--u) * 9) calc(var(--u) * 16); font-size: calc(var(--u) * 10); text-align: center; background: var(--amarelo); border: var(--traco); border-radius: 99px; }
@@ -142,7 +149,7 @@
         <h1><img id="titulo" src="img/titulo.webp" width="1020" height="402" alt="" /></h1>
       </div>
       <div class="nome">
-        <label for="nome-jogador">SEU NOME NO RANKING</label>
+        <label for="nome-jogador">NOME</label>
         <input id="nome-jogador" maxlength="12" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="DIGITA AQUI" enterkeyhint="go" aria-describedby="nome-aviso" />
         <p id="nome-aviso" class="nome-aviso" hidden></p>
       </div>
@@ -165,8 +172,10 @@
           <p id="recorde-fim" class="selo"></p>
           <p id="status-ranking" class="status" role="status"></p>
           <button id="btn-salvar" type="button" class="btn" hidden>SALVAR DE NOVO</button>
-          <button id="btn-de-novo" type="button" class="btn principal"></button>
-          <button id="btn-inicio" type="button" class="btn"></button>
+          <div class="botoes">
+            <button id="btn-de-novo" type="button" class="btn principal"></button>
+            <button id="btn-inicio" type="button" class="btn"></button>
+          </div>
         </div>
         <img class="base" src="img/painel-base.webp" width="1008" height="204" alt="" />
       </div>
@@ -193,7 +202,7 @@
 
       paleta: {
         azul: "#0134a7", preto: "#171614", verde: "#53d37e", amarelo: "#ffb11f",
-        rosa: "#f8135b", laranja: "#ff472f", creme: "#fff6e6", noite: "#0a1a52",
+        rosa: "#f8135b", laranja: "#ff472f", creme: "#fff6e6", noite: "#0a1a52", lagrima: "#8fd3ff",
       },
 
       ingredientes: [
@@ -415,6 +424,7 @@
         marco() { [523, 659, 784, 1047].forEach((f, i) => tom(f, 0.16, "square", 0.07, 0, i * 0.08)); },
         errou() { tom(520, 0.5, "triangle", 0.28, 110); },
         queda(i) { tom(150 - i * 6, 0.14, "sine", 0.4, 55); ruido(0.09, 0.3, 380); },
+        bua() { [0, 0.22, 0.44].forEach((a, i) => tom(620 - i * 60, 0.2, "triangle", 0.1, 420 - i * 60, a)); },
         tique(i) { tom(520 + i * 22, 0.04, "triangle", 0.12); },
         recorde() { [523, 659, 784, 1047, 1319].forEach((f, i) => tom(f, 0.22, "triangle", 0.22, 0, i * 0.09)); },
         definirMudo(v) { mudo = v; },
@@ -448,6 +458,7 @@
       U = w / LARGURA;
       document.documentElement.style.setProperty("--u", U + "px");
       ALTURA = h / U;
+      palco.classList.toggle("baixo", ALTURA < 650);
       ESCALA = Math.min(3, Math.max(1.5, (window.devicePixelRatio || 1) * U));
       canvas.width = Math.round(LARGURA * ESCALA); canvas.height = Math.round(ALTURA * ESCALA);
       const b = capa.getBoundingClientRect();
@@ -459,7 +470,7 @@
        ARTE
        ============================================================ */
     const IMG = {};
-    ["menina-espera", "menina-torce", "menina-medo", "menina-come", "menina-segura", "ketchup", "nuvem", "donut", "lua", "mesa", "prato", "painel-feliz", "painel-triste"].forEach((n) => {
+    ["menina-espera", "menina-torce", "menina-medo", "menina-chora", "menina-segura", "ketchup", "ketchup-morto", "nuvem", "donut", "lua", "mesa", "prato", "painel-feliz", "painel-triste"].forEach((n) => {
       const i = new Image(); i.src = "img/" + n + ".webp"; IMG[n] = i;
     });
     function figura(c, nome, x, y, w, h) { const i = IMG[nome]; if (i.complete && i.naturalWidth) c.drawImage(i, x, y, w, h); }
@@ -623,7 +634,7 @@
     let bateuRecorde = false, avisouRecorde = false, jaSalvou = false, desmoronou = false;
     let velocidade = 0, camera = 0, tremor = 0, pausa = 0, lento = 0, zoom = 0, puloPlacar = 0, tempoQueda = 0, mesaFim = 0;
     let tempoTotal = 0, ultimoTempo = 0, avisoTimer = 0, humor = "espera", humorTempo = 0, limpos = 0, ladoBalao = 1;
-    let mover = null, total = 0;
+    let mover = null, total = 0, choro = 0, proximoBua = 0, gotaTempo = 0;
     const camadas = [], quedas = [], corpos = [], particulas = [], baloes = [], impulsos = [], aneis = [];
 
     function aplicarTema() {
@@ -681,7 +692,7 @@
       [camadas, quedas, corpos, particulas, baloes, impulsos, aneis].forEach((l) => { l.length = 0; });
       partida += 1; pontos = perfeitos = combo = limpos = total = 0;
       bateuRecorde = avisouRecorde = jaSalvou = desmoronou = false;
-      velocidade = CONFIG.velocidadeInicial;
+      choro = proximoBua = gotaTempo = 0; velocidade = CONFIG.velocidadeInicial;
       camera = tremor = pausa = lento = zoom = puloPlacar = tempoQueda = mesaFim = 0;
       humor = "espera"; aviso.hidden = true;
       camadas.push(novaPeca((LARGURA - CONFIG.larguraInicial) / 2, 0, CONFIG.larguraInicial, ingredienteNo(0), true));
@@ -741,7 +752,7 @@
       humor = "medo"; humorTempo = 9; Som.errou(); vibrar([40, 50, 90]);
     }
     function desmoronar() {
-      desmoronou = true; tremor = 1;
+      desmoronou = true; tremor = 1; humor = "chora"; humorTempo = 0; choro = proximoBua = 0;
       const ini = Math.max(1, camadas.findIndex((p) => baseTela(p.y) < ALTURA + 10));
       const some = camadas.splice(ini);
       some.reverse().forEach((p, i) => corpos.push({ ...p, sx: p.x + p.w / 2, sy: baseTela(p.y) - p.h / 2, vx: rand(-120, 120), vy: -rand(30, 190), rot: 0, vr: rand(-4, 4), espera: i * 0.04, chao: ALTURA - MARGEM_CHAO + rand(4, 30), i, bateu: 0 }));
@@ -754,7 +765,7 @@
       $("detalhe-fim").textContent = total + " " + CONFIG.textos.camadas + " · " + perfeitos + " " + CONFIG.textos.perfeitos;
       const s = $("recorde-fim"); s.className = "selo" + (bateuRecorde ? " novo" : "");
       s.textContent = bateuRecorde ? CONFIG.textos.novoRecorde : CONFIG.textos.recorde + " " + recorde;
-      humor = "come"; humorTempo = 99;
+      humor = "chora"; humorTempo = 0;
       mostrarTela("fim"); contar(pontos, partida); salvarAutomatico();
       if (bateuRecorde) setTimeout(() => { if (estado === "fim") { confete(70, baseInversa(0)); Som.recorde(); } }, 950);
     }
@@ -810,7 +821,23 @@
         if (!desmoronou && tempoQueda < 1.45) desmoronar();
         if (tempoQueda <= 0) abrirFim();
       }
+      if (desmoronou) chorar(dt);
       if (desmoronou) mesaFim += (1 - mesaFim) * (1 - Math.exp(-8 * dt));
+    }
+    function alturaMesaFim() { const c = baseTela(0); return c <= ALTURA + 20 ? c : ALTURA - MARGEM_CHAO + (1 - mesaFim) * 110; }
+    /* Choro: esguicho dos dois olhos, poça crescendo e uns "buás". */
+    function chorar(dt) {
+      const antes = choro; choro += dt; gotaTempo -= dt;
+      if (antes < 0.58 && choro >= 0.58) { // ketchup bate na mesa
+        Som.queda(2); tremor = Math.max(tremor, 0.3);
+        soltarParticulas(12, 236, baseInversa(alturaMesaFim() + 10), () => ({ vx: rand(-150, -20), vy: rand(60, 210), g: 620, r: rand(2, 4.6), cor: P.rosa, vida: rand(0.5, 0.9) }));
+      }
+      if (gotaTempo <= 0) {
+        gotaTempo = calmo ? 0.35 : 0.055;
+        const y = baseInversa(alturaMesaFim() - 60), onda = 0.75 + 0.25 * Math.sin(choro * 6);
+        [-1, 1].forEach((l) => soltarParticulas(1, l < 0 ? 58 : 80, y, () => ({ vx: l * rand(50, 105) * onda, vy: rand(130, 210) * onda, g: 620, r: rand(2.6, 4.4), tipo: "lagrima", vida: rand(0.6, 0.85), cor: P.lagrima })));
+      }
+      if (choro >= proximoBua && choro < 4) { proximoBua = choro + 1.25; Som.bua(); }
     }
     function envelhecer(l, dt, v) { for (let i = l.length - 1; i >= 0; i--) { const k = v ? "t" : "tempo"; l[i][k] += dt; if (l[i][k] >= (v || l[i].vida)) l.splice(i, 1); } }
 
@@ -835,11 +862,11 @@
     function desenharMesa(y) { figura(ctx, "mesa", -20, y - 4, 400, 150); ctx.fillStyle = P.rosa; if (y + 140 < ALTURA) ctx.fillRect(-20, y + 140, 400, ALTURA); }
 
     function desenharTorre() {
-      const chao = baseTela(0), bate = Math.abs(Math.sin(tempoTotal * (humor === "torce" ? 11 : 2.2))), pulo = humor === "torce" ? bate * 12 : humor === "medo" ? rand(-1, 1) : bate * 1.5;
+      const chao = baseTela(0), bate = Math.abs(Math.sin(tempoTotal * (humor === "torce" ? 11 : 2.2))), pulo = humor === "torce" ? bate * 12 : humor === "chora" ? Math.abs(Math.sin(tempoTotal * 9)) * 3.5 : humor === "medo" ? rand(-1, 1) : bate * 1.5;
       const fimAtivo = desmoronou, yFim = ALTURA - MARGEM_CHAO + (1 - mesaFim) * 110;
       if (chao < ALTURA + 60) {
         desenharMenina("menina-" + humor, 56, chao - 60, pulo);
-        desenharMesa(chao); figura(ctx, "ketchup", 298, chao - 80, 52, 104); figura(ctx, "prato", 60, chao - 4, 240, 30);
+        desenharMesa(chao); if (!fimAtivo) figura(ctx, "ketchup", 298, chao - 80, 52, 104); figura(ctx, "prato", 60, chao - 4, 240, 30);
       }
       let soma = 0;
       camadas.forEach((p) => {
@@ -871,16 +898,35 @@
       if (sobe > 0) { const y = ALTURA - 66 + (1 - sobe) * 150 + Math.sin(tempoTotal * 1.8) * 4; ctx.save(); ctx.translate(52, y); ctx.scale(0.82, 0.82); desenharMenina("menina-" + humor, 0, 0, pulo); figura(ctx, "nuvem", -66, 26, 140, 88); ctx.restore(); }
       if (fimAtivo) {
         if (chao > ALTURA + 20) { desenharMenina("menina-" + humor, 56, yFim - 60, pulo); desenharMesa(yFim); }
+        const poca = limitar(choro / 4, 0, 1), yp = alturaMesaFim() + 22;
+        if (poca > 0.04) {
+          ctx.beginPath(); ctx.ellipse(62, yp, 52 * poca + Math.sin(tempoTotal * 4) * 1.5, 11 * poca, 0, 0, 7); ctx.fillStyle = P.lagrima; ctx.fill(); ctx.lineWidth = 3.2; ctx.strokeStyle = P.preto; ctx.stroke();
+          if (poca > 0.4) { ctx.strokeStyle = P.creme; ctx.lineWidth = 2.6; ctx.lineCap = "round"; ctx.beginPath(); ctx.ellipse(62, yp, 36 * poca, 6 * poca, 0, 3.6, 4.6); ctx.stroke(); }
+        }
         corpos.forEach((b) => { ctx.save(); ctx.translate(b.sx, b.sy); ctx.rotate(b.rot); desenharPeca(ctx, b, -b.w / 2, -b.h / 2); if (b.i === 0 && b.w > 26 && b.ing.forma !== "carne") rosto(ctx, 0, -2, "x", 0, Math.min(1, b.w / 46)); ctx.restore(); });
+        desenharKetchupMorto(alturaMesaFim() + 26);
       }
       particulas.forEach((f) => {
         const v = 1 - f.t / f.vida, y = baseTela(f.y); ctx.globalAlpha = Math.min(1, v * 2.5);
         if (f.tipo === "estrela") estrela(ctx, f.x, y, f.r * (0.4 + v * 0.8), f.cor, f.rot);
+        else if (f.tipo === "lagrima") { ctx.save(); ctx.translate(f.x, y); ctx.rotate(Math.atan2(-f.vy, f.vx) + Math.PI / 2); ctx.beginPath(); ctx.moveTo(0, f.r * 1.9); ctx.quadraticCurveTo(f.r * 1.2, f.r * 0.2, f.r, -f.r * 0.3); ctx.arc(0, -f.r * 0.3, f.r, 0, Math.PI, true); ctx.quadraticCurveTo(-f.r * 1.2, f.r * 0.2, 0, f.r * 1.9); ctx.fillStyle = f.cor; ctx.fill(); ctx.lineWidth = 1.8; ctx.lineJoin = "round"; ctx.strokeStyle = P.preto; ctx.stroke(); ctx.restore(); }
         else if (f.tipo === "confete") { ctx.save(); ctx.translate(f.x, y); ctx.rotate(f.rot); ctx.scale(1, Math.cos(f.rot * 1.7)); ctx.fillStyle = f.cor; ctx.fillRect(-f.r, -f.r * 0.6, f.r * 2, f.r * 1.2); ctx.restore(); }
         else { ctx.beginPath(); ctx.arc(f.x, y, f.r, 0, 7); ctx.fillStyle = f.cor; ctx.fill(); ctx.lineWidth = 1.4; ctx.strokeStyle = P.preto; ctx.stroke(); }
       });
       ctx.globalAlpha = 1;
       baloes.forEach((b) => { if (!b.fixo) desenharBalao(b); });
+    }
+    /* O ketchup tomba, quica e vaza. */
+    function desenharKetchupMorto(y) {
+      const t = limitar((choro - 0.25) / 0.6, 0, 1), q = t < 0.55 ? Math.pow(t / 0.55, 2) : 1 - Math.sin((t - 0.55) / 0.45 * Math.PI) * 0.16, v = limitar((choro - 0.7) / 1.6, 0, 1);
+      if (v > 0) {
+        const x = 226, yy = y - 12;
+        ctx.beginPath();
+        for (let i = 0; i <= 20; i++) { const a = i / 20 * Math.PI * 2, k = 1 + Math.sin(a * 3 + 1) * 0.16; ctx.lineTo(x + Math.cos(a) * 34 * v * k, yy + Math.sin(a) * 11 * v * k); }
+        ctx.closePath(); ctx.fillStyle = P.rosa; ctx.fill(); ctx.lineWidth = 3.4; ctx.lineJoin = "round"; ctx.strokeStyle = P.preto; ctx.stroke();
+        gota(ctx, x - 12 * v, yy - 4 * v, 7 * v, 1.8 * v, -0.1, P.creme);
+      }
+      ctx.save(); ctx.translate(304 + 30 * q, y - 4 * (1 - t)); ctx.rotate(-Math.PI / 2 * q); figura(ctx, t > 0.2 ? "ketchup-morto" : "ketchup", -6, -100, 52, 104); ctx.restore();
     }
     function desenharBalao(b) {
       const t = b.tempo, e = t < 0.28 ? 1 + 2.4 * Math.pow(t / 0.28 - 1, 3) + 1.4 * Math.pow(t / 0.28 - 1, 2) : 1, some = limitar((b.vida - t) / 0.15, 0, 1);
