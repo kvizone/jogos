@@ -350,6 +350,18 @@
     #menu .rodape { font-size: 10px; color: var(--creme); }
     #menu .rodape a { color: inherit; }
 
+
+    #palco { background: #2fa84f; overflow: hidden; }
+    #palco::before { content: ""; position: absolute; left: 50%; top: 50%; width: 230vmax; height: 230vmax; margin: -115vmax 0 0 -115vmax; border-radius: 50%; background: repeating-conic-gradient(rgba(23, 22, 20, .1) 0 12deg, transparent 12deg 24deg); animation: gira 140s linear infinite; pointer-events: none; }
+    #quadro { box-shadow: 0 0 0 2px #171614; border-radius: 3px; overflow: hidden; }
+    /* HUD e fim no estilo PRISMO */
+    .btn-hud { font-family: "Unbounded", sans-serif; font-weight: 800; font-size: 4.6px; color: #171614; background: #fff6e6; border: 1px solid #171614; border-radius: 3px; box-shadow: 0 1.2px 0 #171614; padding: 4px 5px 3.4px; top: 5px; }
+    #btn-sair { color: #171614; border-color: #171614; }
+    .btn-icone svg { filter: invert(1) brightness(.1); }
+    #tela-fim { background: rgba(23, 22, 20, .55); }
+    .btn-fim { font-family: "Unbounded", sans-serif !important; font-weight: 800; color: #171614 !important; background: #ffb11f !important; border: 1.2px solid #171614 !important; border-radius: 5px; box-shadow: 0 2px 0 #171614 !important; }
+    .btn-fim.celeste { background: #74b6e6 !important; }
+    .btn-fim.fantasma { background: #fff6e6 !important; }
     .oculto { display: none !important; }
   </style>
 </head>
@@ -358,7 +370,7 @@
     <div id="quadro">
       <canvas id="tela"></canvas>
       <button id="btn-som" class="btn-hud btn-icone" type="button" aria-label="Som ligado"></button>
-      <button id="btn-sair" class="btn-hud" type="button">MENU</button>
+      <button id="btn-sair" class="btn-hud" type="button">INÍCIO</button>
 
       <section id="tela-fim" class="oculto">
         <p class="faixa" id="fim-faixa">FIM DE JOGO</p>
@@ -370,7 +382,7 @@
           <button id="btn-salvar" class="btn-fim celeste oculto" type="button">TENTAR DE NOVO</button>
         </div>
         <button id="btn-de-novo" class="btn-fim" type="button">JOGAR DE NOVO</button>
-        <button id="btn-menu" class="btn-fim fantasma" type="button">MENU</button>
+        <button id="btn-menu" class="btn-fim fantasma" type="button">INÍCIO</button>
       </section>
     </div>
   </div>
@@ -602,6 +614,37 @@
     ];
 
     const SPR = { normal: [], susto: [], bola: null, goleiro: null };
+    // Desenhos no estilo PRISMO (traço preto tremido), gerados em img/jogo
+    const carregar = (n) => { const i = new Image(); i.src = "img/jogo/" + n + ".webp"; return i; };
+    const IMG = {
+      h: [0, 1, 2, 3].map((v) => carregar("h" + v)),
+      c: [0, 1, 2, 3].map((v) => carregar("c" + v)),
+      goleiro: carregar("goleiro"), bola: carregar("bola"), campo: carregar("campo")
+    };
+    const pronta = (i) => i && i.complete && i.naturalWidth > 0;
+    const PRETO = "#171614", CREME = "#fff6e6", AMARELO = "#ffb11f", ROSA = "#f8135b";
+    // hermano: imagem 38x54 (unidades do desenho) → 18.2x25.9 no quadro
+    function hermanoImg(img, x, y) { if (pronta(img)) ctx.drawImage(img, x + 7.5 - 9.1, y + 21 - 26, 18.2, 25.9); }
+    function bolaImg(x, y, r = 4.5) { if (pronta(IMG.bola)) ctx.drawImage(IMG.bola, x - r, y - r, r * 2, r * 2); }
+    function caixa(x, y, w, h, r, cor, sombra = true, borda = 1.2) {
+      if (sombra) { ctx.fillStyle = PRETO; ctx.beginPath(); ctx.roundRect(x + 1, y + 1.4, w, h, r); ctx.fill(); }
+      ctx.fillStyle = cor; ctx.strokeStyle = PRETO; ctx.lineWidth = borda;
+      ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.fill(); ctx.stroke();
+    }
+    function faixa(texto, y, fundo, corTexto, tam, ang = -0.05, escala = 1) {
+      ctx.save();
+      ctx.translate(W / 2, y);
+      ctx.rotate(ang);
+      ctx.scale(escala, escala);
+      ctx.font = "800 " + tam + 'px "Unbounded", sans-serif';
+      const w = ctx.measureText(texto).width + tam * 2.2, h = tam * 2.3;
+      ctx.fillStyle = PRETO; ctx.fillRect(-w / 2 + 1.2, -h / 2 + 1.6, w, h);
+      ctx.fillStyle = fundo; ctx.strokeStyle = PRETO; ctx.lineWidth = 1.2;
+      ctx.fillRect(-w / 2, -h / 2, w, h); ctx.strokeRect(-w / 2, -h / 2, w, h);
+      ctx.fillStyle = corTexto; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(texto, 0, tam * 0.06);
+      ctx.restore();
+    }
     function montarSprites() {
       for (let v = 0; v < 4; v++) {
         SPR.normal.push(criarSprite(linhasHermano(v, false), CONFIG.paletaHermano));
@@ -1146,8 +1189,8 @@
     function desenharGol(g) {
       const gx0 = 52, gx1 = 128;
       const balanço = Math.sin(performance.now() / 40) * 3 * redeBalanço;
-      g.strokeStyle = "rgba(255,255,255,0.35)";
-      g.lineWidth = 0.5;
+      g.strokeStyle = "rgba(255,246,230,0.55)";
+      g.lineWidth = 0.6;
       for (let x = gx0; x <= gx1; x += 4) {
         g.beginPath();
         g.moveTo(x + 0.5, GOL_Y);
@@ -1160,12 +1203,11 @@
         g.lineTo(gx1, y + 0.5 + balanço);
         g.stroke();
       }
-      g.fillStyle = "#ffffff";
-      g.fillRect(gx0 - 2, GOL_Y - 2, gx1 - gx0 + 4, 2);
-      g.fillRect(gx0 - 2, GOL_Y, 2, H - GOL_Y);
-      g.fillRect(gx1, GOL_Y, 2, H - GOL_Y);
-      g.fillStyle = "#111111";
-      g.fillRect(gx0 - 2, GOL_Y, gx1 - gx0 + 4, 1);
+      g.lineJoin = "round";
+      for (const [cor, lw] of [[PRETO, 3.6], [CREME, 1.8]]) {
+        g.strokeStyle = cor; g.lineWidth = lw;
+        g.beginPath(); g.moveTo(gx0 - 1, H + 2); g.lineTo(gx0 - 1, GOL_Y - 1); g.lineTo(gx1 + 1, GOL_Y - 1); g.lineTo(gx1 + 1, H + 2); g.stroke();
+      }
     }
 
     function desenharGoleiro() {
@@ -1185,38 +1227,27 @@
       }
       // sombra
       ctx.fillStyle = "rgba(0,0,0,0.25)";
-      ctx.fillRect(snap(cx) - 8, y + 18, 18, 3);
+      ctx.beginPath(); ctx.ellipse(cx, y + 19.5, 8, 1.8, 0, 0, Math.PI * 2); ctx.fill();
       // braços levantados até as luvas
       const meia = goleiro.w / 2 - 3;
       const luvaY = y + 1 + sq;
+      ctx.lineCap = "round";
       for (const lado of [-1, 1]) {
-        const ox = cx + lado * 6, oy = y + 12;
+        const ox = cx + lado * 5, oy = y + 8 + sq;
         const gx = goleiro.x + lado * meia, gy = luvaY + 3;
-        const passos = Math.ceil(Math.hypot(gx - ox, gy - oy));
-        for (let k = 0; k <= passos; k++) {
-          const t = k / passos;
-          const px = ox + (gx - ox) * t, py = oy + (gy - oy) * t;
-          ctx.fillStyle = "#111111";
-          ctx.fillRect(snap(px) - 1.5, snap(py) - 1.5, 3, 3);
-        }
-        for (let k = 0; k <= passos; k++) {
-          const t = k / passos;
-          const px = ox + (gx - ox) * t, py = oy + (gy - oy) * t;
-          ctx.fillStyle = t < 0.5 ? CONFIG.paletaGoleiro.B : CONFIG.paletaGoleiro.s;
-          ctx.fillRect(snap(px) - 1, snap(py) - 1, 2, 2);
-        }
+        const mx = (ox + gx) / 2, my = (oy + gy) / 2;
+        ctx.strokeStyle = PRETO; ctx.lineWidth = 4.2;
+        ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(gx, gy); ctx.stroke();
+        ctx.lineWidth = 2.4;
+        ctx.strokeStyle = AMARELO; ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(mx, my); ctx.stroke();
+        ctx.strokeStyle = CREME; ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(gx, gy); ctx.stroke();
         // luva
-        ctx.fillStyle = "#111111";
-        ctx.fillRect(snap(gx) - 4, snap(luvaY) - 1, 8, 8);
-        ctx.fillStyle = "#3dfc8c";
-        ctx.fillRect(snap(gx) - 3, snap(luvaY), 6, 6);
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect(snap(gx) - 3, snap(luvaY), 6, 1);
-        ctx.fillStyle = "#1b9e57";
-        ctx.fillRect(snap(gx) - 3, snap(luvaY) + 4, 6, 2);
+        caixa(gx - 4, luvaY - 1, 8, 8, 2.6, "#53d37e", false, 1.2);
+        ctx.fillStyle = CREME; ctx.fillRect(gx - 2.6, luvaY + 0.4, 5.2, 1.1);
       }
       // corpo
-      ctx.drawImage(SPR.goleiro, snap(cx) - 7, y + sq);
+      if (pronta(IMG.goleiro)) ctx.drawImage(IMG.goleiro, cx - 9, y - 4 + sq, 18, 24);
+      else ctx.drawImage(SPR.goleiro, snap(cx) - 7, y + sq);
       ctx.restore();
     }
 
@@ -1225,18 +1256,18 @@
       // rastro
       rastro.forEach((r, i) => {
         ctx.globalAlpha = (i / rastro.length) * 0.35;
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect(snap(r.x) - 2, snap(r.y) - 2, 4, 4);
+        ctx.fillStyle = CREME;
+        ctx.beginPath(); ctx.arc(r.x, r.y, 2.2, 0, Math.PI * 2); ctx.fill();
       });
       ctx.globalAlpha = 1;
       ctx.fillStyle = "rgba(0,0,0,0.3)";
-      ctx.fillRect(x - 3, y + 4, 7, 2);
+      ctx.beginPath(); ctx.ellipse(x, y + 5, 3.8, 1.2, 0, 0, Math.PI * 2); ctx.fill();
       const a = bola.amassa;
       ctx.save();
       ctx.translate(x, y);
-      if (!bola.presa) ctx.rotate(Math.round(bola.giro * 2) * (Math.PI / 4));
+      if (!bola.presa) ctx.rotate(bola.giro * 2 * (Math.PI / 4));
       ctx.scale(1 + a * 0.25, 1 - a * 0.2);
-      ctx.drawImage(SPR.bola, -4, -4);
+      bolaImg(0, 0);
       ctx.restore();
     }
 
@@ -1247,24 +1278,24 @@
       const hx = bola.x - v.nx * puxa * 0.45;
       const hy = bola.y - v.ny * puxa * 0.45;
       // elásticos do estilingue saindo das luvas
-      ctx.strokeStyle = v.valido ? CONFIG.cores.rosa : "#7a7a7a";
-      ctx.lineWidth = 1;
+      ctx.strokeStyle = v.valido ? ROSA : "#7a7a7a";
+      ctx.lineWidth = 1.4;
       ctx.beginPath();
       ctx.moveTo(goleiro.x - goleiro.w / 2 + 3, goleiro.y + 3);
       ctx.lineTo(hx, hy);
       ctx.lineTo(goleiro.x + goleiro.w / 2 - 3, goleiro.y + 3);
       ctx.stroke();
       // pontinhos mostrando a direção
-      const cor = v.valido ? "#ffffff" : "#ff5d73";
+      const cor = v.valido ? CREME : "#ff5d73";
       const passo = Math.floor(performance.now() / 90) % 2;
       for (let k = 1; k < 3 + v.forca * 6; k++) {
         if ((k + passo) % 2) continue;
         ctx.fillStyle = cor;
-        ctx.fillRect(snap(bola.x + v.nx * k * 10) - 1, snap(bola.y + v.ny * k * 10) - 1, 2, 2);
+        ctx.beginPath(); ctx.arc(bola.x + v.nx * k * 10, bola.y + v.ny * k * 10, 1.3, 0, Math.PI * 2); ctx.fill();
       }
       ctx.save();
-      ctx.translate(snap(hx), snap(hy));
-      ctx.drawImage(SPR.bola, -4, -4);
+      ctx.translate(hx, hy);
+      bolaImg(0, 0);
       ctx.restore();
     }
 
@@ -1280,67 +1311,68 @@
         const bob = Math.floor(agora / (p.andando ? 110 : 260) + p.cx) % 2;
         ctx.fillStyle = "rgba(0,0,0,0.25)";
         const hx = p.x + formacao.ox, hy = p.y + formacao.oy;
-        ctx.fillRect(snap(hx) + 1, snap(hy) + 19, 13, 3);
-        const spr = (p.brilho > 0 || p.machucado) ? SPR.susto[p.v] : SPR.normal[p.v];
-        ctx.drawImage(spr, snap(hx), snap(hy - bob - queda));
+        ctx.beginPath(); ctx.ellipse(hx + 7.5, hy + 20.5, 7, 1.7, 0, 0, Math.PI * 2); ctx.fill();
+        const spr = (p.brilho > 0 || p.machucado) ? IMG.c[p.v] : IMG.h[p.v];
+        hermanoImg(spr, hx, hy - bob * 0.8 - queda);
         if (p.capitao) {
           // braçadeira amarela com C
-          ctx.fillStyle = "#111111";
-          ctx.fillRect(snap(hx) - 1, snap(hy - bob - queda) + 12, 5, 4);
-          ctx.fillStyle = "#ffd23f";
-          ctx.fillRect(snap(hx), snap(hy - bob - queda) + 13, 3, 2);
+          caixa(hx - 2, hy - bob - queda + 12, 5, 4.2, 1, AMARELO, false, 0.9);
         }
         if (p.brilho > 0) {
           ctx.globalAlpha = p.brilho * 0.8;
-          ctx.fillStyle = "#ffffff";
-          ctx.fillRect(snap(hx) + 2, snap(hy - bob - queda) + 1, 11, 19);
+          ctx.fillStyle = CREME;
+          ctx.beginPath(); ctx.ellipse(hx + 7.5, hy - bob - queda + 9, 8, 11, 0, 0, Math.PI * 2); ctx.fill();
           ctx.globalAlpha = 1;
         }
       }
       for (const q of voando) {
         ctx.save();
-        ctx.translate(snap(q.x), snap(q.y));
+        ctx.translate(q.x, q.y);
         ctx.rotate(q.ang);
-        ctx.drawImage(SPR.susto[q.v], -7.5, -10.5);
+        if (pronta(IMG.c[q.v])) ctx.drawImage(IMG.c[q.v], -9.1, -13.5, 18.2, 25.9);
         ctx.restore();
       }
     }
 
     function textoPixel(str, x, y, tam, cor, alinha = "center", contorno = true) {
-      ctx.font = tam + 'px "Press Start 2P", monospace';
+      const t = tam * 1.15;
+      ctx.font = "800 " + t + 'px "Unbounded", sans-serif';
       ctx.textAlign = alinha;
       ctx.textBaseline = "middle";
+      ctx.lineJoin = "round";
       if (contorno) {
-        ctx.fillStyle = "#0b1a10";
-        for (const [dx, dy] of [[-0.75, 0], [0.75, 0], [0, -0.75], [0, 0.75], [0.75, 0.75]]) ctx.fillText(str, x + dx, y + dy);
+        ctx.strokeStyle = PRETO; ctx.lineWidth = Math.max(1.4, t * 0.34);
+        ctx.strokeText(str, x + t * 0.06, y + t * 0.1);
+        ctx.strokeText(str, x, y);
       }
       ctx.fillStyle = cor;
       ctx.fillText(str, x, y);
     }
 
     function desenharHud() {
-      // placa escura atrás do placar
-      ctx.fillStyle = "rgba(6,16,10,0.85)";
-      ctx.fillRect(W / 2 - 30, 3, 60, 25);
-      ctx.fillStyle = "#ffd23f";
-      ctx.fillRect(W / 2 - 30, 27, 60, 1);
-      // placar
+      // placar: cartão amarelo
+      caixa(W / 2 - 27, 3, 54, 22, 5, AMARELO);
       const s = 1 + pulsoPontos * 0.35;
       ctx.save();
       ctx.translate(W / 2, 12);
       ctx.scale(s, s);
-      textoPixel(String(pontos), 0, 0, 9, pulsoPontos > 0.1 ? "#ffd23f" : "#ffffff");
+      textoPixel(String(pontos), 0, 0, 8.5, pulsoPontos > 0.1 ? ROSA : PRETO, "center", false);
       ctx.restore();
-      textoPixel(CONFIG.textos.rodada + " " + rodada, W / 2, 23, 4, "#b6d3c0", "center", false);
+      textoPixel(CONFIG.textos.rodada + " " + rodada, W / 2, 21.2, 3.2, PRETO, "center", false);
       // vidas como bolinhas
       for (let i = 0; i < CONFIG.vidas; i++) {
-        ctx.globalAlpha = i < vidas ? 1 : 0.2;
-        ctx.fillStyle = "rgba(6,16,10,0.8)";
-        ctx.fillRect(24 + i * 10, 6, 10, 10);
-        ctx.drawImage(SPR.bola, 25 + i * 10, 7);
+        ctx.globalAlpha = i < vidas ? 1 : 0.3;
+        bolaImg(30 + i * 9.5, 12, 4);
       }
       ctx.globalAlpha = 1;
-      if (combo >= 2 && estado === "rolando") textoPixel("COMBO x" + combo, W / 2 + 52, 23, 4, "#ffd23f", "center", false);
+      if (combo >= 2 && estado === "rolando") {
+        ctx.save();
+        ctx.translate(W / 2 + 54, 31);
+        ctx.rotate(0.06);
+        caixa(-17, -5, 34, 10, 3.5, ROSA, false, 1);
+        textoPixel("COMBO x" + combo, 0, 0.3, 3.4, CREME, "center", false);
+        ctx.restore();
+      }
     }
 
     function desenhar() {
@@ -1348,7 +1380,8 @@
       ctx.imageSmoothingEnabled = false;
       ctx.save();
       if (tremor > 0.05) ctx.translate((Math.random() - 0.5) * tremor * 2, (Math.random() - 0.5) * tremor * 2);
-      ctx.drawImage(campo, 0, 0);
+      ctx.imageSmoothingEnabled = true;
+      if (pronta(IMG.campo)) ctx.drawImage(IMG.campo, 0, 0, W, H); else ctx.drawImage(campo, 0, 0);
       desenharGol(ctx);
       desenharHermanos();
       const vivosH = hermanos.filter((q) => q.vivo);
@@ -1393,7 +1426,7 @@
 
       if (estado === "mirando" && !mira.ativa && bola.presa) {
         const pisca = Math.floor(agora / 400) % 2;
-        if (pisca) textoPixel(CONFIG.textos.puxa, W / 2, 250, 6, "#ffffff");
+        if (pisca) textoPixel(CONFIG.textos.puxa, W / 2, 238, 5.5, CREME);
         // dedinho indicando
         const dy = Math.sin(agora / 200) * 2;
         // dedinho apontando pra bola, do lado de cima
@@ -1406,22 +1439,14 @@
       }
       if (estado === "rodada") {
         const k = Math.min(1, tempoEstado / 0.25);
-        ctx.save();
-        ctx.translate(W / 2, 200);
-        ctx.scale(0.6 + k * 0.4, 0.6 + k * 0.4);
-        textoPixel(CONFIG.textos.rodada + " " + rodada, 0, 0, 10, "#ffd23f");
-        ctx.restore();
+        faixa(CONFIG.textos.rodada + " " + rodada, 200, CREME, PRETO, 8, -0.05, 0.6 + k * 0.4);
       }
       if (estado === "gol") {
         ctx.fillStyle = "rgba(255,61,127," + (flashGol * 0.35) + ")";
         ctx.fillRect(0, 0, W, H);
         const k = Math.min(1, tempoEstado / 0.2);
-        ctx.save();
-        ctx.translate(W / 2, 170);
-        ctx.scale(0.5 + k * 0.6, 0.5 + k * 0.6);
-        textoPixel(mensagemPerda || CONFIG.textos.golDeles, 0, 0, 12, "#ffffff");
-        ctx.restore();
-        textoPixel(vidas > 0 ? "RESTAM " + vidas : "ACABOU", W / 2, 192, 6, "#ffd23f");
+        faixa(mensagemPerda || CONFIG.textos.golDeles, 170, ROSA, CREME, 9, -0.06, 0.5 + k * 0.6);
+        textoPixel(vidas > 0 ? "RESTAM " + vidas : "ACABOU", W / 2, 194, 5.5, AMARELO);
       }
     }
 
@@ -1775,6 +1800,7 @@
 
     function iniciar() {
       montarSprites();
+      if (document.fonts) document.fonts.load('800 10px "Unbounded"');
       criarCampo();
       atualizarBotaoSom();
       canvas.addEventListener("pointerdown", onBaixo, { passive: false });
