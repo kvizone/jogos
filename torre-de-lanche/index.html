@@ -123,14 +123,13 @@
     .selo.novo { background: var(--verde); border: calc(var(--u) * 2.6) solid var(--preto); animation: soco .5s .9s; }
     .status { min-height: calc(var(--u) * 16); margin: calc(var(--u) * 5) 0; font-size: calc(var(--u) * 9); font-weight: 800; color: #0134a7; }
     #btn-de-novo { font-size: calc(var(--u) * 17); }
-    .botoes { display: flex; flex-direction: column; gap: calc(var(--u) * 11); }
+    .status:empty { display: none; }
+    .botoes { margin-top: calc(var(--u) * 11); display: flex; flex-direction: column; gap: calc(var(--u) * 11); }
     .baixo #tela-fim { padding-top: calc(env(safe-area-inset-top) + var(--u) * 6); }
     .baixo .miolo { padding: calc(var(--u) * 18) calc(var(--u) * 12) calc(var(--u) * 16); }
     .baixo .botoes { flex-direction: row; gap: calc(var(--u) * 8); }
     .baixo #btn-de-novo { flex: 1.75; min-height: calc(var(--u) * 46); font-size: calc(var(--u) * 12); }
     .baixo #btn-inicio { flex: 1; font-size: calc(var(--u) * 11); }
-    .baixo .status:empty { display: none; }
-    .baixo .selo { margin-bottom: calc(var(--u) * 7); }
     #btn-salvar { min-height: calc(var(--u) * 34); margin-bottom: calc(var(--u) * 9); font-size: calc(var(--u) * 10); background: var(--verde); }
 
     #aviso { position: absolute; z-index: 9; left: 50%; bottom: calc(env(safe-area-inset-bottom) + var(--u) * 20); transform: translateX(-50%); pointer-events: none; width: max-content; max-width: 86%; padding: calc(var(--u) * 9) calc(var(--u) * 16); font-size: calc(var(--u) * 10); text-align: center; background: var(--amarelo); border: var(--traco); border-radius: 99px; }
@@ -229,7 +228,6 @@
         deNovo: "JOGAR DE NOVO",
         ranking: "RANKING DA SEMANA",
         inicio: "INÍCIO",
-        recorde: "RECORDE",
         novoRecorde: "NOVO RECORDE!",
         camadas: "CAMADAS",
         perfeitos: "PERFEITOS",
@@ -763,8 +761,8 @@
       bateuRecorde = pontos > recorde; if (pontos >= recorde) recorde = salvarRecorde(pontos);
       $("painel-topo").src = IMG[bateuRecorde ? "painel-feliz" : "painel-triste"].src;
       $("detalhe-fim").textContent = total + " " + CONFIG.textos.camadas + " · " + perfeitos + " " + CONFIG.textos.perfeitos;
-      const s = $("recorde-fim"); s.className = "selo" + (bateuRecorde ? " novo" : "");
-      s.textContent = bateuRecorde ? CONFIG.textos.novoRecorde : CONFIG.textos.recorde + " " + recorde;
+      const s = $("recorde-fim"); s.className = "selo novo"; s.hidden = !bateuRecorde;
+      s.textContent = CONFIG.textos.novoRecorde;
       humor = "chora"; humorTempo = 0;
       mostrarTela("fim"); contar(pontos, partida); salvarAutomatico();
       if (bateuRecorde) setTimeout(() => { if (estado === "fim") { confete(70, baseInversa(0)); Som.recorde(); } }, 950);
@@ -1014,7 +1012,7 @@
       btnSalvar.hidden = true; status.textContent = "";
       if (jaSalvou || !nome || pts <= 0) return;
       const anterior = lerRecordeSemana(nome);
-      if (anterior !== null && pts <= anterior) { status.textContent = "Teu melhor da semana: " + anterior; return; }
+      if (anterior !== null && pts <= anterior) return;
       status.textContent = "Salvando no ranking…";
       try {
         const pos = await comPrazo(salvarPontuacao(nome, pts), 12000);
