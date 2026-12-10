@@ -106,6 +106,14 @@
     .rodape { font-size: calc(var(--u) * 8); flex: none; }
     .rodape a { color: inherit; display: inline-block; padding: calc(var(--u) * 4) 0; }
 
+
+    /* Tela inicial rola: o top 10 aparece inteiro, sem rolagem dentro do ranking */
+    #tela-inicio { overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; touch-action: pan-y; -webkit-overflow-scrolling: touch; }
+    #tela-inicio > * { flex-shrink: 0; }
+    #tela-inicio .capa { flex: none; height: calc(var(--u) * 320); }
+    #tela-inicio .ranking { flex: none; min-height: 0; overflow: visible; }
+    #tela-inicio .ranking ol { flex: none; overflow: visible; touch-action: auto; }
+    #tela-inicio .ranking .vazio { padding-top: calc(var(--u) * 14); padding-bottom: calc(var(--u) * 18); }
     /* FIM */
     #tela-fim { padding-top: calc(env(safe-area-inset-top) + var(--u) * 16); pointer-events: none; }
     .painel { width: calc(var(--u) * 326); pointer-events: auto; animation: cai .65s cubic-bezier(.22, 1.35, .4, 1) backwards; }
