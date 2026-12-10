@@ -477,8 +477,13 @@
     #menu #form-recado button:active { transform: translateY(2px); }
     #menu #recado-status:empty { display: none; }
     #menu #recado-status { font-size: 13px; color: #e6d3a3; text-align: center; }
-    #menu #lista-recados { gap: 8px; border-top: 2px dashed #4a5a50; margin-top: 14px; padding-top: 12px; }
-    #menu #lista-recados li { transform: none; border: 0; padding: 0; font-size: 14px; color: #e9e1d0; text-shadow: none; }
+    #menu #lista-recados { gap: 14px; border-top: 2px dashed #4a5a50; margin-top: 16px; padding: 16px 4px 4px; }
+    #menu #lista-recados li { --b: #1a2520; transform: none; border: 0; padding: 9px 10px 10px; font-size: 14px; color: #e9e1d0; text-shadow: none; background: #24302a;
+      box-shadow: 0 -3px 0 0 var(--b), 0 3px 0 0 var(--b), -3px 0 0 0 var(--b), 3px 0 0 0 var(--b); }
+    #menu #lista-recados li:nth-child(3n+2) { background: #2a2f36; }
+    #menu #lista-recados li:nth-child(3n) { background: #2f2b2a; }
+    #menu #lista-recados li.vazio { background: none; box-shadow: none; }
+    #menu #lista-recados .autor { padding-bottom: 5px; margin-bottom: 5px !important; border-bottom: 2px dotted #3d4a43; }
     #menu #lista-recados .autor { display: flex; justify-content: space-between; font-size: 14px; color: #e9e1d0; margin: 0 0 2px; }
     #menu #lista-recados .autor b { font-weight: 700; }
     #menu #lista-recados .autor i { font-style: normal; opacity: .6; }
