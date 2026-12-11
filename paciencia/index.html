@@ -203,6 +203,11 @@
     #tela-fim { padding-top: 0; justify-content: center; }
     #tela-fim .painel { width: calc(var(--u) * 300); margin-top: calc(var(--u) * 70); position: relative; }
     #tela-fim .painel .topo { position: absolute; z-index: 1; left: 50%; bottom: 100%; width: calc(var(--u) * 170); margin: 0 0 calc(var(--u) * -38) calc(var(--u) * -78); }
+    #fala-fim { position: absolute; z-index: 3; right: 63%; bottom: calc(100% + var(--u) * 58); width: max-content; max-width: calc(var(--u) * 122); padding: calc(var(--u) * 8) calc(var(--u) * 12) calc(var(--u) * 9); font-size: calc(var(--u) * 12); line-height: 1.3; font-weight: 800; text-align: center; text-wrap: balance; background: var(--creme); border: var(--traco); border-radius: calc(var(--u) * 16) calc(var(--u) * 13) calc(var(--u) * 17) calc(var(--u) * 14); box-shadow: 0 calc(var(--u) * 4) 0 var(--preto); transform-origin: 100% 100%; animation: balaoFim .4s .45s cubic-bezier(.2, 1.8, .4, 1) both; }
+    #fala-fim::before, #fala-fim::after { content: ""; position: absolute; right: calc(var(--u) * 14); top: 100%; border: solid transparent; border-bottom: 0; }
+    #fala-fim::before { border-width: calc(var(--u) * 16) calc(var(--u) * 4) 0 calc(var(--u) * 11); border-top-color: var(--preto); }
+    #fala-fim::after { right: calc(var(--u) * 17.5); border-width: calc(var(--u) * 10) calc(var(--u) * 2.5) 0 calc(var(--u) * 7); border-top-color: var(--creme); }
+    @keyframes balaoFim { from { transform: scale(0); } }
     #tela-fim .miolo { position: relative; z-index: 2; margin: 0; padding: calc(var(--u) * 52) calc(var(--u) * 24) calc(var(--u) * 62); border-width: calc(var(--u) * 4.4); border-radius: calc(var(--u) * 22); box-shadow: 0 calc(var(--u) * 6) 0 var(--preto); }
     .canto { position: absolute; left: calc(var(--u) * 14); top: calc(var(--u) * 10); display: flex; flex-direction: column; align-items: center; font-size: calc(var(--u) * 24); line-height: 1; font-weight: 800; color: var(--rosa); }
     .canto::after { content: ""; width: calc(var(--u) * 20); height: calc(var(--u) * 18); margin-top: calc(var(--u) * 4); background: currentColor; clip-path: polygon(50% 100%, 4% 46%, 4% 18%, 22% 2%, 40% 6%, 50% 20%, 60% 6%, 78% 2%, 96% 18%, 96% 46%); }
@@ -285,6 +290,7 @@
     <section id="tela-fim" class="tela" hidden>
       <div class="painel">
         <img class="topo" src="img/gato-feliz.webp" width="540" height="570" alt="" />
+        <p id="fala-fim" role="status"></p>
         <div class="miolo">
           <span class="canto" aria-hidden="true">A</span><span class="canto b" aria-hidden="true">A</span>
           <h2 id="titulo-fim"></h2>
@@ -342,6 +348,16 @@
       // Passou desse tempo sem fechar, o gato pula na mesa e derruba tudo
       limiteSegundos: 360,
       falaDoAtaque: "Acabou a paciência. A minha.",
+      // O gato comenta quando a pessoa termina (sorteia uma)
+      falasDoFim: [
+        "Não fez mais que a obrigação.",
+        "Pra trabalhar não é ágil assim, né?",
+        "Você foi muito bem! 1 estrela.",
+        "Você precisa melhorar esse tempo de jogo...",
+        "Olha... essa foi por pouco!",
+        "Já vi resultados melhores.. Mas não desista!",
+        "A pia aposto que tá cheia de louça.",
+      ],
       falasDoGato: {
         sempre: [
           "Eu durmo 16 horas por dia e sou mais produtivo que vc.",
@@ -1656,6 +1672,9 @@
       ganhou = true; pontos = Math.max(1, TETO - Math.max(1, Math.round(tempoFinal)));
       $("titulo-fim").textContent = CONFIG.textos.fim.filter(([m]) => tempoFinal / 60 >= m).pop()[1];
       $("pontos-fim").textContent = relogio(Math.max(1, Math.round(tempoFinal))); $("pontos-fim").classList.add("soco");
+      const ff = CONFIG.falasDoFim, bf = $("fala-fim");
+      bf.textContent = ff[Math.floor(Math.random() * ff.length)].replace("{nome}", lerNomeGuardado() || "Ei");
+      bf.style.animation = "none"; void bf.offsetWidth; bf.style.animation = "";
       mostrarTela("fim"); Som.miau(); festa(50, 0); salvarAutomatico();
     }
 
