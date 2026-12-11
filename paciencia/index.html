@@ -878,6 +878,8 @@
         }
         Som.virar();
         atualizarBotaoAuto();
+        // A partir da 3ª volta no monte, o gato resmunga na hora
+        if (voltas >= 3 && !atacou) falarGato("voltas");
         return;
       }
       const n = Math.min(quantasCompra(), estoque.length);
@@ -1617,7 +1619,7 @@
     function sortearFala(forcado) {
       const m = Math.floor(tempo / 60), casa = fundacoes.reduce((t, p) => t + p.length, 0), f = CONFIG.falasDoGato;
       // Se tem alguma coisa específica pra zoar, na metade das vezes ele zoa isso
-      const temas = [desfeitas >= 8 && "desfez", voltas >= 4 && "voltas", erradas >= 6 && "errou", m >= 2 && movimentos > 1 && movimentos < m * 6 && "parado", casa >= 28 && "bem"].filter(Boolean);
+      const temas = [desfeitas >= 8 && "desfez", voltas >= 3 && "voltas", erradas >= 6 && "errou", m >= 2 && movimentos > 1 && movimentos < m * 6 && "parado", casa >= 28 && "bem"].filter(Boolean);
       const tema = forcado || (temas.length && Math.random() < 0.55 ? temas[Math.floor(Math.random() * temas.length)] : "sempre");
       if (!filaFalas[tema] || !filaFalas[tema].length) filaFalas[tema] = embaralhar(f[tema].slice());
       return filaFalas[tema].pop().replace("{nome}", lerNomeGuardado() || "Ei").replace("{min}", m).replace("{movs}", movimentos);
