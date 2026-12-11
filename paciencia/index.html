@@ -207,6 +207,22 @@
     .canto { position: absolute; left: calc(var(--u) * 14); top: calc(var(--u) * 10); display: flex; flex-direction: column; align-items: center; font-size: calc(var(--u) * 24); line-height: 1; font-weight: 800; color: var(--rosa); }
     .canto::after { content: ""; width: calc(var(--u) * 20); height: calc(var(--u) * 18); margin-top: calc(var(--u) * 4); background: currentColor; clip-path: polygon(50% 100%, 4% 46%, 4% 18%, 22% 2%, 40% 6%, 50% 20%, 60% 6%, 78% 2%, 96% 18%, 96% 46%); }
     .canto.b { left: auto; top: auto; right: calc(var(--u) * 14); bottom: calc(var(--u) * 10); rotate: 180deg; }
+    #ataque { position: absolute; inset: 0; z-index: 8; pointer-events: none; overflow: hidden; }
+    #ataque .gato-ataque { position: absolute; left: 50%; top: 30%; width: calc(var(--u) * 190); margin-left: calc(var(--u) * -95); transform-origin: 50% 90%; animation: puloGato .6s cubic-bezier(.2, 1.3, .4, 1) both, arranha .16s .65s ease-in-out 8 alternate; }
+    @keyframes puloGato { from { transform: translateY(calc(var(--u) * 420)) scale(.6) rotate(10deg); } 60% { transform: translateY(calc(var(--u) * -50)) scale(1.06) rotate(-4deg); } to { transform: none; } }
+    @keyframes arranha { to { rotate: -12deg; translate: calc(var(--u) * -10) calc(var(--u) * 8); } }
+    #ataque .risco { position: absolute; left: 50%; top: 14%; width: calc(var(--u) * 9); height: calc(var(--u) * 230); margin-left: calc(var(--u) * -4.5); background: linear-gradient(90deg, #6b0f2b, var(--preto) 45%, #6b0f2b); clip-path: polygon(50% 0, 100% 12%, 70% 100%, 30% 100%, 0 12%); rotate: 28deg; transform-origin: 50% 0; transform: scaleY(0); animation: risco .2s ease-out forwards; filter: drop-shadow(calc(var(--u) * 2) 0 0 var(--creme)); }
+    #ataque .risco:nth-of-type(1) { translate: calc(var(--u) * -40) 0; animation-delay: .7s; }
+    #ataque .risco:nth-of-type(2) { translate: calc(var(--u) * -6) calc(var(--u) * 8); animation-delay: .78s; height: calc(var(--u) * 250); }
+    #ataque .risco:nth-of-type(3) { translate: calc(var(--u) * 28) calc(var(--u) * 16); animation-delay: .86s; }
+    @keyframes risco { to { transform: scaleY(1); } }
+    #ataque .fala-ataque { position: absolute; left: 50%; top: 9%; transform: translateX(-50%); width: max-content; max-width: calc(var(--u) * 250); padding: calc(var(--u) * 10) calc(var(--u) * 15) calc(var(--u) * 11); font-size: calc(var(--u) * 14); line-height: 1.35; font-weight: 800; text-align: center; background: var(--creme); border: var(--traco); border-radius: calc(var(--u) * 18) calc(var(--u) * 15) calc(var(--u) * 19) calc(var(--u) * 16); box-shadow: 0 calc(var(--u) * 4) 0 var(--preto); animation: balaoGato .4s .5s cubic-bezier(.2, 1.8, .4, 1) both; }
+    #jogo.atacado #gato, #jogo.atacado #zzz, #jogo.atacado #fala { visibility: hidden; }
+    #jogo.atacado #mesa { animation: tremeMesa .1s .7s 6 alternate; }
+    @keyframes tremeMesa { to { translate: calc(var(--u) * 4) calc(var(--u) * -2); } }
+    #dialogo-gato img { width: calc(var(--u) * 120); margin: calc(var(--u) * -70) auto calc(var(--u) * 4); display: block; }
+    #dialogo-gato { overflow: visible; }
+    #dialogo-gato p { font-size: calc(var(--u) * 12.5); font-weight: 700; margin: calc(var(--u) * -6) 0 calc(var(--u) * 16); }
     .acabou #topo, .acabou #gato, .acabou #linha, .acabou #colunas { visibility: hidden; }
     .baixo #tela-fim .botoes { flex-direction: column; }
     dialog { margin: auto; width: calc(var(--u) * 290); border: calc(var(--u) * 4) solid var(--preto); border-radius: calc(var(--u) * 20); background: var(--creme); color: var(--preto); padding: calc(var(--u) * 22) calc(var(--u) * 20); text-align: center; }
@@ -240,6 +256,7 @@
       </div>
       <button id="auto" type="button" class="btn" hidden></button>
       <canvas id="festa" aria-hidden="true"></canvas>
+      <div id="ataque" hidden></div>
     </section>
     <div id="grao"></div>
 
@@ -282,6 +299,7 @@
       </div>
     </section>
 
+    <dialog id="dialogo-gato"><img src="img/gato-feliz.webp" alt="" /><h2 id="gato-titulo"></h2><p id="gato-motivo"></p><button id="btn-recomecar" type="button" class="btn principal"></button><button id="btn-gato-inicio" type="button" class="btn"></button></dialog>
     <dialog id="dialogo"><h2 id="pergunta"></h2><button id="btn-sim" type="button" class="btn principal"></button><button id="btn-nao" type="button" class="btn"></button></dialog>
 
     <button id="btn-mudo" type="button" aria-label="Som">
@@ -306,45 +324,44 @@
         jogar: "JOGAR", deNovo: "JOGAR DE NOVO", inicio: "INÍCIO", completar: "COMPLETAR",
         ranking: "RANKING DO MÊS",
         // frase do fim, conforme os minutos que levou
-        fim: [[0, "Mais rápido que o gato"], [3, "Haja paciência!"], [8, "O gato até dormiu"]],
+        fim: [[0, "Mais rápido que o gato"], [3, "Haja paciência!"]],
         largar: "Largar essa partida?", sim: "LARGAR", nao: "CONTINUAR",
         vazio: "Ninguém fechou esse mês. Seja o primeiro!",
         carregando: "Carregando…", erro: "Não deu pra carregar o ranking", tentar: "TENTAR DE NOVO",
         semNome: "Escreve teu nome pra entrar no ranking",
+        semSaida: "Sem saída! Não tem mais jogada.",
+        derrubouTitulo: "O gato derrubou tudo!",
+        derrubouTempo: "Passou de 6 minutos. Agora é recomeçar.",
+        derrubouSemSaida: "Não tinha mais jogada. Agora é recomeçar.",
+        recomecar: "RECOMEÇAR",
       },
       /* O gato solta uma a cada tantos segundos de jogo (e quando cutucam ele).
          {nome}, {min} e {movs} viram o nome, os minutos e as jogadas. */
-      gatoFalaACada: 180,
+      gatoFalaACada: 60,
       gatoFalaPor: 7,
+      // Passou desse tempo sem fechar, o gato pula na mesa e derruba tudo
+      limiteSegundos: 360,
+      falaDoAtaque: "Acabou a paciência. A minha.",
       falasDoGato: {
         sempre: [
           "Eu durmo 16 horas por dia e sou mais produtivo que vc.",
-          "O Enzo fechou em 2 minutos. Com o dedo no nariz.",
-          "Já vi pombo com mais estratégia.",
-          "Quer ajuda? Não vou ajudar, só quis saber.",
-          "Se o RH perguntar, eu não vi nada.",
+          "Se eu tivesse polegar, já tinha ganhado.",
+          "Quer ajuda? Não que eu vá ajudar, só quis saber.",
           "Vc joga de sapatênis, né? Dá pra ver.",
-          "Calma. Só parece que tá dando errado. E tá.",
+          "Calma. Só parece que tá dando errado (spoiler: está).",
           "Tenho sete vidas. Te assistindo já gastei três.",
-          "Larga essas cartas e me dá a caixa. É imóvel de luxo.",
           "Minha ração nem veio gourmet e ainda tenho que ver isso.",
-          "{nome}, tua chefe tá atrás de vc. Mentira. Mas deu medo, né?",
-          "O jogo chama Paciência. Quem precisa sou eu.",
-          "Miau. Traduzindo: que fase.",
+          "{nome}, tua chefe tá atrás de vc! Mentira. Mas deu medo, né?",
+          "O jogo chama Paciência. E quem precisa sou eu.",
           "Isso aí entra como hora extra?",
-          "Faz um pitch dessa jogada. Não fiquei convencido.",
-          "Derrubar copo da mesa dá mais resultado.",
-          "Eu defenderia essa jogada, mas tirei a carta da caveirinha.",
-          "Retorno sobre o tempo investido: negativo.",
           "Vou avisar a firma que vc tá em reunião.",
-          "Comic sans me ofende menos que essa jogada.",
         ],
-        desfez: ["Desfazer de novo? Isso é jogo ou e-mail pra chefe?", "Vc desfaz mais que terraplanista em aula de ciências.", "Na vida não tem esse botãozinho, viu?"],
-        voltas: ["Dar mais uma volta no monte não faz brotar carta.", "O monte é o mesmo, {nome}. Já conferi.", "Vc tá procurando carta ou o salgadinho que caiu?"],
-        errou: ["Essa carta não vai aí. Nem com pitch de vendas.", "Insistir no erro é o novo método de produtividade?"],
-        parado: ["{min} minutos e {movs} jogadas. Tá em greve?", "Vc tá pensando ou travou igual o sistema?"],
-        bem: ["Vc tá ganhando? Que estranho. Vou fingir que não vi.", "Tá quase. Não vai estragar agora, {nome}."],
-        demora: ["{min} minutos. Dava pra ir na padaria e voltar com o pão na mão.", "{min} minutos. Em anos de gato, já me aposentei."],
+        desfez: ["Desfazer de novo? Isso é jogo ou e-mail pra chefe?", "Na vida não tem esse botãozinho, viu?"],
+        voltas: ["Dar mais uma volta no monte não faz brotar carta.", "O monte é o mesmo, {nome}. Já conferi."],
+        errou: ["Essa carta não vai aí, não adianta.", "Insistir no erro é o novo método de produtividade?"],
+        parado: ["{min} minutos e {movs} jogadas. Tá tudo bem?", "Vc tá pensando ou travou igual o sistema?"],
+        bem: ["Vc tá ganhando? Que estranho..", "Tá quase. Não vai estragar agora, {nome}."],
+        demora: ["{min} minutos. Se não terminar logo vou derrubar essas cartas!"],
       },
     };
 
@@ -516,6 +533,8 @@
         miau() { tom(620, 0.16, "triangle", 0.1, 880); tom(880, 0.26, "triangle", 0.1, 480, 0.15); },
         marco() { [523, 659, 784, 1047].forEach((f, i) => tom(f, 0.16, "square", 0.07, 0, i * 0.08)); },
         errou() { tom(190, 0.12, "triangle", 0.2, 120); },
+        arranhao() { for (let i = 0; i < 3; i++) ruido(0.12, 0.35, 3200 - i * 400, "bandpass", i * 0.1); },
+        bravo() { tom(300, 0.35, "sawtooth", 0.08, 170); tom(520, 0.2, "triangle", 0.1, 260, 0.05); },
         tique(i) { tom(520 + i * 22, 0.04, "triangle", 0.12); },
         recorde() { [523, 659, 784, 1047, 1319].forEach((f, i) => tom(f, 0.22, "triangle", 0.22, 0, i * 0.09)); },
         definirMudo(v) { mudo = v; },
@@ -552,6 +571,7 @@
     let movimentos = 0, tempo = 0, tempoFinal = 0, vitoriaEm = 0, autoEspera = 0, ultimoQuadro = 0, parado = 0, partida = 0, pontos = 0;
     let rodando = false, ganhou = false, cascataAtiva = false, aguardandoCascata = false, autoJogando = false, jaSalvou = false;
     let desfeitas = 0, voltas = 0, erradas = 0, proximaFala = 0, falaAte = 0;
+    let atacou = false, checarSaida = false, semSaidaEm = 0;
     let historico = [], arraste = null, ponteiro = null, estado = "inicio";
 
     function relogio(s) { const t = Math.max(0, Math.floor(s)); return Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"); }
@@ -637,7 +657,7 @@
     }
 
     function guardarHistorico() {
-      rodando = true; parado = 0;
+      rodando = true; parado = 0; checarSaida = true;
       historico.push(fotoEstado());
       const max = CONFIG.desfazerIlimitado ? HISTORICO_MAX : 1;
       if (historico.length > max) historico.splice(0, historico.length - max);
@@ -699,6 +719,7 @@
       historico = [];
       arraste = ponteiro = null;
       partida += 1; desfeitas = voltas = erradas = 0; proximaFala = CONFIG.gatoFalaACada; calarGato();
+      limparAtaque(); checarSaida = true;
       posicionarJa();
       // As cartas saem voando do monte, uma por uma
       let n = 0;
@@ -876,6 +897,7 @@
       if (!historico.length || ocupado()) return;
       desfeitas += 1;
       const foto = historico.pop();
+      checarSaida = true; semSaidaEm = 0;
       const antes = new Map(cartas.map((c) => [c.id, { x: c.visual.x, y: c.visual.y, giro: c.visual.giro }]));
       aplicarFoto(foto);
       ganhou = false;
@@ -984,10 +1006,126 @@
     }
 
     /* ============================================================
+       SEM SAÍDA E ATAQUE DO GATO
+       Passou do limite de tempo ou não tem mais jogada: o gato pula
+       na mesa, arranha e derruba tudo. Aí só resta recomeçar.
+       ============================================================ */
+    function cabeEmCima(carta, base) {
+      return base.virada && base.valor === carta.valor + 1 && !mesmaCor(base, carta);
+    }
+
+    // Procura alguma jogada que ainda adiante o jogo. Com compra de 1 e
+    // voltas sem limite, toda carta do monte e do descarte dá pra alcançar.
+    function temJogada() {
+      const monte = estoque.concat(descarte);
+      const cabecas = [];
+      colunas.forEach((pilha, c) => {
+        const i = pilha.findIndex((x) => x.virada);
+        if (i >= 0) for (let k = i; k < pilha.length; k += 1) if (sequenciaOk(pilha, k)) cabecas.push({ c, k, carta: pilha[k] });
+      });
+      const temReiSolto = monte.some((x) => x.valor === 13) || cabecas.some((h) => h.carta.valor === 13 && h.k > 0);
+      const alguemCabeEm = (base) => monte.some((x) => cabeEmCima(x, base)) || cabecas.some((h) => h.carta !== base && cabeEmCima(h.carta, base));
+
+      // 1. carta do monte vai pra casa ou pra alguma coluna
+      for (const x of monte) {
+        if (aceitaFundacao(x, x.naipe)) return true;
+        for (let c = 0; c < 7; c += 1) if (aceitaColuna(x, c)) return true;
+      }
+      // 2. topo de coluna vai pra casa
+      for (const pilha of colunas) {
+        const t = pilha[pilha.length - 1];
+        if (t && t.virada && aceitaFundacao(t, t.naipe)) return true;
+      }
+      // 3. mover sequência entre colunas, se isso abrir alguma coisa
+      for (const h of cabecas) {
+        for (let d = 0; d < 7; d += 1) {
+          if (d === h.c || !aceitaColuna(h.carta, d, { tipo: "coluna", indice: h.c })) continue;
+          const pilha = colunas[h.c];
+          if (h.k > 0 && !pilha[h.k - 1].virada) return true;                 // vira carta fechada
+          if (h.k === 0 && colunas[d].length && temReiSolto) return true;       // libera coluna pra um rei
+          if (h.k > 0) {
+            const baixo = pilha[h.k - 1];
+            if (aceitaFundacao(baixo, baixo.naipe) || alguemCabeEm(baixo)) return true;
+          }
+        }
+      }
+      // 4. tirar carta da casa pra destravar alguma coisa
+      for (const f of fundacoes) {
+        const t = f[f.length - 1];
+        if (!t) continue;
+        for (let c = 0; c < 7; c += 1) if (aceitaColuna(t, c) && alguemCabeEm(t)) return true;
+      }
+      return false;
+    }
+
+    function vigiarGato(dt) {
+      if (estado !== "jogo" || atacou || ganhou || aguardandoCascata || cascataAtiva || autoJogando) return;
+      if (rodando && tempo >= CONFIG.limiteSegundos) { gatoAtaca("tempo"); return; }
+      if (semSaidaEm > 0) {
+        if (arraste) return;
+        semSaidaEm -= dt;
+        if (semSaidaEm <= 0) gatoAtaca("semSaida");
+        return;
+      }
+      if (checarSaida && !arraste && !ponteiro && !$("dialogo").open && !cartas.some((c) => c.voo && !c.voo.leve)) {
+        checarSaida = false;
+        if (!temJogada()) {
+          semSaidaEm = 2.2;
+          mostrarAviso(CONFIG.textos.semSaida, 2.2);
+          Som.errou();
+        }
+      }
+    }
+
+    let avisoTimer = 0;
+    function mostrarAviso(texto, seg) {
+      aviso.textContent = texto; aviso.hidden = false;
+      clearTimeout(avisoTimer); avisoTimer = setTimeout(() => { aviso.hidden = true; }, seg * 1000);
+    }
+
+    function gatoAtaca(motivo) {
+      if (atacou) return;
+      atacou = true; rodando = false; tempoFinal = tempo; semSaidaEm = 0; checarSaida = false;
+      if (arraste) { cartas.forEach((c) => { c.arrastando = false; }); arraste = null; marcarAlvos([]); }
+      ponteiro = null;
+      calarGato(); $("auto").hidden = true;
+      const a = $("ataque");
+      a.innerHTML = `<span class="risco"></span><span class="risco"></span><span class="risco"></span>
+        <img class="gato-ataque" src="img/gato-pata.webp" alt="" /><p class="fala-ataque" role="status"></p>`;
+      a.querySelector(".fala-ataque").textContent = CONFIG.falaDoAtaque;
+      a.hidden = false; $("jogo").classList.add("atacado");
+      Som.bravo(); vibrar([40, 60, 40]);
+      setTimeout(() => { if (atacou) { Som.arranhao(); vibrar([20, 30, 20, 30, 20]); } }, 700);
+      setTimeout(() => {
+        if (!atacou) return;
+        cartas.forEach((c) => {
+          c.voo = null; c.pulo = null; c.arrastando = false;
+          c.solta = true; c.fisica = null; c.esperaSolta = Math.random() * 0.45;
+        });
+        for (let i = 0; i < 6; i += 1) setTimeout(() => Som.carta(), i * 70);
+      }, 1100);
+      setTimeout(() => {
+        if (!atacou) return;
+        const t = CONFIG.textos;
+        $("gato-titulo").textContent = t.derrubouTitulo;
+        $("gato-motivo").textContent = motivo === "tempo" ? t.derrubouTempo : t.derrubouSemSaida;
+        $("dialogo-gato").showModal();
+      }, 3300);
+    }
+
+    function limparAtaque() {
+      atacou = false; semSaidaEm = 0;
+      const a = $("ataque"); if (a) { a.hidden = true; a.innerHTML = ""; }
+      $("jogo").classList.remove("atacado");
+      if ($("dialogo-gato").open) $("dialogo-gato").close();
+      aviso.hidden = true;
+    }
+
+    /* ============================================================
        ANIMAÇÃO
        ============================================================ */
     function ocupado() {
-      if (cascataAtiva || autoJogando || ganhou || aguardandoCascata) return true;
+      if (atacou || cascataAtiva || autoJogando || ganhou || aguardandoCascata) return true;
       return cartas.some((c) => c.voo && !c.voo.leve);
     }
 
@@ -1145,6 +1283,7 @@
       }
 
       if (aguardandoCascata && !cartas.some((c) => c.voo && !c.voo.leve)) soltarCascata();
+      vigiarGato(dt);
       if (vitoriaEm > 0) {
         vitoriaEm -= dt;
         if (vitoriaEm <= 0) {
@@ -1454,7 +1593,7 @@
     function sortearFala() {
       const m = Math.floor(tempo / 60), casa = fundacoes.reduce((t, p) => t + p.length, 0), f = CONFIG.falasDoGato;
       // Se tem alguma coisa específica pra zoar, na metade das vezes ele zoa isso
-      const temas = [desfeitas >= 8 && "desfez", voltas >= 4 && "voltas", erradas >= 6 && "errou", m >= 2 && movimentos > 1 && movimentos < m * 6 && "parado", casa >= 28 && "bem", m >= 9 && "demora"].filter(Boolean);
+      const temas = [desfeitas >= 8 && "desfez", voltas >= 4 && "voltas", erradas >= 6 && "errou", m >= 2 && movimentos > 1 && movimentos < m * 6 && "parado", casa >= 28 && "bem", m >= 4 && "demora"].filter(Boolean);
       const tema = temas.length && Math.random() < 0.55 ? temas[Math.floor(Math.random() * temas.length)] : "sempre";
       if (!filaFalas[tema] || !filaFalas[tema].length) filaFalas[tema] = embaralhar(f[tema].slice());
       return filaFalas[tema].pop().replace("{nome}", lerNomeGuardado() || "Ei").replace("{min}", m).replace("{movs}", movimentos);
@@ -1482,7 +1621,7 @@
       const t = CONFIG.textos, r = document.documentElement.style;
       Object.entries(P).forEach(([k, v]) => r.setProperty("--" + k, v));
       document.title = CONFIG.nomeJogo;
-      [["btn-jogar", "jogar"], ["titulo-ranking", "ranking"], ["btn-de-novo", "deNovo"], ["btn-inicio", "inicio"], ["auto", "completar"], ["pergunta", "largar"], ["btn-sim", "sim"], ["btn-nao", "nao"]].forEach(([id, k]) => { $(id).textContent = t[k]; });
+      [["btn-jogar", "jogar"], ["titulo-ranking", "ranking"], ["btn-de-novo", "deNovo"], ["btn-inicio", "inicio"], ["auto", "completar"], ["pergunta", "largar"], ["btn-sim", "sim"], ["btn-nao", "nao"], ["btn-recomecar", "recomecar"], ["btn-gato-inicio", "inicio"]].forEach(([id, k]) => { $(id).textContent = t[k]; });
       campoNome.value = lerNomeGuardado(); pintarSom();
       const g = document.createElement("canvas"); g.width = g.height = 128;
       const x = g.getContext("2d"), d = x.createImageData(128, 128);
@@ -1590,6 +1729,9 @@
     $("btn-casa").addEventListener("click", () => perguntar(voltarInicio));
     $("novo").addEventListener("click", () => perguntar(comecar));
     $("btn-nao").addEventListener("click", () => $("dialogo").close());
+    $("btn-recomecar").addEventListener("click", () => { $("dialogo-gato").close(); comecar(); });
+    $("btn-gato-inicio").addEventListener("click", () => { limparAtaque(); voltarInicio(); });
+    $("dialogo-gato").addEventListener("cancel", (e) => e.preventDefault());
     $("desfazer").addEventListener("click", () => { Som.destravar(); parado = 0; desfazer(); });
     $("auto").addEventListener("click", () => { if (!podeAutocompletar() || ocupado()) return; autoJogando = true; autoEspera = 0; $("auto").hidden = true; });
     btnSalvar.addEventListener("click", salvarAutomatico);
