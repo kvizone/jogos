@@ -1125,8 +1125,8 @@
     }
 
 
-    /* Busca em segundo plano: existe alguma sequência de jogadas que mande carta
-       pra casa ou vire uma carta fechada? Se não existir, o jogo travou.
+    /* Busca em segundo plano: existe alguma sequência de jogadas que vire uma
+       carta fechada? Se não existir, não tem como ganhar: o jogo travou.
        Com compra de 1 e voltas livres, o monte vira um conjunto: dá pra tirar qualquer carta. */
     const BUSCA_JS = `
       const val = (c) => (c % 13) + 1, nai = (c) => (c / 13) | 0, cor = (c) => nai(c) < 2;
@@ -1136,7 +1136,11 @@
         const ini = { monte: st.monte.slice().sort((a, b) => a - b), fund: st.fund.slice(), col: st.col.map((k) => ({ f: k.f, a: k.a.slice() })) };
         const baseF = ini.fund.slice(), baseC = ini.col.map((k) => k.f);
         const vistos = new Set([chave(ini)]); const fila = [ini]; let cab = 0;
-        const progresso = (t) => t.fund.some((n, i) => n > baseF[i]) || t.col.some((k, i) => k.f < baseC[i]);
+        // Progresso de verdade = virar carta fechada. Mandar carta pra casa não conta,
+        // porque dá pra descer e subir cartas da casa sem chegar a lugar nenhum.
+        // Se já não tem carta fechada, aí sim vale encher a casa.
+        const somaF = baseF.reduce((a, b) => a + b, 0), semFechadas = baseC.every((f) => f === 0);
+        const progresso = (t) => t.col.some((k, i) => k.f < baseC[i]) || (semFechadas && t.fund.reduce((a, b) => a + b, 0) > somaF);
         const copia = (s) => ({ monte: s.monte.slice(), fund: s.fund.slice(), col: s.col.map((k) => ({ f: k.f, a: k.a.slice() })) });
         const virar = (t, i) => { const k = t.col[i]; if (!k.a.length && k.f > 0) { k.f -= 1; k.a.push(-1); } };
         const vazia = (k) => !k.a.length && !k.f;
