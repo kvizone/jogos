@@ -241,7 +241,6 @@
     <section id="jogo" aria-label="Jogo Paciência" hidden>
       <header id="topo">
         <button id="btn-casa" class="redondo" type="button" aria-label="Início"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M3 12l9-8 9 8M6 10v10h12V10"/></svg></button>
-        <button id="novo" class="redondo" type="button" aria-label="Embaralhar de novo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/></svg></button>
         <b id="tempo">0:00</b>
         <button id="desfazer" class="redondo" type="button" aria-label="Desfazer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M8 4L3 9l5 5M3 9h11a6 6 0 0 1 0 12h-4"/></svg></button>
       </header>
@@ -337,7 +336,7 @@
         semNome: "Escreve teu nome pra entrar no ranking",
         semSaida: "Sem saída! Não tem mais jogada.",
         derrubouTitulo: "O gato derrubou tudo!",
-        derrubouTempo: "Passou de 6 minutos. Agora é recomeçar.",
+        derrubouTempo: "Passou de 4 minutos. Agora é recomeçar.",
         derrubouSemSaida: "Não tinha mais jogada. Agora é recomeçar.",
         recomecar: "RECOMEÇAR",
       },
@@ -346,7 +345,9 @@
       gatoFalaACada: 60,
       gatoFalaPor: 7,
       // Passou desse tempo sem fechar, o gato pula na mesa e derruba tudo
-      limiteSegundos: 360,
+      limiteSegundos: 240,
+      // Nessa hora o gato avisa que vai derrubar (usa a frase de "demora")
+      avisoSegundos: 210,
       // Fala do gato quando derruba as cartas (sorteia uma)
       falasDoAtaque: [
         "Não aguento mais esse jogo tão ruim!",
@@ -593,7 +594,7 @@
     let movimentos = 0, tempo = 0, tempoFinal = 0, vitoriaEm = 0, autoEspera = 0, ultimoQuadro = 0, parado = 0, partida = 0, pontos = 0;
     let rodando = false, ganhou = false, cascataAtiva = false, aguardandoCascata = false, autoJogando = false, jaSalvou = false;
     let desfeitas = 0, voltas = 0, erradas = 0, proximaFala = 0, falaAte = 0;
-    let atacou = false, checarSaida = false, semSaidaEm = 0;
+    let atacou = false, checarSaida = false, semSaidaEm = 0, avisouTempo = false;
     let historico = [], arraste = null, ponteiro = null, estado = "inicio";
 
     function relogio(s) { const t = Math.max(0, Math.floor(s)); return Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"); }
@@ -741,7 +742,7 @@
       historico = [];
       arraste = ponteiro = null;
       partida += 1; desfeitas = voltas = erradas = 0; proximaFala = CONFIG.gatoFalaACada; calarGato();
-      limparAtaque(); checarSaida = true;
+      limparAtaque(); checarSaida = true; avisouTempo = false;
       posicionarJa();
       // As cartas saem voando do monte, uma por uma
       let n = 0;
@@ -1083,6 +1084,7 @@
     function vigiarGato(dt) {
       if (estado !== "jogo" || atacou || ganhou || aguardandoCascata || cascataAtiva || autoJogando) return;
       if (rodando && tempo >= CONFIG.limiteSegundos) { gatoAtaca("tempo"); return; }
+      if (rodando && !avisouTempo && tempo >= CONFIG.avisoSegundos && !arraste && !$("dialogo").open) { avisouTempo = true; falarGato("demora"); }
       if (semSaidaEm > 0) {
         if (arraste) return;
         semSaidaEm -= dt;
@@ -1612,16 +1614,16 @@
       $("gato").src = "img/gato" + (h === "normal" ? "" : "-" + h) + ".webp"; $("gato").className = h; $("zzz").classList.toggle("on", h === "sono");
     }
     const filaFalas = {};
-    function sortearFala() {
+    function sortearFala(forcado) {
       const m = Math.floor(tempo / 60), casa = fundacoes.reduce((t, p) => t + p.length, 0), f = CONFIG.falasDoGato;
       // Se tem alguma coisa específica pra zoar, na metade das vezes ele zoa isso
-      const temas = [desfeitas >= 8 && "desfez", voltas >= 4 && "voltas", erradas >= 6 && "errou", m >= 2 && movimentos > 1 && movimentos < m * 6 && "parado", casa >= 28 && "bem", m >= 4 && "demora"].filter(Boolean);
-      const tema = temas.length && Math.random() < 0.55 ? temas[Math.floor(Math.random() * temas.length)] : "sempre";
+      const temas = [desfeitas >= 8 && "desfez", voltas >= 4 && "voltas", erradas >= 6 && "errou", m >= 2 && movimentos > 1 && movimentos < m * 6 && "parado", casa >= 28 && "bem"].filter(Boolean);
+      const tema = forcado || (temas.length && Math.random() < 0.55 ? temas[Math.floor(Math.random() * temas.length)] : "sempre");
       if (!filaFalas[tema] || !filaFalas[tema].length) filaFalas[tema] = embaralhar(f[tema].slice());
       return filaFalas[tema].pop().replace("{nome}", lerNomeGuardado() || "Ei").replace("{min}", m).replace("{movs}", movimentos);
     }
-    function falarGato() {
-      const b = $("fala"); b.textContent = sortearFala(); b.hidden = false; b.classList.remove("on"); void b.offsetWidth; b.classList.add("on");
+    function falarGato(forcado) {
+      const b = $("fala"); b.textContent = sortearFala(forcado); b.hidden = false; b.classList.remove("on"); void b.offsetWidth; b.classList.add("on");
       falaAte = CONFIG.gatoFalaPor; parado = 0; gatoTempo = 0; humorGato("normal"); $("gato").classList.add("fala"); Som.miau(); vibrar(15);
     }
     function calarGato() { falaAte = 0; $("fala").hidden = true; $("gato").classList.remove("fala"); }
@@ -1752,7 +1754,6 @@
     $("btn-de-novo").addEventListener("click", comecar);
     $("btn-inicio").addEventListener("click", voltarInicio);
     $("btn-casa").addEventListener("click", () => perguntar(voltarInicio));
-    $("novo").addEventListener("click", () => perguntar(comecar));
     $("btn-nao").addEventListener("click", () => $("dialogo").close());
     $("btn-recomecar").addEventListener("click", () => { $("dialogo-gato").close(); comecar(); });
     $("btn-gato-inicio").addEventListener("click", () => { limparAtaque(); voltarInicio(); });
