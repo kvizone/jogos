@@ -701,7 +701,7 @@
     }
 
     function guardarHistorico() {
-      rodando = true; parado = 0; checarSaida = true;
+      rodando = true; parado = 0; checarSaida = true; buscaId += 1;
       historico.push(fotoEstado());
       const max = CONFIG.desfazerIlimitado ? HISTORICO_MAX : 1;
       if (historico.length > max) historico.splice(0, historico.length - max);
@@ -945,7 +945,7 @@
       if (!historico.length || ocupado()) return;
       desfeitas += 1;
       const foto = historico.pop();
-      checarSaida = true; semSaidaEm = 0;
+      checarSaida = true; semSaidaEm = 0; buscaId += 1; aviso.hidden = true;
       const antes = new Map(cartas.map((c) => [c.id, { x: c.visual.x, y: c.visual.y, giro: c.visual.giro }]));
       aplicarFoto(foto);
       ganhou = false;
@@ -1118,12 +1118,104 @@
       }
       if (checarSaida && !arraste && !ponteiro && !$("dialogo").open && !cartas.some((c) => c.voo && !c.voo.leve)) {
         checarSaida = false;
-        if (!temJogada()) {
-          semSaidaEm = 2.2;
-          mostrarAviso(CONFIG.textos.semSaida, 2.2);
-          Som.errou();
-        }
+        if (!temJogada()) avisarSemSaida();   // travou na cara: avisa na hora
+        else pedirBusca();                     // tem jogada, mas talvez nenhuma leve a nada
+
       }
+    }
+
+
+    /* Busca em segundo plano: existe alguma sequência de jogadas que mande carta
+       pra casa ou vire uma carta fechada? Se não existir, o jogo travou.
+       Com compra de 1 e voltas livres, o monte vira um conjunto: dá pra tirar qualquer carta. */
+    const BUSCA_JS = `
+      const val = (c) => (c % 13) + 1, nai = (c) => (c / 13) | 0, cor = (c) => nai(c) < 2;
+      const cabe = (c, b) => b >= 0 && val(b) === val(c) + 1 && cor(b) !== cor(c);
+      function chave(s) { let k = s.monte.join(",") + "|" + s.fund.join(","); for (const c of s.col) k += "/" + c.f + ":" + c.a.join("."); return k; }
+      function busca(st, limite) {
+        const ini = { monte: st.monte.slice().sort((a, b) => a - b), fund: st.fund.slice(), col: st.col.map((k) => ({ f: k.f, a: k.a.slice() })) };
+        const baseF = ini.fund.slice(), baseC = ini.col.map((k) => k.f);
+        const vistos = new Set([chave(ini)]); const fila = [ini]; let cab = 0;
+        const progresso = (t) => t.fund.some((n, i) => n > baseF[i]) || t.col.some((k, i) => k.f < baseC[i]);
+        const copia = (s) => ({ monte: s.monte.slice(), fund: s.fund.slice(), col: s.col.map((k) => ({ f: k.f, a: k.a.slice() })) });
+        const virar = (t, i) => { const k = t.col[i]; if (!k.a.length && k.f > 0) { k.f -= 1; k.a.push(-1); } };
+        const vazia = (k) => !k.a.length && !k.f;
+        while (cab < fila.length) {
+          if (vistos.size > limite) return null;
+          const s = fila[cab++]; const filhos = [];
+          for (let mi = 0; mi < s.monte.length; mi += 1) {
+            const c = s.monte[mi];
+            if (s.fund[nai(c)] === val(c) - 1) { const t = copia(s); t.monte.splice(mi, 1); t.fund[nai(c)] += 1; filhos.push(t); }
+            let reiFeito = false;
+            for (let ci = 0; ci < 7; ci += 1) {
+              const k = s.col[ci];
+              const ok = vazia(k) ? (val(c) === 13 && !reiFeito && (reiFeito = true)) : cabe(c, k.a[k.a.length - 1]);
+              if (ok) { const t = copia(s); t.monte.splice(mi, 1); t.col[ci].a.push(c); filhos.push(t); }
+            }
+          }
+          for (let ci = 0; ci < 7; ci += 1) {
+            const k = s.col[ci]; if (!k.a.length) continue;
+            const topo = k.a[k.a.length - 1];
+            if (topo >= 0 && s.fund[nai(topo)] === val(topo) - 1) { const t = copia(s); t.col[ci].a.pop(); t.fund[nai(topo)] += 1; virar(t, ci); filhos.push(t); }
+            for (let j = 0; j < k.a.length; j += 1) {
+              const c = k.a[j]; if (c < 0) continue;
+              let reiFeito = false;
+              for (let di = 0; di < 7; di += 1) {
+                if (di === ci) continue;
+                const d = s.col[di];
+                const ok = vazia(d) ? (val(c) === 13 && !(j === 0 && k.f === 0) && !reiFeito && (reiFeito = true)) : cabe(c, d.a[d.a.length - 1]);
+                if (!ok) continue;
+                const t = copia(s); const mov = t.col[ci].a.splice(j); t.col[di].a.push(...mov); virar(t, ci); filhos.push(t);
+              }
+            }
+          }
+          for (let n = 0; n < 4; n += 1) {
+            if (!s.fund[n]) continue;
+            const c = n * 13 + s.fund[n] - 1;
+            for (let di = 0; di < 7; di += 1) {
+              const d = s.col[di];
+              if (vazia(d) ? val(c) === 13 : cabe(c, d.a[d.a.length - 1])) { const t = copia(s); t.fund[n] -= 1; t.col[di].a.push(c); filhos.push(t); }
+            }
+          }
+          for (const t of filhos) {
+            if (progresso(t)) return true;
+            const ch = chave(t); if (vistos.has(ch)) continue; vistos.add(ch); fila.push(t);
+          }
+        }
+        return false;
+      }
+      onmessage = (e) => postMessage({ id: e.data.id, r: busca(e.data.st, e.data.limite) });
+    `;
+    let buscador = null, buscaId = 0, buscando = false;
+    function fotoBusca() {
+      const id = (c) => c.naipe * 13 + c.valor - 1;
+      return {
+        monte: estoque.concat(descarte).map(id),
+        fund: fundacoes.map((f) => f.length),
+        col: colunas.map((p) => ({ f: p.filter((c) => !c.virada).length, a: p.filter((c) => c.virada).map(id) })),
+      };
+    }
+    function pedirBusca() {
+      if (typeof Worker === "undefined") return;
+      try {
+        if (buscador && buscando) { buscador.terminate(); buscador = null; }
+        if (!buscador) {
+          buscador = new Worker(URL.createObjectURL(new Blob([BUSCA_JS], { type: "text/javascript" })));
+          buscador.onmessage = (e) => {
+            buscando = false;
+            if (e.data.id !== buscaId || e.data.r !== false) return;
+            if (estado !== "jogo" || atacou || ganhou || semSaidaEm > 0) return;
+            avisarSemSaida();
+          };
+        }
+        buscaId += 1; buscando = true;
+        buscador.postMessage({ id: buscaId, st: fotoBusca(), limite: 80000 });
+      } catch (err) { buscador = null; buscando = false; }
+    }
+    function avisarSemSaida() {
+      semSaidaEm = 2.2;
+      mostrarAviso(CONFIG.textos.semSaida, 2.2);
+      Som.errou();
     }
 
     let avisoTimer = 0;
