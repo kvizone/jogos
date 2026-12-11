@@ -347,7 +347,13 @@
       gatoFalaPor: 7,
       // Passou desse tempo sem fechar, o gato pula na mesa e derruba tudo
       limiteSegundos: 360,
-      falaDoAtaque: "Acabou a paciência. A minha.",
+      // Fala do gato quando derruba as cartas (sorteia uma)
+      falasDoAtaque: [
+        "Não aguento mais esse jogo tão ruim!",
+        "Acabou a paciência!",
+        "Chegaaaa!!!",
+        "Começa de novo, por favor!!!",
+      ],
       // O gato comenta quando a pessoa termina (sorteia uma)
       falasDoFim: [
         "Não fez mais que a obrigação.",
@@ -1108,7 +1114,7 @@
       const a = $("ataque");
       a.innerHTML = `<span class="risco"></span><span class="risco"></span><span class="risco"></span>
         <img class="gato-ataque" src="img/gato-pata.webp" alt="" /><p class="fala-ataque" role="status"></p>`;
-      a.querySelector(".fala-ataque").textContent = CONFIG.falaDoAtaque;
+      const fa = CONFIG.falasDoAtaque; a.querySelector(".fala-ataque").textContent = fa[Math.floor(Math.random() * fa.length)];
       a.hidden = false; $("jogo").classList.add("atacado");
       Som.bravo(); vibrar([40, 60, 40]);
       setTimeout(() => { if (atacou) { Som.arranhao(); vibrar([20, 30, 20, 30, 20]); } }, 700);
