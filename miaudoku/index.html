@@ -174,6 +174,41 @@
     #teclado button.acabou { background: #bff0cf; opacity: .55; }
     .lapis #teclado button { background: #dfe6ff; }
 
+    #ataque { position: absolute; inset: 0; z-index: 8; pointer-events: none; overflow: hidden; }
+    /* gato da mesa se agacha e rebola antes de pular */
+    #jogo.atacado #gato { animation: agacha .6s ease-in forwards; }
+    @keyframes agacha { 0% { transform: none; } 30% { transform: scale(1.08, .82); } 45% { transform: scale(1.1, .8) rotate(-4deg); } 60% { transform: scale(1.1, .8) rotate(4deg); } 80% { transform: scale(.9, 1.15) translateY(calc(var(--u) * -30)); opacity: 1; } 100% { transform: scale(.9, 1.2) translateY(calc(var(--u) * -80)); opacity: 0; } }
+    #jogo.atacado #fala, #jogo.atacado #gatinho, #jogo.atacado #zz { visibility: hidden; }
+    #jogo.atacado.volta #gato { animation: voltaGato .5s cubic-bezier(.2, 1.4, .4, 1) both; }
+    @keyframes voltaGato { from { transform: translateY(calc(var(--u) * 90)); opacity: 1; } to { transform: none; opacity: 1; } }
+    /* gato de costas agarrado nas cartas */
+    #ataque .costas { position: absolute; left: 50%; top: calc(var(--u) * 70); width: calc(var(--u) * 168); margin-left: calc(var(--u) * -84); animation: puloCostas .45s .55s cubic-bezier(.25, 1.35, .45, 1) both, caiCostas .7s 2.85s cubic-bezier(.5, 0, .9, .5) forwards; }
+    @keyframes puloCostas { from { translate: 0 calc(var(--u) * 460); scale: .55; rotate: 12deg; opacity: 0; } 12% { opacity: 1; } 70% { scale: 1.08 .94; } to { translate: 0 0; scale: 1; rotate: 0deg; } }
+    @keyframes caiCostas { 0% { translate: 0 0; rotate: 0deg; } 20% { translate: 0 calc(var(--u) * -14); rotate: -4deg; } 100% { translate: calc(var(--u) * 20) calc(var(--u) * 620); rotate: 18deg; } }
+    #ataque .costas-g { animation: desliza 1.85s 1s linear both; }
+    @keyframes desliza { 0% { transform: none; } 12% { transform: translate(calc(var(--u) * -3), calc(var(--u) * 6)); } 25% { transform: translate(calc(var(--u) * 3), calc(var(--u) * 10)); } 40% { transform: translate(calc(var(--u) * -3), calc(var(--u) * 22)); } 55% { transform: translate(calc(var(--u) * 3), calc(var(--u) * 28)); } 70% { transform: translate(calc(var(--u) * -3), calc(var(--u) * 44)); } 85% { transform: translate(calc(var(--u) * 3), calc(var(--u) * 50)); } 100% { transform: translate(0, calc(var(--u) * 66)); } }
+    #ataque svg { display: block; width: 100%; height: auto; overflow: visible; }
+    #ataque .ag-braco-e, #ataque .ag-braco-d { transform-box: fill-box; }
+    #ataque .ag-braco-e { transform-origin: 90% 95%; animation: arranhaE .4s 1s ease-in-out 5 alternate both; }
+    #ataque .ag-braco-d { transform-origin: 10% 95%; animation: arranhaD .4s 1.2s ease-in-out 5 alternate both; }
+    @keyframes arranhaE { from { transform: rotate(-6deg); } to { transform: rotate(26deg) translateY(calc(var(--u) * 10)); } }
+    @keyframes arranhaD { from { transform: rotate(6deg); } to { transform: rotate(-26deg) translateY(calc(var(--u) * 10)); } }
+    #ataque .ag-rabo { transform-box: fill-box; transform-origin: 10% 0; animation: raboCostas .5s ease-in-out infinite alternate; }
+    @keyframes raboCostas { from { transform: rotate(-14deg); } to { transform: rotate(16deg); } }
+    #ataque .ag-pes { transform-box: fill-box; transform-origin: 50% 0; animation: pedala .22s 1s ease-in-out 9 alternate; }
+    @keyframes pedala { to { transform: translateY(calc(var(--u) * -6)); } }
+    /* marcas de garra */
+    #ataque .garra { position: absolute; width: calc(var(--u) * 44); height: calc(var(--u) * 86); margin: calc(var(--u) * -10) 0 0 calc(var(--u) * -22); }
+    #ataque .garra i { position: absolute; top: 0; width: calc(var(--u) * 6); height: 100%; background: linear-gradient(90deg, #6b0f2b, var(--preto) 50%, #6b0f2b); clip-path: polygon(50% 0, 100% 10%, 70% 100%, 30% 100%, 0 10%); transform-origin: 50% 0; transform: scaleY(0); animation: garra .16s ease-out forwards; filter: drop-shadow(calc(var(--u) * 1.5) 0 0 var(--creme)); }
+    #ataque .garra i:nth-child(1) { left: 0; height: 88%; }
+    #ataque .garra i:nth-child(2) { left: 38%; animation-delay: .03s; }
+    #ataque .garra i:nth-child(3) { right: 0; height: 90%; animation-delay: .06s; }
+    @keyframes garra { to { transform: scaleY(1); } }
+    #ataque .fala-ataque { position: absolute; z-index: 2; left: 50%; top: 2%; transform: translateX(-50%); width: max-content; max-width: calc(var(--u) * 250); padding: calc(var(--u) * 10) calc(var(--u) * 15) calc(var(--u) * 11); font-size: calc(var(--u) * 15); line-height: 1.3; font-weight: 800; text-align: center; background: var(--creme); border: var(--traco); border-radius: calc(var(--u) * 18) calc(var(--u) * 15) calc(var(--u) * 19) calc(var(--u) * 16); box-shadow: 0 calc(var(--u) * 4) 0 var(--preto); animation: balaoGato .4s .15s cubic-bezier(.2, 1.8, .4, 1) both, somePalavra .3s 2.6s forwards; }
+    @keyframes somePalavra { to { opacity: 0; transform: translateX(-50%) translateY(calc(var(--u) * -10)); } }
+    #jogo.atacado #tabuleiro { animation: tremeMesa .08s 1s 18 alternate; }
+    @keyframes tremeMesa { to { translate: calc(var(--u) * 2) calc(var(--u) * -1); } }
+    @keyframes balaoGato { from { transform: translateX(-50%) scale(0); } }
     #canto-gato { position: relative; flex: 1; width: 100%; min-height: calc(var(--u) * 80); }
     #gato { position: absolute; left: calc(var(--u) * -4); bottom: calc(var(--u) * -18); width: calc(var(--u) * 128); transform-origin: 50% 100%; animation: respira 3s ease-in-out infinite; cursor: pointer; }
     @keyframes respira { 50% { transform: scaleY(1.025); } }
@@ -237,6 +272,7 @@
         <img id="gato" src="img/gato.webp" alt="" />
         <p id="fala" role="status" hidden></p>
       </div>
+      <div id="ataque" hidden></div>
       <canvas id="festa" aria-hidden="true"></canvas>
     </section>
     <div id="grao"></div>
@@ -322,7 +358,7 @@
         carregando: "Carregando…", erro: "Não deu pra carregar o ranking", tentar: "TENTAR DE NOVO",
         semNome: "Escreve teu nome pra entrar no ranking",
         semPeixe: "Sem peixe pra pagar a dica",
-        perdeu: "A gata comeu os 3 peixes e derrubou seus números.",
+        perdeu: "Acabaram os peixes. A gata subiu no tabuleiro e derrubou todos os números.",
         fim: [[0, "Mais rápido que a gata"], [5, "Resolvido!"], [12, "Resolvido. Finalmente."]],
       },
       falas: {
@@ -344,6 +380,8 @@
         quase: ["Faltam poucos. Não estraga, {nome}.", "Tá quase. Até eu tô torcendo. Um pouco."],
         demora: ["{min} minutos. Eu já dormi duas vezes."],
       },
+      // Quando acabam os peixes, a gata sobe no tabuleiro, arranha e derruba tudo (sorteia uma)
+      falasDoAtaque: ["Acabou o peixe, acabou a paciência!", "Sem peixe, sem sudoku!", "Agora é do meu jeito!", "Chegaaaa!!!"],
       falasDoFim: [
         "Não fez mais que a obrigação.",
         "Pra trabalhar não é ágil assim, né?",
@@ -534,6 +572,8 @@
         bravo() { tom(300, 0.35, "sawtooth", 0.08, 170); tom(520, 0.2, "triangle", 0.1, 260, 0.05); },
         dica() { [784, 988, 1175].forEach((f, i) => tom(f, 0.12, "sine", 0.18, 0, i * 0.06)); },
         recorde() { [523, 659, 784, 1047, 1319].forEach((f, i) => tom(f, 0.22, "triangle", 0.22, 0, i * 0.09)); },
+        arranhao() { for (let i = 0; i < 3; i++) ruido(0.12, 0.35, 3200 - i * 400, "bandpass", i * 0.1); },
+        encaixe() { tom(240, 0.1, "square", 0.12, 120); },
         queda() { for (let i = 0; i < 6; i++) ruido(0.06, 0.2, 2400 - i * 200, "highpass", i * 0.07); },
         definirMudo(v) { mudo = v; }, estaMudo() { return mudo; },
       };
@@ -551,7 +591,7 @@
       const vw = window.innerWidth, vh = window.innerHeight;
       if (document.activeElement === campoNome && vw === largAnterior) return;
       largAnterior = vw;
-      const w = vh / vw >= 1.42 ? vw : vh * 9 / 16, h = Math.min(vh, w * 2.3);
+      const w = Math.min(vw, vh * 9 / 16), h = Math.min(vh, w * 2.3);   // tablet em pé também usa a proporção de celular
       palco.style.width = w + "px"; palco.style.height = h + "px"; U = w / 360;
       document.documentElement.style.setProperty("--u", U + "px");
       palco.classList.toggle("baixo", h / U < 690);
@@ -756,15 +796,43 @@
       const bf = $("fala-fim"); bf.style.animation = "none"; void bf.offsetWidth; bf.style.animation = "";
       mostrarTela("fim"); Som.miau(); salvarAutomatico(pts);
     }
+    const GATO_COSTAS = '<svg viewBox="0 0 220 340" aria-hidden="true"><defs><filter id="aspero" x="-30%" y="-20%" width="160%" height="150%"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter></defs><g filter="url(#aspero)"><g class="ag-rabo"><path d="M110 262C112 292 150 300 158 318C163 328 150 334 144 324" fill="none" stroke="#171614" stroke-width="17" stroke-linecap="round"/></g><g class="ag-pes"><path d="M86 236Q70 258 62 280M134 236Q150 258 158 280" fill="none" stroke="#171614" stroke-width="26" stroke-linecap="round"/><g transform="translate(60 286) rotate(18)"><ellipse rx="17" ry="14" fill="#171614"/><ellipse cy="-3" rx="8" ry="6" fill="#f8135b"/><circle cx="-9" cy="7" r="3.4" fill="#f8135b"/><circle cx="-2" cy="10" r="3.4" fill="#f8135b"/><circle cx="6" cy="9" r="3.4" fill="#f8135b"/></g><g transform="translate(160 286) rotate(-18)"><ellipse rx="17" ry="14" fill="#171614"/><ellipse cy="-3" rx="8" ry="6" fill="#f8135b"/><circle cx="-6" cy="9" r="3.4" fill="#f8135b"/><circle cx="2" cy="10" r="3.4" fill="#f8135b"/><circle cx="9" cy="7" r="3.4" fill="#f8135b"/></g></g><path d="M80 122C58 150 56 218 74 246C88 268 132 268 146 246C164 218 162 150 140 122Z" fill="#171614"/><g class="ag-braco-e"><path d="M84 136Q56 96 28 44" fill="none" stroke="#171614" stroke-width="27" stroke-linecap="round"/><g transform="translate(25 36) rotate(-28)"><path d="M-11 -9l-3 -12 6 9zM-3 -13l0 -13 4 12zM5 -12l4 -12 1 13zM12 -7l7 -10 -3 12z" fill="#fff6e6" stroke="#171614" stroke-width="1.6" stroke-linejoin="round"/><ellipse rx="17" ry="14" fill="#171614"/></g></g><g class="ag-braco-d"><path d="M136 136Q164 96 192 44" fill="none" stroke="#171614" stroke-width="27" stroke-linecap="round"/><g transform="translate(195 36) rotate(28)"><path d="M-12 -7l-7 -10 3 12zM-5 -12l-4 -12 -1 13zM3 -13l0 -13 -4 12zM11 -9l3 -12 -6 9z" fill="#fff6e6" stroke="#171614" stroke-width="1.6" stroke-linejoin="round"/><ellipse rx="17" ry="14" fill="#171614"/></g></g><path d="M80 84L74 36L106 60ZM140 84L146 36L114 60Z" fill="#171614"/><ellipse cx="110" cy="90" rx="38" ry="34" fill="#171614"/></g><g fill="none" stroke="#3b3835" stroke-width="3" stroke-linecap="round"><path d="M82 74L78 46L98 62M138 74L142 46L122 62"/><path d="M82 114Q110 130 138 114"/><path d="M110 140Q106 180 110 230"/><path d="M90 150Q98 160 92 176M130 150Q122 160 128 176"/><path d="M98 68Q110 63 122 68"/></g></svg>';
+    let atacou = false, timersAtaque = [];
+    function arranhar(lado) {
+      const a = $("ataque"), braco = a.querySelector(lado === "e" ? ".ag-braco-e" : ".ag-braco-d");
+      if (!braco) return;
+      const r = braco.getBoundingClientRect(), ar = a.getBoundingClientRect(), tb = $("tabuleiro").getBoundingClientRect();
+      const x = (lado === "e" ? r.left + r.width * 0.12 : r.right - r.width * 0.12) - ar.left;
+      const y = Math.max(tb.top + U * 10, r.top + r.height * 0.1) - ar.top;
+      const g = document.createElement("span"); g.className = "garra"; g.innerHTML = "<i></i><i></i><i></i>";
+      g.style.left = x + "px"; g.style.top = y + "px"; g.style.rotate = (lado === "e" ? 14 : -14) + "deg";
+      a.append(g); Som.arranhao(); vibrar(20);
+    }
     function perder() {
-      ganhou = true; rodando = false; sel = -1; pintar(); calarGato();
+      ganhou = true; rodando = false; sel = -1; pintar(); calarGato(); atacou = true;
       if (gatoCasa >= 0) { tirarGatinho(); gatoCasa = -1; }
-      trocarGato("gato-pata"); Som.bravo(); vibrar([60, 40, 60]);
-      let n = 0;
-      casasEl.forEach((c, k) => { if (valores[k] && !dadas[k]) { c.style.setProperty("--d", (n++ * 0.04).toFixed(2) + "s"); c.style.setProperty("--r", rand(-200, 200) + "deg"); c.classList.add("cai"); } });
-      setTimeout(() => Som.queda(), 300);
-      $("perdeu-texto").textContent = CONFIG.textos.perdeu;
-      setTimeout(() => { if (estado === "jogo") $("dialogo-perdeu").showModal(); }, 1400);
+      trocarGato("gato-pata"); Som.bravo(); vibrar([40, 60, 40]);
+      const a = $("ataque"), jg = $("jogo").getBoundingClientRect(), tb = $("tabuleiro").getBoundingClientRect();
+      a.innerHTML = `<div class="costas"><div class="costas-g">${GATO_COSTAS}</div></div><p class="fala-ataque" role="status"></p>`;
+      a.querySelector(".costas").style.top = (tb.top - jg.top + U * 10) + "px";
+      const fa = CONFIG.falasDoAtaque; a.querySelector(".fala-ataque").textContent = fa[Math.floor(Math.random() * fa.length)];
+      a.hidden = false; $("jogo").classList.remove("volta"); $("jogo").classList.add("atacado");
+      const quando = (t, f) => timersAtaque.push(setTimeout(() => { if (atacou) f(); }, t * 1000));
+      quando(0.6, () => Som.miau());
+      quando(1.0, () => { Som.encaixe(); vibrar(30); });
+      [1.35, 1.6, 1.95, 2.2, 2.55].forEach((t, i) => quando(t, () => arranhar(i % 2 ? "d" : "e")));
+      quando(2.9, () => {
+        let n = 0;
+        casasEl.forEach((c, k) => { if (valores[k]) { c.style.setProperty("--d", (n++ * 0.025).toFixed(3) + "s"); c.style.setProperty("--r", rand(-220, 220) + "deg"); c.classList.add("cai"); } });
+        Som.queda(); Som.errou();
+      });
+      quando(3.45, () => { trocarGato("gato-feliz"); $("jogo").classList.add("volta"); Som.miau(); });
+      quando(4.3, () => { if (estado === "jogo") { $("perdeu-texto").textContent = CONFIG.textos.perdeu; $("dialogo-perdeu").showModal(); } });
+    }
+    function limparAtaque() {
+      atacou = false; timersAtaque.forEach(clearTimeout); timersAtaque = [];
+      const a = $("ataque"); if (a) { a.hidden = true; a.innerHTML = ""; }
+      $("jogo").classList.remove("atacado", "volta");
     }
 
     /* ============================================================
@@ -803,10 +871,10 @@
     function comecar() {
       Som.destravar(); Som.botao(); campoNome.blur();
       if ($("dialogo-perdeu").open) $("dialogo-perdeu").close();
-      mostrarTela("jogo"); papeis.length = 0; novaPartida();
+      limparAtaque(); mostrarTela("jogo"); papeis.length = 0; novaPartida();
       if (modo === "diario") setTimeout(() => { if (estado === "jogo" && !rodando) { $("fala").textContent = "Desafio de hoje. Todo mundo pegou esse mesmo. Sem pressão."; $("fala").hidden = false; $("fala").classList.add("on"); falaAte = CONFIG.gatoFalaPor; } }, 500);
     }
-    function voltarInicio() { Som.botao(); rodando = false; tirarGatinho(); gatoCasa = -1; if ($("dialogo-perdeu").open) $("dialogo-perdeu").close(); mostrarTela("inicio"); pintarRanking(); }
+    function voltarInicio() { Som.botao(); limparAtaque(); rodando = false; tirarGatinho(); gatoCasa = -1; if ($("dialogo-perdeu").open) $("dialogo-perdeu").close(); mostrarTela("inicio"); pintarRanking(); }
     function perguntar(acao) {
       if (!rodando) { acao(); return; }
       $("btn-sim").onclick = () => { $("dialogo").close(); acao(); };

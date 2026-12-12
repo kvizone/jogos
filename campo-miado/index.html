@@ -476,7 +476,7 @@
       const vw = window.innerWidth, vh = window.innerHeight;
       if (document.activeElement === campoNome && vw === largAnterior) return;
       largAnterior = vw;
-      const w = vh / vw >= 1.42 ? vw : vh * 9 / 16, h = Math.min(vh, w * 2.3);
+      const w = Math.min(vw, vh * 9 / 16), h = Math.min(vh, w * 2.3);   // tablet em pé também usa a proporção de celular
       palco.style.width = w + "px"; palco.style.height = h + "px"; U = w / 360; H = h / U;
       document.documentElement.style.setProperty("--u", U + "px");
       const f = $("festa"), k = Math.min(2, window.devicePixelRatio || 1); f.width = w * k; f.height = h * k;
