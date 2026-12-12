@@ -10,7 +10,7 @@ Cada jogo fica numa pasta própria, com um `index.html` que roda sozinho no nave
 | Torre de Lanche (empilhar hambúrguer) | `torre-de-lanche/` | https://www.prismo.space/jogos/torre-de-lanche/ |
 | Flap Burger (hambúrguer voador) | `flapburger/` | https://www.prismo.space/jogos/flapburger/ |
 | Paciência (cartas, ganha quem fecha mais rápido) | `paciencia/` | https://www.prismo.space/jogos/paciencia/ |
-| Miaudoku (sudoku com o gato, desafio diário) | `miaudoku/` | https://www.prismo.space/jogos/miaudoku/ |
+| Miaudoku (sudoku com a gata, desafio diário) | `miaudoku/` | https://www.prismo.space/jogos/miaudoku/ |
 | Campo Minado (com a Pitú) | `campo-minado/` | https://www.prismo.space/jogos/campo-minado/ |
 | Campo Miado (campo minado na caixa de areia da gata) | `campo-miado/` | https://www.prismo.space/jogos/campo-miado/ |
 
