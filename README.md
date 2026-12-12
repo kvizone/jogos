@@ -10,6 +10,8 @@ Cada jogo fica numa pasta própria, com um `index.html` que roda sozinho no nave
 | Torre de Lanche (empilhar hambúrguer) | `torre-de-lanche/` | https://www.prismo.space/jogos/torre-de-lanche/ |
 | Flap Burger (hambúrguer voador) | `flapburger/` | https://www.prismo.space/jogos/flapburger/ |
 | Paciência (cartas, ganha quem fecha mais rápido) | `paciencia/` | https://www.prismo.space/jogos/paciencia/ |
+| Miaudoku (sudoku com o gato, desafio diário) | `miaudoku/` | https://www.prismo.space/jogos/miaudoku/ |
+| Campo Minado (com a Pitú, desafio diário) | `campo-minado/` | https://www.prismo.space/jogos/campo-minado/ |
 
 ## Banco de dados
 
@@ -19,6 +21,8 @@ Todos os jogos usam o mesmo projeto do Firebase, `prismo-jogos`, e cada um grava
 - `jogos/<id-do-jogo>/mural` — recados
 
 O Flap Burger e o Paciência têm ranking mensal: cada mês grava numa pasta própria (`jogos/flapburger-2026-12/ranking`, por exemplo), então o ranking zera sozinho todo dia 1º e os meses antigos ficam guardados. No Paciência, `pontos` é 90000 menos os segundos da partida.
+
+O Miaudoku e o Campo Minado têm desafio diário: a data de Brasília vira a semente do sorteio, então todo mundo recebe o mesmo sudoku (ou o mesmo campo) no mesmo dia e ele troca sozinho à meia-noite. O ranking do dia fica em `jogos/<jogo>-dia-AAAA-MM-DD/ranking` e os níveis fácil, médio e difícil têm ranking mensal em `jogos/<jogo>-<nivel>-AAAA-MM/ranking`. Ganha quem termina mais rápido (`pontos` = 90000 menos os segundos).
 
 As regras de segurança estão em `firestore.rules`: todo mundo lê, só dá pra criar registro no formato certo, ninguém edita ou apaga pelo jogo. Pra apagar um recado ou pontuação, use o console do Firebase.
 

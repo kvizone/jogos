@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#fff6e6" />
+  <title>Miaudoku</title>
+  <link rel="preload" href="fonte/unbounded-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <style>
+    @font-face { font-family: "Unbounded"; font-weight: 600; font-display: swap; src: url(fonte/unbounded-latin-600-normal.woff2) format("woff2"); }
+    @font-face { font-family: "Unbounded"; font-weight: 800; font-display: swap; src: url(fonte/unbounded-latin-800-normal.woff2) format("woff2"); }
+
+    :root {
+      --u: 1px; /* 1 unidade do jogo. O palco tem 360 unidades de largura. */
+      --azul: #0134a7; --bege: #dfd5cd; --preto: #171614; --verde: #53d37e;
+      --amarelo: #ffb11f; --rosa: #f8135b; --laranja: #ff472f; --creme: #fff6e6;
+      --traco: calc(var(--u) * 3.2) solid var(--preto);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      position: fixed; inset: 0; overflow: hidden; overscroll-behavior: none;
+      background: var(--preto); color: var(--preto);
+      font: 600 12px/1.35 "Unbounded", system-ui, sans-serif;
+      touch-action: none; user-select: none; -webkit-user-select: none;
+      -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+    }
+    body { display: flex; align-items: center; justify-content: center; }
+    [hidden] { display: none !important; }
+    #palco { position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--amarelo); }
+    #grao { position: absolute; inset: 0; z-index: 8; pointer-events: none; opacity: .06; }
+    .raios { position: absolute; inset: -40%; background: repeating-conic-gradient(from 0deg at 50% 50%, #ffb11f 0 7deg, #ffc04a 7deg 14deg); animation: gira 90s linear infinite; }
+    @keyframes gira { to { transform: rotate(1turn); } }
+
+    button { font: inherit; font-weight: 800; color: var(--preto); cursor: pointer; touch-action: manipulation; }
+    .btn {
+      position: relative; width: 100%; min-height: calc(var(--u) * 44);
+      font-size: calc(var(--u) * 12); letter-spacing: .02em;
+      background: var(--creme); border: var(--traco);
+      border-radius: calc(var(--u) * 13) calc(var(--u) * 16) calc(var(--u) * 12) calc(var(--u) * 17);
+      box-shadow: 0 calc(var(--u) * 4) 0 var(--preto);
+      transition: transform .09s, box-shadow .09s;
+    }
+    .btn:active { transform: translateY(calc(var(--u) * 4)) scale(.985); box-shadow: 0 0 0 var(--preto); }
+    .btn.principal { background: var(--amarelo); min-height: calc(var(--u) * 52); font-size: calc(var(--u) * 21); }
+    #btn-jogar { animation: pulsa 1.7s ease-in-out infinite; }
+    #btn-jogar:active { animation: none; }
+    @keyframes pulsa { 0%, 70%, 100% { scale: 1; } 80% { scale: 1.035 .97; } 88% { scale: .985 1.03; } }
+    button:focus-visible { outline: calc(var(--u) * 3) solid var(--rosa); outline-offset: calc(var(--u) * 2); }
+
+    #btn-mudo { position: absolute; z-index: 6; right: calc(var(--u) * 14); top: calc(env(safe-area-inset-top) + var(--u) * 14); width: calc(var(--u) * 44); height: calc(var(--u) * 44); border: 0; background: none; display: grid; place-items: center; }
+    #btn-mudo svg { width: calc(var(--u) * 38); height: calc(var(--u) * 38); transition: scale .12s; }
+    #btn-mudo:active svg { scale: .86; }
+    #btn-mudo .mudo { display: none; }
+    #btn-mudo.off .mudo { display: block; }
+    #btn-mudo.off .onda { display: none; }
+
+    .tela { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; align-items: center; }
+
+    /* INÍCIO */
+    #tela-inicio { background: var(--creme); gap: calc(var(--u) * 8); padding: calc(env(safe-area-inset-top) + var(--u) * 10) calc(var(--u) * 14) calc(env(safe-area-inset-bottom) + var(--u) * 7); overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; touch-action: pan-y; }
+    #tela-inicio > * { flex-shrink: 0; }
+    .capa { position: relative; width: 100%; height: calc(var(--u) * 320); border: calc(var(--u) * 4) solid var(--preto); overflow: hidden; border-radius: 3px 5px 2px 6px; background: var(--amarelo); }
+    .capa .logo { position: absolute; z-index: 3; left: calc(var(--u) * 12); top: calc(var(--u) * 12); width: calc(var(--u) * 62); }
+    .capa h1 { position: absolute; z-index: 3; left: 0; right: 0; top: calc(var(--u) * 30); text-align: center; font-weight: 800; line-height: .9; letter-spacing: -.02em; animation: balanca 4s ease-in-out infinite; }
+    .capa h1 span { display: block; font-size: calc(var(--u) * 62); -webkit-text-stroke: calc(var(--u) * 7) var(--preto); paint-order: stroke fill; text-shadow: 0 calc(var(--u) * 5) 0 var(--preto); }
+    .capa h1 .t1 { color: var(--creme); rotate: -4deg; }
+    .capa h1 .t2 { color: var(--rosa); rotate: 3deg; }
+    @keyframes balanca { 0%, 100% { transform: rotate(-.8deg); } 50% { transform: rotate(1deg) translateY(calc(var(--u) * -2)); } }
+    .capa .selo { position: absolute; z-index: 4; left: calc(var(--u) * 14); top: calc(var(--u) * 150); rotate: -6deg; background: var(--azul); color: var(--creme); border: calc(var(--u) * 3) solid var(--preto); box-shadow: 0 calc(var(--u) * 3) 0 var(--preto); border-radius: calc(var(--u) * 6); font-size: calc(var(--u) * 8); font-weight: 800; line-height: 1.15; padding: calc(var(--u) * 5) calc(var(--u) * 7); }
+    .capa .mini { position: absolute; z-index: 1; left: calc(var(--u) * 140); top: calc(var(--u) * 168); width: calc(var(--u) * 120); height: calc(var(--u) * 120); background: var(--creme); border: calc(var(--u) * 4) solid var(--preto); border-radius: calc(var(--u) * 8); display: grid; grid-template-columns: repeat(3, 1fr); rotate: 6deg; box-shadow: calc(var(--u) * 6) calc(var(--u) * 6) 0 var(--preto); }
+    .capa .mini b { display: grid; place-items: center; font-size: calc(var(--u) * 21); font-weight: 800; border-right: calc(var(--u) * 2.5) solid var(--preto); border-bottom: calc(var(--u) * 2.5) solid var(--preto); }
+    .capa .mini b:nth-child(3n) { border-right: 0; } .capa .mini b:nth-child(n+7) { border-bottom: 0; }
+    .capa .gato { position: absolute; z-index: 2; left: calc(var(--u) * 18); top: calc(var(--u) * 168); width: calc(var(--u) * 132); animation: espia 3.4s ease-in-out infinite; transform-origin: 50% 100%; }
+    @keyframes espia { 0%, 55%, 100% { transform: none; } 30% { transform: translateX(calc(var(--u) * 5)) rotate(2deg); } }
+    .capa .peca { position: absolute; z-index: 3; width: calc(var(--u) * 40); height: calc(var(--u) * 40); display: grid; place-items: center; background: var(--creme); border: calc(var(--u) * 3.2) solid var(--preto); border-radius: calc(var(--u) * 8); box-shadow: 0 calc(var(--u) * 4) 0 var(--preto); font-size: calc(var(--u) * 22); font-weight: 800; animation: flutua 3s ease-in-out infinite; }
+    @keyframes flutua { 50% { translate: 0 calc(var(--u) * -6); } }
+    .capa .faixa { position: absolute; z-index: 4; left: 0; right: 0; bottom: 0; height: calc(var(--u) * 34); border-top: calc(var(--u) * 3.5) solid var(--preto); background: var(--azul); background-image: linear-gradient(135deg, var(--rosa) 25%, transparent 25%), linear-gradient(225deg, var(--rosa) 25%, transparent 25%); background-size: calc(var(--u) * 26) calc(var(--u) * 34); background-position: 0 calc(var(--u) * 17); }
+
+    .nome { width: 100%; display: flex; flex-direction: column; gap: calc(var(--u) * 4); }
+    label, .nome-aviso { font-size: calc(var(--u) * 9); text-align: center; }
+    label { font-weight: 800; letter-spacing: .03em; }
+    input { width: 100%; height: calc(var(--u) * 44); padding: 0 calc(var(--u) * 10); text-align: center; text-transform: uppercase; font: 800 max(16px, calc(var(--u) * 15)) "Unbounded", system-ui, sans-serif; color: var(--preto); background: #fff; border: var(--traco); border-radius: calc(var(--u) * 14) calc(var(--u) * 11) calc(var(--u) * 15) calc(var(--u) * 12); touch-action: auto; user-select: text; -webkit-user-select: text; outline: none; }
+    input::placeholder { color: #7d766c; font-weight: 600; opacity: 1; }
+    input:focus { box-shadow: 0 0 0 calc(var(--u) * 3) var(--amarelo); }
+    .nome-aviso.erro { color: #c00540; font-weight: 800; }
+    #nome-jogador.treme { animation: treme .4s; border-color: var(--rosa); }
+    @keyframes treme { 15%, 55% { transform: translateX(calc(var(--u) * -7)); } 35%, 75% { transform: translateX(calc(var(--u) * 7)); } }
+
+    .abas { width: 100%; display: flex; gap: calc(var(--u) * 5); }
+    .abas button { flex: 1; height: calc(var(--u) * 34); font-size: calc(var(--u) * 9); background: var(--creme); border: calc(var(--u) * 3) solid var(--preto); border-radius: calc(var(--u) * 10); }
+    .abas button[aria-pressed="true"] { background: var(--rosa); color: var(--creme); }
+
+    .ranking { width: 100%; display: flex; flex-direction: column; background: var(--azul); border: var(--traco); border-radius: calc(var(--u) * 12) calc(var(--u) * 15) calc(var(--u) * 13) calc(var(--u) * 11); }
+    .ranking header { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: calc(var(--u) * 7) calc(var(--u) * 11) calc(var(--u) * 6); color: var(--creme); }
+    .ranking h2 { font-size: calc(var(--u) * 11); font-weight: 800; }
+    .ranking header span { font-size: calc(var(--u) * 8); color: var(--amarelo); white-space: nowrap; }
+    .ranking ol { list-style: none; padding: 0 calc(var(--u) * 7) calc(var(--u) * 7); }
+    .ranking li { display: grid; grid-template-columns: calc(var(--u) * 24) minmax(0, 1fr) auto; gap: calc(var(--u) * 8); align-items: center; min-height: calc(var(--u) * 27); padding: 0 calc(var(--u) * 9) 0 calc(var(--u) * 4); margin-top: calc(var(--u) * 3); background: var(--creme); border-radius: calc(var(--u) * 8); font-size: calc(var(--u) * 11); font-weight: 800; animation: entra .4s cubic-bezier(.2, 1.5, .5, 1) backwards; animation-delay: calc(var(--i) * 45ms); }
+    @keyframes entra { from { transform: translateX(calc(var(--u) * -30)); opacity: 0; } }
+    .ranking li b { display: grid; place-items: center; width: calc(var(--u) * 20); height: calc(var(--u) * 20); border-radius: 50%; font-size: calc(var(--u) * 9); }
+    .ranking li:nth-child(1) b { background: var(--amarelo); box-shadow: 0 0 0 calc(var(--u) * 2) var(--preto); }
+    .ranking li:nth-child(2) b { background: var(--bege); box-shadow: 0 0 0 calc(var(--u) * 2) var(--preto); }
+    .ranking li:nth-child(3) b { background: var(--laranja); box-shadow: 0 0 0 calc(var(--u) * 2) var(--preto); }
+    .ranking li em { font-style: normal; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ranking li.eu { background: var(--verde); }
+    .ranking .vazio { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--u) * 8); padding: calc(var(--u) * 14) calc(var(--u) * 24) calc(var(--u) * 18); text-align: center; color: var(--creme); font-size: calc(var(--u) * 10); }
+    .ranking .vazio button { border: 0; padding: calc(var(--u) * 10) calc(var(--u) * 16); border-radius: 99px; background: var(--amarelo); font-size: calc(var(--u) * 9); }
+    .rodape { font-size: calc(var(--u) * 8); }
+    .rodape a { color: inherit; display: inline-block; padding: calc(var(--u) * 4) 0; }
+
+    /* JOGO */
+    #jogo { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; overflow: hidden; }
+    #jogo > .raios { z-index: 0; }
+    #jogo > * { position: relative; z-index: 1; }
+    #topo { flex: none; width: 100%; display: flex; align-items: center; gap: calc(var(--u) * 7); padding: calc(env(safe-area-inset-top) + var(--u) * 14) calc(var(--u) * 66) calc(var(--u) * 8) calc(var(--u) * 10); }
+    .redondo { flex: none; width: calc(var(--u) * 42); height: calc(var(--u) * 42); display: grid; place-items: center; background: var(--creme); border: var(--traco); border-radius: 50%; box-shadow: 0 calc(var(--u) * 3) 0 var(--preto); }
+    .redondo:active { transform: translateY(calc(var(--u) * 3)); box-shadow: 0 0 0 var(--preto); }
+    .redondo svg { width: 52%; height: 52%; }
+    #tempo { position: relative; margin: 0 auto; translate: calc(var(--u) * 28) 0; min-width: calc(var(--u) * 86); padding: calc(var(--u) * 6) calc(var(--u) * 12); text-align: center; font-size: calc(var(--u) * 19); line-height: 1.3; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--creme); background: var(--azul); border: var(--traco); border-radius: calc(var(--u) * 13) calc(var(--u) * 16) calc(var(--u) * 12) calc(var(--u) * 17); }
+    #tempo.bonus { animation: soco .45s; background: var(--verde); color: var(--preto); }
+    .menos { position: absolute; left: 50%; top: 100%; translate: -50% 0; font-size: calc(var(--u) * 15); font-weight: 800; color: var(--verde); -webkit-text-stroke: calc(var(--u) * 4) var(--preto); paint-order: stroke fill; animation: sobe 1.1s ease-out forwards; white-space: nowrap; pointer-events: none; }
+    @keyframes sobe { from { transform: translateY(0) scale(.6); opacity: 0; } 15% { transform: translateY(calc(var(--u) * 4)) scale(1.15); opacity: 1; } to { transform: translateY(calc(var(--u) * 26)); opacity: 0; } }
+
+    #hud { flex: none; width: calc(var(--u) * 340); display: flex; align-items: center; justify-content: space-between; gap: calc(var(--u) * 6); margin-bottom: calc(var(--u) * 8); }
+    #vidas { display: flex; gap: calc(var(--u) * 2); background: var(--creme); border: calc(var(--u) * 2.6) solid var(--preto); border-radius: calc(var(--u) * 10); padding: calc(var(--u) * 3) calc(var(--u) * 6); }
+    #vidas svg { width: calc(var(--u) * 27); height: calc(var(--u) * 17); transition: transform .3s; }
+    #vidas svg.comido { animation: comido .6s forwards; }
+    @keyframes comido { 30% { transform: scale(1.4) rotate(-20deg); } 100% { transform: scale(1); } }
+    .chip { background: var(--creme); border: calc(var(--u) * 2.6) solid var(--preto); border-radius: calc(var(--u) * 10); padding: calc(var(--u) * 6) calc(var(--u) * 9); font-size: calc(var(--u) * 9.5); font-weight: 800; white-space: nowrap; }
+    #modo-chip { background: var(--rosa); color: var(--creme); }
+    #combo-chip { transition: background .2s; }
+    #combo-chip.on { background: var(--verde); animation: soco .4s; }
+
+    #tabuleiro { flex: none; position: relative; width: calc(var(--u) * 344); height: calc(var(--u) * 344); background: var(--creme); border: calc(var(--u) * 4) solid var(--preto); border-radius: calc(var(--u) * 10); display: grid; grid-template-columns: repeat(9, 1fr); grid-template-rows: repeat(9, 1fr); box-shadow: 0 calc(var(--u) * 6) 0 var(--preto); overflow: hidden; }
+    #tabuleiro.treme { animation: treme .35s; }
+    .c { position: relative; border: 0; background: transparent; border-right: calc(var(--u) * 1.4) solid #c9bfb5; border-bottom: calc(var(--u) * 1.4) solid #c9bfb5; display: grid; place-items: center; font-size: calc(var(--u) * 20); font-weight: 800; color: var(--preto); padding: 0; }
+    .c:nth-child(9n) { border-right: 0; } .c:nth-child(n+73) { border-bottom: 0; }
+    .c.bd { border-right: calc(var(--u) * 3.4) solid var(--preto); }
+    .c.bb { border-bottom: calc(var(--u) * 3.4) solid var(--preto); }
+    .c.eu { color: var(--azul); }
+    .c.hl { background: #f1e6d1; }
+    .c.mesmo { background: #ffd98a; }
+    .c.sel { background: var(--amarelo); box-shadow: inset 0 0 0 calc(var(--u) * 3) var(--preto); }
+    .c.erro { background: #ffd0d8; color: var(--rosa); animation: treme .35s; }
+    .c.fechou { animation: fechou .7s ease-out; }
+    @keyframes fechou { 0% { background: var(--verde); } 100% { } }
+    .c.pop span.v { animation: popn .35s cubic-bezier(.2, 1.8, .4, 1); }
+    @keyframes popn { from { transform: scale(.2); } }
+    .c span.v { display: block; }
+    .c .nt { position: absolute; inset: calc(var(--u) * 2); display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); }
+    .c .nt i { font-style: normal; font-size: calc(var(--u) * 8); font-weight: 600; color: #6b6259; display: grid; place-items: center; }
+    .c.cai span.v { display: block; animation: caiNumero 1s cubic-bezier(.5, 0, .9, .5) forwards; animation-delay: var(--d, 0s); }
+    @keyframes caiNumero { 0% { transform: none; } 20% { transform: translateY(calc(var(--u) * -10)) rotate(-10deg); } 100% { transform: translateY(calc(var(--u) * 500)) rotate(var(--r, 90deg)); opacity: 0; } }
+    #gatinho { position: absolute; z-index: 3; width: calc(var(--u) * 62); pointer-events: none; transform-origin: 50% 90%; animation: deita .5s cubic-bezier(.2, 1.6, .4, 1); }
+    @keyframes deita { from { transform: translateY(calc(var(--u) * -60)) scale(.6); opacity: 0; } }
+    #gatinho.sai { animation: saiGato .45s ease-in forwards; }
+    @keyframes saiGato { to { transform: translate(calc(var(--u) * 160), calc(var(--u) * -120)) rotate(30deg) scale(.7); opacity: 0; } }
+    #zz { position: absolute; z-index: 4; font-size: calc(var(--u) * 12); font-weight: 800; pointer-events: none; animation: zzz 1.8s ease-out infinite; }
+    @keyframes zzz { 0% { opacity: 0; transform: translate(0, 0) scale(.6); } 25% { opacity: 1; } 100% { opacity: 0; transform: translate(calc(var(--u) * 10), calc(var(--u) * -22)) scale(1.2) rotate(8deg); } }
+    .faixa-combo { position: absolute; z-index: 6; left: 0; right: 0; text-align: center; font-size: calc(var(--u) * 19); font-weight: 800; color: var(--verde); -webkit-text-stroke: calc(var(--u) * 5) var(--preto); paint-order: stroke fill; text-shadow: 0 calc(var(--u) * 3) 0 var(--preto); white-space: nowrap; pointer-events: none; animation: carimbo 1.3s cubic-bezier(.2, 1.6, .4, 1) forwards; }
+    @keyframes carimbo { 0% { transform: scale(.2) rotate(-14deg); opacity: 0; } 20% { transform: scale(1.1) rotate(-6deg); opacity: 1; } 75% { transform: scale(1) rotate(-6deg); opacity: 1; } 100% { transform: translateY(calc(var(--u) * -20)) rotate(-6deg); opacity: 0; } }
+
+    #ferramentas { flex: none; width: calc(var(--u) * 340); display: flex; gap: calc(var(--u) * 7); margin-top: calc(var(--u) * 14); }
+    #ferramentas button { flex: 1; height: calc(var(--u) * 40); display: flex; align-items: center; justify-content: center; gap: calc(var(--u) * 5); font-size: calc(var(--u) * 10); background: var(--creme); border: calc(var(--u) * 3) solid var(--preto); border-radius: calc(var(--u) * 12); box-shadow: 0 calc(var(--u) * 3) 0 var(--preto); }
+    #ferramentas button:active { transform: translateY(calc(var(--u) * 3)); box-shadow: none; }
+    #ferramentas button[aria-pressed="true"] { background: var(--azul); color: var(--creme); }
+    #ferramentas button:disabled { opacity: .45; }
+    #ferramentas em { font-style: normal; background: var(--rosa); color: var(--creme); border: calc(var(--u) * 2) solid var(--preto); border-radius: calc(var(--u) * 8); padding: 0 calc(var(--u) * 5); font-size: calc(var(--u) * 8.5); }
+    #teclado { flex: none; width: calc(var(--u) * 340); display: grid; grid-template-columns: repeat(9, 1fr); gap: calc(var(--u) * 4); margin-top: calc(var(--u) * 10); }
+    #teclado button { height: calc(var(--u) * 54); display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--creme); border: calc(var(--u) * 3) solid var(--preto); border-radius: calc(var(--u) * 10); box-shadow: 0 calc(var(--u) * 4) 0 var(--preto); padding: 0; }
+    #teclado button:active { transform: translateY(calc(var(--u) * 4)); box-shadow: none; }
+    #teclado b { font-size: calc(var(--u) * 20); line-height: 1; }
+    #teclado i { font-style: normal; font-size: calc(var(--u) * 8); font-weight: 600; color: #6b6259; margin-top: calc(var(--u) * 3); }
+    #teclado button.acabou { background: #bff0cf; opacity: .55; }
+    .lapis #teclado button { background: #dfe6ff; }
+
+    #canto-gato { position: relative; flex: 1; width: 100%; min-height: calc(var(--u) * 80); }
+    #gato { position: absolute; left: calc(var(--u) * -4); bottom: calc(var(--u) * -18); width: calc(var(--u) * 128); transform-origin: 50% 100%; animation: respira 3s ease-in-out infinite; cursor: pointer; }
+    @keyframes respira { 50% { transform: scaleY(1.025); } }
+    #gato.fala { animation: falando .3s ease-in-out 3; }
+    @keyframes falando { 50% { transform: translateY(calc(var(--u) * -5)) rotate(-2deg); } }
+    #fala { position: absolute; z-index: 5; left: calc(var(--u) * 122); right: calc(var(--u) * 12); bottom: calc(var(--u) * 36); padding: calc(var(--u) * 9) calc(var(--u) * 13) calc(var(--u) * 10); font-size: calc(var(--u) * 12); line-height: 1.32; font-weight: 800; text-wrap: balance; background: var(--creme); border: var(--traco); border-radius: calc(var(--u) * 16) calc(var(--u) * 15) calc(var(--u) * 17) calc(var(--u) * 4); box-shadow: 0 calc(var(--u) * 4) 0 var(--preto); transform-origin: 0 100%; }
+    #fala.on { animation: balao .4s cubic-bezier(.2, 1.8, .4, 1); }
+    @keyframes balao { from { transform: scale(0); } }
+    .baixo #gato { width: calc(var(--u) * 96); }
+    .baixo #fala { left: calc(var(--u) * 92); bottom: calc(var(--u) * 14); }
+    .baixo #teclado button { height: calc(var(--u) * 46); }
+    #festa { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 7; pointer-events: none; }
+
+    /* FIM */
+    #tela-fim { padding-top: calc(env(safe-area-inset-top) + var(--u) * 70); pointer-events: none; background: rgba(23, 22, 20, .35); }
+    .painel { position: relative; width: calc(var(--u) * 326); pointer-events: auto; animation: cai .65s cubic-bezier(.22, 1.35, .4, 1) backwards; }
+    @keyframes cai { from { transform: translateY(-115%) rotate(-5deg); } }
+    .painel > img { display: block; width: calc(var(--u) * 160); height: auto; margin: 0 auto calc(var(--u) * -26); position: relative; z-index: 1; }
+    .miolo { padding: calc(var(--u) * 26) calc(var(--u) * 18) calc(var(--u) * 18); background: var(--creme); border: calc(var(--u) * 4) solid var(--preto); border-radius: calc(var(--u) * 20); text-align: center; box-shadow: 0 calc(var(--u) * 6) 0 var(--preto); }
+    .miolo h2 { font-size: calc(var(--u) * 17); font-weight: 800; text-transform: uppercase; }
+    .placar { font-size: calc(var(--u) * 50); line-height: 1.16; font-weight: 800; color: var(--rosa); -webkit-text-stroke: calc(var(--u) * 7) var(--preto); paint-order: stroke fill; filter: drop-shadow(calc(var(--u) * 2.5) calc(var(--u) * 3) 0 var(--preto)); }
+    .placar.soco { animation: soco .35s; }
+    @keyframes soco { 40% { transform: scale(1.22) rotate(-3deg); } }
+    .extra { font-size: calc(var(--u) * 9); font-weight: 800; color: #6b6259; margin-top: calc(var(--u) * 2); }
+    .status { min-height: calc(var(--u) * 16); margin: calc(var(--u) * 6) 0; font-size: calc(var(--u) * 9); font-weight: 800; color: var(--azul); }
+    .status:empty { display: none; }
+    .botoes { margin-top: calc(var(--u) * 11); display: flex; flex-direction: column; gap: calc(var(--u) * 11); }
+    #btn-de-novo { font-size: calc(var(--u) * 17); }
+    #fala-fim { position: absolute; z-index: 3; right: 58%; top: calc(var(--u) * -6); width: max-content; max-width: calc(var(--u) * 128); padding: calc(var(--u) * 8) calc(var(--u) * 11) calc(var(--u) * 9); font-size: calc(var(--u) * 11); line-height: 1.3; font-weight: 800; text-align: center; text-wrap: balance; background: var(--creme); border: var(--traco); border-radius: calc(var(--u) * 16) calc(var(--u) * 13) calc(var(--u) * 4) calc(var(--u) * 14); box-shadow: 0 calc(var(--u) * 4) 0 var(--preto); animation: balao .4s .45s cubic-bezier(.2, 1.8, .4, 1) both; transform-origin: 100% 100%; }
+
+    dialog { margin: auto; width: calc(var(--u) * 290); border: calc(var(--u) * 4) solid var(--preto); border-radius: calc(var(--u) * 20); background: var(--creme); color: var(--preto); padding: calc(var(--u) * 22) calc(var(--u) * 20); text-align: center; overflow: visible; }
+    dialog::backdrop { background: rgba(23, 22, 20, .6); }
+    dialog h2 { font-size: calc(var(--u) * 18); line-height: 1.25; margin-bottom: calc(var(--u) * 12); }
+    dialog p { font-size: calc(var(--u) * 12); font-weight: 700; margin-bottom: calc(var(--u) * 16); }
+    dialog img { display: block; width: calc(var(--u) * 120); height: auto; margin: calc(var(--u) * -76) auto calc(var(--u) * 4); }
+    dialog .btn + .btn { margin-top: calc(var(--u) * 11); }
+    #aviso { position: absolute; z-index: 9; left: 50%; bottom: calc(env(safe-area-inset-bottom) + var(--u) * 20); transform: translateX(-50%); pointer-events: none; width: max-content; max-width: 86%; padding: calc(var(--u) * 9) calc(var(--u) * 16); font-size: calc(var(--u) * 10); text-align: center; background: var(--amarelo); border: var(--traco); border-radius: 99px; }
+  </style>
+</head>
+<body>
+  <div id="palco">
+    <section id="jogo" aria-label="Jogo Miaudoku" hidden>
+      <div class="raios"></div>
+      <header id="topo">
+        <button id="btn-casa" class="redondo" type="button" aria-label="Início"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M3 12l9-8 9 8M6 10v10h12V10"/></svg></button>
+        <b id="tempo">0:00</b>
+      </header>
+      <div id="hud">
+        <div id="vidas" aria-label="Vidas"></div>
+        <span id="modo-chip" class="chip"></span>
+        <span id="combo-chip" class="chip">COMBO x1</span>
+      </div>
+      <div id="tabuleiro" role="grid" aria-label="Tabuleiro"></div>
+      <div id="ferramentas">
+        <button id="btn-lapis" type="button" aria-pressed="false">✎ LÁPIS</button>
+        <button id="btn-apagar" type="button">⌫ APAGAR</button>
+        <button id="btn-dica" type="button">DICA <em>−1 🐟</em></button>
+      </div>
+      <div id="teclado"></div>
+      <div id="canto-gato">
+        <img id="gato" src="img/gato.webp" alt="" />
+        <p id="fala" role="status" hidden></p>
+      </div>
+      <canvas id="festa" aria-hidden="true"></canvas>
+    </section>
+    <div id="grao"></div>
+
+    <section id="tela-inicio" class="tela">
+      <div class="capa">
+        <div class="raios"></div>
+        <img class="logo" src="img/prismo.svg" alt="PRISMO" />
+        <h1><span class="t1">MIAU</span><span class="t2">DOKU</span></h1>
+        <div class="selo">SUDOKU COM<br>FISCAL</div>
+        <div class="mini"><b>5</b><b></b><b>3</b><b></b><b>9</b><b></b><b>1</b><b></b><b>8</b></div>
+        <img class="gato" src="img/gato-pata.webp" alt="" />
+        <span class="peca" style="left:calc(var(--u)*268);top:calc(var(--u)*162);rotate:16deg">7</span>
+        <span class="peca" style="left:calc(var(--u)*276);top:calc(var(--u)*236);rotate:-22deg;background:var(--rosa);color:var(--creme);animation-delay:-1s">4</span>
+        <span class="peca" style="left:calc(var(--u)*116);top:calc(var(--u)*246);rotate:-10deg;background:var(--verde);animation-delay:-2s">2</span>
+        <div class="faixa"></div>
+      </div>
+      <div class="nome">
+        <label for="nome-jogador">NOME</label>
+        <input id="nome-jogador" maxlength="12" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="DIGITA AQUI" enterkeyhint="go" aria-describedby="nome-aviso" />
+        <p id="nome-aviso" class="nome-aviso" hidden></p>
+      </div>
+      <button id="btn-jogar" type="button" class="btn principal">JOGAR</button>
+      <div class="abas" role="group" aria-label="Modo">
+        <button type="button" data-modo="diario">DIÁRIO</button>
+        <button type="button" data-modo="facil">FÁCIL</button>
+        <button type="button" data-modo="medio">MÉDIO</button>
+        <button type="button" data-modo="dificil">DIFÍCIL</button>
+      </div>
+      <section class="ranking" aria-labelledby="titulo-ranking">
+        <header><h2 id="titulo-ranking"></h2><span id="reset-ranking"></span></header>
+        <div id="vazio-ranking" class="vazio"></div>
+        <ol id="lista-ranking"></ol>
+      </section>
+      <p class="rodape">Feito por <a href="https://prismo.space" target="_blank" rel="noopener">PRISMO</a> 💜 <a href="https://www.instagram.com/prismo_studio" target="_blank" rel="noopener">@prismo_studio</a></p>
+    </section>
+
+    <section id="tela-fim" class="tela" hidden>
+      <div class="painel">
+        <p id="fala-fim" role="status"></p>
+        <img src="img/gato-feliz.webp" width="540" height="570" alt="" />
+        <div class="miolo">
+          <h2 id="titulo-fim"></h2>
+          <p id="pontos-fim" class="placar">0:00</p>
+          <p id="extra-fim" class="extra"></p>
+          <p id="status-ranking" class="status" role="status"></p>
+          <button id="btn-salvar" type="button" class="btn" hidden>SALVAR DE NOVO</button>
+          <div class="botoes">
+            <button id="btn-de-novo" type="button" class="btn principal">JOGAR DE NOVO</button>
+            <button id="btn-inicio" type="button" class="btn">INÍCIO</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <dialog id="dialogo-perdeu"><img src="img/gato-pata.webp" alt="" /><h2>ACABARAM OS PEIXES</h2><p id="perdeu-texto"></p><button id="btn-recomecar" type="button" class="btn principal">RECOMEÇAR</button><button id="btn-perdeu-inicio" type="button" class="btn">INÍCIO</button></dialog>
+    <dialog id="dialogo"><h2>Largar esse sudoku?</h2><button id="btn-sim" type="button" class="btn principal">LARGAR</button><button id="btn-nao" type="button" class="btn">CONTINUAR</button></dialog>
+
+    <button id="btn-mudo" type="button" aria-label="Som">
+      <svg viewBox="0 0 38 38" aria-hidden="true"><circle cx="19" cy="19" r="17" fill="#fff6e6" stroke="#171614" stroke-width="3.2"/><path d="M10 15h4l6-5v18l-6-5h-4z" fill="#171614"/><path class="onda" d="M24 14q4 5 0 10" fill="none" stroke="#171614" stroke-width="2.8" stroke-linecap="round"/><path class="mudo" d="M23 15l6 8m0-8l-6 8" stroke="#f8135b" stroke-width="3" stroke-linecap="round"/></svg>
+    </button>
+    <p id="aviso" role="status" hidden></p>
+  </div>
+
+  <script>
+    /* ============================================================
+       CONFIG: textos, falas do gato e regras
+       ============================================================ */
+    const CONFIG = {
+      nomeJogo: "Miaudoku",
+      vidas: 3,
+      // casas que ficam preenchidas no começo (quanto menos, mais difícil)
+      pistas: { diario: 30, facil: 40, medio: 32, dificil: 26 },
+      nomesModo: { diario: "DIÁRIO", facil: "FÁCIL", medio: "MÉDIO", dificil: "DIFÍCIL" },
+      bonusFechar: 5,          // segundos descontados por linha, coluna ou quadrado fechado
+      comboJanela: 25,         // segundos pra emendar outro fechamento e subir o combo
+      gatoFalaACada: 45,
+      gatoFalaPor: 6,
+      gatoDeitaEntre: [55, 95], // de quanto em quanto tempo ele deita numa casa
+      textos: {
+        rankingDia: "DESAFIO DE HOJE", rankingMes: "{nivel} DO MÊS",
+        vazio: "Ninguém fechou ainda. Seja o primeiro!",
+        carregando: "Carregando…", erro: "Não deu pra carregar o ranking", tentar: "TENTAR DE NOVO",
+        semNome: "Escreve teu nome pra entrar no ranking",
+        semPeixe: "Sem peixe pra pagar a dica",
+        perdeu: "O gato comeu os 3 peixes e derrubou seus números.",
+        fim: [[0, "Mais rápido que o gato"], [5, "Resolvido!"], [12, "Resolvido. Finalmente."]],
+      },
+      falas: {
+        sempre: [
+          "Eu sei a resposta. Só não vou contar.",
+          "Sudoku é igual sachê: tem que ter paciência.",
+          "Linha, coluna, quadrado. Não é tão difícil, {nome}.",
+          "Tô de olho em cada número que você coloca.",
+          "Se fosse eu, já tinha terminado. E tirado um cochilo.",
+          "Isso conta como pausa pro café?",
+          "Respira. Agora conta até nove.",
+        ],
+        errou: ["Esse número? Corajoso. Comi um peixe.", "Errou. O peixe agradece.", "Eu vi isso. Todo mundo viu."],
+        combo: ["Opa, até que você é bom nisso.", "Fechou! Vou fingir que não fiquei impressionado.", "Combo? Quem é você?"],
+        dica: ["Dica paga com peixe. Negócio justo.", "Tá, vou ajudar. Mas fica entre nós."],
+        deitou: ["Tava quentinho aqui. Pode esperar.", "Essa casa agora é minha."],
+        enxotou: ["Grosseria.", "Tá bom, tá bom. Já fui."],
+        bloqueado: ["Tô deitado aqui, não tá vendo?"],
+        quase: ["Faltam poucos. Não estraga, {nome}.", "Tá quase. Até eu tô torcendo. Um pouco."],
+        demora: ["{min} minutos. Eu já dormi duas vezes."],
+      },
+      falasDoFim: [
+        "Não fez mais que a obrigação.",
+        "Pra trabalhar não é ágil assim, né?",
+        "Você foi muito bem! 1 estrela.",
+        "Já vi resultados melhores.. Mas não desista!",
+        "Agora faz o de amanhã. Se tiver coragem.",
+      ],
+    };
+
+    /* ============================================================
+       DATA DE BRASÍLIA E SORTEIO COM SEMENTE
+       O desafio diário usa a data como semente: todo mundo recebe o
+       mesmo sudoku no mesmo dia, e ele troca sozinho à meia-noite.
+       ============================================================ */
+    function hojeBR() {
+      const p = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+      return p; // AAAA-MM-DD
+    }
+    function agoraBR() {
+      const s = new Intl.DateTimeFormat("en-GB", { timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date());
+      const [h, m] = s.split(":").map(Number); return { h, m };
+    }
+    function hashTexto(t) { let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+    function criarSorteio(semente) {
+      let a = semente >>> 0;
+      return () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    }
+
+    /* ============================================================
+       GERADOR DE SUDOKU (com solução única)
+       ============================================================ */
+    const LIN = (i) => Math.floor(i / 9), COL = (i) => i % 9, QUA = (i) => Math.floor(LIN(i) / 3) * 3 + Math.floor(COL(i) / 3);
+    const VIZ = [];
+    for (let i = 0; i < 81; i++) { const s = new Set(); for (let j = 0; j < 81; j++) if (j !== i && (LIN(j) === LIN(i) || COL(j) === COL(i) || QUA(j) === QUA(i))) s.add(j); VIZ.push([...s]); }
+    const UNIDADES = [];
+    for (let k = 0; k < 9; k++) {
+      UNIDADES.push({ tipo: "LINHA", casas: Array.from({ length: 9 }, (_, c) => k * 9 + c) });
+      UNIDADES.push({ tipo: "COLUNA", casas: Array.from({ length: 9 }, (_, r) => r * 9 + k) });
+      UNIDADES.push({ tipo: "QUADRADO", casas: Array.from({ length: 9 }, (_, j) => (Math.floor(k / 3) * 3 + Math.floor(j / 3)) * 9 + (k % 3) * 3 + (j % 3)) });
+    }
+    function embaralharCom(arr, rnd) { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; }
+    function possiveis(g, i) { let m = 0x3FE; for (const j of VIZ[i]) if (g[j]) m &= ~(1 << g[j]); return m; }
+    function preencher(g, rnd) {
+      let melhor = -1, mm = 0, cont = 10;
+      for (let i = 0; i < 81; i++) if (!g[i]) { const m = possiveis(g, i), n = popc(m); if (n < cont) { cont = n; melhor = i; mm = m; if (n === 0) return false; } }
+      if (melhor < 0) return true;
+      const ops = []; for (let d = 1; d <= 9; d++) if (mm & (1 << d)) ops.push(d);
+      for (const d of embaralharCom(ops, rnd)) { g[melhor] = d; if (preencher(g, rnd)) return true; }
+      g[melhor] = 0; return false;
+    }
+    function popc(m) { let n = 0; while (m) { m &= m - 1; n++; } return n; }
+    function contarSolucoes(g, limite) {
+      let melhor = -1, mm = 0, cont = 10;
+      for (let i = 0; i < 81; i++) if (!g[i]) { const m = possiveis(g, i), n = popc(m); if (n < cont) { cont = n; melhor = i; mm = m; if (n === 0) return 0; } }
+      if (melhor < 0) return 1;
+      let total = 0;
+      for (let d = 1; d <= 9 && total < limite; d++) if (mm & (1 << d)) { g[melhor] = d; total += contarSolucoes(g, limite - total); }
+      g[melhor] = 0; return total;
+    }
+    function gerarSudoku(semente, pistas) {
+      const rnd = criarSorteio(semente);
+      const sol = new Array(81).fill(0); preencher(sol, rnd);
+      const jogo = sol.slice(); let restam = 81;
+      for (const i of embaralharCom(Array.from({ length: 81 }, (_, k) => k), rnd)) {
+        if (restam <= pistas) break;
+        const v = jogo[i]; jogo[i] = 0;
+        if (contarSolucoes(jogo.slice(), 2) !== 1) jogo[i] = v; else restam--;
+      }
+      return { sol, jogo };
+    }
+
+    /* ============================================================
+       RANKING (Firebase, projeto prismo-jogos)
+         Diário: jogos/miaudoku-dia-AAAA-MM-DD/ranking
+         Níveis: jogos/miaudoku-<nivel>-AAAA-MM/ranking (zera todo mês)
+       Ganha quem termina mais rápido: pontos = TETO menos os segundos.
+       ============================================================ */
+    const ID_DO_JOGO = "miaudoku", TETO = 90000;
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyCWDUfZ_1tgsIdJMxrP-di5BKiy0IPPHO0",
+      authDomain: "prismo-jogos.firebaseapp.com",
+      projectId: "prismo-jogos",
+      storageBucket: "prismo-jogos.firebasestorage.app",
+      messagingSenderId: "490223082751",
+      appId: "1:490223082751:web:ece7be688abff928a840ca"
+    };
+    const banco = { fs: null, db: null, pronto: null };
+    function conectarBanco() {
+      if (!FIREBASE_CONFIG.apiKey) return Promise.resolve(null);
+      if (banco.pronto) return banco.pronto;
+      banco.pronto = (async () => {
+        const v = "10.12.2";
+        const app = await import(`https://www.gstatic.com/firebasejs/${v}/firebase-app.js`);
+        const fs = await import(`https://www.gstatic.com/firebasejs/${v}/firebase-firestore.js`);
+        banco.fs = fs; banco.db = fs.getFirestore(app.initializeApp(FIREBASE_CONFIG));
+        return banco;
+      })().catch((e) => { console.error("Firebase indisponível:", e); banco.pronto = null; return null; });
+      return banco.pronto;
+    }
+    function pastaRanking(modo) { const d = hojeBR(); return modo === "diario" ? { pasta: ID_DO_JOGO + "-dia-" + d, semana: d } : { pasta: ID_DO_JOGO + "-" + modo + "-" + d.slice(0, 7), semana: d.slice(0, 7) + "-01" }; }
+    function textoReset(modo) {
+      const { h, m } = agoraBR();
+      if (modo === "diario") { const falta = 24 * 60 - (h * 60 + m); return "NOVO EM " + Math.floor(falta / 60) + "H " + (falta % 60) + "MIN"; }
+      const d = hojeBR(), [a, mes, dia] = d.split("-").map(Number), ultimo = new Date(a, mes, 0).getDate();
+      const dias = ultimo - dia, horas = 23 - h;
+      return dias > 0 ? "ZERA EM " + dias + "D " + horas + "H" : "ZERA EM " + horas + "H";
+    }
+    const CHAVE_LOCAL = "miaudoku_prismo_ranking";
+    function lerLocal() { try { return JSON.parse(localStorage.getItem(CHAVE_LOCAL) || "[]"); } catch (e) { return []; } }
+    function melhorPorNome(lista) {
+      const ord = lista.slice().sort((a, b) => (b.pontos - a.pontos) || ((a.quando || 0) - (b.quando || 0)));
+      const mapa = new Map(); for (const i of ord) if (!mapa.has(i.nome)) mapa.set(i.nome, i);
+      return [...mapa.values()];
+    }
+    async function carregarRanking(modo) {
+      const { pasta } = pastaRanking(modo), b = await conectarBanco();
+      if (b) {
+        const { query, orderBy, limit, getDocs, collection } = b.fs;
+        const snap = await getDocs(query(collection(b.db, "jogos", pasta, "ranking"), orderBy("pontos", "desc"), limit(100)));
+        return melhorPorNome(snap.docs.map((d) => { const x = d.data(); return { nome: String(x.nome || ""), pontos: Number(x.pontos) || 0, quando: x.quando && x.quando.toMillis ? x.quando.toMillis() : 0 }; })).slice(0, 10);
+      }
+      return melhorPorNome(lerLocal().filter((x) => x.pasta === pasta)).slice(0, 10);
+    }
+    async function salvarPontuacao(modo, nome, pts) {
+      const { pasta, semana } = pastaRanking(modo), b = await conectarBanco();
+      if (b) {
+        const { addDoc, serverTimestamp, collection } = b.fs;
+        await addDoc(collection(b.db, "jogos", pasta, "ranking"), { nome, pontos: Math.round(pts), semana, quando: serverTimestamp() });
+      } else {
+        const lista = lerLocal(); lista.push({ pasta, nome, pontos: pts, quando: Date.now() });
+        try { localStorage.setItem(CHAVE_LOCAL, JSON.stringify(lista.slice(-300))); } catch (e) { /* ignora */ }
+      }
+      const top = await carregarRanking(modo), i = top.findIndex((x) => x.nome === nome);
+      return i >= 0 ? i + 1 : 0;
+    }
+    function lerNomeGuardado() { try { return localStorage.getItem("prismo-nome") || ""; } catch (e) { return ""; } }
+    function guardarNome(n) { try { localStorage.setItem("prismo-nome", n); } catch (e) { /* ignora */ } }
+    function limparNome(nome) { return String(nome || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase().replace(/[^A-Z0-9 ]/g, "").replace(/\s+/g, " ").trim().slice(0, 12); }
+    function chaveRecorde(modo, nome) { return "prismo-recorde:" + pastaRanking(modo).pasta + ":" + nome; }
+    function lerRecorde(modo, nome) { try { const v = localStorage.getItem(chaveRecorde(modo, nome)); return v === null ? null : Number(v); } catch (e) { return null; } }
+    function gravarRecorde(modo, nome, v) { try { localStorage.setItem(chaveRecorde(modo, nome), String(v)); } catch (e) { /* ignora */ } }
+    function lerMudo() { try { return localStorage.getItem("miaudoku_prismo_mudo") === "1"; } catch (e) { return false; } }
+    function gravarMudo(v) { try { localStorage.setItem("miaudoku_prismo_mudo", v ? "1" : "0"); } catch (e) { /* ignora */ } }
+    function lerModo() { try { return localStorage.getItem("miaudoku_prismo_modo") || "diario"; } catch (e) { return "diario"; } }
+    function gravarModo(v) { try { localStorage.setItem("miaudoku_prismo_modo", v); } catch (e) { /* ignora */ } }
+
+    /* ============================================================
+       SOM (sintetizado)
+       ============================================================ */
+    const Som = (() => {
+      let ac = null, mestre = null, mudo = false;
+      function garantir() {
+        if (mudo) return null;
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
+          if (!ac) { ac = new AC(); mestre = ac.createGain(); mestre.gain.value = 0.26; mestre.connect(ac.destination); }
+          if (ac.state !== "running") ac.resume();
+          return ac;
+        } catch (e) { return null; }
+      }
+      function tom(freq, dur, tipo, vol, fim, atraso = 0) {
+        const c = garantir(); if (!c) return;
+        const t = c.currentTime + atraso, o = c.createOscillator(), g = c.createGain();
+        o.type = tipo; o.frequency.setValueAtTime(freq, t);
+        if (fim) o.frequency.exponentialRampToValueAtTime(Math.max(30, fim), t + dur);
+        g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.008); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        o.connect(g); g.connect(mestre); o.start(t); o.stop(t + dur + 0.02);
+      }
+      function ruido(dur, vol, freq, tipo = "bandpass", atraso = 0) {
+        const c = garantir(); if (!c) return;
+        const n = Math.max(1, Math.floor(c.sampleRate * dur)), buf = c.createBuffer(1, n, c.sampleRate), d = buf.getChannelData(0);
+        for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+        const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), t = c.currentTime + atraso;
+        s.buffer = buf; f.type = tipo; f.frequency.value = freq;
+        g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        s.connect(f); f.connect(g); g.connect(mestre); s.start(t);
+      }
+      const escala = [523, 587, 659, 698, 784, 880, 988, 1047, 1175];
+      return {
+        destravar() { garantir(); },
+        botao() { tom(420, 0.07, "triangle", 0.25, 620); },
+        toque() { ruido(0.03, 0.15, 3000, "highpass"); },
+        numero(d) { tom(escala[d - 1], 0.12, "triangle", 0.22); },
+        nota() { tom(1300, 0.05, "sine", 0.12); },
+        errou() { tom(190, 0.18, "sawtooth", 0.1, 110); tom(150, 0.2, "triangle", 0.18, 90, 0.05); },
+        fechou(n) { [0, 4, 7, 12].forEach((s, i) => tom(523 * Math.pow(2, (s + n * 2) / 12), 0.16, "square", 0.06, 0, i * 0.06)); },
+        miau() { tom(620, 0.16, "triangle", 0.1, 880); tom(880, 0.26, "triangle", 0.1, 480, 0.15); },
+        bravo() { tom(300, 0.35, "sawtooth", 0.08, 170); tom(520, 0.2, "triangle", 0.1, 260, 0.05); },
+        dica() { [784, 988, 1175].forEach((f, i) => tom(f, 0.12, "sine", 0.18, 0, i * 0.06)); },
+        recorde() { [523, 659, 784, 1047, 1319].forEach((f, i) => tom(f, 0.22, "triangle", 0.22, 0, i * 0.09)); },
+        queda() { for (let i = 0; i < 6; i++) ruido(0.06, 0.2, 2400 - i * 200, "highpass", i * 0.07); },
+        definirMudo(v) { mudo = v; }, estaMudo() { return mudo; },
+      };
+    })();
+    function vibrar(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) { /* ignora */ } }
+
+    /* ============================================================
+       PALCO: 360 unidades de largura
+       ============================================================ */
+    const $ = (id) => document.getElementById(id);
+    const palco = $("palco"), campoNome = $("nome-jogador"), btnMudo = $("btn-mudo"), btnSalvar = $("btn-salvar");
+    const rand = (a, b) => a + Math.random() * (b - a);
+    let U = 1, largAnterior = 0;
+    function medir() {
+      const vw = window.innerWidth, vh = window.innerHeight;
+      if (document.activeElement === campoNome && vw === largAnterior) return;
+      largAnterior = vw;
+      const w = vh / vw >= 1.42 ? vw : vh * 9 / 16, h = Math.min(vh, w * 2.3);
+      palco.style.width = w + "px"; palco.style.height = h + "px"; U = w / 360;
+      document.documentElement.style.setProperty("--u", U + "px");
+      palco.classList.toggle("baixo", h / U < 690);
+      const f = $("festa"), k = Math.min(2, window.devicePixelRatio || 1); f.width = w * k; f.height = h * k;
+      if (gatoCasa >= 0) posicionarGatinho();
+    }
+
+    /* ============================================================
+       ESTADO DO JOGO
+       ============================================================ */
+    let modo = lerModo(), estado = "inicio";
+    let sol = [], valores = [], dadas = [], notas = [], sel = -1, lapis = false;
+    let vidas = 3, tempo = 0, rodando = false, ganhou = false, partida = 0, jaSalvou = false, tempoFinal = 0;
+    let combo = 0, comboAte = 0, unidadesFechadas = new Set(), bonusTotal = 0, dicasUsadas = 0, erros = 0;
+    let gatoCasa = -1, proximoCochilo = 0, proximaFala = 0, falaAte = 0, avisouQuase = false, avisouDemora = false;
+    let ultimoQuadro = 0;
+    const papeis = [], filaFalas = {};
+
+    const casasEl = [];
+    function montarTabuleiro() {
+      const t = $("tabuleiro");
+      for (let i = 0; i < 81; i++) {
+        const b = document.createElement("button"); b.type = "button"; b.className = "c";
+        if (COL(i) % 3 === 2 && COL(i) < 8) b.classList.add("bd");
+        if (LIN(i) % 3 === 2 && LIN(i) < 8) b.classList.add("bb");
+        b.setAttribute("role", "gridcell");
+        b.addEventListener("pointerdown", (e) => { e.preventDefault(); tocarCasa(i); });
+        t.append(b); casasEl.push(b);
+      }
+      const tec = $("teclado");
+      for (let d = 1; d <= 9; d++) {
+        const b = document.createElement("button"); b.type = "button"; b.innerHTML = `<b>${d}</b><i></i>`;
+        b.addEventListener("pointerdown", (e) => { e.preventDefault(); digitar(d); });
+        tec.append(b);
+      }
+    }
+    const PEIXE = (cor) => `<svg viewBox="0 0 34 20"><path d="M3 10 Q14 0 24 10 Q14 20 3 10 Z" fill="${cor}" stroke="#171614" stroke-width="2.6" stroke-linejoin="round"/><path d="M23 10 L32 3 L32 17 Z" fill="${cor}" stroke="#171614" stroke-width="2.6" stroke-linejoin="round"/><circle cx="9" cy="9" r="1.8" fill="#171614"/></svg>`;
+    function pintarVidas() { $("vidas").innerHTML = Array.from({ length: CONFIG.vidas }, (_, k) => PEIXE(k < vidas ? "#f8135b" : "#dfd5cd")).join(""); $("btn-dica").disabled = vidas <= 1; }
+
+    function novaPartida() {
+      partida += 1; jaSalvou = false; ganhou = false; rodando = false;
+      const semente = modo === "diario" ? hashTexto("miaudoku-" + hojeBR()) : (Math.random() * 4294967296) >>> 0;
+      const g = gerarSudoku(semente, CONFIG.pistas[modo]);
+      sol = g.sol; valores = g.jogo.slice(); dadas = g.jogo.map((v) => v > 0); notas = new Array(81).fill(0);
+      sel = -1; lapis = false; vidas = CONFIG.vidas; tempo = 0; combo = 0; comboAte = 0; bonusTotal = 0; dicasUsadas = 0; erros = 0;
+      unidadesFechadas = new Set(UNIDADES.map((u, k) => fechada(u) ? k : -1).filter((k) => k >= 0));
+      gatoCasa = -1; tirarGatinho(true); proximoCochilo = rand(...CONFIG.gatoDeitaEntre); proximaFala = 12; avisouQuase = false; avisouDemora = false;
+      $("btn-lapis").setAttribute("aria-pressed", "false"); palco.classList.remove("lapis");
+      $("modo-chip").textContent = modo === "diario" ? "DESAFIO " + hojeBR().slice(8, 10) + "/" + hojeBR().slice(5, 7) : CONFIG.nomesModo[modo];
+      casasEl.forEach((c) => c.classList.remove("cai", "erro", "pop"));
+      pintarVidas(); pintarCombo(); calarGato(); trocarGato("gato"); pintar(); pintarTempo();
+    }
+    function fechada(u) { return u.casas.every((i) => valores[i] === sol[i]); }
+
+    function pintar() {
+      const vSel = sel >= 0 ? valores[sel] : 0;
+      const contagem = new Array(10).fill(0); valores.forEach((v) => { if (v) contagem[v]++; });
+      casasEl.forEach((c, i) => {
+        const v = valores[i];
+        c.classList.toggle("eu", !!v && !dadas[i]);
+        c.classList.toggle("sel", i === sel);
+        c.classList.toggle("hl", sel >= 0 && i !== sel && (LIN(i) === LIN(sel) || COL(i) === COL(sel) || QUA(i) === QUA(sel)));
+        c.classList.toggle("mesmo", !!vSel && v === vSel && i !== sel);
+        let html = "";
+        if (v) html = `<span class="v">${v}</span>`;
+        else if (notas[i]) { html = '<span class="nt">'; for (let d = 1; d <= 9; d++) html += `<i>${notas[i] & (1 << d) ? d : ""}</i>`; html += "</span>"; }
+        if (c._html !== html) { c.innerHTML = html; c._html = html; }
+        c.setAttribute("aria-label", "Linha " + (LIN(i) + 1) + " coluna " + (COL(i) + 1) + (v ? ", " + v : ", vazia"));
+      });
+      [...$("teclado").children].forEach((b, k) => { const resta = 9 - contagem[k + 1]; b.querySelector("i").textContent = resta > 0 ? resta : "✓"; b.classList.toggle("acabou", resta <= 0); });
+    }
+    function relogio(s) { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
+    function pintarTempo() { $("tempo").textContent = relogio(tempo); }
+    function pintarCombo() { const c = $("combo-chip"); c.textContent = "COMBO x" + Math.max(1, combo); c.classList.toggle("on", combo >= 2); }
+
+    function tocarCasa(i) {
+      if (estado !== "jogo" || ganhou) return;
+      Som.destravar();
+      if (i === gatoCasa) { enxotarGato(); return; }
+      sel = i; Som.toque(); pintar();
+    }
+    function digitar(d) {
+      if (estado !== "jogo" || ganhou || sel < 0) { if (sel < 0) avisar("Escolhe uma casa primeiro"); return; }
+      Som.destravar();
+      if (sel === gatoCasa) { falarGato("bloqueado"); vibrar(30); return; }
+      if (dadas[sel] || valores[sel]) { vibrar(10); return; }
+      rodando = true;
+      if (lapis) { notas[sel] ^= 1 << d; Som.nota(); pintar(); return; }
+      if (sol[sel] === d) {
+        valores[sel] = d; notas[sel] = 0;
+        for (const j of VIZ[sel]) notas[j] &= ~(1 << d);
+        Som.numero(d); vibrar(8);
+        const c = casasEl[sel]; pintar(); c.classList.remove("pop"); void c.offsetWidth; c.classList.add("pop");
+        conferirFechamentos(sel);
+        if (valores.every((v, k) => v === sol[k])) vencer();
+        else if (!avisouQuase && valores.filter((v) => !v).length <= 6) { avisouQuase = true; falarGato("quase"); }
+      } else {
+        errar(d);
+      }
+    }
+    function errar(d) {
+      erros++; vidas--; const c = casasEl[sel], i = sel;
+      c.innerHTML = `<span class="v">${d}</span>`; c._html = ""; c.classList.remove("erro"); void c.offsetWidth; c.classList.add("erro");
+      Som.errou(); vibrar([40, 40, 40]);
+      const peixes = $("vidas").querySelectorAll("svg"); pintarVidas();
+      const comido = $("vidas").querySelectorAll("svg")[vidas]; if (comido) comido.classList.add("comido");
+      $("tabuleiro").classList.remove("treme"); void $("tabuleiro").offsetWidth; $("tabuleiro").classList.add("treme");
+      combo = 0; pintarCombo();
+      setTimeout(() => { c.classList.remove("erro"); if (sel === i || true) pintar(); }, 700);
+      if (vidas <= 0) { perder(); return; }
+      falarGato("errou");
+    }
+    function conferirFechamentos(i) {
+      const novas = [];
+      UNIDADES.forEach((u, k) => { if (!unidadesFechadas.has(k) && u.casas.includes(i) && fechada(u)) { unidadesFechadas.add(k); novas.push(u); } });
+      if (!novas.length) return;
+      combo = tempo <= comboAte ? combo + novas.length : novas.length; comboAte = tempo + CONFIG.comboJanela;
+      const mult = Math.min(3, Math.max(1, combo)), desconto = Math.min(tempo, CONFIG.bonusFechar * novas.length * mult);
+      tempo -= desconto; bonusTotal += desconto; pintarTempo(); pintarCombo();
+      const t = $("tempo"); t.classList.remove("bonus"); void t.offsetWidth; t.classList.add("bonus");
+      const m = document.createElement("span"); m.className = "menos"; m.textContent = "−" + Math.round(desconto) + "s"; t.append(m); setTimeout(() => m.remove(), 1200);
+      novas.forEach((u, n) => u.casas.forEach((k, j) => { const c = casasEl[k]; setTimeout(() => { c.classList.remove("fechou"); void c.offsetWidth; c.classList.add("fechou"); }, j * 35 + n * 120); }));
+      const nome = novas.length > 1 ? "COMBO x" + novas.length + "!" : novas[0].tipo + " FECHADA!";
+      const f = document.createElement("div"); f.className = "faixa-combo"; f.textContent = nome + " −" + Math.round(desconto) + "s";
+      const r = casasEl[i].getBoundingClientRect(), p = palco.getBoundingClientRect(); f.style.top = Math.max(0, r.top - p.top - 34 * U) + "px";
+      palco.append(f); setTimeout(() => f.remove(), 1400);
+      Som.fechou(Math.min(4, combo)); vibrar([15, 30, 15]);
+      const b = r.left - p.left + r.width / 2, a = r.top - p.top + r.height / 2; brilho(b / U, a / U, 14);
+      if (combo >= 2 || Math.random() < 0.4) falarGato("combo");
+    }
+    function usarDica() {
+      if (estado !== "jogo" || ganhou) return;
+      if (vidas <= 1) { avisar(CONFIG.textos.semPeixe); vibrar(30); return; }
+      let alvo = sel >= 0 && !valores[sel] && sel !== gatoCasa ? sel : -1;
+      if (alvo < 0) { const vazias = valores.map((v, k) => (!v && k !== gatoCasa ? k : -1)).filter((k) => k >= 0); alvo = vazias[Math.floor(Math.random() * vazias.length)]; }
+      if (alvo === undefined || alvo < 0) return;
+      rodando = true; vidas--; dicasUsadas++; pintarVidas(); Som.dica();
+      sel = alvo; valores[alvo] = sol[alvo]; notas[alvo] = 0; for (const j of VIZ[alvo]) notas[j] &= ~(1 << sol[alvo]);
+      pintar(); const c = casasEl[alvo]; c.classList.remove("pop"); void c.offsetWidth; c.classList.add("pop");
+      const r = c.getBoundingClientRect(), p = palco.getBoundingClientRect(); brilho((r.left - p.left + r.width / 2) / U, (r.top - p.top + r.height / 2) / U, 10);
+      falarGato("dica"); conferirFechamentos(alvo);
+      if (valores.every((v, k) => v === sol[k])) vencer();
+    }
+    function apagar() {
+      if (sel < 0 || dadas[sel]) return;
+      if (notas[sel]) { notas[sel] = 0; Som.nota(); pintar(); }
+    }
+
+    /* ============================================================
+       O GATO: deita numa casa, comenta e julga
+       ============================================================ */
+    function trocarGato(nome) { const g = $("gato"); if (!g.src.endsWith(nome + ".webp")) g.src = "img/" + nome + ".webp"; }
+    function sortearFala(tema) {
+      const f = CONFIG.falas; if (!filaFalas[tema] || !filaFalas[tema].length) filaFalas[tema] = embaralharCom(f[tema].slice(), Math.random);
+      return filaFalas[tema].pop().replace("{nome}", lerNomeGuardado() || "Ei").replace("{min}", Math.floor(tempo / 60));
+    }
+    function falarGato(tema = "sempre") {
+      const b = $("fala"); b.textContent = sortearFala(tema); b.hidden = false; b.classList.remove("on"); void b.offsetWidth; b.classList.add("on");
+      falaAte = CONFIG.gatoFalaPor; const g = $("gato"); g.classList.remove("fala"); void g.offsetWidth; g.classList.add("fala"); Som.miau();
+    }
+    function calarGato() { falaAte = 0; $("fala").hidden = true; }
+    function deitarGato() {
+      const livres = valores.map((v, k) => (!v && k !== sel ? k : -1)).filter((k) => k >= 0);
+      if (!livres.length) return;
+      gatoCasa = livres[Math.floor(Math.random() * livres.length)];
+      let g = $("gatinho"); if (!g) { g = document.createElement("img"); g.id = "gatinho"; g.alt = ""; g.src = "img/gato-sono.webp"; $("tabuleiro").append(g); const z = document.createElement("span"); z.id = "zz"; z.textContent = "zZ"; $("tabuleiro").append(z); }
+      g.classList.remove("sai"); g.style.animation = "none"; void g.offsetWidth; g.style.animation = "";
+      posicionarGatinho(); trocarGato("gato-sono"); falarGato("deitou"); Som.miau(); vibrar(20);
+    }
+    function posicionarGatinho() {
+      const g = $("gatinho"), z = $("zz"); if (!g || gatoCasa < 0) return;
+      const t = $("tabuleiro"), c = casasEl[gatoCasa];
+      g.style.left = (c.offsetLeft + c.offsetWidth / 2 - g.offsetWidth / 2) + "px"; g.style.top = (c.offsetTop + c.offsetHeight - g.offsetWidth * 1.02) + "px";
+      z.style.left = (c.offsetLeft + c.offsetWidth * 0.8) + "px"; z.style.top = (c.offsetTop - c.offsetHeight * 0.4) + "px";
+    }
+    function enxotarGato() {
+      const g = $("gatinho"); if (g) { g.classList.add("sai"); } const z = $("zz"); if (z) z.remove();
+      gatoCasa = -1; proximoCochilo = tempo + rand(...CONFIG.gatoDeitaEntre);
+      Som.bravo(); vibrar(25); trocarGato("gato"); falarGato("enxotou");
+      setTimeout(() => { if (gatoCasa < 0 && $("gatinho")) $("gatinho").remove(); }, 460);
+    }
+    function tirarGatinho() { const g = $("gatinho"); if (g) g.remove(); const z = $("zz"); if (z) z.remove(); }
+
+    /* ============================================================
+       FIM: vitória ou derrota
+       ============================================================ */
+    function vencer() {
+      ganhou = true; rodando = false; tempoFinal = Math.max(1, tempo); sel = -1; pintar();
+      if (gatoCasa >= 0) { tirarGatinho(); gatoCasa = -1; }
+      trocarGato("gato-feliz"); calarGato(); Som.recorde(); vibrar([30, 50, 30, 50, 80]);
+      casasEl.forEach((c, k) => setTimeout(() => { c.classList.remove("fechou"); void c.offsetWidth; c.classList.add("fechou"); }, (LIN(k) + COL(k)) * 40));
+      festa(70);
+      setTimeout(abrirFim, 1500);
+    }
+    function abrirFim() {
+      const pts = Math.max(1, TETO - Math.round(tempoFinal));
+      $("titulo-fim").textContent = CONFIG.textos.fim.filter(([m]) => tempoFinal / 60 >= m).pop()[1];
+      $("pontos-fim").textContent = relogio(tempoFinal); $("pontos-fim").classList.remove("soco"); void $("pontos-fim").offsetWidth; $("pontos-fim").classList.add("soco");
+      const partes = []; if (bonusTotal) partes.push("−" + Math.round(bonusTotal) + "s de combo"); partes.push(erros === 1 ? "1 erro" : erros + " erros"); if (dicasUsadas) partes.push(dicasUsadas + (dicasUsadas > 1 ? " dicas" : " dica"));
+      $("extra-fim").textContent = CONFIG.nomesModo[modo] + " · " + partes.join(" · ");
+      const ff = CONFIG.falasDoFim; $("fala-fim").textContent = ff[Math.floor(Math.random() * ff.length)];
+      const bf = $("fala-fim"); bf.style.animation = "none"; void bf.offsetWidth; bf.style.animation = "";
+      mostrarTela("fim"); Som.miau(); salvarAutomatico(pts);
+    }
+    function perder() {
+      ganhou = true; rodando = false; sel = -1; pintar(); calarGato();
+      if (gatoCasa >= 0) { tirarGatinho(); gatoCasa = -1; }
+      trocarGato("gato-pata"); Som.bravo(); vibrar([60, 40, 60]);
+      let n = 0;
+      casasEl.forEach((c, k) => { if (valores[k] && !dadas[k]) { c.style.setProperty("--d", (n++ * 0.04).toFixed(2) + "s"); c.style.setProperty("--r", rand(-200, 200) + "deg"); c.classList.add("cai"); } });
+      setTimeout(() => Som.queda(), 300);
+      $("perdeu-texto").textContent = CONFIG.textos.perdeu;
+      setTimeout(() => { if (estado === "jogo") $("dialogo-perdeu").showModal(); }, 1400);
+    }
+
+    /* ============================================================
+       FESTA (confete e brilho em canvas)
+       ============================================================ */
+    function festa(n) {
+      const cor = ["#f8135b", "#53d37e", "#0134a7", "#ff472f", "#fff6e6"];
+      for (let i = 0; i < n && papeis.length < 180; i++) papeis.push({ x: rand(0, 360), y: rand(-120, -10), vx: rand(-60, 60), vy: rand(20, 180), r: rand(4, 7), rot: rand(0, 6), vr: rand(-8, 8), cor: cor[i % 5], t: 0, vida: rand(1.8, 3), papel: true });
+    }
+    function brilho(x, y, n = 9) {
+      const cor = ["#fff6e6", "#f8135b", "#53d37e", "#0134a7"];
+      for (let i = 0; i < n; i++) { const a = rand(0, 6.28), v = rand(60, 170); papeis.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: rand(4, 8), rot: 0, vr: 3, cor: cor[i % 4], t: 0, vida: rand(0.35, 0.7) }); }
+    }
+    function atualizarFesta(dt) {
+      const f = $("festa"), c = f.getContext("2d"); if (!papeis.length && !f.sujo) return;
+      const k = f.width / 360; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, f.width, f.height); f.sujo = papeis.length > 0;
+      for (let i = papeis.length - 1; i >= 0; i--) {
+        const p = papeis[i]; p.t += dt; if (p.t >= p.vida) { papeis.splice(i, 1); continue; }
+        p.vy += (p.papel ? 220 : 80) * dt; p.vx *= Math.exp(-1.4 * dt); p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt;
+        const v = 1 - p.t / p.vida; c.setTransform(k, 0, 0, k, p.x * k, p.y * k); c.rotate(p.rot); c.globalAlpha = Math.min(1, v * 3); c.fillStyle = p.cor; c.strokeStyle = "#171614"; c.lineWidth = 1.8; c.lineJoin = "round";
+        c.beginPath();
+        if (p.papel) { c.scale(1, Math.cos(p.rot * 1.7) || 0.1); c.rect(-p.r, -p.r * 0.6, p.r * 2, p.r * 1.2); }
+        else { const r = p.r * (0.4 + v * 0.8); c.moveTo(0, -r); for (let j = 0; j < 4; j++) { const a = -Math.PI / 2 + (j + 1) * Math.PI / 2, m = a - Math.PI / 4; c.quadraticCurveTo(Math.cos(m) * r * 0.22, Math.sin(m) * r * 0.22, Math.cos(a) * r, Math.sin(a) * r); } }
+        c.closePath(); c.fill(); c.stroke();
+      }
+      c.globalAlpha = 1;
+    }
+
+    /* ============================================================
+       TELAS, RANKING E NOME
+       ============================================================ */
+    function mostrarTela(nome) {
+      estado = nome; $("tela-inicio").hidden = nome !== "inicio"; $("tela-fim").hidden = nome !== "fim"; $("jogo").hidden = nome === "inicio"; medir();
+      if (nome === "jogo" && gatoCasa >= 0) posicionarGatinho();
+    }
+    function comecar() {
+      Som.destravar(); Som.botao(); campoNome.blur();
+      if ($("dialogo-perdeu").open) $("dialogo-perdeu").close();
+      mostrarTela("jogo"); papeis.length = 0; novaPartida();
+      if (modo === "diario") setTimeout(() => { if (estado === "jogo" && !rodando) { $("fala").textContent = "Desafio de hoje. Todo mundo pegou esse mesmo. Sem pressão."; $("fala").hidden = false; $("fala").classList.add("on"); falaAte = CONFIG.gatoFalaPor; } }, 500);
+    }
+    function voltarInicio() { Som.botao(); rodando = false; tirarGatinho(); gatoCasa = -1; if ($("dialogo-perdeu").open) $("dialogo-perdeu").close(); mostrarTela("inicio"); pintarRanking(); }
+    function perguntar(acao) {
+      if (!rodando) { acao(); return; }
+      $("btn-sim").onclick = () => { $("dialogo").close(); acao(); };
+      $("dialogo").showModal(); Som.botao();
+    }
+    function escolherModo(m) {
+      modo = m; gravarModo(m);
+      document.querySelectorAll(".abas button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.modo === m ? "true" : "false"));
+      $("titulo-ranking").textContent = m === "diario" ? CONFIG.textos.rankingDia : CONFIG.textos.rankingMes.replace("{nivel}", CONFIG.nomesModo[m]);
+      $("lista-ranking").replaceChildren(); pintarRanking();
+    }
+    let pedidoRanking = 0;
+    async function pintarRanking() {
+      const id = ++pedidoRanking, vazio = $("vazio-ranking"), lista = $("lista-ranking"), t = CONFIG.textos, m = modo;
+      $("reset-ranking").textContent = textoReset(m);
+      const mensagem = (x) => { vazio.hidden = false; lista.hidden = true; vazio.textContent = x; };
+      if (!lista.children.length) mensagem(t.carregando);
+      let r;
+      try { r = await comPrazo(carregarRanking(m), 9000); }
+      catch (e) {
+        if (id !== pedidoRanking) return;
+        console.error(e); mensagem(t.erro);
+        const b = document.createElement("button"); b.type = "button"; b.textContent = t.tentar; b.onclick = () => { lista.replaceChildren(); pintarRanking(); }; vazio.append(b); return;
+      }
+      if (id !== pedidoRanking) return;
+      lista.replaceChildren();
+      if (!r.length) { mensagem(t.vazio); return; }
+      vazio.hidden = true; lista.hidden = false;
+      const eu = lerNomeGuardado();
+      r.forEach((item, i) => {
+        const li = document.createElement("li"), b = document.createElement("b"), em = document.createElement("em"), p = document.createElement("span");
+        li.style.setProperty("--i", i); if (item.nome === eu) li.className = "eu";
+        b.textContent = i + 1; em.textContent = item.nome; p.textContent = relogio(TETO - item.pontos); li.append(b, em, p); lista.append(li);
+      });
+    }
+    function comPrazo(p, ms) { return Promise.race([p, new Promise((_, nao) => setTimeout(() => nao(new Error("tempo esgotado")), ms))]); }
+    function avisoNome(t) { const el = $("nome-aviso"); el.hidden = !t; el.textContent = t || ""; el.classList.toggle("erro", !!t); }
+    function exigirNome() {
+      const nome = limparNome(campoNome.value);
+      if (!nome) { avisoNome(CONFIG.textos.semNome); campoNome.classList.remove("treme"); void campoNome.offsetWidth; campoNome.classList.add("treme"); vibrar(40); campoNome.focus(); return false; }
+      campoNome.value = nome; guardarNome(nome); avisoNome(""); return true;
+    }
+    let ultimosPontos = 0, ultimoModo = "diario";
+    async function salvarAutomatico(pts) {
+      if (pts !== undefined) { ultimosPontos = pts; ultimoModo = modo; }
+      const status = $("status-ranking"), id = partida, nome = lerNomeGuardado(), m = ultimoModo; pts = ultimosPontos;
+      btnSalvar.hidden = true; status.textContent = "";
+      if (jaSalvou || !nome || pts <= 0) return;
+      const anterior = lerRecorde(m, nome);
+      if (anterior !== null && pts <= anterior) { status.textContent = "Seu melhor continua " + relogio(TETO - anterior); return; }
+      status.textContent = "Salvando no ranking…";
+      try {
+        const pos = await comPrazo(salvarPontuacao(m, nome, pts), 12000);
+        gravarRecorde(m, nome, pts);
+        if (id !== partida) return;
+        jaSalvou = true; status.textContent = pos ? nome + " em " + pos + "º no ranking" : "Salvo no ranking!";
+      } catch (e) { console.error(e); if (id === partida) { status.textContent = "Não deu pra salvar agora"; btnSalvar.hidden = false; } }
+    }
+    let avisoTimer = 0;
+    function avisar(t) { const a = $("aviso"); a.textContent = t; a.hidden = false; clearTimeout(avisoTimer); avisoTimer = setTimeout(() => { a.hidden = true; }, 1800); }
+
+    /* ============================================================
+       LOOP
+       ============================================================ */
+    function atualizar(dt) {
+      if (estado === "jogo" && rodando && !ganhou && !$("dialogo").open) {
+        const antes = Math.floor(tempo); tempo += dt; if (Math.floor(tempo) !== antes) pintarTempo();
+        if (combo > 0 && tempo > comboAte) { combo = 0; pintarCombo(); }
+        if (gatoCasa < 0 && tempo >= proximoCochilo) deitarGato();
+        if (tempo >= proximaFala && falaAte <= 0) { proximaFala = tempo + CONFIG.gatoFalaACada; falarGato(!avisouDemora && tempo > 600 ? (avisouDemora = true, "demora") : "sempre"); }
+      }
+      if (falaAte > 0 && (falaAte -= dt) <= 0) calarGato();
+      atualizarFesta(dt);
+    }
+    function quadro(agora) {
+      const dt = Math.min(0.05, (agora - (ultimoQuadro || agora)) / 1000); ultimoQuadro = agora;
+      atualizar(dt); requestAnimationFrame(quadro);
+    }
+
+    function pintarSom() { btnMudo.classList.toggle("off", Som.estaMudo()); btnMudo.setAttribute("aria-label", Som.estaMudo() ? "Ligar som" : "Desligar som"); }
+    function aplicarGrao() {
+      const g = document.createElement("canvas"); g.width = g.height = 128;
+      const x = g.getContext("2d"), d = x.createImageData(128, 128);
+      for (let i = 0; i < d.data.length; i += 4) d.data[i + 3] = Math.random() < 0.32 ? Math.random() * 255 : 0;
+      x.putImageData(d, 0, 0); $("grao").style.background = "url(" + g.toDataURL() + ") 0 0/96px";
+      ["gato-feliz", "gato-sono", "gato-pata"].forEach((n) => { new Image().src = "img/" + n + ".webp"; });
+    }
+
+    window.addEventListener("resize", medir);
+    palco.addEventListener("contextmenu", (e) => e.preventDefault());
+    $("btn-jogar").addEventListener("click", () => { if (exigirNome()) comecar(); });
+    document.querySelectorAll(".abas button").forEach((b) => b.addEventListener("click", () => { Som.botao(); escolherModo(b.dataset.modo); }));
+    $("btn-de-novo").addEventListener("click", comecar);
+    $("btn-inicio").addEventListener("click", voltarInicio);
+    $("btn-casa").addEventListener("click", () => perguntar(voltarInicio));
+    $("btn-nao").addEventListener("click", () => $("dialogo").close());
+    $("btn-recomecar").addEventListener("click", comecar);
+    $("btn-perdeu-inicio").addEventListener("click", voltarInicio);
+    $("dialogo-perdeu").addEventListener("cancel", (e) => e.preventDefault());
+    $("btn-lapis").addEventListener("click", () => { lapis = !lapis; $("btn-lapis").setAttribute("aria-pressed", String(lapis)); palco.classList.toggle("lapis", lapis); Som.botao(); });
+    $("btn-apagar").addEventListener("click", () => { Som.destravar(); apagar(); });
+    $("btn-dica").addEventListener("click", () => { Som.destravar(); usarDica(); });
+    $("gato").addEventListener("click", () => { if (falaAte <= 0 && estado === "jogo") falarGato(); });
+    $("fala").addEventListener("pointerdown", (e) => { e.stopPropagation(); calarGato(); });
+    btnSalvar.addEventListener("click", () => salvarAutomatico());
+    campoNome.addEventListener("input", () => { campoNome.classList.remove("treme"); avisoNome(""); });
+    campoNome.addEventListener("blur", () => setTimeout(() => { window.scrollTo(0, 0); medir(); }, 120));
+    campoNome.addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Enter") { e.preventDefault(); campoNome.blur(); $("btn-jogar").click(); } });
+    document.addEventListener("keydown", (e) => {
+      if (estado !== "jogo" || ganhou) return;
+      if (/^[1-9]$/.test(e.key)) digitar(Number(e.key));
+      else if (e.key === "Backspace" || e.key === "Delete") apagar();
+      else if (e.key.startsWith("Arrow") && sel >= 0) { const d = { ArrowUp: -9, ArrowDown: 9, ArrowLeft: -1, ArrowRight: 1 }[e.key]; sel = (sel + d + 81) % 81; pintar(); }
+    });
+    btnMudo.addEventListener("click", () => { const v = !Som.estaMudo(); Som.definirMudo(v); gravarMudo(v); pintarSom(); if (!v) Som.botao(); btnMudo.blur(); });
+
+    Som.definirMudo(lerMudo()); pintarSom(); aplicarGrao(); montarTabuleiro();
+    campoNome.value = lerNomeGuardado();
+    if (!CONFIG.nomesModo[modo]) modo = "diario";
+    escolherModo(modo); mostrarTela("inicio");
+    if (document.fonts) document.fonts.load('800 20px "Unbounded"');
+    requestAnimationFrame(quadro);
+  </script>
+</body>
+</html>
