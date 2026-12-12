@@ -116,7 +116,7 @@
     #faltam.pulso { animation: soco .35s; }
     #modo-chip { background: var(--laranja); color: var(--creme); }
 
-    #area { flex: 1; width: 100%; min-height: 0; display: flex; align-items: flex-start; justify-content: center; }
+    #area { flex: 0 1 auto; width: 100%; min-height: 0; display: flex; align-items: flex-start; justify-content: center; }
     #tabuleiro { position: relative; padding: calc(var(--u) * 5); background: var(--preto); border-radius: calc(var(--u) * 12); display: grid; gap: calc(var(--u) * 3); box-shadow: 0 calc(var(--u) * 6) 0 #0c0618; }
     #tabuleiro.treme { animation: tremeForte .5s; }
     @keyframes tremeForte { 10%, 50%, 90% { transform: translate(calc(var(--u) * -8), calc(var(--u) * 3)); } 30%, 70% { transform: translate(calc(var(--u) * 8), calc(var(--u) * -3)); } }
@@ -138,13 +138,11 @@
     .c.errada::after { content: "✕"; position: absolute; color: var(--rosa); font-size: calc(var(--cel) * .7); font-weight: 800; -webkit-text-stroke: 2px var(--preto); paint-order: stroke fill; }
     .c.inicio:not(.aberta)::before { content: ""; position: absolute; inset: 18%; border-radius: 50%; border: calc(var(--u) * 3) dashed var(--verde); animation: gira 6s linear infinite; }
 
-    #modos { flex: none; width: calc(var(--u) * 330); height: calc(var(--u) * 52); margin-top: calc(var(--u) * 12); display: flex; padding: calc(var(--u) * 4); background: var(--creme); border: var(--traco); border-radius: calc(var(--u) * 14); box-shadow: 0 calc(var(--u) * 4) 0 var(--preto); }
-    #modos button { flex: 1; display: flex; align-items: center; justify-content: center; gap: calc(var(--u) * 8); font-size: calc(var(--u) * 13); border: 0; background: none; border-radius: calc(var(--u) * 9); }
-    #modos button[aria-pressed="true"] { background: var(--laranja); color: var(--creme); box-shadow: inset 0 0 0 calc(var(--u) * 2.6) var(--preto); }
-    #modos svg { width: calc(var(--u) * 22); height: calc(var(--u) * 22); }
-    #dica-toque { flex: none; align-self: stretch; margin-top: calc(var(--u) * 6); padding: 0 calc(var(--u) * 16) 0 calc(var(--u) * 104); text-align: right; font-size: calc(var(--u) * 8); color: var(--lilas); }
+    #dica-toque { flex: none; display: flex; align-items: center; gap: calc(var(--u) * 7); margin-top: calc(var(--u) * 12); padding: calc(var(--u) * 6) calc(var(--u) * 13) calc(var(--u) * 6) calc(var(--u) * 9); font-size: calc(var(--u) * 10); font-weight: 800; background: var(--creme); border: calc(var(--u) * 2.5) solid var(--preto); border-radius: 999px; box-shadow: 0 calc(var(--u) * 3) 0 var(--preto); }
+    #ic-band2 { display: block; width: calc(var(--u) * 14); height: calc(var(--u) * 17); }
+    #ic-band2 svg { width: 100%; height: 100%; display: block; }
 
-    #canto { position: relative; flex: none; width: 100%; height: calc(var(--u) * 112); }
+    #canto { position: relative; flex: none; margin-top: auto; width: 100%; height: calc(var(--u) * 112); }
     #canto .chao { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--u) * 46); background: var(--verde); border-top: calc(var(--u) * 3.5) solid var(--preto); }
     #pitu { position: absolute; left: calc(var(--u) * 4); bottom: calc(var(--u) * 6); width: calc(var(--u) * 96); transform-origin: 50% 100%; animation: respira 3s ease-in-out infinite; cursor: pointer; }
     @keyframes respira { 50% { transform: scaleY(1.025); } }
@@ -176,7 +174,7 @@
     .status:empty { display: none; }
     .botoes { margin-top: calc(var(--u) * 11); display: flex; flex-direction: column; gap: calc(var(--u) * 11); }
     #btn-de-novo { font-size: calc(var(--u) * 17); }
-    #fala-fim { position: absolute; z-index: 3; right: 58%; top: calc(var(--u) * -10); width: max-content; max-width: calc(var(--u) * 128); padding: calc(var(--u) * 8) calc(var(--u) * 11) calc(var(--u) * 9); font-size: calc(var(--u) * 11); line-height: 1.3; font-weight: 800; text-align: center; text-wrap: balance; background: var(--creme); border: var(--traco); border-radius: calc(var(--u) * 16) calc(var(--u) * 13) calc(var(--u) * 4) calc(var(--u) * 14); box-shadow: 0 calc(var(--u) * 4) 0 var(--preto); animation: balao .4s .45s cubic-bezier(.2, 1.8, .4, 1) both; transform-origin: 100% 100%; }
+    #fala-fim { position: absolute; z-index: 3; right: 64%; top: calc(var(--u) * 6); width: max-content; max-width: calc(var(--u) * 112); padding: calc(var(--u) * 8) calc(var(--u) * 11) calc(var(--u) * 9); font-size: calc(var(--u) * 11); line-height: 1.3; font-weight: 800; text-align: center; text-wrap: balance; background: var(--creme); border: var(--traco); border-radius: calc(var(--u) * 16) calc(var(--u) * 13) calc(var(--u) * 4) calc(var(--u) * 14); box-shadow: 0 calc(var(--u) * 4) 0 var(--preto); animation: balao .4s .45s cubic-bezier(.2, 1.8, .4, 1) both; transform-origin: 100% 100%; }
 
     dialog { margin: auto; width: calc(var(--u) * 290); border: calc(var(--u) * 4) solid var(--preto); border-radius: calc(var(--u) * 20); background: var(--creme); color: var(--preto); padding: calc(var(--u) * 22) calc(var(--u) * 20); text-align: center; overflow: visible; }
     dialog::backdrop { background: rgba(23, 22, 20, .6); }
@@ -202,11 +200,7 @@
         <span class="chip" id="fincadas"><span id="ic-band"></span><span id="txt-fincadas">0</span></span>
       </div>
       <div id="area"><div id="tabuleiro" role="grid" aria-label="Campo"></div></div>
-      <div id="modos" role="group" aria-label="O que o toque faz">
-        <button id="m-cavar" type="button" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M14 4 l6 6 l-9 9 l-6 -6 z" fill="#fff6e6" stroke="#171614" stroke-width="2.2" stroke-linejoin="round"/><path d="M5 13 l-3 8 l8 -3" fill="#171614"/></svg>CAVAR</button>
-        <button id="m-band" type="button" aria-pressed="false"><span id="ic-band2" style="display:block;width:calc(var(--u)*20);height:calc(var(--u)*24)"></span>BANDEIRA</button>
-      </div>
-      <p id="dica-toque">Segura o dedo num bloco pra fincar bandeira</p>
+      <p id="dica-toque"><span id="ic-band2" aria-hidden="true"></span>Clica e segura pra pôr bandeira</p>
       <div id="canto"><div class="chao"></div><div id="pitu"></div><p id="fala" role="status" hidden></p></div>
       <canvas id="festa" aria-hidden="true"></canvas>
       <div id="flash"></div>
@@ -233,7 +227,6 @@
       </div>
       <button id="btn-jogar" type="button" class="btn principal">JOGAR</button>
       <div class="abas" role="group" aria-label="Modo">
-        <button type="button" data-modo="diario">DIÁRIO</button>
         <button type="button" data-modo="facil">FÁCIL</button>
         <button type="button" data-modo="medio">MÉDIO</button>
         <button type="button" data-modo="dificil">DIFÍCIL</button>
@@ -280,7 +273,6 @@
     const CONFIG = {
       nomeJogo: "Campo Minado",
       niveis: {
-        diario: { col: 9, lin: 12, minas: 20, nome: "DIÁRIO" },
         facil: { col: 8, lin: 10, minas: 10, nome: "FÁCIL" },
         medio: { col: 9, lin: 12, minas: 18, nome: "MÉDIO" },
         dificil: { col: 10, lin: 14, minas: 30, nome: "DIFÍCIL" },
@@ -455,7 +447,7 @@
     function gravarRecorde(m, nome, v) { try { localStorage.setItem(chaveRecorde(m, nome), String(v)); } catch (e) { /* ignora */ } }
     function lerMudo() { try { return localStorage.getItem("campo_minado_prismo_mudo") === "1"; } catch (e) { return false; } }
     function gravarMudo(v) { try { localStorage.setItem("campo_minado_prismo_mudo", v ? "1" : "0"); } catch (e) { /* ignora */ } }
-    function lerModo() { try { return localStorage.getItem("campo_minado_prismo_modo") || "diario"; } catch (e) { return "diario"; } }
+    function lerModo() { try { return localStorage.getItem("campo_minado_prismo_modo") || "facil"; } catch (e) { return "facil"; } }
     function gravarModo(v) { try { localStorage.setItem("campo_minado_prismo_modo", v); } catch (e) { /* ignora */ } }
 
     /* ============================================================
@@ -526,7 +518,7 @@
     function ajustarCelula() {
       const n = CONFIG.niveis[modo], gap = 3, pad = 10;
       const largura = (344 - pad - gap * (n.col - 1)) / n.col;
-      const altDisp = H - 70 - 42 - 70 - 22 - 112 - 16;   // topo, hud, modos, dica, canto da Pitú
+      const altDisp = H - 70 - 42 - 44 - 112 - 16;   // topo, hud, dica, canto da Pitú
       const altura = (altDisp - pad - gap * (n.lin - 1)) / n.lin;
       document.documentElement.style.setProperty("--cel", Math.max(22, Math.min(largura, altura, 42)) * U + "px");
     }
@@ -534,7 +526,7 @@
     /* ============================================================
        ESTADO
        ============================================================ */
-    let modo = lerModo(); if (!CONFIG.niveis[modo]) modo = "diario";
+    let modo = lerModo(); if (!CONFIG.niveis[modo]) modo = "facil";
     let estado = "inicio", col = 9, lin = 12, totalMinas = 18;
     let minas = [], aberta = [], marca = [], vizinhas = [], plantado = false, acabou = false, rodando = false;
     let tempo = 0, partida = 0, jaSalvou = false, tempoFinal = 0, toques = 0, bandeiras = 0, inicioDiario = -1;
@@ -660,10 +652,7 @@
     }
     function relogio(s) { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
     function pintarTempo() { $("tempo").textContent = relogio(tempo); }
-    function escolherToque(m) {
-      modoToque = m; $("m-cavar").setAttribute("aria-pressed", String(m === "cavar")); $("m-band").setAttribute("aria-pressed", String(m === "bandeira"));
-      $("dica-toque").textContent = m === "cavar" ? "Segura o dedo num bloco pra fincar bandeira" : "Segura o dedo num bloco pra cavar";
-    }
+    function escolherToque(m) { modoToque = m; }
     function conferirVitoria() {
       const fechados = aberta.filter((a) => !a).length;
       if (fechados === totalMinas) { vencer(); return; }
@@ -796,7 +785,7 @@
       if (!nome) { avisoNome(CONFIG.textos.semNome); campoNome.classList.remove("treme"); void campoNome.offsetWidth; campoNome.classList.add("treme"); vibrar(40); campoNome.focus(); return false; }
       campoNome.value = nome; guardarNome(nome); avisoNome(""); return true;
     }
-    let ultimosPontos = 0, ultimoModo = "diario";
+    let ultimosPontos = 0, ultimoModo = "facil";
     async function salvarAutomatico(pts) {
       if (pts !== undefined) { ultimosPontos = pts; ultimoModo = modo; }
       const status = $("status-ranking"), id = partida, nome = lerNomeGuardado(), m = ultimoModo; pts = ultimosPontos;
@@ -851,8 +840,6 @@
     $("btn-recomecar").addEventListener("click", comecar);
     $("btn-boom-inicio").addEventListener("click", voltarInicio);
     $("dialogo-boom").addEventListener("cancel", (e) => e.preventDefault());
-    $("m-cavar").addEventListener("click", () => { Som.botao(); escolherToque("cavar"); });
-    $("m-band").addEventListener("click", () => { Som.botao(); escolherToque("bandeira"); });
     $("pitu").addEventListener("click", () => { if (falaAte <= 0 && estado === "jogo" && !acabou) falar(); });
     $("fala").addEventListener("pointerdown", (e) => { e.stopPropagation(); calar(); });
     btnSalvar.addEventListener("click", () => salvarAutomatico());
