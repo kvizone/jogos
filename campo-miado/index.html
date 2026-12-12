@@ -57,10 +57,10 @@
     #tela-inicio > * { flex-shrink: 0; }
     .capa { position: relative; width: 100%; height: calc(var(--u) * 330); border: calc(var(--u) * 4) solid var(--preto); overflow: hidden; border-radius: 3px 5px 2px 6px; background: var(--amarelo); }
     .capa .logo { position: absolute; z-index: 5; left: calc(var(--u) * 12); top: calc(var(--u) * 12); width: calc(var(--u) * 62); }
-    .capa h1 { position: absolute; z-index: 5; left: 0; right: 0; top: calc(var(--u) * 34); text-align: center; font-weight: 800; line-height: .92; letter-spacing: -.02em; animation: balanca 4s ease-in-out infinite; }
+    .capa h1 { position: absolute; z-index: 5; left: calc(var(--u) * 20); right: calc(var(--u) * 20); top: calc(var(--u) * 44); text-align: center; font-weight: 800; line-height: .92; letter-spacing: -.02em; animation: balanca 4s ease-in-out infinite; }
     .capa h1 span { display: block; -webkit-text-stroke: calc(var(--u) * 7) var(--preto); paint-order: stroke fill; text-shadow: 0 calc(var(--u) * 5) 0 var(--preto); }
-    .capa h1 .t1 { color: var(--creme); rotate: -4deg; font-size: calc(var(--u) * 54); }
-    .capa h1 .t2 { color: var(--coco); rotate: 3deg; font-size: calc(var(--u) * 60); }
+    .capa h1 .t1 { color: var(--creme); rotate: -4deg; font-size: calc(var(--u) * 48); }
+    .capa h1 .t2 { color: var(--coco); rotate: 3deg; font-size: calc(var(--u) * 56); }
     @keyframes balanca { 0%, 100% { transform: rotate(-.8deg); } 50% { transform: rotate(1deg) translateY(calc(var(--u) * -2)); } }
     .capa .caixa { position: absolute; z-index: 2; left: calc(var(--u) * 16); right: calc(var(--u) * 16); bottom: calc(var(--u) * 18); height: calc(var(--u) * 128); background: var(--rosa); border: calc(var(--u) * 3.5) solid var(--preto); border-radius: calc(var(--u) * 18) calc(var(--u) * 18) calc(var(--u) * 24) calc(var(--u) * 24); box-shadow: 0 calc(var(--u) * 6) 0 var(--preto); }
     .capa .caixa::before { content: ""; position: absolute; left: calc(var(--u) * 12); right: calc(var(--u) * 12); top: calc(var(--u) * 14); bottom: calc(var(--u) * 16); border-radius: calc(var(--u) * 12); background: var(--areia); border: calc(var(--u) * 3) solid var(--preto); background-image: radial-gradient(var(--areiaE) calc(var(--u) * 1.4), transparent calc(var(--u) * 1.8)); background-size: calc(var(--u) * 9) calc(var(--u) * 9); }
@@ -72,6 +72,8 @@
     .mosca { position: absolute; z-index: 6; width: calc(var(--u) * 18); pointer-events: none; animation: voa 4s ease-in-out infinite; }
     .mosca svg { animation: asa .12s linear infinite alternate; }
     @keyframes asa { to { transform: scaleY(.8); } }
+    .mosca-solta { position: absolute; z-index: 8; width: calc(var(--u) * 24); pointer-events: none; }
+    .mosca-solta svg { animation: asa .1s linear infinite alternate; }
     @keyframes voa { 0% { translate: 0 0; } 25% { translate: calc(var(--u) * 26) calc(var(--u) * -14); } 50% { translate: calc(var(--u) * 8) calc(var(--u) * -30); } 75% { translate: calc(var(--u) * -20) calc(var(--u) * -10); } 100% { translate: 0 0; } }
     @keyframes flutua { 50% { translate: 0 calc(var(--u) * -6); } }
 
@@ -150,7 +152,7 @@
     #modos button { flex: 1; display: flex; align-items: center; justify-content: center; gap: calc(var(--u) * 8); font-size: calc(var(--u) * 13); border: 0; background: none; border-radius: calc(var(--u) * 9); }
     #modos button[aria-pressed="true"] { background: var(--coco); color: var(--creme); box-shadow: inset 0 0 0 calc(var(--u) * 2.6) var(--preto); }
     #modos svg { width: calc(var(--u) * 22); height: calc(var(--u) * 22); }
-    #dica-toque { flex: none; align-self: stretch; margin-top: calc(var(--u) * 6); padding: 0 calc(var(--u) * 16) 0 calc(var(--u) * 104); text-align: right; font-size: calc(var(--u) * 8); color: var(--preto); opacity: .65; }
+    #dica-toque { flex: none; align-self: stretch; margin-top: calc(var(--u) * 6); padding: 0 calc(var(--u) * 16); text-align: center; white-space: nowrap; font-size: calc(var(--u) * 8); color: var(--preto); opacity: .65; }
 
     #canto { position: relative; flex: none; width: 100%; height: calc(var(--u) * 112); }
     #gato { position: absolute; left: calc(var(--u) * -6); bottom: calc(var(--u) * -16); width: calc(var(--u) * 118); transform-origin: 50% 100%; animation: respira 3s ease-in-out infinite; cursor: pointer; }
@@ -168,7 +170,7 @@
     @keyframes flash { from { opacity: .75; } }
 
     /* FIM */
-    #tela-fim { padding-top: calc(env(safe-area-inset-top) + var(--u) * 60); pointer-events: none; background: rgba(23, 22, 20, .35); }
+    #tela-fim { justify-content: center; padding-top: calc(env(safe-area-inset-top) + var(--u) * 40); pointer-events: none; background: rgba(23, 22, 20, .35); }
     .painel { position: relative; width: calc(var(--u) * 326); pointer-events: auto; animation: cai .65s cubic-bezier(.22, 1.35, .4, 1) backwards; }
     @keyframes cai { from { transform: translateY(-115%) rotate(-5deg); } }
     .painel .gato-fim { display: block; width: calc(var(--u) * 150); height: auto; margin: 0 auto calc(var(--u) * -26); position: relative; z-index: 1; }
@@ -182,7 +184,7 @@
     .status:empty { display: none; }
     .botoes { margin-top: calc(var(--u) * 11); display: flex; flex-direction: column; gap: calc(var(--u) * 11); }
     #btn-de-novo { font-size: calc(var(--u) * 17); }
-    #fala-fim { position: absolute; z-index: 3; right: 58%; top: calc(var(--u) * -10); width: max-content; max-width: calc(var(--u) * 128); padding: calc(var(--u) * 8) calc(var(--u) * 11) calc(var(--u) * 9); font-size: calc(var(--u) * 11); line-height: 1.3; font-weight: 800; text-align: center; text-wrap: balance; background: var(--creme); border: var(--traco); border-radius: calc(var(--u) * 16) calc(var(--u) * 13) calc(var(--u) * 4) calc(var(--u) * 14); box-shadow: 0 calc(var(--u) * 4) 0 var(--preto); animation: balao .4s .45s cubic-bezier(.2, 1.8, .4, 1) both; transform-origin: 100% 100%; }
+    #fala-fim { position: absolute; z-index: 3; right: 57%; top: calc(var(--u) * 10); width: max-content; max-width: calc(var(--u) * 128); padding: calc(var(--u) * 8) calc(var(--u) * 11) calc(var(--u) * 9); font-size: calc(var(--u) * 11); line-height: 1.3; font-weight: 800; text-align: center; text-wrap: balance; background: var(--creme); border: var(--traco); border-radius: calc(var(--u) * 16) calc(var(--u) * 13) calc(var(--u) * 4) calc(var(--u) * 14); box-shadow: 0 calc(var(--u) * 4) 0 var(--preto); animation: balao .4s .45s cubic-bezier(.2, 1.8, .4, 1) both; transform-origin: 100% 100%; }
 
     dialog { margin: auto; width: calc(var(--u) * 290); border: calc(var(--u) * 4) solid var(--preto); border-radius: calc(var(--u) * 20); background: var(--creme); color: var(--preto); padding: calc(var(--u) * 22) calc(var(--u) * 20); text-align: center; overflow: visible; }
     dialog::backdrop { background: rgba(23, 22, 20, .6); }
@@ -211,7 +213,7 @@
         <button id="m-cavar" type="button" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M14 4 l6 6 l-9 9 l-6 -6 z" fill="#fff6e6" stroke="#171614" stroke-width="2.2" stroke-linejoin="round"/><path d="M5 13 l-3 8 l8 -3" fill="#171614"/></svg>CAVAR</button>
         <button id="m-band" type="button" aria-pressed="false"><span id="ic-band2" style="display:block;width:calc(var(--u)*20);height:calc(var(--u)*24)"></span>PAZINHA</button>
       </div>
-      <p id="dica-toque">Segura o dedo num montinho pra fincar a pazinha</p>
+      <p id="dica-toque">Segura o dedo no montinho pra fincar a pazinha</p>
       <div id="canto"><img id="gato" src="img/gato.webp" alt="" /><p id="fala" role="status" hidden></p></div>
       <canvas id="festa" aria-hidden="true"></canvas>
       <div id="flash"></div>
@@ -298,28 +300,27 @@
         vazio: "Ninguém limpou essa caixa ainda. Vai lá!",
         carregando: "Carregando…", erro: "Não deu pra carregar o ranking", tentar: "TENTAR DE NOVO",
         semNome: "Escreve teu nome pra entrar no ranking",
-        boom: ["Pisou. Bem no meio.", "Agora vai ter que lavar o pé.", "Eu avisei que era meu banheiro.", "Cheiroso, hein?"],
+        boom: ["Pisou. Bem feito! kkkkkkk", "Agora vai ter que lavar o pé.", "Eu avisei que era meu banheiro.", "Pisou no cocô mole do Fred! kkkkk"],
         fim: [[0, "Caixa limpa!"], [3, "Limpou a caixa"], [8, "Limpou. Finalmente."]],
       },
       falas: {
-        inicio: ["Começa pela patinha verde. Eu já cheirei ali.", "Pisa onde eu pisei. Confia."],
+        inicio: ["Começa pela patinha verde. Eu já cheirei ali.", "Pisa onde eu já pisei. Confia."],
         sempre: [
-          "Não fui eu. Foi o outro gato.",
-          "Eu enterro bem, você que não procura direito.",
+          "Não fui eu. Foi o Fred, da rua.",
+          "Procura direito, {nome}.",
           "Isso entra como hora extra?",
           "Cava com carinho, é patrimônio meu.",
-          "Troca essa areia, por favor. Obrigado.",
+          "Troca essa areia, por favor. Obrigada.",
           "Tô de olho em cada montinho.",
-          "Bateu o ponto? Então cava.",
         ],
         abriu: ["Olha só, areia limpa. Raridade.", "Aí sim, {nome}!", "Agora dá pra sentar em paz."],
-        bandeira: ["Pazinha fincada. Coragem.", "Marcou? Agora não pisa."],
-        quase: ["Faltam poucos. Não pisa em nada agora, {nome}.", "Tá quase. Até eu tô nervoso."],
+        bandeira: ["Pazinha fincada.", "Marcou? Agora não pisa."],
+        quase: ["Faltam poucos. Não pisa em nada agora, {nome}.", "Tá quase. Até eu tô nervosa."],
         parado: ["Vai ficar só olhando pra areia?", "{min} minutos. Nem eu demoro tanto aqui."],
       },
       falasDoFim: [
-        "Caixa limpa. Pode me trazer um sachê.",
-        "Mandou bem. Vou contar pro RH.",
+        "Caixa limpa. Pode me trazer um sachê?",
+        "Mandou bem. Agora, vou fazer mais.",
         "Não fez mais que a obrigação.",
         "Agora troca a areia toda, por favor.",
       ],
@@ -628,7 +629,7 @@
     function pintarTempo() { $("tempo").textContent = relogio(tempo); }
     function escolherToque(m) {
       modoToque = m; $("m-cavar").setAttribute("aria-pressed", String(m === "cavar")); $("m-band").setAttribute("aria-pressed", String(m === "bandeira"));
-      $("dica-toque").textContent = m === "cavar" ? "Segura o dedo num montinho pra fincar a pazinha" : "Segura o dedo num montinho pra cavar";
+      $("dica-toque").textContent = m === "cavar" ? "Segura o dedo no montinho pra fincar a pazinha" : "Segura o dedo no montinho pra cavar";
     }
     function conferirVitoria() {
       const fechados = aberta.filter((a) => !a).length;
@@ -647,6 +648,7 @@
       const t = $("caixa"); t.classList.remove("treme"); void t.offsetWidth; t.classList.add("treme");
       const r = c.getBoundingClientRect(), p = palco.getBoundingClientRect();
       explosao((r.left - p.left + r.width / 2) / U, (r.top - p.top + r.height / 2) / U);
+      enxame(r.left - p.left + r.width / 2, r.top - p.top + r.height / 2);
       trocarPitu("boom"); $("gato").classList.remove("pula"); void $("gato").offsetWidth; $("gato").classList.add("pula");
       // as outras minas aparecem uma a uma, e as bandeiras erradas ganham um X
       const resto = minas.map((m, k) => (m && k !== i && !marca[k] ? k : -1)).filter((k) => k >= 0)
@@ -696,6 +698,18 @@
       for (let i = 0; i < 34; i++) { const a = rand(0, 6.28), v = rand(70, 280); papeis.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, r: rand(4, 9), rot: rand(0, 6), vr: rand(-10, 10), cor: [R.coco, R.areia, "#c9a36a", R.coco][i % 4], t: 0, vida: rand(0.5, 1.1), tipo: "fogo" }); }
       for (let i = 0; i < 14; i++) papeis.push({ x: x + rand(-14, 14), y: y + rand(-10, 10), vx: rand(-30, 30), vy: rand(-90, -30), r: rand(9, 16), rot: 0, vr: 0, cor: R.verde, t: 0, vida: rand(0.9, 1.6), tipo: "fumaca" });
     }
+    // moscas saem do cocô e ficam zanzando pela tela
+    function enxame(x, y) {
+      for (let i = 0; i < 14; i++) {
+        const m = document.createElement("span"); m.className = "mosca-solta"; m.innerHTML = mosca();
+        m.style.left = x + "px"; m.style.top = y + "px"; palco.append(m);
+        const pts = [{ transform: "translate(-50%, -50%) scale(.3)", opacity: 0 }];
+        let px = 0, py = 0;
+        for (let k = 0; k < 6; k++) { px += rand(-90, 90) * U; py += rand(-80, 50) * U; pts.push({ transform: `translate(calc(-50% + ${px.toFixed(0)}px), calc(-50% + ${py.toFixed(0)}px)) rotate(${rand(-40, 40).toFixed(0)}deg)`, opacity: 1 }); }
+        pts.push({ transform: `translate(calc(-50% + ${(px + rand(-200, 200) * U).toFixed(0)}px), calc(-50% + ${(py - 300 * U).toFixed(0)}px))`, opacity: 0 });
+        m.animate(pts, { duration: rand(2600, 4200), delay: i * 60, easing: "ease-in-out", fill: "forwards" }).onfinish = () => m.remove();
+      }
+    }
     function atualizarParticulas(dt) {
       const f = $("festa"), c = f.getContext("2d"); if (!papeis.length && !f.sujo) return;
       const k = f.width / 360; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, f.width, f.height); f.sujo = papeis.length > 0;
@@ -720,7 +734,7 @@
     function comecar() {
       Som.destravar(); Som.botao(); campoNome.blur();
       if ($("dialogo-boom").open) $("dialogo-boom").close();
-      papeis.length = 0; caraAtual = ""; mostrarTela("jogo"); novaPartida();
+      papeis.length = 0; caraAtual = ""; document.querySelectorAll(".mosca-solta").forEach((m) => m.remove()); mostrarTela("jogo"); novaPartida();
     }
     function voltarInicio() { Som.botao(); rodando = false; acabou = true; if ($("dialogo-boom").open) $("dialogo-boom").close(); mostrarTela("inicio"); pintarRanking(); }
     function perguntar(acao) { if (!rodando) { acao(); return; } $("btn-sim").onclick = () => { $("dialogo").close(); acao(); }; $("dialogo").showModal(); Som.botao(); }
