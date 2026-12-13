@@ -57,7 +57,14 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 50; pointer-event
 .moldura { position: relative; display: grid; place-items: center; padding: 22px; background: var(--bege); border: 4px solid var(--tinta); border-radius: 30px;
   box-shadow: inset 0 -6px 0 var(--bege-esc), inset 0 4px 0 #fffaf0; min-height: 0; }
 .tela { position: relative; border: 4px solid var(--tinta); border-radius: 22px; overflow: hidden; background: var(--creme); box-shadow: inset 0 0 0 6px #e9dcc4; }
-.tela canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; touch-action: none; cursor: crosshair; }
+.tela canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; touch-action: none; cursor: crosshair; transform-origin: 0 0; }
+.tela.lupa canvas { cursor: zoom-in; } .tela.lupa.arrastando canvas { cursor: grabbing; }
+/* controles do zoom, no canto da tela */
+.zoom-ctrl { position: absolute; right: 10px; bottom: 10px; z-index: 3; display: flex; align-items: center; gap: 6px; padding: 5px; background: var(--tinta); border-radius: 99px; box-shadow: 0 3px 0 rgba(0,0,0,.3); }
+.zoom-ctrl button { width: 34px; height: 34px; display: grid; place-items: center; padding: 0; font-weight: 800; font-size: 18px; line-height: 1; color: var(--tinta); background: var(--creme); border: 0; border-radius: 50%; }
+.zoom-ctrl button:active { transform: scale(.9); }
+.zoom-ctrl button:disabled { opacity: .4; cursor: default; }
+.zoom-ctrl span { min-width: 38px; text-align: center; font: 700 12px var(--maq); color: var(--creme); }
 .tela::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: 18px;
   background: radial-gradient(120% 90% at 50% 45%, transparent 62%, rgba(80,50,20,.18)), linear-gradient(115deg, rgba(255,255,255,.4) 0 6%, transparent 6% 10%, rgba(255,255,255,.2) 10% 11.5%, transparent 11.5%); }
 .parafuso { position: absolute; width: 14px; height: 14px; border-radius: 50%; background: #c9b48f; border: 2.5px solid var(--tinta); }
@@ -190,7 +197,7 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 50; pointer-event
   .selo, .grelha, .placa.dial-box, .chave h2 { display: none; }
   .placa { padding: 9px; border-width: 3px; border-radius: 14px; }
   .placa.pinceis h2 { display: none; }
-  .teclas { grid-template-columns: repeat(7, 1fr); gap: 5px; }
+  .teclas { grid-template-columns: repeat(8, 1fr); gap: 4px; }
   .tecla { height: 40px; border-width: 2.5px; border-radius: 8px; box-shadow: 0 4px 0 var(--tinta); } .tecla svg { width: 18px; height: 18px; }
   .tecla[aria-pressed="true"] { transform: translateY(3px); }
   .meio { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; }
@@ -213,7 +220,8 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 50; pointer-event
 
 <main class="aparelho" id="aparelho">
   <div class="moldura" id="moldura">
-    <div class="tela" id="tela"><canvas id="cv" aria-label="Tela de desenho. Desenhe com o dedo ou o mouse."></canvas></div>
+    <div class="tela" id="tela"><canvas id="cv" aria-label="Tela de desenho. Desenhe com o dedo ou o mouse."></canvas>
+      <div class="zoom-ctrl" id="zoom-ctrl" hidden><button type="button" id="zoom-menos" aria-label="Diminuir zoom">−</button><span id="zoom-nivel">1x</span><button type="button" id="zoom-mais" aria-label="Aumentar zoom">+</button></div></div>
     <i class="parafuso a"></i><i class="parafuso b"></i><i class="parafuso c"></i><i class="parafuso d"></i>
   </div>
 
@@ -320,6 +328,7 @@ function dimensoes(w, h) {
   cv.width = W; cv.height = H;
   img = ctx.createImageData(W, H); u32 = new Uint32Array(img.data.buffer);
   ajustarTela();
+  if (typeof zerarZoom === "function") zerarZoom();
 }
 function hash(a, b, c, d) {
   let x = Math.imul(a | 0, 374761393) ^ Math.imul(b | 0, 668265263) ^ Math.imul(c | 0, 2246822519) ^ Math.imul(d | 0, 3266489917);
@@ -387,6 +396,7 @@ function ajustarTela() {
   let w = maxW, h = w * H / W;
   if (h > maxH) { h = maxH; w = h * W / H; }
   tela.style.width = Math.floor(w) + 8 + "px"; tela.style.height = Math.floor(h) + 8 + "px";
+  if (typeof aplicarZoom === "function" && document.readyState === "complete") try { aplicarZoom(); } catch (e) { /* ainda iniciando */ }
 }
 /* mudou o tamanho da janela (ou girou o celular): o papel muda de formato e os traços ficam onde estão */
 let larguraAntes = innerWidth, tResize = null;
@@ -425,17 +435,56 @@ function somPincel(b, tom) { const [fq, tipo] = PINCEIS[b].som; bip(fq * tom, ti
 function clique() { audio(); if (ac && ac.state === "suspended") ac.resume().catch(() => {}); bip(0, "noise", .09, .04, 1800); }
 
 /* =====================================================================
+   ZOOM: a lupa aproxima o papel. Com a lupa ligada, tocar aproxima e
+   arrastar anda pelo desenho. Escolher um pincel volta a desenhar, mas o
+   zoom continua, pra caprichar nos detalhes. Os botões − e + ficam no canto.
+   ===================================================================== */
+const NIVEIS = [1, 1.5, 2, 3, 4];
+let zoom = 1, zx = 0, zy = 0, modoZoom = false, lupaIni = null;
+function aplicarZoom() {
+  const t = $("tela"), w = cv.clientWidth, h = cv.clientHeight;
+  zx = Math.min(0, Math.max(w - w * zoom, zx)); zy = Math.min(0, Math.max(h - h * zoom, zy));   // o papel sempre cobre a tela
+  cv.style.transform = zoom === 1 ? "" : `translate(${zx}px, ${zy}px) scale(${zoom})`;
+  $("zoom-ctrl").hidden = !(modoZoom || zoom > 1);
+  $("zoom-nivel").textContent = String(zoom).replace(".", ",") + "x";
+  $("zoom-menos").disabled = zoom === 1; $("zoom-mais").disabled = zoom === NIVEIS[NIVEIS.length - 1];
+  t.classList.toggle("lupa", modoZoom);
+}
+function zoomEm(novo, cx, cy) {
+  if (cx === undefined) { cx = cv.clientWidth / 2; cy = cv.clientHeight / 2; }   // sem ponto: aproxima pelo meio
+  const px = (cx - zx) / zoom, py = (cy - zy) / zoom;                          // ponto do papel embaixo do dedo
+  zoom = novo; zx = cx - px * zoom; zy = cy - py * zoom; aplicarZoom();
+}
+function ligarZoom(ligar) { modoZoom = ligar; aplicarZoom(); }
+function zerarZoom() { zoom = 1; zx = zy = 0; aplicarZoom(); }
+$("zoom-mais").addEventListener("click", () => { const i = NIVEIS.indexOf(zoom); if (i < NIVEIS.length - 1) { zoomEm(NIVEIS[i + 1]); clique(); } });
+$("zoom-menos").addEventListener("click", () => { const i = NIVEIS.indexOf(zoom); if (i > 0) { zoomEm(NIVEIS[i - 1]); clique(); } });
+/* rodinha do mouse com a lupa ligada (ou com Ctrl) também aproxima */
+$("tela").addEventListener("wheel", (e) => {
+  if (!modoZoom && !e.ctrlKey) return;
+  e.preventDefault(); const r = $("tela").getBoundingClientRect(), i = NIVEIS.indexOf(zoom);
+  const novo = e.deltaY < 0 ? NIVEIS[Math.min(NIVEIS.length - 1, i + 1)] : NIVEIS[Math.max(0, i - 1)];
+  if (novo !== zoom) zoomEm(novo, e.clientX - r.left, e.clientY - r.top);
+}, { passive: false });
+
+/* =====================================================================
    DESENHAR COM O DEDO OU O MOUSE
    ===================================================================== */
 function pos(e) { const r = cv.getBoundingClientRect(); return [Math.round((e.clientX - r.left) / r.width * W * 10) / 10, Math.round((e.clientY - r.top) / r.height * H * 10) / 10]; }
 cv.addEventListener("pointerdown", (e) => {
   e.preventDefault(); fecharCartela();
   try { cv.setPointerCapture(e.pointerId); } catch (_) { /* opcional */ }
+  if (modoZoom) { lupaIni = { x: e.clientX, y: e.clientY, tx: zx, ty: zy, mexeu: false }; return; }
   audio(); if (ac && ac.state === "suspended") ac.resume().catch(() => {});
   cur = { b: brush, c: col, s: size, seed: (Math.random() * 1e9) | 0, p: [pos(e)], k: [0, 0, 0] }; strokes.push(cur);
   for (let f = 0; f < 3; f++) primeiro(cur, f); render(); somPincel(brush, 1);
 });
 cv.addEventListener("pointermove", (e) => {
+  if (lupaIni) {
+    const dx = e.clientX - lupaIni.x, dy = e.clientY - lupaIni.y;
+    if (!lupaIni.mexeu && Math.hypot(dx, dy) < 5) return;
+    lupaIni.mexeu = true; $("tela").classList.add("arrastando"); zx = lupaIni.tx + dx; zy = lupaIni.ty + dy; aplicarZoom(); return;
+  }
   if (!cur) return;
   const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
   for (const ev of evs) {
@@ -444,7 +493,14 @@ cv.addEventListener("pointermove", (e) => {
   }
   render(); const agora = performance.now(); if (agora - ultimoSom > 70) { ultimoSom = agora; somPincel(cur.b, .85 + Math.random() * .4); }
 });
-const soltar = () => { if (cur) { cur = null; salvar(); } };
+const soltar = (e) => {
+  if (lupaIni) {
+    const tocou = !lupaIni.mexeu; lupaIni = null; $("tela").classList.remove("arrastando");
+    if (tocou && e.type === "pointerup") { const r = $("tela").getBoundingClientRect(); const i = NIVEIS.indexOf(zoom); zoomEm(e.altKey || e.shiftKey ? NIVEIS[Math.max(0, i - 1)] : (i === NIVEIS.length - 1 ? 1 : NIVEIS[i + 1]), e.clientX - r.left, e.clientY - r.top); clique(); }
+    return;
+  }
+  if (cur) { cur = null; salvar(); }
+};
 cv.addEventListener("pointerup", soltar); cv.addEventListener("pointercancel", soltar);
 
 /* =====================================================================
@@ -487,9 +543,11 @@ function exemplo() {
    PAINEL
    ===================================================================== */
 const icone = (linhas) => `<svg viewBox="0 0 8 8" aria-hidden="true">${linhas.map((r, y) => [...r].map((c, x) => c === "#" ? `<rect x="${x}" y="${y}" width="1" height="1" fill="currentColor"/>` : "").join("")).join("")}</svg>`;
+const LUPA = ["..###...", ".#...#..", "#.....#.", "#..#..#.", "#.....#.", ".#...#..", "..###.#.", "......##"];
 function montarPainel() {
-  $("pinceis").innerHTML = PINCEIS.map((b, i) => `<button class="tecla" type="button" data-b="${i}" aria-label="${b.n}" title="${b.n}" aria-pressed="${i === brush}">${icone(b.i)}</button>`).join("");
-  $("nome-pincel").textContent = PINCEIS[brush].n;
+  $("pinceis").innerHTML = PINCEIS.map((b, i) => `<button class="tecla" type="button" data-b="${i}" aria-label="${b.n}" title="${b.n}" aria-pressed="${!modoZoom && i === brush}">${icone(b.i)}</button>`).join("")
+    + `<button class="tecla" type="button" data-z="1" aria-label="Zoom: toca no desenho pra aproximar, arrasta pra andar" title="Zoom" aria-pressed="${modoZoom}">${icone(LUPA)}</button>`;
+  $("nome-pincel").textContent = modoZoom ? "Zoom" : PINCEIS[brush].n;
   $("trilho").style.setProperty("--p", size / 2);
   $("trilho").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", +b.dataset.s === size));
   document.querySelectorAll("[data-dial] .corpo").forEach((c) => c.style.setProperty("--g", TREMIDOS[wig].g + "deg"));
@@ -505,7 +563,8 @@ function montarPainel() {
 }
 document.querySelector(".painel").addEventListener("click", (e) => {
   const t = e.target.closest("button"); if (!t) return;
-  if (t.dataset.b) { brush = +t.dataset.b; clique(); }
+  if (t.dataset.b) { brush = +t.dataset.b; ligarZoom(false); clique(); }
+  else if (t.dataset.z) { ligarZoom(!modoZoom); clique(); }
   else if (t.dataset.s) { if (e.detail) return; size = +t.dataset.s; clique(); }                     // dedo/mouse: veja o arrastar abaixo
   else if (t.hasAttribute("data-dial")) { if (e.detail) return; mudarTremido((wig + 1) % 3); return; }
   else return;
@@ -574,7 +633,7 @@ function desarmar() { clearTimeout(armado); armado = null; $("limpar").classList
 $("limpar").addEventListener("click", () => {
   clique();
   if (!armado) { $("limpar").classList.add("armado"); $("confirma").hidden = false; armado = setTimeout(desarmar, 2500); return; }
-  desarmar(); strokes = [];
+  desarmar(); strokes = []; zerarZoom();
   // tela nova sempre no formato do aparelho de agora
   $("tela").style.width = $("tela").style.height = "0px";
   const [nw, nh] = medidaDoPapel(); if (nw !== W || nh !== H) dimensoes(nw, nh); else ajustarTela();
