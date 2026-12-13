@@ -705,13 +705,13 @@
     }
     function errar(d) {
       erros++; vidas--; const c = casasEl[sel], i = sel;
-      c.innerHTML = `<span class="v">${d}</span>`; c._html = ""; c.classList.remove("erro"); void c.offsetWidth; c.classList.add("erro");
+      c.innerHTML = `<span class="v">${d}</span>`; c._html = null;   // força o redesenho: o número errado some depois do tremido c.classList.remove("erro"); void c.offsetWidth; c.classList.add("erro");
       Som.errou(); vibrar([40, 40, 40]);
       const peixes = $("vidas").querySelectorAll("svg"); pintarVidas();
       const comido = $("vidas").querySelectorAll("svg")[vidas]; if (comido) comido.classList.add("comido");
       $("tabuleiro").classList.remove("treme"); void $("tabuleiro").offsetWidth; $("tabuleiro").classList.add("treme");
       combo = 0; pintarCombo();
-      setTimeout(() => { c.classList.remove("erro"); if (sel === i || true) pintar(); }, 700);
+      setTimeout(() => { c.classList.remove("erro"); pintar(); }, 700);
       if (vidas <= 0) { perder(); return; }
       falarGato("errou");
     }
