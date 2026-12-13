@@ -1,6 +1,7 @@
 rules_version = '2';
 // Regras do banco prismo-jogos (Firebase).
 // Cada jogo grava em jogos/<id-do-jogo>/ranking e jogos/<id-do-jogo>/mural.
+// A Wobble Pad também grava desenhos em jogos/wobble-pad/galeria.
 // Todo mundo lê. Só dá pra criar com o formato certo. Ninguém edita nem apaga
 // pelo jogo (pra limpar, use o console do Firebase).
 service cloud.firestore {
@@ -30,6 +31,22 @@ allow create: if request.resource.data.keys().hasOnly(['nome', 'texto', 'quando'
 && request.resource.data.texto is string
 && request.resource.data.texto.size() > 1
 && request.resource.data.texto.size() <= 90
+&& request.resource.data.quando == request.time;
+allow update, delete: if false;
+}
+// Galeria da Wobble Pad: cada desenho é um GIF pequeno em texto (data URL)
+match /jogos/{jogo}/galeria/{id} {
+allow read: if true;
+allow create: if jogo == 'wobble-pad'
+&& request.resource.data.keys().hasOnly(['nome', 'gif', 'w', 'h', 'quando'])
+&& request.resource.data.nome is string
+&& request.resource.data.nome.size() > 0
+&& request.resource.data.nome.size() <= 12
+&& request.resource.data.gif is string
+&& request.resource.data.gif.size() < 300000
+&& request.resource.data.gif.matches('data:image/gif;base64,[A-Za-z0-9+/=]+')
+&& request.resource.data.w is int && request.resource.data.w > 0 && request.resource.data.w <= 320
+&& request.resource.data.h is int && request.resource.data.h > 0 && request.resource.data.h <= 320
 && request.resource.data.quando == request.time;
 allow update, delete: if false;
 }

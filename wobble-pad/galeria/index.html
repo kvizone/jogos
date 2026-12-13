@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Galeria · Wobble Pad · PRISMO</title>
+<meta name="description" content="Desenhos tremidos feitos na Wobble Pad e pendurados por quem passou por aqui.">
+<meta name="theme-color" content="#e8452f">
+<link rel="preload" href="../fonte/unbounded-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face { font-family: "Unbounded"; font-weight: 600; font-display: swap; src: url(../fonte/unbounded-latin-600-normal.woff2) format("woff2"); }
+@font-face { font-family: "Unbounded"; font-weight: 800; font-display: swap; src: url(../fonte/unbounded-latin-800-normal.woff2) format("woff2"); }
+@font-face { font-family: "Courier Prime"; font-weight: 400; font-display: swap; src: url(../fonte/courier-prime-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "Courier Prime"; font-weight: 700; font-display: swap; src: url(../fonte/courier-prime-latin-700-normal.woff2) format("woff2"); }
+
+/* GALERIA DA WOBBLE PAD: um varal de polaroides no mesmo papel de parede antigo do jogo */
+:root { --azul: #0134a7; --verde: #53d37e; --amarelo: #ffb11f; --rosa: #f8135b; --creme: #fff6e6; --corpo: #e8452f; --corpo-esc: #b8301f; --bege: #f3e6cf; --tinta: #2b2621;
+  --maq: "Courier Prime", "Courier New", Courier, monospace; }
+* { box-sizing: border-box; margin: 0; min-width: 0; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, a:focus-visible { outline: 3px solid var(--azul); outline-offset: 3px; }
+[hidden] { display: none !important; }
+body { min-height: 100svh; padding: 22px 18px 60px; font-family: "Unbounded", system-ui, sans-serif; color: var(--tinta);
+  background: radial-gradient(circle at 50% 30%, transparent 45%, rgba(60,40,20,.25)),
+    repeating-linear-gradient(45deg, rgba(1,52,167,.07) 0 2px, transparent 2px 26px),
+    repeating-linear-gradient(-45deg, rgba(1,52,167,.07) 0 2px, transparent 2px 26px), #e4d6bd; background-attachment: fixed; }
+body::after { content: ""; position: fixed; inset: 0; z-index: 50; pointer-events: none; opacity: .3; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .22 0 0 0 0 .12 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* topo */
+.topo { max-width: 1180px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.redondo { flex: none; width: 46px; height: 46px; display: grid; place-items: center; color: var(--tinta); background: var(--creme); border: 3px solid var(--tinta); border-radius: 50%; box-shadow: 0 3px 0 var(--tinta); }
+.redondo svg { width: 21px; height: 21px; }
+.desenhar { display: inline-flex; align-items: center; gap: 8px; height: 46px; padding: 0 18px; font-weight: 800; font-size: 13px; color: var(--creme); text-decoration: none; background: var(--azul); border: 3px solid var(--tinta); border-radius: 99px; box-shadow: 0 4px 0 var(--tinta), inset 0 -4px 0 #00247a; }
+.desenhar svg { width: 18px; height: 18px; }
+.desenhar:active, .redondo:active { transform: translateY(3px); box-shadow: none; }
+
+/* placa do título */
+.placa-titulo { position: relative; width: min(560px, 100%); margin: 26px auto 34px; padding: 18px 24px 16px; text-align: center; background: var(--corpo);
+  border: 4px solid var(--tinta); border-radius: 30px; box-shadow: inset 0 5px 0 rgba(255,255,255,.25), inset 0 -8px 0 var(--corpo-esc), 0 10px 0 var(--tinta); }
+.selo { display: inline-block; padding: 10px 40px 11px; background: var(--creme); border: 4px solid var(--tinta); border-radius: 50% / 40%; box-shadow: inset 0 0 0 4px var(--creme), inset 0 0 0 7px var(--azul); }
+.selo h1 { font-weight: 800; font-style: italic; font-size: 34px; line-height: 1; letter-spacing: -1px; color: var(--azul); text-shadow: 2px 2px 0 var(--amarelo); }
+.selo small { display: block; margin-top: 4px; font: 700 10px var(--maq); letter-spacing: 1.5px; white-space: nowrap; }
+.placa-titulo p { margin-top: 12px; font: 700 13px/1.4 var(--maq); color: var(--creme); }
+
+/* varal */
+.varal { max-width: 1180px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 46px 26px; }
+.foto { position: relative; display: block; width: 100%; padding: 12px 12px 10px; text-align: left; background: #fffaf0; border: 3px solid var(--tinta); border-radius: 4px; box-shadow: 6px 6px 0 rgba(43,38,33,.75);
+  rotate: var(--r, 0deg); transition: rotate .2s, transform .2s; animation: pendura .45s cubic-bezier(.3, 1.5, .5, 1) backwards; animation-delay: var(--d, 0s); }
+.foto:hover, .foto:focus-visible { rotate: 0deg; transform: translateY(-4px) scale(1.03); z-index: 2; }
+@keyframes pendura { from { transform: translateY(-30px); opacity: 0; } }
+.foto::before { content: ""; position: absolute; top: -18px; left: calc(50% - 9px); width: 18px; height: 30px; background: var(--prendedor, var(--amarelo)); border: 3px solid var(--tinta); border-radius: 4px; box-shadow: inset 0 -5px 0 rgba(0,0,0,.15); }
+.foto .papel { display: grid; place-items: center; aspect-ratio: 1; background: var(--tinta); border: 2px solid var(--tinta); overflow: hidden; }
+.foto img { display: block; max-width: 100%; max-height: 100%; image-rendering: pixelated; }
+.foto .quem { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-top: 9px; }
+.foto b { font-weight: 800; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.foto time { flex: none; font: 700 11px var(--maq); opacity: .75; }
+
+.aviso { max-width: 460px; margin: 30px auto; padding: 22px; text-align: center; font: 700 14px/1.5 var(--maq); background: #fffaf0; border: 3px solid var(--tinta); border-radius: 6px; box-shadow: 6px 6px 0 rgba(43,38,33,.75); rotate: -1deg; }
+.aviso a, .aviso button { display: inline-block; margin-top: 12px; }
+.mais { display: block; margin: 44px auto 0; height: 54px; padding: 0 26px; font-weight: 800; font-size: 13px; background: var(--amarelo); border: 4px solid var(--tinta); border-radius: 99px; box-shadow: 0 5px 0 var(--tinta); }
+.mais:active { transform: translateY(5px); box-shadow: none; }
+.mais:disabled { opacity: .6; cursor: default; }
+
+/* foto grande */
+.modal { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 18px; background: rgba(43,38,33,.8); }
+.grande { width: min(560px, 100%); max-height: calc(100svh - 36px); overflow: auto; padding: 16px 16px 18px; background: #fffaf0; border: 4px solid var(--tinta); border-radius: 6px; box-shadow: 10px 10px 0 rgba(0,0,0,.5); rotate: -1deg; animation: chega .35s cubic-bezier(.3, 1.5, .5, 1); }
+@keyframes chega { from { transform: translateY(40px) rotate(6deg); opacity: 0; } }
+.grande .papel { display: grid; place-items: center; background: var(--tinta); border: 3px solid var(--tinta); }
+.grande img { display: block; width: 100%; max-height: 62svh; object-fit: contain; image-rendering: pixelated; }
+.grande .quem { margin: 12px 0 14px; text-align: center; font: 700 15px var(--maq); }
+.grande .quem b { font: 800 17px "Unbounded", sans-serif; }
+.acoes { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
+.btn { height: 52px; display: flex; align-items: center; justify-content: center; padding: 0 18px; font-weight: 800; font-size: 13px; text-decoration: none; border: 4px solid var(--tinta); border-radius: 99px; box-shadow: 0 5px 0 var(--tinta); }
+.btn.azul { color: var(--creme); background: var(--azul); }
+.btn.claro { background: var(--creme); }
+
+@media (max-width: 600px) {
+  body { padding: 14px 12px 50px; }
+  .redondo { width: 42px; height: 42px; } .desenhar { height: 42px; padding: 0 14px; font-size: 12px; }
+  .placa-titulo { margin: 20px auto 30px; padding: 14px 14px 12px; border-radius: 24px; }
+  .selo h1 { font-size: 26px; } .selo { padding: 9px 30px 10px; } .selo small { font-size: 9px; } .placa-titulo p { font-size: 12px; }
+  .varal { grid-template-columns: repeat(2, 1fr); gap: 34px 14px; }
+  .foto { padding: 8px 8px 7px; box-shadow: 4px 4px 0 rgba(43,38,33,.75); }
+  .foto::before { top: -14px; width: 14px; height: 24px; left: calc(50% - 7px); }
+  .foto b { font-size: 11px; } .foto time { font-size: 9px; }
+}
+</style>
+</head>
+<body>
+<header class="topo">
+  <a class="redondo" href="https://www.prismo.space/" aria-label="Voltar pro site da PRISMO"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><path d="M3 11l9-8 9 8M5 9v12h14V9"/></svg></a>
+  <a class="desenhar" href="../"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M4 20l4-1L19 8l-3-3L5 16z"/><path d="M14 7l3 3"/></svg>DESENHAR</a>
+</header>
+
+<div class="placa-titulo">
+  <div class="selo"><h1>Galeria</h1><small>WOBBLE PAD · PRISMO</small></div>
+  <p>Desenhos tremidos pendurados por quem passou por aqui.</p>
+</div>
+
+<main>
+  <div class="varal" id="varal" aria-live="polite"></div>
+  <div class="aviso" id="aviso">Carregando os desenhos...</div>
+  <button class="mais" id="mais" type="button" hidden>VER MAIS DESENHOS</button>
+</main>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="quem-grande" hidden>
+  <div class="grande">
+    <div class="papel"><img id="img-grande" alt=""></div>
+    <p class="quem" id="quem-grande"></p>
+    <div class="acoes"><a class="btn azul" id="baixar" download="wobble-pad.gif">BAIXAR GIF</a><button class="btn claro" id="fechar" type="button">FECHAR</button></div>
+  </div>
+</div>
+
+<script>
+{
+const POR_VEZ = 24;
+const PRENDEDORES = ["#ffb11f", "#53d37e", "#8fd3ff", "#f8135b", "#fff6e6"];
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyCWDUfZ_1tgsIdJMxrP-di5BKiy0IPPHO0",
+  authDomain: "prismo-jogos.firebaseapp.com",
+  projectId: "prismo-jogos",
+  storageBucket: "prismo-jogos.firebasestorage.app",
+  messagingSenderId: "490223082751",
+  appId: "1:490223082751:web:ece7be688abff928a840ca"
+};
+const $ = (id) => document.getElementById(id);
+const banco = { fs: null, db: null, pronto: null };
+function conectarBanco() {
+  if (banco.pronto) return banco.pronto;
+  banco.pronto = (async () => {
+    const v = "10.12.2";
+    const app = await import(`https://www.gstatic.com/firebasejs/${v}/firebase-app.js`);
+    const fs = await import(`https://www.gstatic.com/firebasejs/${v}/firebase-firestore.js`);
+    banco.fs = fs; banco.db = fs.getFirestore(app.initializeApp(FIREBASE_CONFIG));
+    return banco;
+  })().catch((e) => { console.error("Firebase indisponível:", e); banco.pronto = null; return null; });
+  return banco.pronto;
+}
+
+const GIF_OK = /^data:image\/gif;base64,[A-Za-z0-9+/=]+$/;
+const dataCurta = (ms) => ms ? new Date(ms).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }) : "";
+let ultimo = null, contador = 0;
+
+function pendurar(item) {
+  const i = contador++;
+  const f = document.createElement("button"); f.type = "button"; f.className = "foto";
+  f.style.setProperty("--r", ((i * 37) % 9 - 4) * .8 + "deg");
+  f.style.setProperty("--d", (i % POR_VEZ) * .03 + "s");
+  f.style.setProperty("--prendedor", PRENDEDORES[i % PRENDEDORES.length]);
+  const papel = document.createElement("span"); papel.className = "papel";
+  const img = document.createElement("img"); img.src = item.gif; img.alt = "Desenho de " + item.nome; img.loading = "lazy";
+  // mantém o formato do papel em que foi desenhado
+  if (item.w && item.h) { papel.style.aspectRatio = item.w + " / " + item.h; img.style.width = "100%"; img.style.height = "100%"; }
+  papel.append(img);
+  const quem = document.createElement("span"); quem.className = "quem";
+  const nome = document.createElement("b"); nome.textContent = item.nome;
+  const quando = document.createElement("time"); quando.textContent = dataCurta(item.quando);
+  quem.append(nome, quando); f.append(papel, quem);
+  f.addEventListener("click", () => abrir(item));
+  $("varal").append(f);
+}
+
+async function carregar() {
+  const mais = $("mais"), aviso = $("aviso");
+  mais.disabled = true; mais.textContent = "CARREGANDO...";
+  try {
+    const b = await conectarBanco(); if (!b) throw new Error("sem banco");
+    const { collection, query, orderBy, limit, startAfter, getDocs } = b.fs;
+    const base = [collection(b.db, "jogos", "wobble-pad", "galeria"), orderBy("quando", "desc")];
+    const snap = await getDocs(ultimo ? query(...base, startAfter(ultimo), limit(POR_VEZ)) : query(...base, limit(POR_VEZ)));
+    snap.docs.forEach((d) => {
+      const x = d.data();
+      if (typeof x.gif !== "string" || !GIF_OK.test(x.gif)) return;   // só GIF de verdade
+      pendurar({ nome: String(x.nome || "Anônimo").slice(0, 12), gif: x.gif, w: x.w | 0, h: x.h | 0, quando: x.quando && x.quando.toMillis ? x.quando.toMillis() : 0 });
+    });
+    if (snap.docs.length) ultimo = snap.docs[snap.docs.length - 1];
+    aviso.hidden = contador > 0;
+    if (!contador) aviso.innerHTML = 'Ninguém pendurou nada ainda.<br>Seja a primeira pessoa!<br><a class="btn azul" href="../">DESENHAR</a>';
+    mais.hidden = snap.docs.length < POR_VEZ;
+  } catch (e) {
+    console.error(e);
+    aviso.hidden = false; aviso.textContent = "Não deu pra carregar a galeria agora. ";
+    const tentar = document.createElement("button"); tentar.className = "btn claro"; tentar.type = "button"; tentar.textContent = "TENTAR DE NOVO";
+    tentar.addEventListener("click", () => { aviso.textContent = "Carregando os desenhos..."; carregar(); });
+    aviso.append(document.createElement("br"), tentar);
+  }
+  mais.disabled = false; mais.textContent = "VER MAIS DESENHOS";
+}
+$("mais").addEventListener("click", carregar);
+
+function abrir(item) {
+  $("img-grande").src = item.gif; $("img-grande").alt = "Desenho de " + item.nome;
+  const q = $("quem-grande"); q.textContent = "por "; const b = document.createElement("b"); b.textContent = item.nome; q.append(b);
+  if (item.quando) q.append(" · " + dataCurta(item.quando));
+  $("baixar").href = item.gif; $("baixar").download = "wobble-pad-" + item.nome.replace(/[^\p{L}\p{N}]+/gu, "-").toLowerCase() + ".gif";
+  $("modal").hidden = false; $("fechar").focus();
+}
+const fechar = () => { $("modal").hidden = true; };
+$("fechar").addEventListener("click", fechar);
+$("modal").addEventListener("click", (e) => { if (e.target.id === "modal") fechar(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") fechar(); });
+
+carregar();
+}
+</script>
+</body>
+</html>

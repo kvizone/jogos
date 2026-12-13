@@ -43,7 +43,7 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 50; pointer-event
 .redondo { position: fixed; top: 16px; z-index: 20; width: 46px; height: 46px; display: grid; place-items: center; color: var(--tinta); background: var(--creme); border: 3px solid var(--tinta); border-radius: 50%; box-shadow: 0 3px 0 var(--tinta); }
 .redondo:active { transform: translateY(3px); box-shadow: none; }
 .redondo svg { width: 21px; height: 21px; }
-.redondo.home { left: 18px; } .redondo.som { right: 18px; }
+.redondo.home { left: 18px; } .redondo.som { right: 18px; } .redondo.gal { right: 74px; }
 .som .x { display: none; } .som[aria-pressed="false"] .x { display: block; } .som[aria-pressed="false"] .ondas { display: none; }
 .titulo-cel { display: none; }
 
@@ -144,10 +144,20 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 50; pointer-event
 .modal { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 18px; background: rgba(43,38,33,.75); }
 .polaroide { width: min(460px, 100%); max-height: calc(100svh - 36px); overflow: auto; padding: 16px 16px 18px; background: #fffaf0; border: 4px solid var(--tinta); border-radius: 6px; box-shadow: 10px 10px 0 rgba(0,0,0,.5); rotate: 1.5deg; animation: chega .35s cubic-bezier(.3, 1.5, .5, 1); }
 @keyframes chega { from { transform: translateY(40px) rotate(-8deg); opacity: 0; } }
-.polaroide img { display: block; width: 100%; max-height: 60svh; object-fit: contain; image-rendering: pixelated; border: 3px solid var(--tinta); background: var(--tinta); }
+.polaroide img { display: block; width: 100%; max-height: 46svh; object-fit: contain; image-rendering: pixelated; border: 3px solid var(--tinta); background: var(--tinta); }
 .polaroide .legenda { margin: 12px 0 14px; font: 700 15px var(--maq); text-align: center; }
 .acoes { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
 .acoes .gravar { height: 54px; font-size: 14px; }
+.pendurar { margin-top: 14px; padding-top: 12px; border-top: 2px dashed var(--tinta); }
+.pendurar label { display: block; margin-bottom: 6px; font: 700 11px var(--maq); letter-spacing: 2px; }
+.pendurar .linha-p { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+.pendurar input { height: 48px; min-width: 0; padding: 0 12px; font: 700 16px var(--maq); color: var(--tinta); background: var(--creme); border: 3px solid var(--tinta); border-radius: 10px; }
+.pendurar input:focus { outline: 3px solid var(--azul); outline-offset: 1px; }
+.pendurar button { height: 48px; padding: 0 14px; font-weight: 800; font-size: 12px; color: var(--tinta); background: var(--amarelo); border: 3px solid var(--tinta); border-radius: 10px; box-shadow: 0 4px 0 var(--tinta); white-space: nowrap; }
+.pendurar button:active { transform: translateY(4px); box-shadow: none; }
+.pendurar button:disabled { opacity: .55; cursor: default; }
+.pendurar .status { min-height: 18px; margin-top: 8px; font: 700 12px/1.4 var(--maq); }
+.pendurar .status a { color: var(--azul); }
 .fechar { height: 54px; padding: 0 18px; font-weight: 800; font-size: 13px; background: var(--creme); border: 4px solid var(--tinta); border-radius: 99px; box-shadow: 0 5px 0 var(--tinta); }
 
 /* ---------- telas mais baixas no computador ---------- */
@@ -164,7 +174,8 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 50; pointer-event
 /* ---------- celular e tablet em pé ---------- */
 @media (max-width: 700px), (orientation: portrait) and (max-width: 1100px) {
   body { place-items: start center; padding: 70px 10px 34px; }
-  .redondo { top: 12px; width: 42px; height: 42px; } .redondo.home { left: 12px; } .redondo.som { right: 12px; }
+  .redondo { top: 12px; width: 42px; height: 42px; } .redondo.home { left: 12px; } .redondo.som { right: 12px; } .redondo.gal { right: 62px; }
+  .titulo-cel { font-size: 21px !important; padding-right: 40px; }
   .titulo-cel { display: block; position: absolute; top: 16px; left: 0; right: 0; text-align: center; font-size: 25px; pointer-events: none; }
   .aparelho { grid-template-columns: 1fr; gap: 14px; height: auto; width: min(640px, 100%); min-height: 0; padding: 14px; border-radius: 34px 34px 38px 38px; }
   .aparelho::before { left: 40px; right: 40px; bottom: -20px; height: 14px; }
@@ -194,6 +205,7 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 50; pointer-event
 <body>
 <a class="redondo home" href="https://www.prismo.space/" aria-label="Voltar pro site da PRISMO"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><path d="M3 11l9-8 9 8M5 9v12h14V9"/></svg></a>
 <p class="titulo-cel" aria-hidden="true">Wobble Pad</p>
+<a class="redondo gal" href="galeria/" aria-label="Ver a galeria"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><rect x="3" y="5" width="18" height="15" rx="1.5"/><path d="M12 5V2.5M9 2.5h6"/><path d="M6 17l4-5 3 3 2-2 3 4"/><circle cx="16" cy="9" r="1.3"/></svg></a>
 <button class="redondo som" id="som" type="button" aria-pressed="true" aria-label="Som dos pincéis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="ondas" d="M17 9a4 4 0 0 1 0 6M19.5 6.5a8 8 0 0 1 0 11"/><path class="x" d="M17 9l5 6M22 9l-5 6"/></svg></button>
 
 <main class="aparelho" id="aparelho">
@@ -251,6 +263,11 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 50; pointer-event
     <img id="gif-img" alt="GIF animado do seu desenho">
     <p class="legenda" id="legenda">wobble-pad.gif</p>
     <div class="acoes"><a class="gravar" id="baixar" download="wobble-pad.gif">BAIXAR GIF</a><button class="fechar" id="fechar" type="button">FECHAR</button></div>
+    <form class="pendurar" id="pendurar">
+      <label for="nome-artista">PENDURAR NA GALERIA</label>
+      <div class="linha-p"><input id="nome-artista" maxlength="12" autocomplete="nickname" placeholder="Teu nome" required><button type="submit" id="btn-pendurar">PENDURAR</button></div>
+      <p class="status" id="status-galeria" aria-live="polite"></p>
+    </form>
   </div>
 </div>
 
@@ -565,7 +582,7 @@ $("som").addEventListener("click", () => { sound = !sound; $("som").setAttribute
 
 /* teclado */
 document.addEventListener("keydown", (e) => {
-  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); desfazer(); }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && !e.target.closest("input")) { e.preventDefault(); desfazer(); }
   if (e.key === "Escape") { fecharCartela(); fecharModal(); }
 });
 
@@ -586,8 +603,8 @@ function lzw(px, min) {
   }
   emitir(atual); emitir(eoi); if (bits > 0) out.push(acc & 255); return out;
 }
-function fazerGif() {
-  const S = 2, w = W * S, h = H * S, o = [], w16 = (n) => o.push(n & 255, n >> 8 & 255), str = (s) => { for (const c of s) o.push(c.charCodeAt(0)); };
+function fazerGif(S = 2) {
+  const w = W * S, h = H * S, o = [], w16 = (n) => o.push(n & 255, n >> 8 & 255), str = (s) => { for (const c of s) o.push(c.charCodeAt(0)); };
   str("GIF89a"); w16(w); w16(h); o.push(0xF2, 0, 0);
   for (const c of PALETAS[pal].c) { const n = parseInt(c.slice(1), 16); o.push(n >> 16, n >> 8 & 255, n & 255); }
   o.push(0x21, 0xFF, 0x0B); str("NETSCAPE2.0"); o.push(3, 1, 0, 0, 0);
@@ -608,10 +625,63 @@ $("gravar").addEventListener("click", () => {
   gifUrl = URL.createObjectURL(fazerGif());
   const nome = "wobble-pad-" + new Date().toISOString().slice(0, 10) + ".gif";
   $("gif-img").src = gifUrl; $("baixar").href = gifUrl; $("baixar").download = nome; $("legenda").textContent = nome;
-  $("modal").hidden = false; $("fechar").focus();
+  prepararPendurar(); $("modal").hidden = false; $("fechar").focus();
   bip(523, "square", .05, .09); setTimeout(() => bip(784, "square", .05, .12), 90);
 });
 function fecharModal() { $("modal").hidden = true; }
+
+/* =====================================================================
+   GALERIA PÚBLICA (Firebase, projeto prismo-jogos)
+   Cada desenho vira um GIF pequeno (1x) guardado em jogos/wobble-pad/galeria.
+   A página galeria/ mostra todos. Pra apagar algum, use o console do Firebase.
+   ===================================================================== */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyCWDUfZ_1tgsIdJMxrP-di5BKiy0IPPHO0",
+  authDomain: "prismo-jogos.firebaseapp.com",
+  projectId: "prismo-jogos",
+  storageBucket: "prismo-jogos.firebasestorage.app",
+  messagingSenderId: "490223082751",
+  appId: "1:490223082751:web:ece7be688abff928a840ca"
+};
+const banco = { fs: null, db: null, pronto: null };
+function conectarBanco() {
+  if (banco.pronto) return banco.pronto;
+  banco.pronto = (async () => {
+    const v = "10.12.2";
+    const app = await import(`https://www.gstatic.com/firebasejs/${v}/firebase-app.js`);
+    const fs = await import(`https://www.gstatic.com/firebasejs/${v}/firebase-firestore.js`);
+    banco.fs = fs; banco.db = fs.getFirestore(app.initializeApp(FIREBASE_CONFIG));
+    return banco;
+  })().catch((e) => { console.error("Firebase indisponível:", e); banco.pronto = null; return null; });
+  return banco.pronto;
+}
+const lerNome = () => { try { return localStorage.getItem("prismo-nome") || ""; } catch (e) { return ""; } };
+const guardarNome = (n) => { try { localStorage.setItem("prismo-nome", n); } catch (e) { /* ignora */ } };
+const blobParaTexto = (blob) => new Promise((ok, erro) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = erro; r.readAsDataURL(blob); });
+let jaPendurou = false;
+function prepararPendurar() {
+  jaPendurou = false; $("nome-artista").value = lerNome(); $("status-galeria").textContent = "";
+  $("btn-pendurar").disabled = false; $("btn-pendurar").textContent = "PENDURAR";
+}
+$("pendurar").addEventListener("submit", async (e) => {
+  e.preventDefault(); if (jaPendurou) return;
+  const nome = $("nome-artista").value.replace(/\s+/g, " ").trim().slice(0, 12).trim(), st = $("status-galeria"), btn = $("btn-pendurar");
+  if (!nome) { st.textContent = "Escreve teu nome pra assinar o desenho."; $("nome-artista").focus(); return; }
+  if (!strokes.length) { st.textContent = "O papel tá vazio. Desenha alguma coisa primeiro!"; return; }
+  guardarNome(nome); btn.disabled = true; btn.textContent = "..."; st.textContent = "Pendurando...";
+  try {
+    const gif = await blobParaTexto(fazerGif(1));
+    if (gif.length > 290000) { st.textContent = "Esse desenho ficou grande demais pra galeria. Tenta com menos rabisco."; btn.disabled = false; btn.textContent = "PENDURAR"; return; }
+    const b = await conectarBanco(); if (!b) throw new Error("sem banco");
+    const { addDoc, collection, serverTimestamp } = b.fs;
+    await addDoc(collection(b.db, "jogos", "wobble-pad", "galeria"), { nome, gif, w: W, h: H, quando: serverTimestamp() });
+    jaPendurou = true; btn.textContent = "FOI!"; clique();
+    st.innerHTML = 'Pendurado! <a href="galeria/">Ver na galeria &rarr;</a>';
+  } catch (err) {
+    console.error(err); btn.disabled = false; btn.textContent = "PENDURAR";
+    st.textContent = "Não deu pra pendurar agora. Confere a internet e tenta de novo.";
+  }
+});
 $("fechar").addEventListener("click", () => { clique(); fecharModal(); });
 $("modal").addEventListener("click", (e) => { if (e.target.id === "modal") fecharModal(); });
 
