@@ -142,6 +142,8 @@
     .baixo #btn-inicio { flex: 1; font-size: calc(var(--u) * 11); }
     #btn-salvar { min-height: calc(var(--u) * 34); margin-bottom: calc(var(--u) * 9); font-size: calc(var(--u) * 10); background: var(--verde); }
 
+    #desfazer.chama { animation: chama .7s ease-in-out infinite; background: var(--amarelo); }
+    @keyframes chama { 50% { scale: 1.18; } }
     #aviso { position: absolute; z-index: 9; left: 50%; bottom: calc(env(safe-area-inset-bottom) + var(--u) * 20); transform: translateX(-50%); pointer-events: none; width: max-content; max-width: 86%; padding: calc(var(--u) * 9) calc(var(--u) * 16); font-size: calc(var(--u) * 10); text-align: center; background: var(--amarelo); border: var(--traco); border-radius: 99px; }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; } }
 
@@ -356,6 +358,7 @@
         carregando: "Carregando…", erro: "Não deu pra carregar o ranking", tentar: "TENTAR DE NOVO",
         semNome: "Escreve teu nome pra entrar no ranking",
         semSaida: "Sem saída! Não tem mais jogada.",
+        semSaidaDesfazer: "Sem saída por aqui. Desfaz e tenta outro caminho!",
         derrubouTitulo: "A gata derrubou tudo!",
         derrubouTempo: "Passou de 4 minutos. Agora é recomeçar.",
         derrubouSemSaida: "Não tinha mais jogada. Agora é recomeçar.",
@@ -369,6 +372,8 @@
       limiteSegundos: 240,
       // Nessa hora o gato avisa que vai derrubar (usa a frase de "demora")
       avisoSegundos: 210,
+      // Travou sem saída: quantos segundos a pessoa tem pra desfazer antes da gata atacar
+      esperaSemSaida: 8,
       // Fala do gato quando derruba as cartas (sorteia uma)
       falasDoAtaque: [
         "Não aguento mais esse jogo tão ruim!",
@@ -765,7 +770,7 @@
       historico = [];
       arraste = ponteiro = null;
       partida += 1; desfeitas = voltas = erradas = 0; proximaFala = CONFIG.gatoFalaACada; calarGato();
-      limparAtaque(); checarSaida = true; avisouTempo = false;
+      limparAtaque(); checarSaida = true; avisouTempo = false; $("desfazer").classList.remove("chama");
       posicionarJa();
       // As cartas saem voando do monte, uma por uma
       let n = 0;
@@ -945,7 +950,7 @@
       if (!historico.length || ocupado()) return;
       desfeitas += 1;
       const foto = historico.pop();
-      checarSaida = true; semSaidaEm = 0; buscaId += 1; aviso.hidden = true;
+      checarSaida = true; semSaidaEm = 0; buscaId += 1; aviso.hidden = true; $("desfazer").classList.remove("chama");
       const antes = new Map(cartas.map((c) => [c.id, { x: c.visual.x, y: c.visual.y, giro: c.visual.giro }]));
       aplicarFoto(foto);
       ganhou = false;
@@ -1058,53 +1063,6 @@
        Passou do limite de tempo ou não tem mais jogada: o gato pula
        na mesa, arranha e derruba tudo. Aí só resta recomeçar.
        ============================================================ */
-    function cabeEmCima(carta, base) {
-      return base.virada && base.valor === carta.valor + 1 && !mesmaCor(base, carta);
-    }
-
-    // Procura alguma jogada que ainda adiante o jogo. Com compra de 1 e
-    // voltas sem limite, toda carta do monte e do descarte dá pra alcançar.
-    function temJogada() {
-      const monte = estoque.concat(descarte);
-      const cabecas = [];
-      colunas.forEach((pilha, c) => {
-        const i = pilha.findIndex((x) => x.virada);
-        if (i >= 0) for (let k = i; k < pilha.length; k += 1) if (sequenciaOk(pilha, k)) cabecas.push({ c, k, carta: pilha[k] });
-      });
-      const temReiSolto = monte.some((x) => x.valor === 13) || cabecas.some((h) => h.carta.valor === 13 && h.k > 0);
-      const alguemCabeEm = (base) => monte.some((x) => cabeEmCima(x, base)) || cabecas.some((h) => h.carta !== base && cabeEmCima(h.carta, base));
-
-      // 1. carta do monte vai pra casa ou pra alguma coluna
-      for (const x of monte) {
-        if (aceitaFundacao(x, x.naipe)) return true;
-        for (let c = 0; c < 7; c += 1) if (aceitaColuna(x, c)) return true;
-      }
-      // 2. topo de coluna vai pra casa
-      for (const pilha of colunas) {
-        const t = pilha[pilha.length - 1];
-        if (t && t.virada && aceitaFundacao(t, t.naipe)) return true;
-      }
-      // 3. mover sequência entre colunas, se isso abrir alguma coisa
-      for (const h of cabecas) {
-        for (let d = 0; d < 7; d += 1) {
-          if (d === h.c || !aceitaColuna(h.carta, d, { tipo: "coluna", indice: h.c })) continue;
-          const pilha = colunas[h.c];
-          if (h.k > 0 && !pilha[h.k - 1].virada) return true;                 // vira carta fechada
-          if (h.k === 0 && colunas[d].length && temReiSolto) return true;       // libera coluna pra um rei
-          if (h.k > 0) {
-            const baixo = pilha[h.k - 1];
-            if (aceitaFundacao(baixo, baixo.naipe) || alguemCabeEm(baixo)) return true;
-          }
-        }
-      }
-      // 4. tirar carta da casa pra destravar alguma coisa
-      for (const f of fundacoes) {
-        const t = f[f.length - 1];
-        if (!t) continue;
-        for (let c = 0; c < 7; c += 1) if (aceitaColuna(t, c) && alguemCabeEm(t)) return true;
-      }
-      return false;
-    }
 
     function vigiarGato(dt) {
       if (estado !== "jogo" || atacou || ganhou || aguardandoCascata || cascataAtiva || autoJogando) return;
@@ -1118,8 +1076,10 @@
       }
       if (checarSaida && !arraste && !ponteiro && !$("dialogo").open && !cartas.some((c) => c.voo && !c.voo.leve)) {
         checarSaida = false;
-        if (!temJogada()) avisarSemSaida();   // travou na cara: avisa na hora
-        else pedirBusca();                     // tem jogada, mas talvez nenhuma leve a nada
+        // Quem decide é só a busca completa (considera tirar carta da casa,
+        // qualquer carta do monte e várias jogadas seguidas). Se ela não
+        // conseguir terminar, o jogo não acusa nada.
+        pedirBusca();
 
       }
     }
@@ -1217,8 +1177,11 @@
       } catch (err) { buscador = null; buscando = false; }
     }
     function avisarSemSaida() {
-      semSaidaEm = 2.2;
-      mostrarAviso(CONFIG.textos.semSaida, 2.2);
+      // Dá pra desfazer: a pessoa ganha um tempo pra voltar e tentar outro caminho
+      const podeVoltar = historico.length > 0;
+      semSaidaEm = podeVoltar ? CONFIG.esperaSemSaida : 2.2;
+      mostrarAviso(podeVoltar ? CONFIG.textos.semSaidaDesfazer : CONFIG.textos.semSaida, semSaidaEm);
+      $("desfazer").classList.toggle("chama", podeVoltar);
       Som.errou();
     }
 
@@ -1261,7 +1224,7 @@
 
     function gatoAtaca(motivo) {
       if (atacou) return;
-      atacou = true; rodando = false; tempoFinal = tempo; semSaidaEm = 0; checarSaida = false;
+      atacou = true; rodando = false; tempoFinal = tempo; semSaidaEm = 0; checarSaida = false; $("desfazer").classList.remove("chama");
       if (arraste) { cartas.forEach((c) => { c.arrastando = false; }); arraste = null; marcarAlvos([]); }
       ponteiro = null;
       calarGato(); $("auto").hidden = true; humorGato("normal");
