@@ -92,15 +92,16 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 50; pointer-event
 .knob i { position: absolute; inset: 11px; border-radius: 50%; background: var(--cor, #f8135b); border: 3px solid var(--tinta); }
 .chave { flex: 1; }
 .chave h2 { margin-bottom: 10px; }
-.trilho { position: relative; height: 22px; display: grid; grid-template-columns: repeat(3, 1fr); background: var(--tinta); border-radius: 99px; }
+.trilho { position: relative; height: 22px; touch-action: none; cursor: grab; display: grid; grid-template-columns: repeat(3, 1fr); background: var(--tinta); border-radius: 99px; }
 .trilho button { position: relative; z-index: 1; padding: 0; background: none; border: 0; }
 .trilho .cursor { position: absolute; top: -5px; left: calc(var(--p, .5) * (100% - 30px)); width: 30px; height: 32px; border-radius: 8px; background: var(--creme); border: 3px solid var(--tinta); box-shadow: inset 0 -5px 0 var(--bege-esc); transition: left .15s; pointer-events: none; }
+.trilho.arrastando, .dial.arrastando { cursor: grabbing; } .trilho.arrastando .cursor, .dial.arrastando .corpo { transition: none; }
 .marcas { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 7px; font: 700 10px var(--maq); }
 .marcas span:nth-child(2) { text-align: center; } .marcas span:nth-child(3) { text-align: right; }
 
 /* tremido (botão giratório) */
 .dial-box { display: grid; grid-template-columns: 132px 1fr; align-items: center; gap: 10px; }
-.dial { position: relative; width: 92px; height: 104px; margin: 0 20px; padding: 0; background: none; border: 0; }
+.dial { position: relative; width: 92px; height: 104px; margin: 0 20px; padding: 0; background: none; border: 0; touch-action: none; cursor: grab; }
 .dial .corpo { position: absolute; left: 6px; top: 12px; width: 80px; height: 80px; border-radius: 50%; background: var(--verde); border: 4px solid var(--tinta); box-shadow: 0 5px 0 var(--tinta), inset 0 -6px 0 #2f9c58; rotate: var(--g, 0deg); transition: rotate .2s cubic-bezier(.3, 1.6, .5, 1); }
 .dial .corpo::after { content: ""; position: absolute; left: calc(50% - 3px); top: 5px; width: 6px; height: 22px; border-radius: 4px; background: var(--tinta); }
 .dial em { position: absolute; font: 700 9px var(--maq); font-style: normal; }
@@ -148,7 +149,6 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 50; pointer-event
 .acoes { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
 .acoes .gravar { height: 54px; font-size: 14px; }
 .fechar { height: 54px; padding: 0 18px; font-weight: 800; font-size: 13px; background: var(--creme); border: 4px solid var(--tinta); border-radius: 99px; box-shadow: 0 5px 0 var(--tinta); }
-.dica-gif { margin-top: 12px; font: 400 12px/1.4 var(--maq); text-align: center; }
 
 /* ---------- telas mais baixas no computador ---------- */
 @media (min-width: 701px) and (max-height: 800px) and (orientation: landscape) {
@@ -228,7 +228,7 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 50; pointer-event
 
     <section class="placa dial-box">
       <button class="dial" type="button" data-dial aria-label="Tremido"><em>PARADO</em><em>LEVE</em><em>FORTE</em><span class="corpo"></span></button>
-      <p>TREMIDO<b id="nome-treme">Leve</b>clica pra girar</p>
+      <p>TREMIDO<b id="nome-treme">Leve</b>gira ou clica</p>
     </section>
 
     <div class="fim">
@@ -251,7 +251,6 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 50; pointer-event
     <img id="gif-img" alt="GIF animado do seu desenho">
     <p class="legenda" id="legenda">wobble-pad.gif</p>
     <div class="acoes"><a class="gravar" id="baixar" download="wobble-pad.gif">BAIXAR GIF</a><button class="fechar" id="fechar" type="button">FECHAR</button></div>
-    <p class="dica-gif">No celular, também dá pra segurar a imagem e salvar.</p>
   </div>
 </div>
 
@@ -349,18 +348,37 @@ function hex32(h) { const n = parseInt(h.slice(1), 16); return (255 << 24 | (n &
 function render() { const p = PALETAS[pal].c.map(hex32), b = buf[wig ? fi : 0]; for (let i = 0; i < N; i++) u32[i] = p[b[i]]; ctx.putImageData(img, 0, 0); }
 setInterval(() => { if (wig && !document.hidden) { fi = (fi + 1) % 3; render(); } }, 125);
 
-/* tamanho da tela: em pé no celular, deitada no computador */
-function ajustarTela() {
-  const tela = $("tela"), m = $("moldura"), cs = getComputedStyle(m);
+/* A tela de desenho ocupa toda a área clara da moldura.
+   O formato do papel acompanha essa área (o lado maior tem 320 pixels). */
+function areaLivre() {
+  const m = $("moldura"), cs = getComputedStyle(m);
   const padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight), padY = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
-  let maxW = m.clientWidth - padX, maxH;
-  if (celular()) maxH = Math.max(220, innerHeight - 410);
-  else maxH = m.clientHeight - padY;
+  const w = m.clientWidth - padX;
+  const h = celular() ? Math.max(220, innerHeight - 410) : m.clientHeight - padY;
+  return [Math.max(100, w - 8), Math.max(100, h - 8)];   // 8 = borda da tela (4px de cada lado)
+}
+function medidaDoPapel() {
+  const [w, h] = areaLivre();
+  return w >= h ? [320, Math.round(320 * h / w)] : [Math.round(320 * w / h), 320];
+}
+function ajustarTela() {
+  const tela = $("tela"), [maxW, maxH] = areaLivre();
   let w = maxW, h = w * H / W;
   if (h > maxH) { h = maxH; w = h * W / H; }
-  tela.style.width = Math.floor(w) + "px"; tela.style.height = Math.floor(h) + "px";
+  tela.style.width = Math.floor(w) + 8 + "px"; tela.style.height = Math.floor(h) + 8 + "px";
 }
-addEventListener("resize", ajustarTela);
+/* mudou o tamanho da janela (ou girou o celular): o papel muda de formato e os traços ficam onde estão */
+let larguraAntes = innerWidth, tResize = null;
+addEventListener("resize", () => {
+  clearTimeout(tResize);
+  tResize = setTimeout(() => {
+    if (celular() && innerWidth === larguraAntes) { ajustarTela(); return; }   // só a barra do navegador mexeu
+    larguraAntes = innerWidth;
+    $("tela").style.width = $("tela").style.height = "0px";
+    const [nw, nh] = medidaDoPapel();
+    if (Math.abs(nw - W) > 6 || Math.abs(nh - H) > 6) { dimensoes(nw, nh); refazer(); salvar(); } else ajustarTela();
+  }, 200);
+});
 
 /* =====================================================================
    SOM (bipes de 8 bits)
@@ -424,7 +442,7 @@ function carregar() {
     if (d && Array.isArray(d.strokes)) {
       pal = d.pal | 0; bg = d.bg ?? 1; col = d.col ?? 2; brush = d.brush ?? 1; size = d.size ?? 1; wig = d.wig ?? 1;
       if (pal >= PALETAS.length) pal = 0;
-      dimensoes(d.w || 320, d.h || 240); strokes = d.strokes; return true;
+      dimensoes(...medidaDoPapel()); strokes = d.strokes; return true;
     }
   } catch (e) { /* ignora */ }
   return false;
@@ -434,13 +452,13 @@ function exemplo() {
   const S = [], add = (b, c, s, p) => S.push({ b, c, s, seed: (Math.random() * 1e9) | 0, p });
   const arco = (cx, cy, r, a0, a1, n) => { const p = []; for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n; p.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]); } return p; };
   const deitado = W > H;
-  const sx = deitado ? 88 : 120, sy = deitado ? 82 : 88;
+  const sx = deitado ? Math.round(W * .28) : Math.round(W / 2), sy = deitado ? Math.round(H * .32) : Math.round(H * .26);
   add(2, 3, 0, arco(sx, sy, 27, 0, 6.3, 48)); add(1, 0, 1, arco(sx, sy, 27, 0, 6.3, 60));
   for (let i = 0; i < 8; i++) { const a = i * .785; add(0, 2, 1, [[sx + Math.cos(a) * 35, sy + Math.sin(a) * 35], [sx + Math.cos(a) * 47, sy + Math.sin(a) * 47]]); }
   add(1, 0, 1, [[sx - 8, sy - 6], [sx - 8, sy - 5]]); add(1, 0, 1, [[sx + 8, sy - 6], [sx + 8, sy - 5]]); add(1, 0, 0, arco(sx, sy + 2, 9, .5, 2.65, 12));
   const onda = []; for (let x = 6; x <= W - 6; x += 4) onda.push([x, H - 44 + Math.sin(x / 22) * 6]); add(3, 5, 2, onda);
-  const est = []; for (let x = deitado ? 170 : 24; x <= (deitado ? 300 : 216); x += 3) est.push([x, (deitado ? 58 : 178) + Math.sin(x / 14) * 13]); add(5, 7, 1, est);
-  const sp = []; for (let x = deitado ? 200 : 50; x <= (deitado ? 280 : 190); x += 3) sp.push([x, (deitado ? 126 : 226) + Math.sin(x / 9) * 4]); add(4, 6, 1, sp);
+  const est = []; for (let x = deitado ? W * .53 : 18; x <= (deitado ? W - 20 : W - 18); x += 3) est.push([x, (deitado ? H * .24 : H * .55) + Math.sin(x / 14) * 13]); add(5, 7, 1, est);
+  const sp = []; for (let x = deitado ? W * .62 : W * .2; x <= (deitado ? W * .88 : W * .8); x += 3) sp.push([x, (deitado ? H * .5 : H * .7) + Math.sin(x / 9) * 4]); add(4, 6, 1, sp);
   strokes = S;
 }
 
@@ -454,7 +472,7 @@ function montarPainel() {
   $("trilho").style.setProperty("--p", size / 2);
   $("trilho").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", +b.dataset.s === size));
   document.querySelectorAll("[data-dial] .corpo").forEach((c) => c.style.setProperty("--g", TREMIDOS[wig].g + "deg"));
-  document.querySelectorAll("[data-dial]").forEach((d) => d.setAttribute("aria-label", "Tremido: " + TREMIDOS[wig].n + ". Clica pra mudar."));
+  document.querySelectorAll("[data-dial]").forEach((d) => d.setAttribute("aria-label", "Tremido: " + TREMIDOS[wig].n + ". Gira ou clica pra mudar."));
   $("nome-treme").textContent = TREMIDOS[wig].n;
   const P = PALETAS[pal];
   $("knob").style.setProperty("--cor", P.c[col]);
@@ -467,8 +485,8 @@ function montarPainel() {
 document.querySelector(".painel").addEventListener("click", (e) => {
   const t = e.target.closest("button"); if (!t) return;
   if (t.dataset.b) { brush = +t.dataset.b; clique(); }
-  else if (t.dataset.s) { size = +t.dataset.s; clique(); }
-  else if (t.hasAttribute("data-dial")) { wig = (wig + 1) % 3; clique(); refazer(); salvar(); }
+  else if (t.dataset.s) { if (e.detail) return; size = +t.dataset.s; clique(); }                     // dedo/mouse: veja o arrastar abaixo
+  else if (t.hasAttribute("data-dial")) { if (e.detail) return; mudarTremido((wig + 1) % 3); return; }
   else return;
   montarPainel(); salvar();
 });
@@ -478,6 +496,42 @@ $("cartela").addEventListener("click", (e) => {
   if (t.dataset.g) { bg = +t.dataset.g; refazer(); }
   else if (t.dataset.p) { pal = +t.dataset.p; render(); }
   montarPainel(); salvar();
+});
+
+/* chave de tamanho: arrasta (ou toca) e ela encaixa em P, M ou G */
+const trilho = $("trilho");
+function posTrilho(e) { const r = trilho.getBoundingClientRect(); return Math.min(1, Math.max(0, (e.clientX - r.left - 15) / (r.width - 30))); }
+trilho.addEventListener("pointerdown", (e) => {
+  e.preventDefault(); trilho.setPointerCapture(e.pointerId); trilho.classList.add("arrastando");
+  trilho.style.setProperty("--p", posTrilho(e));
+});
+trilho.addEventListener("pointermove", (e) => { if (trilho.hasPointerCapture(e.pointerId)) trilho.style.setProperty("--p", posTrilho(e)); });
+const soltarTrilho = (e) => {
+  if (!trilho.classList.contains("arrastando")) return;
+  trilho.classList.remove("arrastando");
+  const novo = Math.round(posTrilho(e) * 2);
+  if (novo !== size) { size = novo; clique(); salvar(); }
+  montarPainel();
+};
+trilho.addEventListener("pointerup", soltarTrilho); trilho.addEventListener("pointercancel", soltarTrilho);
+
+/* tremido: gira o botão com o dedo (ou só toca, que ele passa pro próximo) */
+function mudarTremido(n) { const antes = wig; wig = n; if (antes !== wig) { clique(); refazer(); salvar(); } montarPainel(); }
+document.querySelectorAll("[data-dial]").forEach((dial) => {
+  const corpo = dial.querySelector(".corpo"); let ini = null, girou = false;
+  const angulo = (e) => { const r = corpo.getBoundingClientRect(); const a = Math.atan2(e.clientX - (r.left + r.width / 2), -(e.clientY - (r.top + r.height / 2))) * 180 / Math.PI; return Math.max(-75, Math.min(75, a)); };
+  dial.addEventListener("pointerdown", (e) => { e.preventDefault(); dial.setPointerCapture(e.pointerId); ini = [e.clientX, e.clientY]; girou = false; });
+  dial.addEventListener("pointermove", (e) => {
+    if (!ini) return;
+    if (!girou && Math.hypot(e.clientX - ini[0], e.clientY - ini[1]) < 6) return;
+    girou = true; dial.classList.add("arrastando"); corpo.style.setProperty("--g", angulo(e) + "deg");
+  });
+  const soltarDial = (e) => {
+    if (!ini) return; ini = null; dial.classList.remove("arrastando");
+    if (!girou) { mudarTremido((wig + 1) % 3); return; }
+    const a = angulo(e); mudarTremido(a < -30 ? 0 : a > 30 ? 2 : 1);
+  };
+  dial.addEventListener("pointerup", soltarDial); dial.addEventListener("pointercancel", () => { ini = null; dial.classList.remove("arrastando"); montarPainel(); });
 });
 
 /* cartela de cores: abre ao lado do botão no computador, em cima no celular */
@@ -501,7 +555,8 @@ $("limpar").addEventListener("click", () => {
   if (!armado) { $("limpar").classList.add("armado"); $("confirma").hidden = false; armado = setTimeout(desarmar, 2500); return; }
   desarmar(); strokes = [];
   // tela nova sempre no formato do aparelho de agora
-  if (celular() !== (H > W)) dimensoes(celular() ? 240 : 320, celular() ? 320 : 240);
+  $("tela").style.width = $("tela").style.height = "0px";
+  const [nw, nh] = medidaDoPapel(); if (nw !== W || nh !== H) dimensoes(nw, nh); else ajustarTela();
   refazer(); salvar();
 });
 
@@ -563,7 +618,7 @@ $("modal").addEventListener("click", (e) => { if (e.target.id === "modal") fecha
 /* =====================================================================
    COMEÇA
    ===================================================================== */
-if (!carregar()) { dimensoes(celular() ? 240 : 320, celular() ? 320 : 240); exemplo(); }
+if (!carregar()) { dimensoes(...medidaDoPapel()); exemplo(); }
 montarPainel(); refazer();
 requestAnimationFrame(ajustarTela);
 if (document.fonts) document.fonts.ready.then(ajustarTela);
