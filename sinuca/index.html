@@ -1359,7 +1359,8 @@
     // Dois: mesa aberta. A primeira bola que um jogador encaçapa numa
     //       tacada limpa define o grupo dele (o outro fica com o resto).
     //       Falta (branca na caçapa, não tocar em nada, acertar primeiro
-    //       bola que não é sua): a menor bola do adversário cai e a vez passa.
+    //       bola que não é sua, ou derrubar bola do adversário): a menor
+    //       bola do adversário cai de penalidade e a vez passa.
     //       Se a branca caiu, ou não tem bola pra dar, o adversário fica com
     //       a branca na mão e arrasta ela pra onde quiser.
     //       A preta só vale depois do seu grupo acabar e sem falta.
@@ -1426,7 +1427,10 @@
       const alvoCerto = !meuGrupo
         ? eventos.primeira === "lisa" || eventos.primeira === "listra"
         : foto.minhasNaMesa === 0 ? eventos.primeira === "preta" : eventos.primeira === meuGrupo;
-      const falta = eventos.branca || !eventos.tocou || !alvoCerto;
+      // derrubar bola do adversário também é falta: ele ganha mais uma de penalidade
+      const grupoDele = foto.gruposDefinidos ? grupos.porJogador[outro] : null;
+      const derrubouDele = !!grupoDele && eventos.ordem.some((b) => b.tipo === grupoDele);
+      const falta = eventos.branca || !eventos.tocou || !alvoCerto || derrubouDele;
 
       if (eventos.preta) {
         // só ganha quem já tinha acabado o grupo, mirou a preta primeiro e não fez falta
@@ -1439,7 +1443,7 @@
 
       if (falta) {
         if (eventos.branca) recolocarBranca();
-        const motivo = eventos.branca ? "BRANCA NA CAÇAPA" : !eventos.tocou ? "NÃO TOCOU EM NADA" : "BOLA ERRADA PRIMEIRO";
+        const motivo = eventos.branca ? "BRANCA NA CAÇAPA" : !eventos.tocou ? "NÃO TOCOU EM NADA" : !alvoCerto ? "BOLA ERRADA PRIMEIRO" : "BOLA DO ADVERSÁRIO";
         avisar(CONFIG.textos.foul + " " + motivo, CONFIG.cores.aviso);
         const brinde = grupos.definidos ? darBolaAoAdversario(outro) : null;
         // branca na caçapa, ou falta sem bola pra dar: o adversário põe a branca onde quiser
