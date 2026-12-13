@@ -14,6 +14,8 @@ allow create: if request.resource.data.keys().hasOnly(['nome', 'pontos', 'semana
 && request.resource.data.pontos is int
 && request.resource.data.pontos > 0
 && request.resource.data.pontos < 100000
+// Miaudoku: pontos = 90000 menos os segundos; menos de 30s não vale
+&& (!jogo.matches('miaudoku.*') || request.resource.data.pontos <= 89970)
 && request.resource.data.semana is string
 && request.resource.data.semana.size() == 10
 && request.resource.data.quando == request.time;

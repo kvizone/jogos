@@ -349,6 +349,8 @@
       nomesModo: { diario: "DIÁRIO", facil: "FÁCIL", medio: "MÉDIO", dificil: "DIFÍCIL" },
       bonusFechar: 5,          // segundos descontados por linha, coluna ou quadrado fechado
       comboJanela: 25,         // segundos pra emendar outro fechamento e subir o combo
+      bonusMaximo: 0.25,       // o combo tira no máximo 25% do tempo real de jogo
+      tempoMinimo: 30,         // abaixo disso (em segundos) não entra no ranking
       gatoFalaACada: 45,
       gatoFalaPor: 6,
       gatoDeitaEntre: [55, 95], // de quanto em quanto tempo ele deita numa casa
@@ -358,6 +360,8 @@
         carregando: "Carregando…", erro: "Não deu pra carregar o ranking", tentar: "TENTAR DE NOVO",
         semNome: "Escreve teu nome pra entrar no ranking",
         semPeixe: "Sem peixe pra pagar a dica",
+        rapidoDemais: "Rápido demais pra valer no ranking",
+        diarioFeito: "No desafio do dia só vale a primeira vitória",
         perdeu: "Acabaram os peixes. A gata subiu no tabuleiro e derrubou todos os números.",
         fim: [[0, "Mais rápido que a gata"], [5, "Resolvido!"], [12, "Resolvido. Finalmente."]],
       },
@@ -496,8 +500,8 @@
       const mapa = new Map(); for (const i of ord) if (!mapa.has(i.nome)) mapa.set(i.nome, i);
       return [...mapa.values()];
     }
-    async function carregarRanking(modo) {
-      const { pasta } = pastaRanking(modo), b = await conectarBanco();
+    async function carregarRanking(modo, info) {
+      const { pasta } = info || pastaRanking(modo), b = await conectarBanco();
       if (b) {
         const { query, orderBy, limit, getDocs, collection } = b.fs;
         const snap = await getDocs(query(collection(b.db, "jogos", pasta, "ranking"), orderBy("pontos", "desc"), limit(100)));
@@ -505,8 +509,8 @@
       }
       return melhorPorNome(lerLocal().filter((x) => x.pasta === pasta)).slice(0, 10);
     }
-    async function salvarPontuacao(modo, nome, pts) {
-      const { pasta, semana } = pastaRanking(modo), b = await conectarBanco();
+    async function salvarPontuacao(modo, nome, pts, info) {
+      const { pasta, semana } = info || pastaRanking(modo), b = await conectarBanco();
       if (b) {
         const { addDoc, serverTimestamp, collection } = b.fs;
         await addDoc(collection(b.db, "jogos", pasta, "ranking"), { nome, pontos: Math.round(pts), semana, quando: serverTimestamp() });
@@ -514,15 +518,18 @@
         const lista = lerLocal(); lista.push({ pasta, nome, pontos: pts, quando: Date.now() });
         try { localStorage.setItem(CHAVE_LOCAL, JSON.stringify(lista.slice(-300))); } catch (e) { /* ignora */ }
       }
-      const top = await carregarRanking(modo), i = top.findIndex((x) => x.nome === nome);
+      const top = await carregarRanking(modo, info), i = top.findIndex((x) => x.nome === nome);
       return i >= 0 ? i + 1 : 0;
     }
     function lerNomeGuardado() { try { return localStorage.getItem("prismo-nome") || ""; } catch (e) { return ""; } }
     function guardarNome(n) { try { localStorage.setItem("prismo-nome", n); } catch (e) { /* ignora */ } }
     function limparNome(nome) { return String(nome || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase().replace(/[^A-Z0-9 ]/g, "").replace(/\s+/g, " ").trim().slice(0, 12); }
-    function chaveRecorde(modo, nome) { return "prismo-recorde:" + pastaRanking(modo).pasta + ":" + nome; }
-    function lerRecorde(modo, nome) { try { const v = localStorage.getItem(chaveRecorde(modo, nome)); return v === null ? null : Number(v); } catch (e) { return null; } }
-    function gravarRecorde(modo, nome, v) { try { localStorage.setItem(chaveRecorde(modo, nome), String(v)); } catch (e) { /* ignora */ } }
+    function chaveRecorde(pasta, nome) { return "prismo-recorde:" + pasta + ":" + nome; }
+    function lerRecorde(pasta, nome) { try { const v = localStorage.getItem(chaveRecorde(pasta, nome)); return v === null ? null : Number(v); } catch (e) { return null; } }
+    function gravarRecorde(pasta, nome, v) { try { localStorage.setItem(chaveRecorde(pasta, nome), String(v)); } catch (e) { /* ignora */ } }
+    // desafio do dia: só a primeira vitória do aparelho vale pro ranking
+    function diarioJaVenceu(pasta) { try { return localStorage.getItem("miaudoku-venceu:" + pasta) === "1"; } catch (e) { return false; } }
+    function marcarDiarioVencido(pasta) { try { localStorage.setItem("miaudoku-venceu:" + pasta, "1"); } catch (e) { /* ignora */ } }
     function lerMudo() { try { return localStorage.getItem("miaudoku_prismo_mudo") === "1"; } catch (e) { return false; } }
     function gravarMudo(v) { try { localStorage.setItem("miaudoku_prismo_mudo", v ? "1" : "0"); } catch (e) { /* ignora */ } }
     function lerModo() { try { return localStorage.getItem("miaudoku_prismo_modo") || "diario"; } catch (e) { return "diario"; } }
@@ -607,7 +614,10 @@
     let vidas = 3, tempo = 0, rodando = false, ganhou = false, partida = 0, jaSalvou = false, tempoFinal = 0;
     let combo = 0, comboAte = 0, unidadesFechadas = new Set(), bonusTotal = 0, dicasUsadas = 0, erros = 0;
     let gatoCasa = -1, proximoCochilo = 0, proximaFala = 0, falaAte = 0, avisouQuase = false, avisouDemora = false;
-    let ultimoQuadro = 0;
+    let ultimoQuadro = 0, inicioReal = 0, pastaDaPartida = null, valeRanking = true;
+    // relógio de verdade (não para com aba escondida nem com diálogo aberto)
+    function segundosReais() { return rodando ? (performance.now() - inicioReal) / 1000 : 0; }
+    function comecarRelogio() { if (!rodando) { rodando = true; inicioReal = performance.now(); } }
     const papeis = [], filaFalas = {};
 
     const casasEl = [];
@@ -632,7 +642,8 @@
     function pintarVidas() { $("vidas").innerHTML = Array.from({ length: CONFIG.vidas }, (_, k) => PEIXE(k < vidas ? "#f8135b" : "#dfd5cd")).join(""); $("btn-dica").disabled = vidas <= 1; }
 
     function novaPartida() {
-      partida += 1; jaSalvou = false; ganhou = false; rodando = false;
+      partida += 1; jaSalvou = false; ganhou = false; rodando = false; inicioReal = 0;
+      pastaDaPartida = pastaRanking(modo); valeRanking = !(modo === "diario" && diarioJaVenceu(pastaDaPartida.pasta));
       const semente = modo === "diario" ? hashTexto("miaudoku-" + hojeBR()) : (Math.random() * 4294967296) >>> 0;
       const g = gerarSudoku(semente, CONFIG.pistas[modo]);
       sol = g.sol; valores = g.jogo.slice(); dadas = g.jogo.map((v) => v > 0); notas = new Array(81).fill(0);
@@ -678,7 +689,7 @@
       Som.destravar();
       if (sel === gatoCasa) { falarGato("bloqueado"); vibrar(30); return; }
       if (dadas[sel] || valores[sel]) { vibrar(10); return; }
-      rodando = true;
+      comecarRelogio();
       if (lapis) { notas[sel] ^= 1 << d; Som.nota(); pintar(); return; }
       if (sol[sel] === d) {
         valores[sel] = d; notas[sel] = 0;
@@ -708,14 +719,19 @@
       const novas = [];
       UNIDADES.forEach((u, k) => { if (!unidadesFechadas.has(k) && u.casas.includes(i) && fechada(u)) { unidadesFechadas.add(k); novas.push(u); } });
       if (!novas.length) return;
-      combo = tempo <= comboAte ? combo + novas.length : novas.length; comboAte = tempo + CONFIG.comboJanela;
-      const mult = Math.min(3, Math.max(1, combo)), desconto = Math.min(tempo, CONFIG.bonusFechar * novas.length * mult);
-      tempo -= desconto; bonusTotal += desconto; pintarTempo(); pintarCombo();
-      const t = $("tempo"); t.classList.remove("bonus"); void t.offsetWidth; t.classList.add("bonus");
-      const m = document.createElement("span"); m.className = "menos"; m.textContent = "−" + Math.round(desconto) + "s"; t.append(m); setTimeout(() => m.remove(), 1200);
+      const real = segundosReais();
+      combo = real <= comboAte ? combo + novas.length : novas.length; comboAte = real + CONFIG.comboJanela;
+      const mult = Math.min(3, Math.max(1, combo)), sobra = Math.max(0, real * CONFIG.bonusMaximo - bonusTotal);
+      const desconto = Math.floor(Math.min(sobra, CONFIG.bonusFechar * novas.length * mult));
+      bonusTotal += desconto; tempo = Math.max(0, real - bonusTotal); pintarTempo(); pintarCombo();
+      const t = $("tempo");
+      if (desconto > 0) {
+        t.classList.remove("bonus"); void t.offsetWidth; t.classList.add("bonus");
+        const m = document.createElement("span"); m.className = "menos"; m.textContent = "−" + desconto + "s"; t.append(m); setTimeout(() => m.remove(), 1200);
+      }
       novas.forEach((u, n) => u.casas.forEach((k, j) => { const c = casasEl[k]; setTimeout(() => { c.classList.remove("fechou"); void c.offsetWidth; c.classList.add("fechou"); }, j * 35 + n * 120); }));
       const nome = novas.length > 1 ? "COMBO x" + novas.length + "!" : novas[0].tipo + " FECHADA!";
-      const f = document.createElement("div"); f.className = "faixa-combo"; f.textContent = nome + " −" + Math.round(desconto) + "s";
+      const f = document.createElement("div"); f.className = "faixa-combo"; f.textContent = desconto > 0 ? nome + " −" + desconto + "s" : nome;
       const r = casasEl[i].getBoundingClientRect(), p = palco.getBoundingClientRect(); f.style.top = Math.max(0, r.top - p.top - 34 * U) + "px";
       palco.append(f); setTimeout(() => f.remove(), 1400);
       Som.fechou(Math.min(4, combo)); vibrar([15, 30, 15]);
@@ -728,7 +744,7 @@
       let alvo = sel >= 0 && !valores[sel] && sel !== gatoCasa ? sel : -1;
       if (alvo < 0) { const vazias = valores.map((v, k) => (!v && k !== gatoCasa ? k : -1)).filter((k) => k >= 0); alvo = vazias[Math.floor(Math.random() * vazias.length)]; }
       if (alvo === undefined || alvo < 0) return;
-      rodando = true; vidas--; dicasUsadas++; pintarVidas(); Som.dica();
+      comecarRelogio(); vidas--; dicasUsadas++; pintarVidas(); Som.dica();
       sel = alvo; valores[alvo] = sol[alvo]; notas[alvo] = 0; for (const j of VIZ[alvo]) notas[j] &= ~(1 << sol[alvo]);
       pintar(); const c = casasEl[alvo]; c.classList.remove("pop"); void c.offsetWidth; c.classList.add("pop");
       const r = c.getBoundingClientRect(), p = palco.getBoundingClientRect(); brilho((r.left - p.left + r.width / 2) / U, (r.top - p.top + r.height / 2) / U, 10);
@@ -779,7 +795,11 @@
        FIM: vitória ou derrota
        ============================================================ */
     function vencer() {
-      ganhou = true; rodando = false; tempoFinal = Math.max(1, tempo); sel = -1; pintar();
+      const real = segundosReais();
+      bonusTotal = Math.min(bonusTotal, Math.floor(real * CONFIG.bonusMaximo));
+      tempoFinal = Math.max(0, real - bonusTotal); tempo = tempoFinal; pintarTempo();
+      ganhou = true; rodando = false; sel = -1; pintar();
+      if (modo === "diario") marcarDiarioVencido(pastaDaPartida.pasta);
       if (gatoCasa >= 0) { tirarGatinho(); gatoCasa = -1; }
       trocarGato("gato-feliz"); calarGato(); Som.recorde(); vibrar([30, 50, 30, 50, 80]);
       casasEl.forEach((c, k) => setTimeout(() => { c.classList.remove("fechou"); void c.offsetWidth; c.classList.add("fechou"); }, (LIN(k) + COL(k)) * 40));
@@ -787,7 +807,7 @@
       setTimeout(abrirFim, 1500);
     }
     function abrirFim() {
-      const pts = Math.max(1, TETO - Math.round(tempoFinal));
+      const pts = !valeRanking ? -1 : tempoFinal < CONFIG.tempoMinimo ? -2 : Math.max(1, TETO - Math.round(tempoFinal));
       $("titulo-fim").textContent = CONFIG.textos.fim.filter(([m]) => tempoFinal / 60 >= m).pop()[1];
       $("pontos-fim").textContent = relogio(tempoFinal); $("pontos-fim").classList.remove("soco"); void $("pontos-fim").offsetWidth; $("pontos-fim").classList.add("soco");
       const partes = []; if (bonusTotal) partes.push("−" + Math.round(bonusTotal) + "s de combo"); partes.push(erros === 1 ? "1 erro" : erros + " erros"); if (dicasUsadas) partes.push(dicasUsadas + (dicasUsadas > 1 ? " dicas" : " dica"));
@@ -917,18 +937,20 @@
       if (!nome) { avisoNome(CONFIG.textos.semNome); campoNome.classList.remove("treme"); void campoNome.offsetWidth; campoNome.classList.add("treme"); vibrar(40); campoNome.focus(); return false; }
       campoNome.value = nome; guardarNome(nome); avisoNome(""); return true;
     }
-    let ultimosPontos = 0, ultimoModo = "diario";
+    let ultimosPontos = 0, ultimoModo = "diario", ultimaPasta = null;
     async function salvarAutomatico(pts) {
-      if (pts !== undefined) { ultimosPontos = pts; ultimoModo = modo; }
-      const status = $("status-ranking"), id = partida, nome = lerNomeGuardado(), m = ultimoModo; pts = ultimosPontos;
+      if (pts !== undefined) { ultimosPontos = pts; ultimoModo = modo; ultimaPasta = pastaDaPartida; }
+      const status = $("status-ranking"), id = partida, nome = lerNomeGuardado(), m = ultimoModo, info = ultimaPasta; pts = ultimosPontos;
       btnSalvar.hidden = true; status.textContent = "";
-      if (jaSalvou || !nome || pts <= 0) return;
-      const anterior = lerRecorde(m, nome);
+      if (pts === -1) { status.textContent = CONFIG.textos.diarioFeito; return; }
+      if (pts === -2) { status.textContent = CONFIG.textos.rapidoDemais; return; }
+      if (jaSalvou || !nome || pts <= 0 || !info) return;
+      const anterior = lerRecorde(info.pasta, nome);
       if (anterior !== null && pts <= anterior) { status.textContent = "Seu melhor continua " + relogio(TETO - anterior); return; }
       status.textContent = "Salvando no ranking…";
       try {
-        const pos = await comPrazo(salvarPontuacao(m, nome, pts), 12000);
-        gravarRecorde(m, nome, pts);
+        const pos = await comPrazo(salvarPontuacao(m, nome, pts, info), 12000);
+        gravarRecorde(info.pasta, nome, pts);
         if (id !== partida) return;
         jaSalvou = true; status.textContent = pos ? nome + " em " + pos + "º no ranking" : "Salvo no ranking!";
       } catch (e) { console.error(e); if (id === partida) { status.textContent = "Não deu pra salvar agora"; btnSalvar.hidden = false; } }
@@ -940,9 +962,11 @@
        LOOP
        ============================================================ */
     function atualizar(dt) {
+      if (estado === "jogo" && rodando && !ganhou) {
+        const antes = Math.floor(tempo), real = segundosReais(); tempo = Math.max(0, real - bonusTotal); if (Math.floor(tempo) !== antes) pintarTempo();
+        if (combo > 0 && real > comboAte) { combo = 0; pintarCombo(); }
+      }
       if (estado === "jogo" && rodando && !ganhou && !$("dialogo").open) {
-        const antes = Math.floor(tempo); tempo += dt; if (Math.floor(tempo) !== antes) pintarTempo();
-        if (combo > 0 && tempo > comboAte) { combo = 0; pintarCombo(); }
         if (gatoCasa < 0 && tempo >= proximoCochilo) deitarGato();
         if (tempo >= proximaFala && falaAte <= 0) { proximaFala = tempo + CONFIG.gatoFalaACada; falarGato(!avisouDemora && tempo > 600 ? (avisouDemora = true, "demora") : "sempre"); }
       }
