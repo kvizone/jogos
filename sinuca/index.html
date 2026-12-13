@@ -732,6 +732,7 @@
     const LIMITE_BRANCA = 3;
     let geracao = 0;
     let inicioTacada = 0;
+    let tempoDaTacada = 0;          // segundos de jogo desde a tacada (não conta aba escondida)
     let bloqueadoAte = 0;
 
     let mira = { ativa: false, id: null, x: 0, y: 0 };
@@ -1079,6 +1080,7 @@
         outrasNoInicio: bolas.filter((b) => b.viva && b.tipo !== "branca" && b.tipo !== "preta").length
       };
       inicioTacada = performance.now();
+      tempoDaTacada = 0;
       tocar("taco", t.forca);
       // Tacada normal é limpa. Só a tacada no máximo ganha tremor e pó de giz.
       if (t.forca < 0.98) return;
@@ -1148,7 +1150,8 @@
         }
         if (v > 220) b.rastro.push({ x: b.x, y: b.y, vida: 1 });
       }
-      if (performance.now() - inicioTacada > 14000) {
+      tempoDaTacada += dt;
+      if (tempoDaTacada > 14) {
         for (const b of bolas) { b.vx = 0; b.vy = 0; }
       }
       dormirSeLento();
@@ -1454,10 +1457,11 @@
         // branca na caçapa, ou falta com a mesa aberta: o adversário põe a branca onde quiser
         if (eventos.branca || !brinde) bolaNaMao = true;
         jogador = outro;
+        const gera = geracao;
         setTimeout(() => {
-          if (tela !== TELA.jogo) return;
+          if (tela !== TELA.jogo || gera !== geracao) return;
           if (brinde) avisar("BOLA " + brinde.rotulo + " PRO J" + (outro + 1), corJogador(outro));
-          if (bolaNaMao) setTimeout(() => { if (tela === TELA.jogo && bolaNaMao) avisar("J" + (outro + 1) + ": ARRASTA A BRANCA", corJogador(outro)); }, brinde ? 1300 : 0);
+          if (bolaNaMao) setTimeout(() => { if (tela === TELA.jogo && gera === geracao && bolaNaMao) avisar("J" + (outro + 1) + ": ARRASTA A BRANCA", corJogador(outro)); }, brinde ? 1300 : 0);
           else avisarPreta(outro);
         }, 1000);
         tocar("vez");
@@ -1483,7 +1487,8 @@
         return;
       }
       trocarVez(outro);
-      setTimeout(() => { if (tela === TELA.jogo) avisarPreta(outro); }, 1100);
+      const gera = geracao;
+      setTimeout(() => { if (tela === TELA.jogo && gera === geracao) avisarPreta(outro); }, 1100);
     }
 
     // avisa quando o jogador já acabou o grupo e agora tem que mirar na preta
