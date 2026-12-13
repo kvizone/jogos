@@ -142,11 +142,11 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 50; pointer-event
 
 /* ---------- GIF pronto (polaroide) ---------- */
 .modal { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 18px; background: rgba(43,38,33,.75); }
-.polaroide { width: min(460px, 100%); max-height: calc(100svh - 36px); overflow: auto; padding: 16px 16px 18px; background: #fffaf0; border: 4px solid var(--tinta); border-radius: 6px; box-shadow: 10px 10px 0 rgba(0,0,0,.5); rotate: 1.5deg; animation: chega .35s cubic-bezier(.3, 1.5, .5, 1); }
+.polaroide { position: relative; width: min(460px, 100%); max-height: calc(100svh - 36px); overflow: auto; padding: 16px 16px 18px; background: #fffaf0; border: 4px solid var(--tinta); border-radius: 6px; box-shadow: 10px 10px 0 rgba(0,0,0,.5); rotate: 1.5deg; animation: chega .35s cubic-bezier(.3, 1.5, .5, 1); }
 @keyframes chega { from { transform: translateY(40px) rotate(-8deg); opacity: 0; } }
 .polaroide img { display: block; width: 100%; max-height: 46svh; object-fit: contain; image-rendering: pixelated; border: 3px solid var(--tinta); background: var(--tinta); }
 .polaroide .legenda { margin: 12px 0 14px; font: 700 15px var(--maq); text-align: center; }
-.acoes { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
+.acoes { display: grid; }
 .acoes .gravar { height: 54px; font-size: 14px; }
 .pendurar { margin-top: 14px; padding-top: 12px; border-top: 2px dashed var(--tinta); }
 .pendurar label { display: block; margin-bottom: 6px; font: 700 11px var(--maq); letter-spacing: 2px; }
@@ -158,7 +158,10 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 50; pointer-event
 .pendurar button:disabled { opacity: .55; cursor: default; }
 .pendurar .status { min-height: 18px; margin-top: 8px; font: 700 12px/1.4 var(--maq); }
 .pendurar .status a { color: var(--azul); }
-.fechar { height: 54px; padding: 0 18px; font-weight: 800; font-size: 13px; background: var(--creme); border: 4px solid var(--tinta); border-radius: 99px; box-shadow: 0 5px 0 var(--tinta); }
+.fechar { position: absolute; top: 6px; right: 6px; z-index: 2; width: 40px; height: 40px; display: grid; place-items: center; padding: 0; background: var(--creme); border: 3px solid var(--tinta); border-radius: 50%; box-shadow: 0 3px 0 var(--tinta); }
+.fechar svg { width: 18px; height: 18px; }
+.fechar:active { transform: translateY(3px); box-shadow: none; }
+.polaroide img { margin-top: 30px; }
 
 /* ---------- telas mais baixas no computador ---------- */
 @media (min-width: 701px) and (max-height: 800px) and (orientation: landscape) {
@@ -260,12 +263,13 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 50; pointer-event
 
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="legenda" hidden>
   <div class="polaroide">
+    <button class="fechar" id="fechar" type="button" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <img id="gif-img" alt="GIF animado do seu desenho">
     <p class="legenda" id="legenda">wobble-pad.gif</p>
-    <div class="acoes"><a class="gravar" id="baixar" download="wobble-pad.gif">BAIXAR GIF</a><button class="fechar" id="fechar" type="button">FECHAR</button></div>
+    <div class="acoes"><a class="gravar" id="baixar" download="wobble-pad.gif">BAIXAR GIF</a></div>
     <form class="pendurar" id="pendurar">
-      <label for="nome-artista">PENDURAR NA GALERIA</label>
-      <div class="linha-p"><input id="nome-artista" maxlength="12" autocomplete="nickname" placeholder="Teu nome" required><button type="submit" id="btn-pendurar">PENDURAR</button></div>
+      <label for="nome-artista">POSTAR NA GALERIA</label>
+      <div class="linha-p"><input id="nome-artista" maxlength="12" autocomplete="nickname" placeholder="Teu nome" required><button type="submit" id="btn-pendurar">POSTAR</button></div>
       <p class="status" id="status-galeria" aria-live="polite"></p>
     </form>
   </div>
@@ -661,25 +665,25 @@ const blobParaTexto = (blob) => new Promise((ok, erro) => { const r = new FileRe
 let jaPendurou = false;
 function prepararPendurar() {
   jaPendurou = false; $("nome-artista").value = lerNome(); $("status-galeria").textContent = "";
-  $("btn-pendurar").disabled = false; $("btn-pendurar").textContent = "PENDURAR";
+  $("btn-pendurar").disabled = false; $("btn-pendurar").textContent = "POSTAR";
 }
 $("pendurar").addEventListener("submit", async (e) => {
   e.preventDefault(); if (jaPendurou) return;
   const nome = $("nome-artista").value.replace(/\s+/g, " ").trim().slice(0, 12).trim(), st = $("status-galeria"), btn = $("btn-pendurar");
   if (!nome) { st.textContent = "Escreve teu nome pra assinar o desenho."; $("nome-artista").focus(); return; }
   if (!strokes.length) { st.textContent = "O papel tá vazio. Desenha alguma coisa primeiro!"; return; }
-  guardarNome(nome); btn.disabled = true; btn.textContent = "..."; st.textContent = "Pendurando...";
+  guardarNome(nome); btn.disabled = true; btn.textContent = "..."; st.textContent = "Postando...";
   try {
     const gif = await blobParaTexto(fazerGif(1));
-    if (gif.length > 290000) { st.textContent = "Esse desenho ficou grande demais pra galeria. Tenta com menos rabisco."; btn.disabled = false; btn.textContent = "PENDURAR"; return; }
+    if (gif.length > 290000) { st.textContent = "Esse desenho ficou grande demais pra galeria. Tenta com menos rabisco."; btn.disabled = false; btn.textContent = "POSTAR"; return; }
     const b = await conectarBanco(); if (!b) throw new Error("sem banco");
     const { addDoc, collection, serverTimestamp } = b.fs;
     await addDoc(collection(b.db, "jogos", "wobble-pad", "galeria"), { nome, gif, w: W, h: H, quando: serverTimestamp() });
     jaPendurou = true; btn.textContent = "FOI!"; clique();
-    st.innerHTML = 'Pendurado! <a href="galeria/">Ver na galeria &rarr;</a>';
+    st.innerHTML = 'Postado! <a href="galeria/">Ver na galeria &rarr;</a>';
   } catch (err) {
-    console.error(err); btn.disabled = false; btn.textContent = "PENDURAR";
-    st.textContent = "Não deu pra pendurar agora. Confere a internet e tenta de novo.";
+    console.error(err); btn.disabled = false; btn.textContent = "POSTAR";
+    st.textContent = "Não deu pra postar agora. Confere a internet e tenta de novo.";
   }
 });
 $("fechar").addEventListener("click", () => { clique(); fecharModal(); });

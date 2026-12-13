@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Galeria · Wobble Pad · PRISMO</title>
-<meta name="description" content="Desenhos tremidos feitos na Wobble Pad e pendurados por quem passou por aqui.">
+<meta name="description" content="Desenhos tremidos feitos na Wobble Pad e postados por quem passou por aqui.">
 <meta name="theme-color" content="#e8452f">
 <link rel="preload" href="../fonte/unbounded-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -96,7 +96,7 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 50; pointer-event
 
 <div class="placa-titulo">
   <div class="selo"><h1>Galeria</h1><small>WOBBLE PAD · PRISMO</small></div>
-  <p>Desenhos tremidos pendurados por quem passou por aqui.</p>
+  <p>Desenhos tremidos postados por quem passou por aqui.</p>
 </div>
 
 <main>
@@ -177,7 +177,7 @@ async function carregar() {
     });
     if (snap.docs.length) ultimo = snap.docs[snap.docs.length - 1];
     aviso.hidden = contador > 0;
-    if (!contador) aviso.innerHTML = 'Ninguém pendurou nada ainda.<br>Seja a primeira pessoa!<br><a class="btn azul" href="../">DESENHAR</a>';
+    if (!contador) aviso.innerHTML = 'Ninguém postou nada ainda.<br>Seja a primeira pessoa!<br><a class="btn azul" href="../">DESENHAR</a>';
     mais.hidden = snap.docs.length < POR_VEZ;
   } catch (e) {
     console.error(e);
