@@ -1360,8 +1360,9 @@
     //       tacada limpa define o grupo dele (o outro fica com o resto).
     //       Falta (branca na caçapa, não tocar em nada, acertar primeiro
     //       bola que não é sua, ou derrubar bola do adversário): a menor
-    //       bola do adversário cai de penalidade e a vez passa.
-    //       Se a branca caiu, ou não tem bola pra dar, o adversário fica com
+    //       bola do adversário cai de penalidade e a vez passa. Se ele já
+    //       estava na preta, a preta cai e ele ganha.
+    //       Se a branca caiu, ou a mesa ainda está aberta, o adversário fica com
     //       a branca na mão e arrasta ela pra onde quiser.
     //       A preta só vale depois do seu grupo acabar e sem falta.
     // ============================================================
@@ -1446,7 +1447,11 @@
         const motivo = eventos.branca ? "BRANCA NA CAÇAPA" : !eventos.tocou ? "NÃO TOCOU EM NADA" : !alvoCerto ? "BOLA ERRADA PRIMEIRO" : "BOLA DO ADVERSÁRIO";
         avisar(CONFIG.textos.foul + " " + motivo, CONFIG.cores.aviso);
         const brinde = grupos.definidos ? darBolaAoAdversario(outro) : null;
-        // branca na caçapa, ou falta sem bola pra dar: o adversário põe a branca onde quiser
+        if (brinde && brinde.tipo === "preta") {
+          vencer(CONFIG.textos.jogador + " " + (outro + 1) + " " + CONFIG.textos.venceu, "Em " + tacadasPor[outro] + " " + CONFIG.textos.tacadas.toLowerCase(), null, "Falta com o adversário na preta: a preta caiu de penalidade");
+          return;
+        }
+        // branca na caçapa, ou falta com a mesa aberta: o adversário põe a branca onde quiser
         if (eventos.branca || !brinde) bolaNaMao = true;
         jogador = outro;
         setTimeout(() => {
@@ -1491,7 +1496,9 @@
     // Falta em dupla: a menor bola do adversário que ainda está na mesa cai na caçapa mais perto
     function darBolaAoAdversario(quem) {
       const tipo = grupos.porJogador[quem];
-      const daVez = bolas.filter((b) => b.viva && b.tipo === tipo).sort((a, b) => a.id - b.id)[0];
+      // se o adversário já está na preta, a penalidade é a própria preta (e ele ganha)
+      const daVez = bolas.filter((b) => b.viva && b.tipo === tipo).sort((a, b) => a.id - b.id)[0]
+        || (tipo ? bolas.find((b) => b.viva && b.tipo === "preta") : null);
       if (!daVez) return null;
       let melhor = null, dMin = Infinity;
       for (const p of listaCacapas()) {
