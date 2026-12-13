@@ -724,6 +724,8 @@
     let tacadaEmCurso = false;
     let eventos = novoEvento();
     let fotoTacada = null;
+    let bolaNaMao = false, arrastandoBranca = null;   // dupla: quem sofreu a falta põe a branca onde quiser
+    let tacadasPor = [0, 0];
     let sequencia = 0;
     let brancasCaidas = 0;          // solo: 3 brancas na partida inteira = perde
     let furadas = 0;                // solo: 3 tacadas sem a branca tocar em nada = perde
@@ -946,8 +948,9 @@
       sequencia = 0;
       brancasCaidas = 0;
       furadas = 0;
-      // Em dupla os grupos já vêm divididos: J1 lisas, J2 listradas
-      grupos = modo === MODO.dois ? { definidos: true, porJogador: ["lisa", "listra"] } : { definidos: false, porJogador: [null, null] };
+      // Mesa aberta: o grupo de cada um sai da primeira bola que ele encaçapar
+      grupos = { definidos: false, porJogador: [null, null] };
+      bolaNaMao = false; arrastandoBranca = null; tacadasPor = [0, 0];
       tacadaEmCurso = false;
       eventos = novoEvento();
       fotoTacada = null;
@@ -995,6 +998,12 @@
       if (!podeMirar()) return;
       const p = paraCanvas(e);
       const branca = bolaPorId(0);
+      if (bolaNaMao) {
+        // bola na mão: o toque leva a branca pra onde o dedo está
+        arrastandoBranca = e.pointerId; moverBrancaPara(p);
+        try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* opcional */ }
+        e.preventDefault(); return;
+      }
       if (Math.hypot(p.x - branca.x, p.y - branca.y) > FISICA.raioToque) return;
       mira.ativa = true;
       mira.id = e.pointerId;
@@ -1005,7 +1014,13 @@
     }
 
     let ultimoTique = 0;
+    function moverBrancaPara(p) {
+      const b = bolaPorId(0); if (!b) return;
+      const x = Math.min(mesa.right - b.r, Math.max(mesa.left + b.r, p.x)), y = Math.min(mesa.bottom - b.r, Math.max(mesa.top + b.r, p.y));
+      const v = acharVaga(x, y, b.r); b.x = v.x; b.y = v.y; b.vx = 0; b.vy = 0; b.rastro = [];
+    }
     function onPonteiroMove(e) {
+      if (arrastandoBranca !== null && e.pointerId === arrastandoBranca) { moverBrancaPara(paraCanvas(e)); e.preventDefault(); return; }
       if (!mira.ativa || e.pointerId !== mira.id) return;
       const p = paraCanvas(e);
       mira.x = p.x;
@@ -1020,6 +1035,10 @@
     }
 
     function onPonteiroCima(e) {
+      if (arrastandoBranca !== null && e.pointerId === arrastandoBranca) {
+        arrastandoBranca = null; bolaNaMao = false; tocar("pousa"); vibrar(15);
+        avisar("AGORA MIRA", corJogador(jogador)); return;
+      }
       if (!mira.ativa || (mira.id !== null && e.pointerId !== mira.id)) return;
       const destino = { x: mira.x, y: mira.y };
       mira.ativa = false;
@@ -1050,6 +1069,8 @@
       branca.vx = t.dirX * t.forca * FISICA.velMax;
       branca.vy = t.dirY * t.forca * FISICA.velMax;
       tacadas += 1;
+      tacadasPor[jogador] += 1;
+      bolaNaMao = false;
       tacadaEmCurso = true;
       eventos = novoEvento();
       fotoTacada = {
@@ -1335,10 +1356,13 @@
     // ============================================================
     // REGRAS
     // Solo: todas as bolas, a preta por último. Pontos = tacadas.
-    // Dois: J1 fica com as lisas e J2 com as listradas desde o começo.
-    //       Falta (não tocar em nada, acertar primeiro a bola errada ou
-    //       encaçapar a branca): cai a menor bola do adversário e passa a vez.
-    //       A preta só vale depois do seu grupo acabar.
+    // Dois: mesa aberta. A primeira bola que um jogador encaçapa numa
+    //       tacada limpa define o grupo dele (o outro fica com o resto).
+    //       Falta (branca na caçapa, não tocar em nada, acertar primeiro
+    //       bola que não é sua): a menor bola do adversário cai e a vez passa.
+    //       Se a branca caiu, ou não tem bola pra dar, o adversário fica com
+    //       a branca na mão e arrasta ela pra onde quiser.
+    //       A preta só vale depois do seu grupo acabar e sem falta.
     // ============================================================
     function contarGrupo(tipo) {
       if (!tipo) return 0;
@@ -1395,7 +1419,43 @@
       const eu = jogador;
       const outro = 1 - eu;
       const foto = fotoTacada || { gruposDefinidos: false, minhasNaMesa: 0 };
+      const meuGrupo = foto.gruposDefinidos ? grupos.porJogador[eu] : null;
 
+      // primeira bola que a branca acertou tem que ser do seu grupo
+      // (mesa aberta: lisa ou listrada; grupo acabou: a preta)
+      const alvoCerto = !meuGrupo
+        ? eventos.primeira === "lisa" || eventos.primeira === "listra"
+        : foto.minhasNaMesa === 0 ? eventos.primeira === "preta" : eventos.primeira === meuGrupo;
+      const falta = eventos.branca || !eventos.tocou || !alvoCerto;
+
+      if (eventos.preta) {
+        // só ganha quem já tinha acabado o grupo, mirou a preta primeiro e não fez falta
+        const podia = foto.gruposDefinidos && foto.minhasNaMesa === 0 && !falta;
+        const vencedor = podia ? eu : outro;
+        const motivo = podia ? "" : falta && foto.gruposDefinidos && foto.minhasNaMesa === 0 ? "A preta caiu numa tacada com falta" : "A preta caiu na hora errada";
+        vencer(CONFIG.textos.jogador + " " + (vencedor + 1) + " " + CONFIG.textos.venceu, "Em " + tacadasPor[vencedor] + " " + CONFIG.textos.tacadas.toLowerCase(), null, motivo);
+        return;
+      }
+
+      if (falta) {
+        if (eventos.branca) recolocarBranca();
+        const motivo = eventos.branca ? "BRANCA NA CAÇAPA" : !eventos.tocou ? "NÃO TOCOU EM NADA" : "BOLA ERRADA PRIMEIRO";
+        avisar(CONFIG.textos.foul + " " + motivo, CONFIG.cores.aviso);
+        const brinde = grupos.definidos ? darBolaAoAdversario(outro) : null;
+        // branca na caçapa, ou falta sem bola pra dar: o adversário põe a branca onde quiser
+        if (eventos.branca || !brinde) bolaNaMao = true;
+        jogador = outro;
+        setTimeout(() => {
+          if (tela !== TELA.jogo) return;
+          if (brinde) avisar("BOLA " + brinde.rotulo + " PRO J" + (outro + 1), corJogador(outro));
+          if (bolaNaMao) setTimeout(() => { if (tela === TELA.jogo && bolaNaMao) avisar("J" + (outro + 1) + ": ARRASTA A BRANCA", corJogador(outro)); }, brinde ? 1300 : 0);
+          else avisarPreta(outro);
+        }, 1000);
+        tocar("vez");
+        return;
+      }
+
+      // mesa aberta: a primeira bola encaçapada numa tacada limpa define os grupos
       if (!grupos.definidos) {
         const primeira = eventos.ordem.find((b) => b.tipo === "lisa" || b.tipo === "listra");
         if (primeira) {
@@ -1403,37 +1463,25 @@
           grupos.porJogador[outro] = primeira.tipo === "lisa" ? "listra" : "lisa";
           grupos.definidos = true;
           avisar("J" + (eu + 1) + " = " + (primeira.tipo === "lisa" ? CONFIG.textos.lisas : CONFIG.textos.listradas), corJogador(eu));
+          if (contarGrupo(grupos.porJogador[eu]) > 0) return;   // continua jogando
         }
       }
 
-      if (eventos.preta) {
-        const podia = foto.gruposDefinidos && foto.minhasNaMesa === 0 && !eventos.branca;
-        const vencedor = podia ? eu : outro;
-        vencer(CONFIG.textos.jogador + " " + (vencedor + 1) + " " + CONFIG.textos.venceu, tacadas + " " + CONFIG.textos.tacadas, null, podia ? "" : "A preta caiu na hora errada");
-        return;
-      }
-
-      const meuGrupo = grupos.porJogador[eu];
-      // vale acertar a preta primeiro só quando o meu grupo já acabou
-      const alvoCerto = eventos.primeira === meuGrupo || (eventos.primeira === "preta" && foto.minhasNaMesa === 0);
-      const falta = eventos.branca || !eventos.tocou || !alvoCerto;
-      if (falta) {
-        if (eventos.branca) recolocarBranca();
-        const motivo = eventos.branca ? "BRANCA NA CAÇAPA" : !eventos.tocou ? "NÃO TOCOU EM NADA" : "BOLA ERRADA PRIMEIRO";
-        const brinde = darBolaAoAdversario(outro);
-        avisar(CONFIG.textos.foul + " " + motivo, CONFIG.cores.aviso);
-        if (brinde) setTimeout(() => { if (tela === TELA.jogo) avisar("BOLA " + brinde.rotulo + " PRO J" + (outro + 1), corJogador(outro)); }, 900);
-        trocarVez(outro);
-        return;
-      }
-
       const meuTipo = grupos.porJogador[eu];
-      const potouMinha = meuTipo ? eventos.ordem.some((b) => b.tipo === meuTipo) : eventos.ordem.length > 0;
+      const potouMinha = meuTipo && eventos.ordem.some((b) => b.tipo === meuTipo);
       if (potouMinha) {
-        if (eventos.ordem.length < 2) avisar(CONFIG.textos.deNovoVez, corJogador(eu));
+        if (!avisarPreta(eu) && eventos.ordem.length < 2) avisar(CONFIG.textos.deNovoVez, corJogador(eu));
         return;
       }
       trocarVez(outro);
+      setTimeout(() => { if (tela === TELA.jogo) avisarPreta(outro); }, 1100);
+    }
+
+    // avisa quando o jogador já acabou o grupo e agora tem que mirar na preta
+    function avisarPreta(quem) {
+      if (!grupos.definidos || contarGrupo(grupos.porJogador[quem]) > 0) return false;
+      avisar("J" + (quem + 1) + ": AGORA A PRETA", CONFIG.cores.neonRosa);
+      return true;
     }
 
     // Falta em dupla: a menor bola do adversário que ainda está na mesa cai na caçapa mais perto
@@ -2234,7 +2282,7 @@
       document.getElementById("menu").classList.add("oculto");
       document.getElementById("tela-fim").classList.add("oculto");
       document.getElementById("btn-sair").classList.remove("oculto");
-      avisar(novoModo === MODO.solo ? "ENCACAPE TODAS AS BOLAS DA MESA" : "J1 COMECA", CONFIG.cores.destaque);
+      avisar(novoModo === MODO.solo ? "ENCACAPE TODAS AS BOLAS DA MESA" : "J1 COMECA. MESA ABERTA", CONFIG.cores.destaque);
       ajustarQuadro();
     }
 
@@ -2296,6 +2344,11 @@
       for (const b of vivas) if (b.tipo !== "branca") desenharBola(b);
       const branca = vivas.find((b) => b.tipo === "branca");
       if (branca && !desenharSurgimento(branca)) desenharBola(branca);
+      if (branca && bolaNaMao && podeMirar()) {
+        const pulso = (Math.sin(performance.now() / 160) + 1) / 2;
+        ctx.save(); ctx.strokeStyle = corJogador(jogador); ctx.globalAlpha = 0.5 + pulso * 0.5; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.arc(branca.x, branca.y, branca.r + 3 + pulso * 2, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+      }
 
       if (golpe) desenharTacoGolpe();
       if (mira.ativa) desenharTacoMira();
