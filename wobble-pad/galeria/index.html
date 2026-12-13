@@ -21,41 +21,34 @@ button { font: inherit; color: inherit; cursor: pointer; }
 button:focus-visible, a:focus-visible { outline: 3px solid var(--azul); outline-offset: 3px; }
 [hidden] { display: none !important; }
 body { min-height: 100svh; padding: 22px 18px 60px; font-family: "Unbounded", system-ui, sans-serif; color: var(--tinta);
-  background: radial-gradient(circle at 50% 30%, transparent 45%, rgba(60,40,20,.25)),
-    repeating-linear-gradient(45deg, rgba(1,52,167,.07) 0 2px, transparent 2px 26px),
-    repeating-linear-gradient(-45deg, rgba(1,52,167,.07) 0 2px, transparent 2px 26px), #e4d6bd; background-attachment: fixed; }
-body::after { content: ""; position: fixed; inset: 0; z-index: 50; pointer-events: none; opacity: .3; mix-blend-mode: multiply;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .22 0 0 0 0 .12 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  background-color: var(--azul); background-image: radial-gradient(rgba(255,246,230,.16) 1.6px, transparent 1.9px); background-size: 22px 22px; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
 /* topo */
 .topo { max-width: 1180px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .redondo { flex: none; width: 46px; height: 46px; display: grid; place-items: center; color: var(--tinta); background: var(--creme); border: 3px solid var(--tinta); border-radius: 50%; box-shadow: 0 3px 0 var(--tinta); }
 .redondo svg { width: 21px; height: 21px; }
-.desenhar { display: inline-flex; align-items: center; gap: 8px; height: 46px; padding: 0 18px; font-weight: 800; font-size: 13px; color: var(--creme); text-decoration: none; background: var(--azul); border: 3px solid var(--tinta); border-radius: 99px; box-shadow: 0 4px 0 var(--tinta), inset 0 -4px 0 #00247a; }
+.desenhar { display: inline-flex; align-items: center; gap: 8px; height: 46px; padding: 0 18px; font-weight: 800; font-size: 13px; color: var(--tinta); text-decoration: none; background: var(--amarelo); border: 3px solid var(--tinta); border-radius: 99px; box-shadow: 0 4px 0 var(--tinta); }
 .desenhar svg { width: 18px; height: 18px; }
 .desenhar:active, .redondo:active { transform: translateY(3px); box-shadow: none; }
 
-/* placa do título */
-.placa-titulo { position: relative; width: min(560px, 100%); margin: 26px auto 34px; padding: 18px 24px 16px; text-align: center; background: var(--corpo);
-  border: 4px solid var(--tinta); border-radius: 30px; box-shadow: inset 0 5px 0 rgba(255,255,255,.25), inset 0 -8px 0 var(--corpo-esc), 0 10px 0 var(--tinta); }
-.selo { display: inline-block; padding: 10px 40px 11px; background: var(--creme); border: 4px solid var(--tinta); border-radius: 50% / 40%; box-shadow: inset 0 0 0 4px var(--creme), inset 0 0 0 7px var(--azul); }
-.selo h1 { font-weight: 800; font-style: italic; font-size: 34px; line-height: 1; letter-spacing: -1px; color: var(--azul); text-shadow: 2px 2px 0 var(--amarelo); }
-.selo small { display: block; margin-top: 4px; font: 700 10px var(--maq); letter-spacing: 1.5px; white-space: nowrap; }
-.placa-titulo p { margin-top: 12px; font: 700 13px/1.4 var(--maq); color: var(--creme); }
+/* título */
+.cab { max-width: 1180px; margin: 30px auto 46px; text-align: center; }
+.cab h1 { font-weight: 800; font-style: italic; font-size: clamp(44px, 8vw, 84px); line-height: .9; letter-spacing: -3px; color: var(--creme); text-shadow: 4px 4px 0 var(--rosa), 8px 8px 0 var(--tinta); }
+.cab .etq { display: inline-block; margin-top: 18px; padding: 6px 12px; font: 700 12px var(--maq); letter-spacing: 2px; background: var(--creme); border: 3px solid var(--tinta); rotate: -2deg; box-shadow: 3px 3px 0 var(--tinta); }
 
-/* varal */
-.varal { max-width: 1180px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 46px 26px; }
-.foto { position: relative; display: block; width: 100%; padding: 12px 12px 10px; text-align: left; background: #fffaf0; border: 3px solid var(--tinta); border-radius: 4px; box-shadow: 6px 6px 0 rgba(43,38,33,.75);
-  rotate: var(--r, 0deg); transition: rotate .2s, transform .2s; animation: pendura .45s cubic-bezier(.3, 1.5, .5, 1) backwards; animation-delay: var(--d, 0s); }
+/* mural: polaroides do mesmo tamanho, presas com fita */
+.varal { max-width: 1180px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 40px 28px; }
+.foto { position: relative; display: block; width: 100%; padding: 12px 12px 0; text-align: left; background: #fffaf0; border: 3px solid var(--tinta); border-radius: 3px; box-shadow: 7px 7px 0 var(--tinta);
+  rotate: var(--r, 0deg); transition: rotate .2s, transform .2s; animation: chegaFoto .45s cubic-bezier(.3, 1.5, .5, 1) backwards; animation-delay: var(--d, 0s); }
 .foto:hover, .foto:focus-visible { rotate: 0deg; transform: translateY(-4px) scale(1.03); z-index: 2; }
-@keyframes pendura { from { transform: translateY(-30px); opacity: 0; } }
-.foto::before { content: ""; position: absolute; top: -18px; left: calc(50% - 9px); width: 18px; height: 30px; background: var(--prendedor, var(--amarelo)); border: 3px solid var(--tinta); border-radius: 4px; box-shadow: inset 0 -5px 0 rgba(0,0,0,.15); }
-.foto .papel { display: grid; place-items: center; aspect-ratio: 1; background: var(--tinta); border: 2px solid var(--tinta); overflow: hidden; }
-.foto img { display: block; max-width: 100%; max-height: 100%; image-rendering: pixelated; }
-.foto .quem { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-top: 9px; }
+@keyframes chegaFoto { from { transform: translateY(-30px); opacity: 0; } }
+.foto::before { content: ""; position: absolute; top: -14px; left: calc(50% - 40px); width: 80px; height: 26px; background: rgba(255,177,31,.82); border: 2px solid rgba(43,38,33,.25); rotate: calc(var(--r, 0deg) * -3); }
+.foto .papel { position: relative; display: block; aspect-ratio: 1; background: #f3e6cf; border: 2px solid var(--tinta); overflow: hidden; }
+.foto img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
+.foto .quem { display: flex; justify-content: space-between; align-items: center; gap: 8px; height: 46px; }
 .foto b { font-weight: 800; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.foto time { flex: none; font: 700 11px var(--maq); opacity: .75; }
+.foto time { flex: none; font: 700 11px var(--maq); opacity: .7; }
 
 .aviso { max-width: 460px; margin: 30px auto; padding: 22px; text-align: center; font: 700 14px/1.5 var(--maq); background: #fffaf0; border: 3px solid var(--tinta); border-radius: 6px; box-shadow: 6px 6px 0 rgba(43,38,33,.75); rotate: -1deg; }
 .aviso a, .aviso button { display: inline-block; margin-top: 12px; }
@@ -79,12 +72,11 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 50; pointer-event
 @media (max-width: 600px) {
   body { padding: 14px 12px 50px; }
   .redondo { width: 42px; height: 42px; } .desenhar { height: 42px; padding: 0 14px; font-size: 12px; }
-  .placa-titulo { margin: 20px auto 30px; padding: 14px 14px 12px; border-radius: 24px; }
-  .selo h1 { font-size: 26px; } .selo { padding: 9px 30px 10px; } .selo small { font-size: 9px; } .placa-titulo p { font-size: 12px; }
-  .varal { grid-template-columns: repeat(2, 1fr); gap: 34px 14px; }
-  .foto { padding: 8px 8px 7px; box-shadow: 4px 4px 0 rgba(43,38,33,.75); }
-  .foto::before { top: -14px; width: 14px; height: 24px; left: calc(50% - 7px); }
-  .foto b { font-size: 11px; } .foto time { font-size: 9px; }
+  .cab { margin: 22px auto 36px; } .cab .etq { font-size: 10px; letter-spacing: 1.5px; }
+  .varal { grid-template-columns: repeat(2, 1fr); gap: 30px 14px; }
+  .foto { padding: 8px 8px 0; box-shadow: 4px 4px 0 var(--tinta); }
+  .foto .quem { height: 36px; } .foto b { font-size: 11px; } .foto time { font-size: 9px; }
+  .foto::before { width: 54px; left: calc(50% - 27px); height: 20px; top: -11px; }
 }
 </style>
 </head>
@@ -94,10 +86,7 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 50; pointer-event
   <a class="desenhar" href="../"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M4 20l4-1L19 8l-3-3L5 16z"/><path d="M14 7l3 3"/></svg>DESENHAR</a>
 </header>
 
-<div class="placa-titulo">
-  <div class="selo"><h1>Galeria</h1><small>WOBBLE PAD · PRISMO</small></div>
-  <p>Desenhos tremidos postados por quem passou por aqui.</p>
-</div>
+<div class="cab"><h1>Galeria</h1><span class="etq">WOBBLE PAD · DESENHOS DA GALERA</span></div>
 
 <main>
   <div class="varal" id="varal" aria-live="polite"></div>
@@ -116,7 +105,6 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 50; pointer-event
 <script>
 {
 const POR_VEZ = 24;
-const PRENDEDORES = ["#ffb11f", "#53d37e", "#8fd3ff", "#f8135b", "#fff6e6"];
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyCWDUfZ_1tgsIdJMxrP-di5BKiy0IPPHO0",
   authDomain: "prismo-jogos.firebaseapp.com",
@@ -148,11 +136,8 @@ function pendurar(item) {
   const f = document.createElement("button"); f.type = "button"; f.className = "foto";
   f.style.setProperty("--r", ((i * 37) % 9 - 4) * .8 + "deg");
   f.style.setProperty("--d", (i % POR_VEZ) * .03 + "s");
-  f.style.setProperty("--prendedor", PRENDEDORES[i % PRENDEDORES.length]);
   const papel = document.createElement("span"); papel.className = "papel";
   const img = document.createElement("img"); img.src = item.gif; img.alt = "Desenho de " + item.nome; img.loading = "lazy";
-  // mantém o formato do papel em que foi desenhado
-  if (item.w && item.h) { papel.style.aspectRatio = item.w + " / " + item.h; img.style.width = "100%"; img.style.height = "100%"; }
   papel.append(img);
   const quem = document.createElement("span"); quem.className = "quem";
   const nome = document.createElement("b"); nome.textContent = item.nome;
