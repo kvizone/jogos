@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wobble Pad · PRISMO</title>
+<meta name="description" content="O bloquinho que treme: desenhe e veja o traço ganhar vida. Grave como GIF.">
+<meta name="theme-color" content="#e8452f">
+<link rel="preload" href="fonte/unbounded-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonte/courier-prime-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face { font-family: "Unbounded"; font-weight: 600; font-display: swap; src: url(fonte/unbounded-latin-600-normal.woff2) format("woff2"); }
+@font-face { font-family: "Unbounded"; font-weight: 800; font-display: swap; src: url(fonte/unbounded-latin-800-normal.woff2) format("woff2"); }
+@font-face { font-family: "Courier Prime"; font-weight: 400; font-display: swap; src: url(fonte/courier-prime-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "Courier Prime"; font-weight: 700; font-display: swap; src: url(fonte/courier-prime-latin-700-normal.woff2) format("woff2"); }
+
+/* =====================================================================
+   WOBBLE PAD · o bloquinho que treme (PRISMO)
+   Visual: brinquedo de plástico dos anos 60/70, tipo TV portátil.
+   Cores da marca: azul #0134A7, preto #171614, verde #53D37E,
+   mostarda #FFB11F, rosa #F8135B, tomate #FF472F, creme, areia.
+   ===================================================================== */
+:root {
+  --azul: #0134a7; --verde: #53d37e; --amarelo: #ffb11f; --rosa: #f8135b; --creme: #fff6e6;
+  --corpo: #e8452f; --corpo-esc: #b8301f; --bege: #f3e6cf; --bege-esc: #d8c6a6; --tinta: #2b2621;
+  --maq: "Courier Prime", "Courier New", Courier, monospace;
+}
+* { box-sizing: border-box; margin: 0; min-width: 0; }
+button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button:focus-visible, a:focus-visible { outline: 3px solid var(--azul); outline-offset: 3px; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body { min-height: 100svh; display: grid; place-items: center; padding: 70px 16px 40px; font-family: "Unbounded", system-ui, sans-serif; color: var(--tinta); overflow-x: hidden;
+  background: radial-gradient(circle at 50% 40%, transparent 40%, rgba(60,40,20,.28)),
+    repeating-linear-gradient(45deg, rgba(1,52,167,.07) 0 2px, transparent 2px 26px),
+    repeating-linear-gradient(-45deg, rgba(1,52,167,.07) 0 2px, transparent 2px 26px), #e4d6bd; background-attachment: fixed; }
+/* grão de papel antigo por cima de tudo */
+body::after { content: ""; position: fixed; inset: 0; z-index: 50; pointer-events: none; opacity: .3; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .22 0 0 0 0 .12 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* botões redondos do topo (início e som) */
+.redondo { position: fixed; top: 16px; z-index: 20; width: 46px; height: 46px; display: grid; place-items: center; color: var(--tinta); background: var(--creme); border: 3px solid var(--tinta); border-radius: 50%; box-shadow: 0 3px 0 var(--tinta); }
+.redondo:active { transform: translateY(3px); box-shadow: none; }
+.redondo svg { width: 21px; height: 21px; }
+.redondo.home { left: 18px; } .redondo.som { right: 18px; }
+.som .x { display: none; } .som[aria-pressed="false"] .x { display: block; } .som[aria-pressed="false"] .ondas { display: none; }
+.titulo-cel { display: none; }
+
+/* ---------- o aparelho ---------- */
+.aparelho { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 292px; gap: 22px; width: min(1180px, 100%); height: min(780px, calc(100svh - 110px)); min-height: 600px; padding: 26px;
+  background: linear-gradient(180deg, #f2553d, var(--corpo) 40%, #d93c27); border: 4px solid var(--tinta); border-radius: 46px 46px 52px 52px;
+  box-shadow: inset 0 6px 0 rgba(255,255,255,.28), inset 0 -10px 0 var(--corpo-esc), 0 14px 0 var(--tinta), 0 30px 40px rgba(60,30,10,.35); }
+.aparelho::before { content: ""; position: absolute; left: 60px; right: 60px; bottom: -26px; height: 18px; background: var(--tinta); border-radius: 0 0 18px 18px; z-index: -1; }
+
+/* moldura e tela */
+.moldura { position: relative; display: grid; place-items: center; padding: 22px; background: var(--bege); border: 4px solid var(--tinta); border-radius: 30px;
+  box-shadow: inset 0 -6px 0 var(--bege-esc), inset 0 4px 0 #fffaf0; min-height: 0; }
+.tela { position: relative; border: 4px solid var(--tinta); border-radius: 22px; overflow: hidden; background: var(--creme); box-shadow: inset 0 0 0 6px #e9dcc4; }
+.tela canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; touch-action: none; cursor: crosshair; }
+.tela::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: 18px;
+  background: radial-gradient(120% 90% at 50% 45%, transparent 62%, rgba(80,50,20,.18)), linear-gradient(115deg, rgba(255,255,255,.4) 0 6%, transparent 6% 10%, rgba(255,255,255,.2) 10% 11.5%, transparent 11.5%); }
+.parafuso { position: absolute; width: 14px; height: 14px; border-radius: 50%; background: #c9b48f; border: 2.5px solid var(--tinta); }
+.parafuso::after { content: ""; position: absolute; left: 1px; right: 1px; top: 4px; height: 2.5px; background: var(--tinta); rotate: 35deg; }
+.parafuso.a { top: 10px; left: 10px; } .parafuso.b { top: 10px; right: 10px; } .parafuso.c { bottom: 10px; left: 10px; } .parafuso.d { bottom: 10px; right: 10px; }
+
+/* ---------- painel de controles ---------- */
+.painel { display: flex; flex-direction: column; gap: 14px; min-height: 0; }
+.selo { padding: 14px 10px 12px; text-align: center; background: var(--creme); border: 4px solid var(--tinta); border-radius: 50% / 38%;
+  box-shadow: inset 0 0 0 4px var(--creme), inset 0 0 0 7px var(--azul), 0 5px 0 var(--corpo-esc); }
+.selo h1, .titulo-cel { font-weight: 800; font-style: italic; letter-spacing: -1px; color: var(--azul); text-shadow: 2px 2px 0 var(--amarelo); }
+.selo h1 { font-size: 31px; line-height: .95; }
+.selo small { display: block; margin-top: 6px; font: 700 10px var(--maq); letter-spacing: 2px; }
+.grelha { display: flex; gap: 6px; justify-content: center; align-items: center; }
+.grelha i { width: 30px; height: 7px; background: var(--corpo-esc); border-radius: 9px; box-shadow: inset 0 2px 0 rgba(0,0,0,.25); }
+.grelha .luz { width: 14px; height: 14px; border-radius: 50%; background: #9ff0b9; border: 2.5px solid var(--tinta); box-shadow: 0 0 10px #9ff0b9; }
+.grelha .luz.gravando { background: var(--rosa); box-shadow: 0 0 12px var(--rosa); }
+.placa { padding: 12px; background: var(--bege); border: 4px solid var(--tinta); border-radius: 18px; box-shadow: inset 0 -5px 0 var(--bege-esc); }
+.placa h2 { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 8px; font: 700 11px var(--maq); letter-spacing: 2px; text-transform: uppercase; }
+
+/* teclas dos pincéis */
+.teclas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+.tecla { height: 44px; display: grid; place-items: center; padding: 0; background: var(--creme); border: 3px solid var(--tinta); border-radius: 10px; box-shadow: 0 5px 0 var(--tinta); transition: transform .08s, box-shadow .08s; }
+.tecla svg { width: 22px; height: 22px; shape-rendering: crispEdges; }
+.tecla:active, .tecla[aria-pressed="true"] { box-shadow: 0 1px 0 var(--tinta); transform: translateY(4px); }
+.tecla[aria-pressed="true"] { background: var(--amarelo); }
+
+/* cor (botão redondo) e tamanho (chave deslizante) */
+.linha { display: flex; align-items: center; gap: 12px; }
+.knob { flex: none; position: relative; width: 66px; height: 66px; padding: 0; border-radius: 50%; background: conic-gradient(#fff6e6, #d8c6a6, #fff6e6, #d8c6a6, #fff6e6); border: 4px solid var(--tinta); box-shadow: 0 5px 0 var(--tinta); transition: transform .08s, box-shadow .08s; }
+.knob:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--tinta); }
+.knob i { position: absolute; inset: 11px; border-radius: 50%; background: var(--cor, #f8135b); border: 3px solid var(--tinta); }
+.chave { flex: 1; }
+.chave h2 { margin-bottom: 10px; }
+.trilho { position: relative; height: 22px; display: grid; grid-template-columns: repeat(3, 1fr); background: var(--tinta); border-radius: 99px; }
+.trilho button { position: relative; z-index: 1; padding: 0; background: none; border: 0; }
+.trilho .cursor { position: absolute; top: -5px; left: calc(var(--p, .5) * (100% - 30px)); width: 30px; height: 32px; border-radius: 8px; background: var(--creme); border: 3px solid var(--tinta); box-shadow: inset 0 -5px 0 var(--bege-esc); transition: left .15s; pointer-events: none; }
+.marcas { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 7px; font: 700 10px var(--maq); }
+.marcas span:nth-child(2) { text-align: center; } .marcas span:nth-child(3) { text-align: right; }
+
+/* tremido (botão giratório) */
+.dial-box { display: grid; grid-template-columns: 132px 1fr; align-items: center; gap: 10px; }
+.dial { position: relative; width: 92px; height: 104px; margin: 0 20px; padding: 0; background: none; border: 0; }
+.dial .corpo { position: absolute; left: 6px; top: 12px; width: 80px; height: 80px; border-radius: 50%; background: var(--verde); border: 4px solid var(--tinta); box-shadow: 0 5px 0 var(--tinta), inset 0 -6px 0 #2f9c58; rotate: var(--g, 0deg); transition: rotate .2s cubic-bezier(.3, 1.6, .5, 1); }
+.dial .corpo::after { content: ""; position: absolute; left: calc(50% - 3px); top: 5px; width: 6px; height: 22px; border-radius: 4px; background: var(--tinta); }
+.dial em { position: absolute; font: 700 9px var(--maq); font-style: normal; }
+.dial em:nth-of-type(1) { left: -22px; bottom: 0; } .dial em:nth-of-type(2) { left: 0; right: 0; text-align: center; top: -4px; } .dial em:nth-of-type(3) { right: -18px; bottom: 0; }
+.dial-box p { font: 700 11px/1.4 var(--maq); }
+.dial-box p b { display: block; font: 800 15px "Unbounded", sans-serif; color: var(--azul); }
+.dial-cel { display: none; }
+
+/* desfazer, limpar e gravar */
+.fim { position: relative; display: grid; grid-template-columns: 64px 64px 1fr; gap: 10px; margin-top: auto; }
+.painel .gravar { padding: 0 10px; gap: 8px; font-size: 13px; }
+.fim { grid-template-columns: 58px 58px 1fr; } .fim .voltar, .fim .gravar { height: 58px; }
+.voltar { height: 64px; display: grid; place-items: center; padding: 0; background: var(--creme); border: 4px solid var(--tinta); border-radius: 50%; box-shadow: 0 6px 0 var(--tinta); transition: transform .08s, box-shadow .08s, background .15s; }
+.voltar svg { width: 26px; height: 26px; }
+.voltar:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--tinta); }
+.voltar.armado { color: var(--creme); background: var(--rosa); animation: treme .3s 2; }
+@keyframes treme { 25% { rotate: -8deg; } 75% { rotate: 8deg; } }
+.confirma { position: absolute; left: 30px; bottom: calc(100% + 12px); z-index: 3; padding: 6px 10px; font: 700 11px var(--maq); white-space: nowrap; background: var(--creme); border: 3px solid var(--tinta); border-radius: 8px; box-shadow: 3px 3px 0 var(--tinta); }
+.gravar { height: 64px; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 0 14px; font-weight: 800; font-size: 15px; letter-spacing: .5px; color: var(--creme); text-decoration: none; white-space: nowrap;
+  background: var(--azul); border: 4px solid var(--tinta); border-radius: 99px; box-shadow: 0 6px 0 var(--tinta), inset 0 -6px 0 #00247a; transition: transform .08s, box-shadow .08s; }
+.gravar:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--tinta), inset 0 -6px 0 #00247a; }
+.gravar i { flex: none; width: 16px; height: 16px; border-radius: 50%; background: var(--rosa); border: 2.5px solid var(--creme); box-shadow: 0 0 8px var(--rosa); animation: pisca 1.6s steps(2) infinite; }
+@keyframes pisca { 50% { opacity: .35; } }
+
+/* ---------- cartela de cores ---------- */
+.cartela { position: absolute; z-index: 10; width: 304px; padding: 14px 14px 12px; background: #fffaf0; border: 4px solid var(--tinta); border-radius: 6px; box-shadow: 8px 8px 0 rgba(43,38,33,.85); rotate: -2deg; }
+.cartela h3 { font: 700 11px var(--maq); letter-spacing: 2px; margin: 0 0 9px; padding-bottom: 6px; border-bottom: 2px dashed var(--tinta); }
+.chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px 8px; margin-bottom: 26px; }
+.chips button { position: relative; height: 40px; padding: 0; border: 3px solid var(--tinta); border-radius: 3px; }
+.chips button span { position: absolute; left: -6px; right: -6px; top: calc(100% + 3px); font: 700 8px var(--maq); text-align: center; white-space: nowrap; }
+.chips button[aria-pressed="true"] { outline: 3px solid var(--tinta); outline-offset: 3px; }
+.chips button[aria-pressed="true"] span { top: calc(100% + 6px); }
+.chips.fundos { grid-template-columns: repeat(8, 1fr); gap: 6px; margin-bottom: 16px; }
+.chips.fundos button { height: 26px; }
+.abas { display: flex; flex-wrap: wrap; gap: 6px; }
+.abas button { padding: 4px 9px; font: 700 10px var(--maq); text-transform: uppercase; border: 2.5px solid var(--tinta); border-radius: 4px; background: var(--creme); }
+.abas button[aria-pressed="true"] { background: var(--amarelo); }
+
+/* ---------- GIF pronto (polaroide) ---------- */
+.modal { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 18px; background: rgba(43,38,33,.75); }
+.polaroide { width: min(460px, 100%); max-height: calc(100svh - 36px); overflow: auto; padding: 16px 16px 18px; background: #fffaf0; border: 4px solid var(--tinta); border-radius: 6px; box-shadow: 10px 10px 0 rgba(0,0,0,.5); rotate: 1.5deg; animation: chega .35s cubic-bezier(.3, 1.5, .5, 1); }
+@keyframes chega { from { transform: translateY(40px) rotate(-8deg); opacity: 0; } }
+.polaroide img { display: block; width: 100%; max-height: 60svh; object-fit: contain; image-rendering: pixelated; border: 3px solid var(--tinta); background: var(--tinta); }
+.polaroide .legenda { margin: 12px 0 14px; font: 700 15px var(--maq); text-align: center; }
+.acoes { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
+.acoes .gravar { height: 54px; font-size: 14px; }
+.fechar { height: 54px; padding: 0 18px; font-weight: 800; font-size: 13px; background: var(--creme); border: 4px solid var(--tinta); border-radius: 99px; box-shadow: 0 5px 0 var(--tinta); }
+.dica-gif { margin-top: 12px; font: 400 12px/1.4 var(--maq); text-align: center; }
+
+/* ---------- telas mais baixas no computador ---------- */
+@media (min-width: 701px) and (max-height: 800px) and (orientation: landscape) {
+  .grelha { display: none; }
+  .painel { gap: 10px; }
+  .selo { padding: 8px; } .selo h1 { font-size: 24px; } .selo small { margin-top: 3px; }
+  .placa { padding: 9px 12px; }
+  .tecla { height: 38px; }
+  .dial { height: 90px; } .dial .corpo { width: 66px; height: 66px; left: 13px; top: 12px; }
+  .fim { grid-template-columns: 56px 56px 1fr; } .voltar, .gravar { height: 56px; }
+}
+
+/* ---------- celular e tablet em pé ---------- */
+@media (max-width: 700px), (orientation: portrait) and (max-width: 1100px) {
+  body { place-items: start center; padding: 70px 10px 34px; }
+  .redondo { top: 12px; width: 42px; height: 42px; } .redondo.home { left: 12px; } .redondo.som { right: 12px; }
+  .titulo-cel { display: block; position: absolute; top: 16px; left: 0; right: 0; text-align: center; font-size: 25px; pointer-events: none; }
+  .aparelho { grid-template-columns: 1fr; gap: 14px; height: auto; width: min(640px, 100%); min-height: 0; padding: 14px; border-radius: 34px 34px 38px 38px; }
+  .aparelho::before { left: 40px; right: 40px; bottom: -20px; height: 14px; }
+  .moldura { padding: 12px; border-radius: 22px; }
+  .tela { border-radius: 16px; }
+  .parafuso { width: 11px; height: 11px; }
+  .parafuso.a, .parafuso.b { top: 4px; } .parafuso.c, .parafuso.d { bottom: 4px; } .parafuso.a, .parafuso.c { left: 4px; } .parafuso.b, .parafuso.d { right: 4px; }
+  .painel { gap: 10px; }
+  .selo, .grelha, .placa.dial-box, .chave h2 { display: none; }
+  .placa { padding: 9px; border-width: 3px; border-radius: 14px; }
+  .placa.pinceis h2 { display: none; }
+  .teclas { grid-template-columns: repeat(7, 1fr); gap: 5px; }
+  .tecla { height: 40px; border-width: 2.5px; border-radius: 8px; box-shadow: 0 4px 0 var(--tinta); } .tecla svg { width: 18px; height: 18px; }
+  .tecla[aria-pressed="true"] { transform: translateY(3px); }
+  .meio { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; }
+  .knob { width: 54px; height: 54px; } .knob i { inset: 9px; }
+  .dial-cel { display: block; width: 76px; height: 72px; margin: 0 16px 0 22px; }
+  .dial-cel .corpo { width: 50px; height: 50px; left: 13px; top: 14px; }
+  .dial-cel .corpo::after { height: 14px; top: 3px; width: 5px; left: calc(50% - 2.5px); }
+  .dial-cel em { font-size: 8px; } .dial-cel em:nth-of-type(1) { left: -26px; } .dial-cel em:nth-of-type(3) { right: -18px; }
+  .fim { grid-template-columns: 54px 54px 1fr; margin-top: 4px; } .voltar, .gravar { height: 54px; } .voltar svg { width: 22px; height: 22px; }
+  .gravar { font-size: 14px; }
+  .cartela { width: auto; left: 10px; right: 10px; }
+}
+</style>
+</head>
+<body>
+<a class="redondo home" href="https://www.prismo.space/" aria-label="Voltar pro site da PRISMO"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><path d="M3 11l9-8 9 8M5 9v12h14V9"/></svg></a>
+<p class="titulo-cel" aria-hidden="true">Wobble Pad</p>
+<button class="redondo som" id="som" type="button" aria-pressed="true" aria-label="Som dos pincéis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="ondas" d="M17 9a4 4 0 0 1 0 6M19.5 6.5a8 8 0 0 1 0 11"/><path class="x" d="M17 9l5 6M22 9l-5 6"/></svg></button>
+
+<main class="aparelho" id="aparelho">
+  <div class="moldura" id="moldura">
+    <div class="tela" id="tela"><canvas id="cv" aria-label="Tela de desenho. Desenhe com o dedo ou o mouse."></canvas></div>
+    <i class="parafuso a"></i><i class="parafuso b"></i><i class="parafuso c"></i><i class="parafuso d"></i>
+  </div>
+
+  <div class="painel">
+    <div class="selo"><h1>Wobble<br>Pad</h1><small>PRISMO · MOD. 26</small></div>
+    <div class="grelha" aria-hidden="true"><i></i><i></i><i></i><i class="luz" id="luz"></i><i></i><i></i><i></i></div>
+
+    <section class="placa pinceis" aria-labelledby="t-pincel">
+      <h2><span id="t-pincel">Pincel</span><span id="nome-pincel"></span></h2>
+      <div class="teclas" id="pinceis"></div>
+    </section>
+
+    <section class="placa meio">
+      <div class="linha">
+        <button class="knob" id="knob" type="button" aria-label="Escolher cor" aria-expanded="false" aria-controls="cartela"><i></i></button>
+        <div class="chave">
+          <h2>Tamanho</h2>
+          <div class="trilho" id="trilho" role="group" aria-label="Tamanho do traço">
+            <button type="button" data-s="0" aria-label="Pequeno"></button><button type="button" data-s="1" aria-label="Médio"></button><button type="button" data-s="2" aria-label="Grande"></button>
+            <span class="cursor"></span>
+          </div>
+          <div class="marcas" aria-hidden="true"><span>P</span><span>M</span><span>G</span></div>
+        </div>
+      </div>
+      <button class="dial dial-cel" type="button" data-dial aria-label="Tremido"><em>PARADO</em><em>LEVE</em><em>FORTE</em><span class="corpo"></span></button>
+    </section>
+
+    <section class="placa dial-box">
+      <button class="dial" type="button" data-dial aria-label="Tremido"><em>PARADO</em><em>LEVE</em><em>FORTE</em><span class="corpo"></span></button>
+      <p>TREMIDO<b id="nome-treme">Leve</b>clica pra girar</p>
+    </section>
+
+    <div class="fim">
+      <button class="voltar" id="desfazer" type="button" aria-label="Desfazer (Ctrl+Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M8 4L3 9l5 5M3 9h11a6 6 0 0 1 0 12h-4"/></svg></button>
+      <button class="voltar" id="limpar" type="button" aria-label="Limpar tudo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button>
+      <button class="gravar" id="gravar" type="button"><i></i>GRAVAR GIF</button>
+      <span class="confirma" id="confirma" hidden>Toca de novo pra limpar</span>
+    </div>
+  </div>
+
+  <div class="cartela" id="cartela" role="dialog" aria-label="Cores" hidden>
+    <h3>COR DO TRAÇO</h3><div class="chips" id="cores"></div>
+    <h3>FUNDO</h3><div class="chips fundos" id="fundos"></div>
+    <h3>PALETA</h3><div class="abas" id="paletas"></div>
+  </div>
+</main>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="legenda" hidden>
+  <div class="polaroide">
+    <img id="gif-img" alt="GIF animado do seu desenho">
+    <p class="legenda" id="legenda">wobble-pad.gif</p>
+    <div class="acoes"><a class="gravar" id="baixar" download="wobble-pad.gif">BAIXAR GIF</a><button class="fechar" id="fechar" type="button">FECHAR</button></div>
+    <p class="dica-gif">No celular, também dá pra segurar a imagem e salvar.</p>
+  </div>
+</div>
+
+<script>
+{
+/* =====================================================================
+   CONFIG: paletas, pincéis e níveis de tremido
+   ===================================================================== */
+const PALETAS = [
+  { n: "PRISMO",    c: ["#171614", "#fff6e6", "#f8135b", "#ff472f", "#ffb11f", "#53d37e", "#0134a7", "#8fd3ff"],
+    nomes: ["CARVÃO", "LEITE", "CHICLETE", "TOMATE", "MOSTARDA", "HORTELÃ", "CANETA BIC", "PISCINA"] },
+  { n: "Fliperama", c: ["#1b1325", "#f4efe1", "#ff5d5d", "#ffb238", "#ffe25e", "#4cd38a", "#4aa8ff", "#b46cff"] },
+  { n: "Game Boy",  c: ["#0f380f", "#e0f8d0", "#306230", "#4f7a28", "#8bac0f", "#9bbc0f", "#c4cfa1", "#1f4f1f"] },
+  { n: "Chiclete",  c: ["#2b1b3d", "#fff5fb", "#ff8fc7", "#ffd1e8", "#ffe08a", "#c9f7a5", "#8fe3ff", "#a98bff"] },
+  { n: "Noite",     c: ["#0b0e1f", "#e6e9ff", "#ff4f8b", "#ffcc4d", "#45f0c0", "#3d7bff", "#8a4dff", "#5a5f82"] },
+];
+const PINCEIS = [
+  { n: "Lápis",    i: ["......##", ".....###", "....###.", "...###..", "..###...", ".###....", "##......", "#......."], f: 1,   som: [880, "square"] },
+  { n: "Caneta",   i: ["........", "..####..", ".######.", ".######.", ".######.", ".######.", "..####..", "........"], f: 1,   som: [660, "triangle"] },
+  { n: "Marcador", i: ["..####..", "..####..", "..####..", ".######.", ".######.", ".######.", ".#....#.", ".######."], f: 1.4, som: [330, "square"] },
+  { n: "Giz",      i: [".#.#.#..", "#.#.#.#.", ".#.#.#.#", "#.#.#.#.", ".#.#.#.#", "#.#.#.#.", ".#.#.#.#", "..#.#.#."], f: 1,   som: [0, "noise"] },
+  { n: "Spray",    i: ["#..#...#", "..#..#..", ".#..#..#", "#..#.#..", "..#..#.#", ".#.#..#.", "#...#..#", "..#..#.."], f: .8,  som: [0, "noise"] },
+  { n: "Estrela",  i: ["...#....", "...#....", "..###...", "#######.", "..###...", ".#...#..", "#.....#.", "........"], f: 1.2, som: [1320, "sine"] },
+  { n: "Borracha", i: ["....###.", "...#####", "..#####.", ".#####..", "#.###...", "#..#....", ".##.....", "........"], f: .5,  som: [220, "sine"] },
+];
+const TREMIDOS = [{ n: "Parado", a: 0, g: -60 }, { n: "Leve", a: 1.3, g: 0 }, { n: "Forte", a: 2.6, g: 60 }];
+const CHAVE = "wobble-pad-v1";
+
+/* estado */
+let pal = 0, bg = 1, col = 2, brush = 1, size = 1, wig = 1, sound = true, fi = 0;
+let W = 320, H = 240, N = W * H;
+let strokes = [], cur = null, buf = [], img = null, u32 = null;
+const $ = (id) => document.getElementById(id);
+const cv = $("cv"), ctx = cv.getContext("2d");
+const MODO_CELULAR = matchMedia("(max-width: 700px), (orientation: portrait) and (max-width: 1100px)");
+const celular = () => MODO_CELULAR.matches;
+
+/* =====================================================================
+   MOTOR DE DESENHO (veio do Tremelique)
+   Cada traço é guardado como pontos e redesenhado em 3 quadros com um
+   tremido diferente; os quadros se alternam e o traço "ganha vida".
+   ===================================================================== */
+function dimensoes(w, h) {
+  W = w; H = h; N = W * H;
+  buf = [new Uint8Array(N), new Uint8Array(N), new Uint8Array(N)];
+  cv.width = W; cv.height = H;
+  img = ctx.createImageData(W, H); u32 = new Uint32Array(img.data.buffer);
+  ajustarTela();
+}
+function hash(a, b, c, d) {
+  let x = Math.imul(a | 0, 374761393) ^ Math.imul(b | 0, 668265263) ^ Math.imul(c | 0, 2246822519) ^ Math.imul(d | 0, 3266489917);
+  x = Math.imul(x ^ (x >>> 15), 2246822507); x = Math.imul(x ^ (x >>> 13), 3266489909); x ^= x >>> 16; return (x >>> 0) / 4294967296;
+}
+function put(b, x, y, v) { if (x < 0 || y < 0 || x >= W || y >= H) return; b[y * W + x] = v; }
+function disc(b, cx, cy, r, v, f, giz) {
+  const R = Math.ceil(r);
+  for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) {
+    if (dx * dx + dy * dy > r * r + .3) continue;
+    const x = cx + dx, y = cy + dy; if (giz && hash(x, y, f, 7) < .48) continue; put(b, x, y, v);
+  }
+}
+function quadrado(b, cx, cy, s, v) { const o = Math.floor(s / 2); for (let dy = 0; dy < s; dy++) for (let dx = 0; dx < s; dx++) put(b, cx - o + dx, cy - o + dy, v); }
+function carimbo(st, b, f, x, y, k) {
+  const s = st.s, v = st.b === 6 ? bg : st.c;
+  switch (st.b) {
+    case 0: quadrado(b, x, y, [1, 2, 3][s], v); break;
+    case 1: disc(b, x, y, [.8, 1.5, 2.5][s], v); break;
+    case 2: quadrado(b, x, y, [3, 5, 8][s], v); break;
+    case 3: disc(b, x, y, [2, 3, 4.5][s], v, f, true); break;
+    case 4: { if (k % 2) return; const R = [4, 7, 10][s];
+      for (let j = 0; j < [2, 3, 4][s]; j++) { const a = hash(st.seed, k, f, j) * 6.283, r = Math.sqrt(hash(st.seed, k, f, j + 9)) * R; put(b, Math.round(x + Math.cos(a) * r), Math.round(y + Math.sin(a) * r), v); }
+      break; }
+    case 5: { if (k % [7, 9, 12][s]) return; const L = [2, 3, 4][s];
+      for (let i = -L; i <= L; i++) { put(b, x + i, y, v); put(b, x, y + i, v); }
+      const D = L - 1; for (let i = 1; i <= D; i++) { put(b, x + i, y + i, v); put(b, x - i, y - i, v); put(b, x + i, y - i, v); put(b, x - i, y + i, v); }
+      break; }
+    case 6: disc(b, x, y, [2, 4, 7][s], v); break;
+  }
+}
+function tremer(st, i, f) {
+  const amp = TREMIDOS[wig].a * PINCEIS[st.b].f; if (!amp) return [0, 0];
+  const t = i / 4, i0 = Math.floor(t), fr = t - i0, a = (k, ax) => hash(st.seed, k, f, ax) * 2 - 1;
+  return [Math.round(((1 - fr) * a(i0, 1) + fr * a(i0 + 1, 1)) * amp), Math.round(((1 - fr) * a(i0, 2) + fr * a(i0 + 1, 2)) * amp)];
+}
+function ponto(st, i, f) { const p = st.p[i], j = tremer(st, i, f); return [Math.round(p[0] + j[0]), Math.round(p[1] + j[1])]; }
+function segmento(st, i, f) {
+  const b = buf[f]; let [x0, y0] = ponto(st, i - 1, f); const [x1, y1] = ponto(st, i, f);
+  const dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1; let e = dx + dy;
+  while (true) { carimbo(st, b, f, x0, y0, st.k[f]++); if (x0 === x1 && y0 === y1) break; const e2 = 2 * e; if (e2 >= dy) { e += dy; x0 += sx; } if (e2 <= dx) { e += dx; y0 += sy; } }
+}
+function primeiro(st, f) { const [x, y] = ponto(st, 0, f); carimbo(st, buf[f], f, x, y, st.k[f]++); }
+function desenharTraco(st) { st.k = [0, 0, 0]; for (let f = 0; f < 3; f++) { primeiro(st, f); for (let i = 1; i < st.p.length; i++) segmento(st, i, f); } }
+function refazer() { for (const b of buf) b.fill(bg); for (const st of strokes) desenharTraco(st); render(); }
+function hex32(h) { const n = parseInt(h.slice(1), 16); return (255 << 24 | (n & 255) << 16 | (n >> 8 & 255) << 8 | n >> 16) >>> 0; }
+function render() { const p = PALETAS[pal].c.map(hex32), b = buf[wig ? fi : 0]; for (let i = 0; i < N; i++) u32[i] = p[b[i]]; ctx.putImageData(img, 0, 0); }
+setInterval(() => { if (wig && !document.hidden) { fi = (fi + 1) % 3; render(); } }, 125);
+
+/* tamanho da tela: em pé no celular, deitada no computador */
+function ajustarTela() {
+  const tela = $("tela"), m = $("moldura"), cs = getComputedStyle(m);
+  const padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight), padY = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+  let maxW = m.clientWidth - padX, maxH;
+  if (celular()) maxH = Math.max(220, innerHeight - 410);
+  else maxH = m.clientHeight - padY;
+  let w = maxW, h = w * H / W;
+  if (h > maxH) { h = maxH; w = h * W / H; }
+  tela.style.width = Math.floor(w) + "px"; tela.style.height = Math.floor(h) + "px";
+}
+addEventListener("resize", ajustarTela);
+
+/* =====================================================================
+   SOM (bipes de 8 bits)
+   ===================================================================== */
+let ac = null, ruido = null, ultimoSom = 0;
+function audio() {
+  if (ac || !sound) return;
+  try {
+    ac = new (window.AudioContext || window.webkitAudioContext)();
+    ruido = ac.createBuffer(1, ac.sampleRate * .2, ac.sampleRate); const d = ruido.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  } catch (e) { ac = null; }
+}
+function bip(fq, tipo, vol = .05, dur = .07, filtro = 3000) {
+  if (!sound || !ac) return;
+  try {
+    const t = ac.currentTime, g = ac.createGain(); g.connect(ac.destination);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+    if (tipo === "noise") { const s = ac.createBufferSource(); s.buffer = ruido; const fl = ac.createBiquadFilter(); fl.type = "bandpass"; fl.frequency.value = filtro; s.connect(fl); fl.connect(g); s.start(t); s.stop(t + dur + .01); }
+    else { const o = ac.createOscillator(); o.type = tipo; o.frequency.value = fq; o.connect(g); o.start(t); o.stop(t + dur + .01); }
+  } catch (e) { /* sem som, tudo bem */ }
+}
+function somPincel(b, tom) { const [fq, tipo] = PINCEIS[b].som; bip(fq * tom, tipo, .05, .07, b === 3 ? 900 : 3000); }
+function clique() { audio(); if (ac && ac.state === "suspended") ac.resume().catch(() => {}); bip(0, "noise", .09, .04, 1800); }
+
+/* =====================================================================
+   DESENHAR COM O DEDO OU O MOUSE
+   ===================================================================== */
+function pos(e) { const r = cv.getBoundingClientRect(); return [Math.round((e.clientX - r.left) / r.width * W * 10) / 10, Math.round((e.clientY - r.top) / r.height * H * 10) / 10]; }
+cv.addEventListener("pointerdown", (e) => {
+  e.preventDefault(); fecharCartela();
+  try { cv.setPointerCapture(e.pointerId); } catch (_) { /* opcional */ }
+  audio(); if (ac && ac.state === "suspended") ac.resume().catch(() => {});
+  cur = { b: brush, c: col, s: size, seed: (Math.random() * 1e9) | 0, p: [pos(e)], k: [0, 0, 0] }; strokes.push(cur);
+  for (let f = 0; f < 3; f++) primeiro(cur, f); render(); somPincel(brush, 1);
+});
+cv.addEventListener("pointermove", (e) => {
+  if (!cur) return;
+  const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+  for (const ev of evs) {
+    const p = pos(ev), l = cur.p[cur.p.length - 1]; if (Math.hypot(p[0] - l[0], p[1] - l[1]) < 1.5) continue;
+    cur.p.push(p); for (let f = 0; f < 3; f++) segmento(cur, cur.p.length - 1, f);
+  }
+  render(); const agora = performance.now(); if (agora - ultimoSom > 70) { ultimoSom = agora; somPincel(cur.b, .85 + Math.random() * .4); }
+});
+const soltar = () => { if (cur) { cur = null; salvar(); } };
+cv.addEventListener("pointerup", soltar); cv.addEventListener("pointercancel", soltar);
+
+/* =====================================================================
+   GUARDAR NO NAVEGADOR (sem banco de dados)
+   ===================================================================== */
+let tSalvar = null;
+function salvar() {
+  clearTimeout(tSalvar);
+  tSalvar = setTimeout(() => {
+    try { localStorage.setItem(CHAVE, JSON.stringify({ w: W, h: H, pal, bg, col, brush, size, wig, strokes: strokes.map((s) => ({ b: s.b, c: s.c, s: s.s, seed: s.seed, p: s.p })) })); } catch (e) { /* cheio ou bloqueado */ }
+  }, 300);
+}
+function carregar() {
+  try {
+    const d = JSON.parse(localStorage.getItem(CHAVE));
+    if (d && Array.isArray(d.strokes)) {
+      pal = d.pal | 0; bg = d.bg ?? 1; col = d.col ?? 2; brush = d.brush ?? 1; size = d.size ?? 1; wig = d.wig ?? 1;
+      if (pal >= PALETAS.length) pal = 0;
+      dimensoes(d.w || 320, d.h || 240); strokes = d.strokes; return true;
+    }
+  } catch (e) { /* ignora */ }
+  return false;
+}
+/* desenho de exemplo da primeira visita */
+function exemplo() {
+  const S = [], add = (b, c, s, p) => S.push({ b, c, s, seed: (Math.random() * 1e9) | 0, p });
+  const arco = (cx, cy, r, a0, a1, n) => { const p = []; for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n; p.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]); } return p; };
+  const deitado = W > H;
+  const sx = deitado ? 88 : 120, sy = deitado ? 82 : 88;
+  add(2, 3, 0, arco(sx, sy, 27, 0, 6.3, 48)); add(1, 0, 1, arco(sx, sy, 27, 0, 6.3, 60));
+  for (let i = 0; i < 8; i++) { const a = i * .785; add(0, 2, 1, [[sx + Math.cos(a) * 35, sy + Math.sin(a) * 35], [sx + Math.cos(a) * 47, sy + Math.sin(a) * 47]]); }
+  add(1, 0, 1, [[sx - 8, sy - 6], [sx - 8, sy - 5]]); add(1, 0, 1, [[sx + 8, sy - 6], [sx + 8, sy - 5]]); add(1, 0, 0, arco(sx, sy + 2, 9, .5, 2.65, 12));
+  const onda = []; for (let x = 6; x <= W - 6; x += 4) onda.push([x, H - 44 + Math.sin(x / 22) * 6]); add(3, 5, 2, onda);
+  const est = []; for (let x = deitado ? 170 : 24; x <= (deitado ? 300 : 216); x += 3) est.push([x, (deitado ? 58 : 178) + Math.sin(x / 14) * 13]); add(5, 7, 1, est);
+  const sp = []; for (let x = deitado ? 200 : 50; x <= (deitado ? 280 : 190); x += 3) sp.push([x, (deitado ? 126 : 226) + Math.sin(x / 9) * 4]); add(4, 6, 1, sp);
+  strokes = S;
+}
+
+/* =====================================================================
+   PAINEL
+   ===================================================================== */
+const icone = (linhas) => `<svg viewBox="0 0 8 8" aria-hidden="true">${linhas.map((r, y) => [...r].map((c, x) => c === "#" ? `<rect x="${x}" y="${y}" width="1" height="1" fill="currentColor"/>` : "").join("")).join("")}</svg>`;
+function montarPainel() {
+  $("pinceis").innerHTML = PINCEIS.map((b, i) => `<button class="tecla" type="button" data-b="${i}" aria-label="${b.n}" title="${b.n}" aria-pressed="${i === brush}">${icone(b.i)}</button>`).join("");
+  $("nome-pincel").textContent = PINCEIS[brush].n;
+  $("trilho").style.setProperty("--p", size / 2);
+  $("trilho").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", +b.dataset.s === size));
+  document.querySelectorAll("[data-dial] .corpo").forEach((c) => c.style.setProperty("--g", TREMIDOS[wig].g + "deg"));
+  document.querySelectorAll("[data-dial]").forEach((d) => d.setAttribute("aria-label", "Tremido: " + TREMIDOS[wig].n + ". Clica pra mudar."));
+  $("nome-treme").textContent = TREMIDOS[wig].n;
+  const P = PALETAS[pal];
+  $("knob").style.setProperty("--cor", P.c[col]);
+  $("cores").innerHTML = P.c.map((c, i) => `<button type="button" data-c="${i}" style="background:${c}" aria-label="Cor ${P.nomes ? P.nomes[i] : i + 1}" aria-pressed="${i === col}">${P.nomes ? `<span>${P.nomes[i]}</span>` : ""}</button>`).join("");
+  $("cores").style.marginBottom = P.nomes ? "" : "16px"; $("cores").style.rowGap = P.nomes ? "" : "8px";
+  $("fundos").innerHTML = P.c.map((c, i) => `<button type="button" data-g="${i}" style="background:${c}" aria-label="Fundo ${P.nomes ? P.nomes[i] : i + 1}" aria-pressed="${i === bg}"></button>`).join("");
+  $("paletas").innerHTML = PALETAS.map((p, i) => `<button type="button" data-p="${i}" aria-pressed="${i === pal}">${p.n}</button>`).join("");
+  $("tela").style.background = P.c[bg];
+}
+document.querySelector(".painel").addEventListener("click", (e) => {
+  const t = e.target.closest("button"); if (!t) return;
+  if (t.dataset.b) { brush = +t.dataset.b; clique(); }
+  else if (t.dataset.s) { size = +t.dataset.s; clique(); }
+  else if (t.hasAttribute("data-dial")) { wig = (wig + 1) % 3; clique(); refazer(); salvar(); }
+  else return;
+  montarPainel(); salvar();
+});
+$("cartela").addEventListener("click", (e) => {
+  const t = e.target.closest("button"); if (!t) return; clique();
+  if (t.dataset.c) { col = +t.dataset.c; if (brush === 6) brush = 1; montarPainel(); salvar(); fecharCartela(); return; }
+  if (t.dataset.g) { bg = +t.dataset.g; refazer(); }
+  else if (t.dataset.p) { pal = +t.dataset.p; render(); }
+  montarPainel(); salvar();
+});
+
+/* cartela de cores: abre ao lado do botão no computador, em cima no celular */
+function abrirCartela() {
+  const c = $("cartela"), k = $("knob").getBoundingClientRect(), a = $("aparelho").getBoundingClientRect();
+  c.hidden = false; $("knob").setAttribute("aria-expanded", "true");
+  if (celular()) { c.style.left = ""; c.style.top = Math.max(-40, k.top - a.top - c.offsetHeight - 16) + "px"; }
+  else { c.style.left = (k.left - a.left - c.offsetWidth - 30) + "px"; c.style.top = Math.max(20, Math.min(a.height - c.offsetHeight - 20, k.top - a.top - c.offsetHeight / 2)) + "px"; }
+}
+function fecharCartela() { $("cartela").hidden = true; $("knob").setAttribute("aria-expanded", "false"); }
+$("knob").addEventListener("click", (e) => { e.stopPropagation(); clique(); $("cartela").hidden ? abrirCartela() : fecharCartela(); });
+document.addEventListener("pointerdown", (e) => { if (!$("cartela").hidden && !e.target.closest("#cartela, #knob")) fecharCartela(); });
+
+/* desfazer e limpar */
+function desfazer() { if (strokes.length) { strokes.pop(); refazer(); salvar(); } }
+$("desfazer").addEventListener("click", () => { clique(); desfazer(); });
+let armado = null;
+function desarmar() { clearTimeout(armado); armado = null; $("limpar").classList.remove("armado"); $("confirma").hidden = true; }
+$("limpar").addEventListener("click", () => {
+  clique();
+  if (!armado) { $("limpar").classList.add("armado"); $("confirma").hidden = false; armado = setTimeout(desarmar, 2500); return; }
+  desarmar(); strokes = [];
+  // tela nova sempre no formato do aparelho de agora
+  if (celular() !== (H > W)) dimensoes(celular() ? 240 : 320, celular() ? 320 : 240);
+  refazer(); salvar();
+});
+
+/* som */
+$("som").addEventListener("click", () => { sound = !sound; $("som").setAttribute("aria-pressed", sound); if (sound) { audio(); clique(); } });
+
+/* teclado */
+document.addEventListener("keydown", (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); desfazer(); }
+  if (e.key === "Escape") { fecharCartela(); fecharModal(); }
+});
+
+/* =====================================================================
+   GIF: codificador próprio, 3 quadros, escala 2x
+   ===================================================================== */
+function lzw(px, min) {
+  const clear = 1 << min, eoi = clear + 1, out = []; let tam = min + 1, prox = eoi + 1, dic = new Map(), acc = 0, bits = 0;
+  const emitir = (c) => { acc |= c << bits; bits += tam; while (bits >= 8) { out.push(acc & 255); acc >>>= 8; bits -= 8; } };
+  emitir(clear); let atual = px[0];
+  for (let i = 1; i < px.length; i++) {
+    const k = px[i], chave = atual << 8 | k, v = dic.get(chave);
+    if (v !== undefined) { atual = v; continue; }
+    emitir(atual);
+    if (prox === 4096) { emitir(clear); prox = eoi + 1; tam = min + 1; dic = new Map(); }
+    else { if (prox >= (1 << tam)) tam++; dic.set(chave, prox++); }
+    atual = k;
+  }
+  emitir(atual); emitir(eoi); if (bits > 0) out.push(acc & 255); return out;
+}
+function fazerGif() {
+  const S = 2, w = W * S, h = H * S, o = [], w16 = (n) => o.push(n & 255, n >> 8 & 255), str = (s) => { for (const c of s) o.push(c.charCodeAt(0)); };
+  str("GIF89a"); w16(w); w16(h); o.push(0xF2, 0, 0);
+  for (const c of PALETAS[pal].c) { const n = parseInt(c.slice(1), 16); o.push(n >> 16, n >> 8 & 255, n & 255); }
+  o.push(0x21, 0xFF, 0x0B); str("NETSCAPE2.0"); o.push(3, 1, 0, 0, 0);
+  const quadros = wig ? [0, 1, 2] : [0];
+  for (const f of quadros) {
+    const b = buf[f], px = new Uint8Array(w * h);
+    for (let y = 0; y < h; y++) { const r = ((y / S) | 0) * W; for (let x = 0; x < w; x++) px[y * w + x] = b[r + ((x / S) | 0)]; }
+    o.push(0x21, 0xF9, 4, 4); w16(12); o.push(0, 0, 0x2C); w16(0); w16(0); w16(w); w16(h); o.push(0, 3);
+    const d = lzw(px, 3); for (let i = 0; i < d.length; i += 255) { const c = d.slice(i, i + 255); o.push(c.length, ...c); } o.push(0);
+  }
+  o.push(0x3B); return new Blob([new Uint8Array(o)], { type: "image/gif" });
+}
+let gifUrl = null;
+$("gravar").addEventListener("click", () => {
+  clique(); fecharCartela();
+  const luz = $("luz"); luz.classList.add("gravando"); setTimeout(() => luz.classList.remove("gravando"), 900);
+  if (gifUrl) URL.revokeObjectURL(gifUrl);
+  gifUrl = URL.createObjectURL(fazerGif());
+  const nome = "wobble-pad-" + new Date().toISOString().slice(0, 10) + ".gif";
+  $("gif-img").src = gifUrl; $("baixar").href = gifUrl; $("baixar").download = nome; $("legenda").textContent = nome;
+  $("modal").hidden = false; $("fechar").focus();
+  bip(523, "square", .05, .09); setTimeout(() => bip(784, "square", .05, .12), 90);
+});
+function fecharModal() { $("modal").hidden = true; }
+$("fechar").addEventListener("click", () => { clique(); fecharModal(); });
+$("modal").addEventListener("click", (e) => { if (e.target.id === "modal") fecharModal(); });
+
+/* =====================================================================
+   COMEÇA
+   ===================================================================== */
+if (!carregar()) { dimensoes(celular() ? 240 : 320, celular() ? 320 : 240); exemplo(); }
+montarPainel(); refazer();
+requestAnimationFrame(ajustarTela);
+if (document.fonts) document.fonts.ready.then(ajustarTela);
+}
+</script>
+</body>
+</html>

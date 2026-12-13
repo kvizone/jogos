@@ -13,6 +13,7 @@ Cada jogo fica numa pasta própria, com um `index.html` que roda sozinho no nave
 | Miaudoku (sudoku com a gata, desafio diário) | `miaudoku/` | https://www.prismo.space/jogos/miaudoku/ |
 | Campo Minado (com a Pitú) | `campo-minado/` | https://www.prismo.space/jogos/campo-minado/ |
 | Campo Miado (campo minado na caixa de areia da gata) | `campo-miado/` | https://www.prismo.space/jogos/campo-miado/ |
+| Wobble Pad (paint com traço que treme, salva GIF; sem banco de dados) | `wobble-pad/` | https://www.prismo.space/jogos/wobble-pad/ |
 
 ## Banco de dados
 
