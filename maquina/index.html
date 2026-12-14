@@ -105,9 +105,6 @@ dialog.folha[open] { animation: sobe .3s cubic-bezier(.2,.9,.3,1.05); }
 @keyframes pula { 50% { translate: 0 -8px; rotate: 3deg; } }
 .selo { display: inline-block; padding: 5px 12px; border-radius: 99px; background: var(--am); color: var(--k); font-size: 11px; font-weight: 800; }
 .selo.rosa { background: var(--r); color: var(--c); }
-.somb { width: 42px; height: 42px; display: grid; place-items: center; padding: 0; color: var(--c); background: rgba(255,246,230,.12); border-radius: 50%; }
-.somb svg { width: 19px; height: 19px; }
-.somb[aria-pressed="false"] { opacity: .6; }
 /* ficha voando até a fenda */
 .voa { position: fixed; z-index: 8; width: 24px; height: 24px; margin: -12px 0 0 -12px; border-radius: 50%; background: var(--am); box-shadow: inset 0 -3px 0 #d98e00; display: grid; place-items: center; font-size: 10px; font-weight: 800; color: var(--k); pointer-events: none; }
 /* QUASE! */
@@ -184,7 +181,6 @@ dialog#colecao { width: min(480px, 100vw); height: 100dvh; max-height: 100dvh; m
 <div class="app" id="app">
   <header class="topo">
     <span class="esp"></span>
-    <button class="somb" id="som" type="button" aria-pressed="true" aria-label="Som"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="onda" d="M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11"/><path class="mudo" d="M17 9l5 6M22 9l-5 6" hidden/></svg></button>
     <a class="fechar" id="fechar" href="https://www.prismo.space/" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></a>
   </header>
   <div class="palco" id="palco">
@@ -246,7 +242,7 @@ dialog#colecao { width: min(480px, 100vw); height: 100dvh; max-height: 100dvh; m
 
 <script type="module">
 import { criarCena } from './cena.js';
-import { tocar, motorLigado, somLigado, ligarSom, vibrar } from './som.js';
+import { tocar, motorLigado, vibrar } from './som.js';
 import { REGRAS, Recusa, hoje, proximaMeiaNoite, TIPOS_VALIDOS, NOMES, ARTIGO } from './banco.js';
 import { iniciarConta, contaLembrada, imgBichinho, avatarDe, corAvatar, tempoBonito } from './conta.js';
 
@@ -256,7 +252,7 @@ const embutida = q.has('embed');
 const UM = { madame: 'uma', gata: 'uma', capuz: 'uma', pitu: 'uma' };
 const TEMPO_MIRA = 20;
 const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
-let eu = null, maquina = null, conta = null, fase = 'pronto', jogadaAtual = null;
+let eu = null, maquina = null, conta = null, fase = 'pronto', jogadaAtual = null, pendente = null;
 let tiqueTampa = null, timerAviso = null, relogioMira = null, fimMira = 0, ultimaPegada = null, fichasAntes = null;
 let boasVindasVista = (() => { try { return !!localStorage.getItem('maquina-boasvindas'); } catch { return false; } })();
 
@@ -276,13 +272,6 @@ const cena = criarCena($('tela'));
 $('carregando').remove();
 
 // ---------- som ----------
-function desenharSom() {
-  const on = somLigado(), b = $('som');
-  b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', on ? 'Desligar som' : 'Ligar som');
-  b.querySelector('.onda').toggleAttribute('hidden', !on); b.querySelector('.mudo').toggleAttribute('hidden', on);
-}
-$('som').onclick = () => { ligarSom(!somLigado()); desenharSom(); };
-desenharSom();
 setInterval(() => {   // zumbido enquanto a garra anda
   const f = cena.S.fase, mexendo = f === 'mirando' && (cena.S.mexer.x || cena.S.mexer.z);
   motorLigado(!document.hidden && (mexendo || ['descendo', 'subindo', 'levando', 'voltando'].includes(f)));
@@ -328,7 +317,11 @@ function desenharFichas(caiu = false) {
   }
   const em = document.createElement('em'); em.textContent = plural(n, 'ficha', 'fichas'); f.append(em);
 }
-B.aoMudarConta(c => { conta = c; desenharTopo(); });
+B.aoMudarConta(c => {
+  conta = c; desenharTopo();
+  // ganhou sem conta e acabou de criar uma (mesma pessoa): agora sim guarda o bichinho
+  if (pendente && c && !c.anonima) { if (c.uid === pendente.uid) resgatar(); else devolver('Esse bichinho voltou para a máquina. Agora jogue com a sua conta!'); }
+});
 let conviteFeito = false;
 B.aoMudarEu(p => {
   if (!p) return;
@@ -451,12 +444,39 @@ function quase() {
   $('palco').append(q); setTimeout(() => q.remove(), 1200);
 }
 async function levar(tipo) {
+  // sem conta não guarda nada: mostra o prêmio e pede para entrar ou criar conta
+  if (!conta || conta.anonima) {
+    pendente = { tipo, uid: conta?.uid };
+    cena.festejar(4.5); tocar('fanfarra'); vibrar([80, 60, 140]); confete();
+    revelar(tipo, 1, () => {
+      if (!pendente) return;
+      C.abrir('salvar', { tipo, pendente: true, aoFechar: () => setTimeout(() => { if (pendente && (!conta || conta.anonima)) devolver('O bichinho voltou para a máquina.'); }, 80) });
+    });
+    return;
+  }
   try { const r = await B.pegar(tipo); jogadaAtual.levou = r.tipo; celebrar(r.tipo, r.trocou); }
   catch (e) {
     jogadaAtual.desistiu = true;
     avisar(e instanceof Recusa ? (RECUSAS[e.motivo] || 'Não deu agora.') : 'Caiu a conexão. O bichinho voltou para a máquina.', 2500);
     if (maquina) cena.encher(listaDoEstoque(maquina.estoque), 1);
   }
+  fecharJogada();
+}
+async function resgatar() {
+  const tipo = pendente.tipo; pendente = null;
+  try { const r = await B.pegar(tipo); jogadaAtual.levou = r.tipo; mostrarPremio(r.tipo, r.trocou); }
+  catch (e) {
+    jogadaAtual.desistiu = true;
+    avisar(e instanceof Recusa ? (RECUSAS[e.motivo] || 'Não deu agora.') : 'Caiu a conexão. O bichinho voltou para a máquina.', 2500);
+    if (maquina) cena.encher(listaDoEstoque(maquina.estoque), 1);
+  }
+  fecharJogada();
+}
+function devolver(msg) {   // não entrou nem criou conta: o bichinho volta para a máquina
+  pendente = null;
+  if (jogadaAtual) jogadaAtual.desistiu = true;
+  avisar(msg, 2500);
+  if (maquina) cena.encher(listaDoEstoque(maquina.estoque), 1);
   fecharJogada();
 }
 function fecharJogada() {
@@ -524,7 +544,6 @@ function revelar(tipo, qtd, depois) {
   rv.onclick = fim;
 }
 function mostrarPremio(tipo, trocou) {
-  if (!conta || conta.anonima) { C.abrir('salvar', { tipo }); return; }   // sem conta: pede para salvar
   const qtd = eu?.colecao?.[tipo] || 1;
   $('p-img').src = imgBichinho(tipo); $('p-img').alt = NOMES[tipo];
   $('p-selo').textContent = qtd > 1 ? `REPETIDO · ${qtd}x` : 'NOVO NA COLEÇÃO'; $('p-selo').classList.toggle('rosa', qtd > 1);

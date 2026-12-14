@@ -118,6 +118,8 @@ export async function iniciarConta(opcoes = {}) {
   const d = document.createElement('dialog'); d.className = 'pc-d'; d.setAttribute('aria-label', 'Conta');
   document.body.append(d);
   d.addEventListener('click', e => { if (e.target === d) d.close(); });
+  let aoFechar = null;   // quem abriu pode querer saber quando a janela fechou
+  d.addEventListener('close', () => { const f = aoFechar; aoFechar = null; f?.(); });
   let eu = null, conta = null, telaAtual = null, antes = null;
   B.aoMudarEu(p => { eu = p; if (d.open && telaAtual === 'conta') abrir('conta'); });
   B.aoMudarConta(c => { conta = c; if (c && !c.anonima && c.email) lembrar(c.email); });
@@ -155,11 +157,12 @@ export async function iniciarConta(opcoes = {}) {
     antes = telaAtual; telaAtual = tela;
     if (tela === 'salvar' || tela === 'criar') {
       const salvar = tela === 'salvar', t = dados.tipo || eu?.ultimo || 'gata';
-      montar((salvar ? `<img class="pc-pel" src="${imgBichinho(t)}" alt=""><div class="pc-centro"><span class="pc-selo">NOVO NA COLEÇÃO</span><h2>Salve seu bichinho na coleção!</h2><p class="pc-sub">Crie uma conta e ele fica guardado mesmo se você trocar de celular.</p></div>`
+      if (dados.aoFechar) aoFechar = dados.aoFechar;
+      montar((salvar ? `<img class="pc-pel" src="${imgBichinho(t)}" alt=""><div class="pc-centro"><span class="pc-selo">${dados.pendente ? 'VOCÊ PEGOU!' : 'NOVO NA COLEÇÃO'}</span><h2>Salve seu bichinho na coleção!</h2><p class="pc-sub">${dados.pendente ? 'Crie uma conta para guardar. Se sair sem salvar, ele volta para a máquina.' : 'Crie uma conta e seus bichinhos ficam guardados.'}</p></div>`
         : '<h2 style="margin-bottom:8px">Criar conta</h2>') +
         `<form novalidate>${CAMPOS_CADASTRO}<p class="pc-erro" role="alert"></p><button class="pc-btn" type="submit">${salvar ? 'CRIAR CONTA E SALVAR' : 'CRIAR CONTA'}</button></form>
         <button type="button" class="pc-lk" data-ir="entrar"><span>Já tem conta?</span> <u>Entrar</u></button>
-        ${salvar ? `<p class="pc-mini"><button type="button" data-fecha>Agora não</button> · ${NOMES[t]} fica só neste aparelho</p>` : '<p class="pc-mini">Ao criar a conta você concorda com a <button type="button" data-ir="privacidade">privacidade</button>. Nada de e-mail de propaganda.</p>'}`, { comPel: salvar });
+        ${salvar ? `<p class="pc-mini"><button type="button" data-fecha>${dados.pendente ? 'Sair sem salvar' : 'Agora não'}</button></p>` : '<p class="pc-mini">Ao criar a conta você concorda com a <button type="button" data-ir="privacidade">privacidade</button>. Nada de e-mail de propaganda.</p>'}`, { comPel: salvar });
       if (dados.email) $('#pc-email').value = dados.email;
       if (eu?.apelido) $('#pc-nome').value = eu.apelido;
       $('[data-fecha]')?.addEventListener('click', () => d.close());

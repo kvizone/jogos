@@ -1,9 +1,8 @@
 // Sons da máquina, feitos na hora com Web Audio (sem arquivos para baixar).
 // Tudo passa por tocar(): se o som estiver desligado ou o navegador não deixar, não faz nada.
 
-const CHAVE = 'maquina-som';
 let ctx = null, mestre = null, motor = null;
-let ligado = (() => { try { return localStorage.getItem(CHAVE) !== '0'; } catch { return true; } })();
+let ligado = true;   // sempre com som
 
 function abrir() {
   if (ctx) return ctx;
@@ -64,7 +63,7 @@ export function motorLigado(sim) {
 
 export function somLigado() { return ligado; }
 export function ligarSom(sim) {
-  ligado = !!sim; try { localStorage.setItem(CHAVE, ligado ? '1' : '0'); } catch {}
+  ligado = !!sim;
   if (!ligado) motorLigado(false); else destravar();
 }
 
