@@ -27,6 +27,9 @@ button:disabled { cursor: default; }
 .marca { display: flex; align-items: center; gap: 6px; padding: 6px 4px; font-weight: 800; font-size: 16px; color: var(--c); background: none; text-decoration: none; }
 .marca span { opacity: .6; font-size: 18px; }
 .topo .esp { flex: 1; }
+.fechar { width: 42px; height: 42px; display: grid; place-items: center; color: var(--c); background: rgba(255,246,230,.12); border-radius: 50%; text-decoration: none; }
+.fechar svg { width: 18px; height: 18px; }
+.fechar:hover { background: rgba(255,246,230,.2); }
 .bt { height: 42px; padding: 0 14px; display: inline-flex; align-items: center; gap: 7px; font-weight: 800; font-size: 12px; color: var(--c); background: rgba(255,246,230,.12); border-radius: 99px; }
 .bt svg { width: 17px; height: 17px; }
 .av { width: 42px; height: 42px; padding: 0; border-radius: 50%; overflow: hidden; flex: none; }
@@ -159,11 +162,8 @@ dialog#colecao { width: min(480px, 100vw); height: 100dvh; max-height: 100dvh; m
 <body>
 <div class="app" id="app">
   <header class="topo">
-    <a class="marca" id="voltar" href="https://www.prismo.space/"><span aria-hidden="true">‹</span>Voltar</a>
     <span class="esp"></span>
-    <button class="bt" id="abrir-colecao" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Coleção</button>
-    <button class="bt" id="entrar" type="button">Entrar</button>
-    <button class="av" id="meu-avatar" type="button" aria-label="Minha conta" hidden><img alt=""></button>
+    <a class="fechar" id="fechar" href="https://www.prismo.space/" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></a>
   </header>
   <div class="palco" id="palco">
     <canvas id="tela" role="img" aria-label="Máquina de bichinhos em 3D. Arraste para o lado para girar."></canvas>
@@ -175,7 +175,7 @@ dialog#colecao { width: min(480px, 100vw); height: 100dvh; max-height: 100dvh; m
     <div class="fora" id="fora" hidden><div><img src="img/capuz.webp" alt=""><h2>A máquina está fora do ar</h2><p>Confira sua internet e tente de novo. Suas fichas e seus bichinhos continuam guardados.</p><button class="btn" type="button" onclick="location.reload()">TENTAR DE NOVO</button></div></div>
   </div>
   <div class="lado">
-    <div class="info" aria-live="polite"><span class="selo">MÁQUINA DE BICHINHO</span><div class="n" id="titulo">Pegue seu bichinho do dia</div><small id="ultima">&nbsp;</small></div>
+    <div class="info" aria-live="polite"><span class="selo">MÁQUINA DE BICHINHO</span><div class="n" id="titulo">Pegue seu bichinho!</div><small id="ultima">&nbsp;</small></div>
     <div class="base" id="base">
       <div id="jogavel">
         <div class="fichas" id="fichas" aria-live="polite"></div>
@@ -187,7 +187,7 @@ dialog#colecao { width: min(480px, 100vw); height: 100dvh; max-height: 100dvh; m
       </div>
       <div class="fechada" id="fechada" hidden></div>
     </div>
-    <p class="regra">1 bichinho por pessoa por dia · mais 3 fichas à meia-noite</p>
+    <p class="regra" id="regra">1 bichinho por dia · +3 fichas à meia-noite</p>
   </div>
 </div>
 <div class="demo" id="demo" hidden>DEMONSTRAÇÃO <button id="d-dia" type="button">Virar o dia</button><button id="d-zerar" type="button">Zerar</button></div>
@@ -237,7 +237,7 @@ let tiqueTampa = null, timerAviso = null, relogioMira = null, fimMira = 0, ultim
 let boasVindasVista = (() => { try { return !!localStorage.getItem('maquina-boasvindas'); } catch { return false; } })();
 
 // embutida no site: o "‹ prismo" fecha a máquina em vez de sair da página
-if (embutida) $('voltar').addEventListener('click', e => { e.preventDefault(); parent.postMessage('maquina:fechar', '*'); });
+if (embutida) $('fechar').addEventListener('click', e => { e.preventDefault(); parent.postMessage('maquina:fechar', '*'); });
 
 // ---------- banco e conta ----------
 let C;
@@ -300,13 +300,7 @@ B.aoMudarEu(p => {
   else if (!boasVindasVista && eu.jogadas === 0) { boasVindasVista = true; try { localStorage.setItem('maquina-boasvindas', '1'); } catch {} $('boasvindas').showModal(); }
 });
 $('bv-ok').onclick = () => $('boasvindas').close();
-function desenharTopo() {
-  const logado = conta && !conta.anonima;
-  $('entrar').hidden = logado; $('meu-avatar').hidden = !logado;
-  if (logado) { const a = avatarDe(eu); $('meu-avatar').style.background = corAvatar(a); $('meu-avatar').querySelector('img').src = imgBichinho(a); }
-}
-$('entrar').onclick = () => C.abrir('entrar');
-$('meu-avatar').onclick = () => C.abrir('conta');
+function desenharTopo() {}   // a conta fica no menu do site
 
 // ---------- botão principal e painel fechado ----------
 function atualizar() {
@@ -314,7 +308,7 @@ function atualizar() {
   clearInterval(tiqueTampa);
   let motivo = null;
   if (fase === 'pronto' && eu && maquina) motivo = fechadaHoje ? 'fechada' : !total ? 'vazia' : eu.fichas < 1 ? 'semFicha' : null;
-  $('jogavel').hidden = !!motivo; $('fechada').hidden = !motivo;
+  $('jogavel').hidden = !!motivo; $('fechada').hidden = !motivo; $('regra').hidden = motivo === 'fechada';
   if (motivo) return mostrarFechada(motivo);
   if (fase === 'mirando') { b.className = 'grande r'; b.disabled = false; b.innerHTML = 'PEGAR!<small>ou espere o tempo</small>'; return; }
   if (fase === 'jogando') { b.className = 'grande'; b.disabled = true; b.innerHTML = '...'; return; }
@@ -329,7 +323,7 @@ function mostrarFechada(motivo) {
     if (s === 0) setTimeout(() => location.reload(), 1500);
   };
   const verCol = '<button class="btn az" type="button" data-col>VER MINHA COLEÇÃO</button>';
-  if (motivo === 'fechada') f.innerHTML = `<h2>Seu bichinho de hoje está garantido!</h2><p>A máquina abre de novo para você em</p><div class="contagem" id="hora"></div>${verCol}`;
+  if (motivo === 'fechada') f.innerHTML = `<h2>Já pegou o de hoje!</h2><p>Próximo bichinho em</p><div class="contagem" id="hora"></div>${verCol}`;
   else if (motivo === 'semFicha') f.innerHTML = `<div class="fichas" style="margin:0 0 6px">${'<i class="g">P</i>'.repeat(5)}<em>0 fichas</em></div><h2>Acabaram as fichas</h2><p>À meia-noite chegam mais ${REGRAS.recargaDia}. Faltam</p><div class="contagem" id="hora"></div>${verCol.replace('btn az', 'btn cl')}`;
   else f.innerHTML = `<h2>A máquina está vazia!</h2><p>Todo mundo levou tudo. Logo enchemos de novo.</p>${verCol.replace('btn az', 'btn cl')}`;
   f.querySelector('[data-col]').onclick = abrirColecao;
@@ -462,7 +456,6 @@ $('p-fechar').onclick = () => $('premio').close();
 
 // ---------- coleção ----------
 function abrirColecao() { desenharColecao(); if (!$('colecao').open) $('colecao').showModal(); }
-$('abrir-colecao').onclick = abrirColecao;
 $('col-av').onclick = () => { $('colecao').close(); C.abrir('avatar'); };
 function desenharColecao() {
   const col = eu?.colecao || {}, tem = TIPOS_VALIDOS.filter(t => col[t]).length, total = Object.values(col).reduce((a, b) => a + b, 0);
