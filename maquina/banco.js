@@ -1,0 +1,257 @@
+// Máquina PRISMO: tudo que fala com o banco (Firebase) fica aqui.
+// Tem duas versões com a mesma cara: a de verdade (Firebase) e a de demonstração (guarda no próprio navegador),
+// usada pra aprovar as telas sem mexer no banco real.
+
+export const REGRAS = {
+  fichasIniciais: 5,      // primeiro acesso
+  recargaDia: 3,          // à meia-noite
+  tetoFichas: 5,          // a recarga não passa disso
+  primeirasFaceis: 3,     // as 3 primeiras pelúcias de cada pessoa saem com garra forte
+  forteACada: 8,          // depois disso, 1 jogada a cada 8 (contando todo mundo) tem garra forte
+  segundoMinuto: 60,      // de quanto em quanto tempo soma o tempo de máquina
+};
+export const TIPOS_VALIDOS = ['madame', 'gata', 'capuz', 'pitu'];
+export const NOMES = { madame: 'Madame Ratô', gata: 'Gata', capuz: 'Pamonha', pitu: 'Pitú' };
+export const ARTIGO = { madame: 'a', gata: 'a', capuz: 'a', pitu: 'a' };
+
+// dia no horário de Brasília (UTC-3), como número inteiro. A meia-noite vira o dia.
+export const hoje = (ms = Date.now()) => Math.floor((ms - 3 * 3600e3) / 86400e3);
+export function proximaMeiaNoite(ms = Date.now()) { return (hoje(ms) + 1) * 86400e3 + 3 * 3600e3; }
+
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyCWDUfZ_1tgsIdJMxrP-di5BKiy0IPPHO0",
+  authDomain: "prismo-jogos.firebaseapp.com",
+  projectId: "prismo-jogos",
+  storageBucket: "prismo-jogos.firebasestorage.app",
+  messagingSenderId: "490223082751",
+  appId: "1:490223082751:web:ece7be688abff928a840ca",
+};
+
+// Erros com nome pra tela saber o que dizer
+export class Recusa extends Error { constructor(motivo) { super(motivo); this.motivo = motivo; } }
+
+function pessoaNova(apelido = '') {
+  return { apelido, avatar: '', fichas: REGRAS.fichasIniciais, recarga: hoje(), jogadas: 0, forte: false, ganhas: 0, pegouDia: 0, ultimo: '', colecao: {}, tempo: 0 };
+}
+function recargaDevida(p) {
+  if (p.recarga >= hoje()) return null;
+  return { fichas: Math.max(p.fichas, Math.min(REGRAS.tetoFichas, p.fichas + REGRAS.recargaDia)), recarga: hoje() };
+}
+const ehForte = (p, jogadasMaquina) => p.ganhas < REGRAS.primeirasFaceis || jogadasMaquina % REGRAS.forteACada === 0;
+function traduzErroAuth(e) {
+  const c = e?.code || '';
+  if (c.includes('email-already-in-use') || c.includes('credential-already-in-use')) return 'Esse e-mail já tem conta. Tenta entrar.';
+  if (c.includes('invalid-email')) return 'Esse e-mail parece estranho. Confere?';
+  if (c.includes('weak-password')) return 'A senha precisa ter pelo menos 6 caracteres.';
+  if (c.includes('wrong-password') || c.includes('invalid-credential') || c.includes('user-not-found')) return 'E-mail ou senha não batem.';
+  if (c.includes('too-many-requests')) return 'Muitas tentativas. Espera um pouquinho.';
+  if (c.includes('requires-recent-login')) return 'Por segurança, entra de novo antes de apagar a conta.';
+  if (c.includes('network')) return 'Sem internet agora. Tenta de novo.';
+  return 'Não deu certo agora. Tenta de novo.';
+}
+
+// ======================================================================
+// Firebase de verdade
+// ======================================================================
+export async function bancoFirebase(opcoes = {}) {
+  const anonimo = opcoes.anonimo !== false;   // a máquina cria uma pessoa sem conta; o site só observa
+  const v = '10.12.2';
+  const [appM, authM, fs] = await Promise.all([
+    import(`https://www.gstatic.com/firebasejs/${v}/firebase-app.js`),
+    import(`https://www.gstatic.com/firebasejs/${v}/firebase-auth.js`),
+    import(`https://www.gstatic.com/firebasejs/${v}/firebase-firestore.js`),
+  ]);
+  const app = appM.initializeApp(FIREBASE_CONFIG);
+  const auth = authM.getAuth(app); auth.languageCode = 'pt';
+  const db = fs.getFirestore(app);
+  const refMaq = fs.doc(db, 'maquina', 'estado');
+  const refEu = () => fs.doc(db, 'pessoas', auth.currentUser.uid);
+  const colPegadas = fs.collection(db, 'maquina', 'estado', 'pegadas');
+
+  let paraDeOuvirEu = null;
+  const ouvintesEu = new Set(), ouvintesConta = new Set();
+  let eu = null;
+
+  async function garantirPessoa() {
+    const snap = await fs.getDoc(refEu());
+    if (!snap.exists()) await fs.setDoc(refEu(), { ...pessoaNova(), criado: fs.serverTimestamp() });
+    else {
+      const r = recargaDevida(snap.data());
+      if (r) await fs.updateDoc(refEu(), r).catch(() => {});
+    }
+  }
+  function ouvirEu() {
+    paraDeOuvirEu?.();
+    paraDeOuvirEu = fs.onSnapshot(refEu(), s => { eu = s.exists() ? s.data() : null; ouvintesEu.forEach(f => f(eu)); });
+  }
+  const conta = () => {
+    const u = auth.currentUser;
+    return u ? { uid: u.uid, anonima: u.isAnonymous, email: u.email || '' } : null;
+  };
+
+  await new Promise(ok => { const pare = authM.onAuthStateChanged(auth, () => { pare(); ok(); }); });
+  if (!auth.currentUser && anonimo) await authM.signInAnonymously(auth);
+  if (auth.currentUser) { await garantirPessoa(); ouvirEu(); }
+  authM.onAuthStateChanged(auth, async u => {
+    if (!u) {
+      paraDeOuvirEu?.(); paraDeOuvirEu = null; eu = null; ouvintesEu.forEach(f => f(null)); ouvintesConta.forEach(f => f(null));
+      if (anonimo) await authM.signInAnonymously(auth);
+      return;
+    }
+    await garantirPessoa(); ouvirEu(); ouvintesConta.forEach(f => f(conta()));
+  });
+
+  return {
+    demo: false,
+    conta,
+    aoMudarEu(f) { ouvintesEu.add(f); f(eu); return () => ouvintesEu.delete(f); },
+    eu: () => eu,
+    aoMudarConta(f) { ouvintesConta.add(f); f(conta()); return () => ouvintesConta.delete(f); },
+    aoMudarMaquina(f) {
+      return fs.onSnapshot(refMaq, s => f(s.exists() ? s.data() : { estoque: {}, jogadas: 0 }), () => f(null));
+    },
+    aoNovaPegada(f) {
+      const q = fs.query(colPegadas, fs.orderBy('quando', 'desc'), fs.limit(1));
+      return fs.onSnapshot(q, s => { const d = s.docs[0]?.data(); f(d ? { apelido: d.apelido, tipo: d.tipo, quando: d.quando?.toMillis?.() || Date.now() } : null); }, () => {});
+    },
+    // gasta 1 ficha. Devolve se a garra vem forte.
+    async jogar() {
+      return fs.runTransaction(db, async t => {
+        const [sm, se] = await Promise.all([t.get(refMaq), t.get(refEu())]);
+        if (!sm.exists()) throw new Recusa('vazia');
+        const m = sm.data(), p = se.data();
+        if (p.pegouDia === hoje()) throw new Recusa('fechada');
+        if (p.fichas < 1) throw new Recusa('semFicha');
+        const total = Object.values(m.estoque || {}).reduce((a, b) => a + b, 0);
+        if (total < 1) throw new Recusa('vazia');
+        const jogadas = (m.jogadas || 0) + 1, forte = ehForte(p, jogadas);
+        t.update(refMaq, { jogadas });
+        t.update(refEu(), { fichas: p.fichas - 1, jogadas: p.jogadas + 1, forte });
+        return { forte };
+      });
+    },
+    // a pelúcia caiu na saída: tenta levar
+    async pegar(tipo) {
+      return fs.runTransaction(db, async t => {
+        const [sm, se] = await Promise.all([t.get(refMaq), t.get(refEu())]);
+        const m = sm.data(), p = se.data();
+        if (!p.forte || p.pegouDia === hoje()) throw new Recusa('naoVale');
+        let leva = tipo;
+        if (!(m.estoque?.[leva] > 0)) {   // alguém levou a última desse tipo: fica com outra que ainda tem
+          leva = TIPOS_VALIDOS.find(k => m.estoque?.[k] > 0);
+          if (!leva) throw new Recusa('alguemPegou');
+        }
+        t.update(refMaq, { [`estoque.${leva}`]: m.estoque[leva] - 1 });
+        t.update(refEu(), { forte: false, ganhas: p.ganhas + 1, pegouDia: hoje(), ultimo: leva, [`colecao.${leva}`]: (p.colecao?.[leva] || 0) + 1 });
+        t.set(fs.doc(colPegadas), { apelido: p.apelido || '', tipo: leva, quando: fs.serverTimestamp() });
+        return { tipo: leva, trocou: leva !== tipo };
+      });
+    },
+    async somarTempo(seg) { if (eu) await fs.updateDoc(refEu(), { tempo: (eu.tempo || 0) + seg }).catch(() => {}); },
+    async mudarApelido(apelido) { await fs.updateDoc(refEu(), { apelido }); },
+    async mudarAvatar(avatar) { await fs.updateDoc(refEu(), { avatar }); },
+    async criarConta(email, senha, apelido) {
+      try {
+        const cred = authM.EmailAuthProvider.credential(email, senha);
+        if (auth.currentUser?.isAnonymous) await authM.linkWithCredential(auth.currentUser, cred);   // mantém a coleção
+        else await authM.createUserWithEmailAndPassword(auth, email, senha);
+        await garantirPessoa();
+        if (apelido) await fs.updateDoc(refEu(), { apelido });
+        ouvintesConta.forEach(f => f(conta()));
+      } catch (e) { throw new Recusa(traduzErroAuth(e)); }
+    },
+    async entrar(email, senha) {
+      try { await authM.signInWithEmailAndPassword(auth, email, senha); } catch (e) { throw new Recusa(traduzErroAuth(e)); }
+    },
+    async esqueci(email) {
+      try { await authM.sendPasswordResetEmail(auth, email); } catch (e) { throw new Recusa(traduzErroAuth(e)); }
+    },
+    async sair() { await authM.signOut(auth); },
+    async apagarConta() {
+      try { await fs.deleteDoc(refEu()); await authM.deleteUser(auth.currentUser); } catch (e) { throw new Recusa(traduzErroAuth(e)); }
+    },
+  };
+}
+
+// ======================================================================
+// Demonstração: mesmas regras, guardado no navegador
+// ======================================================================
+export async function bancoDemo() {
+  const CH = 'maquina-demo-v2';
+  const base = () => ({ maquina: { estoque: { madame: 8, gata: 8, capuz: 8, pitu: 8 }, jogadas: 0 }, pessoas: {}, contas: {}, atual: 'anon-1', pegadas: [{ apelido: 'Bia', tipo: 'gata', quando: Date.now() - 180e3 }] });
+  let D; try { D = JSON.parse(localStorage.getItem(CH)) || base(); } catch { D = base(); }
+  const salvar = () => { try { localStorage.setItem(CH, JSON.stringify(D)); } catch {} };
+  const ouvEu = new Set(), ouvConta = new Set(), ouvMaq = new Set(), ouvPeg = new Set();
+  const eu = () => D.pessoas[D.atual];
+  function garantir() {
+    if (!D.pessoas[D.atual]) D.pessoas[D.atual] = pessoaNova();
+    const r = recargaDevida(eu()); if (r) Object.assign(eu(), r);
+    salvar();
+  }
+  const conta = () => { const c = Object.entries(D.contas).find(([, v]) => v.uid === D.atual); return { uid: D.atual, anonima: !c, email: c ? c[0] : '' }; };
+  const avisar = () => { const e = structuredClone(eu()); ouvEu.forEach(f => f(e)); ouvMaq.forEach(f => f(structuredClone(D.maquina))); ouvPeg.forEach(f => f(D.pegadas[0] || null)); };
+  const espera = (ms = 250) => new Promise(r => setTimeout(r, ms));
+  garantir();
+  // site e máquina (iframe) são páginas diferentes: quando uma muda, a outra fica sabendo
+  addEventListener('storage', e => { if (e.key !== CH || !e.newValue) return; try { D = JSON.parse(e.newValue); } catch { return; } ouvConta.forEach(f => f(conta())); avisar(); });
+  return {
+    demo: true, conta, eu: () => structuredClone(eu()),
+    aoMudarEu(f) { ouvEu.add(f); f(structuredClone(eu())); return () => ouvEu.delete(f); },
+    aoMudarConta(f) { ouvConta.add(f); f(conta()); return () => ouvConta.delete(f); },
+    aoMudarMaquina(f) { ouvMaq.add(f); f(structuredClone(D.maquina)); return () => ouvMaq.delete(f); },
+    aoNovaPegada(f) { ouvPeg.add(f); f(D.pegadas[0] || null); return () => ouvPeg.delete(f); },
+    async jogar() {
+      await espera(); const p = eu(), m = D.maquina;
+      if (p.pegouDia === hoje()) throw new Recusa('fechada');
+      if (p.fichas < 1) throw new Recusa('semFicha');
+      if (Object.values(m.estoque).reduce((a, b) => a + b, 0) < 1) throw new Recusa('vazia');
+      m.jogadas++; p.fichas--; p.jogadas++; p.forte = ehForte(p, m.jogadas);
+      salvar(); avisar(); return { forte: p.forte };
+    },
+    async pegar(tipo) {
+      await espera(); const p = eu(), m = D.maquina;
+      if (!p.forte || p.pegouDia === hoje()) throw new Recusa('naoVale');
+      let leva = tipo; if (!(m.estoque[leva] > 0)) leva = TIPOS_VALIDOS.find(k => m.estoque[k] > 0);
+      if (!leva) throw new Recusa('alguemPegou');
+      m.estoque[leva]--; p.forte = false; p.ganhas++; p.pegouDia = hoje(); p.ultimo = leva; p.colecao[leva] = (p.colecao[leva] || 0) + 1;
+      D.pegadas.unshift({ apelido: p.apelido, tipo: leva, quando: Date.now() }); D.pegadas.length = Math.min(D.pegadas.length, 5);
+      salvar(); avisar(); return { tipo: leva, trocou: leva !== tipo };
+    },
+    async somarTempo(seg) { eu().tempo += seg; salvar(); avisar(); },
+    async mudarApelido(a) { eu().apelido = a; salvar(); avisar(); },
+    async mudarAvatar(a) { eu().avatar = a; salvar(); avisar(); },
+    async criarConta(email, senha, apelido) {
+      await espera(400);
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new Recusa('Esse e-mail parece estranho. Confere?');
+      if (senha.length < 6) throw new Recusa('A senha precisa ter pelo menos 6 caracteres.');
+      if (D.contas[email]) throw new Recusa('Esse e-mail já tem conta. Tenta entrar.');
+      D.contas[email] = { senha, uid: D.atual };
+      if (apelido) eu().apelido = apelido;
+      salvar(); ouvConta.forEach(f => f(conta())); avisar();
+    },
+    async entrar(email, senha) {
+      await espera(400);
+      const c = D.contas[email]; if (!c || c.senha !== senha) throw new Recusa('E-mail ou senha não batem.');
+      D.atual = c.uid; garantir(); ouvConta.forEach(f => f(conta())); avisar();
+    },
+    async esqueci(email) { await espera(400); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new Recusa('Esse e-mail parece estranho. Confere?'); },
+    async sair() { D.atual = 'anon-' + Date.now(); garantir(); ouvConta.forEach(f => f(conta())); avisar(); },
+    async apagarConta() {
+      for (const [e, c] of Object.entries(D.contas)) if (c.uid === D.atual) delete D.contas[e];
+      delete D.pessoas[D.atual]; D.atual = 'anon-' + Date.now(); garantir(); ouvConta.forEach(f => f(conta())); avisar();
+    },
+    // só na demonstração: botões pra testar
+    _zerar() { localStorage.removeItem(CH); location.reload(); },
+    _virarDia() { const p = eu(); p.recarga--; if (p.pegouDia) p.pegouDia--; garantir(); avisar(); },
+  };
+}
+
+// Um banco só por página. Fora do site oficial (prévia, arquivo local) roda em demonstração.
+let aberto = null;
+export function abrirBanco(opcoes = {}) {
+  if (aberto) return aberto;
+  const oficial = /(^|\.)prismo\.space$|^kvizone\.github\.io$/.test(location.hostname);
+  const demo = new URLSearchParams(location.search).has('demo') || !oficial;
+  aberto = demo ? bancoDemo() : bancoFirebase(opcoes);
+  return aberto;
+}

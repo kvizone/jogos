@@ -1,6 +1,7 @@
 rules_version = '2';
 // Regras do banco prismo-jogos (Firebase).
 // Cada jogo grava em jogos/<id-do-jogo>/ranking e jogos/<id-do-jogo>/mural.
+// A Máquina PRISMO usa maquina/estado e pessoas/<uid> (veja lá embaixo).
 // A Wobble Pad também grava desenhos em jogos/wobble-pad/galeria.
 // Todo mundo lê. Só dá pra criar com o formato certo. Ninguém edita nem apaga
 // pelo jogo (pra limpar, use o console do Firebase).
@@ -49,6 +50,81 @@ allow create: if jogo == 'wobble-pad'
 && request.resource.data.h is int && request.resource.data.h > 0 && request.resource.data.h <= 320
 && request.resource.data.quando == request.time;
 allow update, delete: if false;
+}
+// ===== Máquina PRISMO =====
+// maquina/estado: {estoque: {tipo: n}, jogadas}. Só muda junto com a pessoa, na mesma transação.
+// pessoas/{uid}: fichas, cartela e contadores de cada um. Só a própria pessoa mexe, e só de jeitos previstos.
+// Encher a máquina: pelo console do Firebase.
+function hoje() { return math.floor((request.time.toMillis() - 10800000) / 86400000); }
+function tipoOk(t) { return t in ['madame', 'gata', 'capuz', 'pitu']; }
+function maqAntes() { return get(/databases/$(database)/documents/maquina/estado).data; }
+function maqDepois() { return getAfter(/databases/$(database)/documents/maquina/estado).data; }
+function euAntes() { return get(/databases/$(database)/documents/pessoas/$(request.auth.uid)).data; }
+function euDepois() { return getAfter(/databases/$(database)/documents/pessoas/$(request.auth.uid)).data; }
+function so(campos) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(campos); }
+function apelidoOk(a) { return a is string && a.size() <= 12; }
+
+match /maquina/estado {
+allow read: if true;
+allow update: if request.auth != null && (
+// jogada: +1 no contador geral, junto com a ficha gasta da pessoa
+(so(['jogadas']) && request.resource.data.jogadas == resource.data.jogadas + 1
+&& euDepois().jogadas == euAntes().jogadas + 1)
+||
+// pegada: sai 1 pelúcia do tipo que a pessoa levou
+(so(['estoque']) && request.resource.data.estoque.diff(resource.data.estoque).affectedKeys().hasOnly([euDepois().ultimo])
+&& request.resource.data.estoque[euDepois().ultimo] == resource.data.estoque[euDepois().ultimo] - 1
+&& euDepois().ganhas == euAntes().ganhas + 1)
+);
+}
+match /maquina/estado/pegadas/{id} {
+allow read: if true;
+allow create: if request.auth != null
+&& request.resource.data.keys().hasOnly(['apelido', 'tipo', 'quando'])
+&& apelidoOk(request.resource.data.apelido)
+&& request.resource.data.tipo == euDepois().ultimo
+&& euDepois().ganhas == euAntes().ganhas + 1
+&& request.resource.data.quando == request.time;
+}
+match /pessoas/{uid} {
+allow read: if request.auth != null && request.auth.uid == uid;
+allow delete: if request.auth != null && request.auth.uid == uid;
+allow create: if request.auth != null && request.auth.uid == uid
+&& request.resource.data.keys().hasOnly(['apelido', 'avatar', 'fichas', 'recarga', 'jogadas', 'forte', 'ganhas', 'pegouDia', 'ultimo', 'colecao', 'tempo', 'criado'])
+&& apelidoOk(request.resource.data.apelido) && request.resource.data.avatar == ''
+&& request.resource.data.fichas == 5 && request.resource.data.recarga == hoje()
+&& request.resource.data.jogadas == 0 && request.resource.data.forte == false
+&& request.resource.data.ganhas == 0 && request.resource.data.pegouDia == 0
+&& request.resource.data.ultimo == '' && request.resource.data.colecao == {}
+&& request.resource.data.tempo == 0 && request.resource.data.criado == request.time;
+allow update: if request.auth != null && request.auth.uid == uid && (
+// recarga da meia-noite: +3, sem passar de 5 (quem tem mais não perde)
+(so(['fichas', 'recarga']) && resource.data.recarga < hoje() && request.resource.data.recarga == hoje()
+&& request.resource.data.fichas == math.max(resource.data.fichas, math.min(5, resource.data.fichas + 3)))
+||
+// jogada: gasta 1 ficha. Garra forte nas 3 primeiras pelúcias ou a cada 8 jogadas da máquina
+(so(['fichas', 'jogadas', 'forte']) && resource.data.pegouDia != hoje()
+&& resource.data.fichas >= 1 && request.resource.data.fichas == resource.data.fichas - 1
+&& request.resource.data.jogadas == resource.data.jogadas + 1
+&& maqDepois().jogadas == maqAntes().jogadas + 1
+&& request.resource.data.forte == (resource.data.ganhas < 3 || maqDepois().jogadas % 8 == 0))
+||
+// pegada: só com garra forte, 1 por dia, e a pelúcia sai da máquina na mesma transação
+(so(['forte', 'ganhas', 'pegouDia', 'ultimo', 'colecao']) && resource.data.forte == true
+&& resource.data.pegouDia != hoje() && request.resource.data.forte == false
+&& request.resource.data.ganhas == resource.data.ganhas + 1 && request.resource.data.pegouDia == hoje()
+&& tipoOk(request.resource.data.ultimo)
+&& request.resource.data.colecao.diff(resource.data.colecao).affectedKeys().hasOnly([request.resource.data.ultimo])
+&& request.resource.data.colecao[request.resource.data.ultimo] == resource.data.colecao.get(request.resource.data.ultimo, 0) + 1
+&& maqDepois().estoque[request.resource.data.ultimo] == maqAntes().estoque[request.resource.data.ultimo] - 1)
+||
+// tempo de máquina: no máximo 10 min por vez
+(so(['tempo']) && request.resource.data.tempo > resource.data.tempo && request.resource.data.tempo <= resource.data.tempo + 600)
+||
+(so(['apelido']) && apelidoOk(request.resource.data.apelido))
+||
+(so(['avatar']) && (request.resource.data.avatar == '' || tipoOk(request.resource.data.avatar)))
+);
 }
 match /{document=**} {
 allow read, write: if false;

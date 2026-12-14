@@ -14,6 +14,7 @@ Cada jogo fica numa pasta própria, com um `index.html` que roda sozinho no nave
 | Campo Minado (com a Pitú) | `campo-minado/` | https://www.prismo.space/jogos/campo-minado/ |
 | Campo Miado (campo minado na caixa de areia da gata) | `campo-miado/` | https://www.prismo.space/jogos/campo-miado/ |
 | Wobble Pad (paint com traço que treme, salva GIF e tem galeria pública) | `wobble-pad/` | https://www.prismo.space/jogos/wobble-pad/ |
+| Máquina PRISMO (máquina de bichinhos em 3D, igual para todo mundo, com conta e coleção) | `maquina/` | https://www.prismo.space/jogos/maquina/ |
 
 ## Banco de dados
 
@@ -21,6 +22,8 @@ Todos os jogos usam o mesmo projeto do Firebase, `prismo-jogos`, e cada um grava
 
 - `jogos/<id-do-jogo>/ranking` — pontuações (com a semana, pra ranking semanal)
 - `jogos/<id-do-jogo>/mural` — recados
+- `maquina/estado` — estoque da máquina (`estoque` por bichinho) e contador de `jogadas`. Encher pelo console do Firebase. Os bichinhos pegos ficam em `maquina/estado/pegadas`.
+- `pessoas/<uid>` — fichas, coleção, nome de usuário, avatar e tempo de máquina de cada pessoa (login anônimo ou e-mail e senha).
 - `jogos/wobble-pad/galeria` — desenhos da Wobble Pad (GIF pequeno em texto, campos `nome`, `gif`, `w`, `h`, `quando`). A página pública fica em `wobble-pad/galeria/`.
 
 O Flap Burger e o Paciência têm ranking mensal: cada mês grava numa pasta própria (`jogos/flapburger-2026-12/ranking`, por exemplo), então o ranking zera sozinho todo dia 1º e os meses antigos ficam guardados. No Paciência, `pontos` é 90000 menos os segundos da partida.

@@ -1,0 +1,750 @@
+// Máquina PRISMO: cena 3D (caixa, pelúcias, garra e física simples).
+// Não sabe nada de banco de dados. O index.html conversa com ela por eventos.
+import * as THREE from 'three';
+
+const K = 0x171614, ROSA = 0xf8135b, AZUL = 0x0134a7, AMARELO = 0xffb11f, CREME = 0xfff6e6;
+
+// ---------- medidas (metros de mentirinha) ----------
+export const CAIXA = { meia: 1.0, alto: 2.3 };          // vidro: x,z de -1 a 1; y de 0 a 2.3
+const CHUTE = { x: -0.62, z: 0.62, meia: 0.34, alto: 0.42 };   // buraco da saída, canto frente-esquerda
+const R_PEL = 0.27;                                     // raio de colisão de cada pelúcia
+
+// ---------- materiais chapados (cor lisa, contorno escuro, 1 tom de sombra) ----------
+// A luz anda junto com a câmera: o lado virado pra quem olha fica sempre na cor certinha da marca.
+const LUZ = { value: new THREE.Vector3(-0.45, 0.55, 0.7).normalize() };
+const cacheMat = new Map();
+function toon(cor, extra = {}) {
+  const chave = cor + JSON.stringify(extra);
+  if (cacheMat.has(chave)) return cacheMat.get(chave);
+  const m = new THREE.ShaderMaterial({
+    uniforms: { cor: { value: new THREE.Color(cor) }, luz: LUZ, sombra: { value: extra.sombra ?? 0.8 }, opacidade: { value: extra.opacity ?? 1 } },
+    vertexShader: `varying vec3 vN; void main() { vN = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: `uniform vec3 cor; uniform vec3 luz; uniform float sombra; uniform float opacidade; varying vec3 vN;
+      void main() { float l = dot(normalize(vN), luz); gl_FragColor = vec4(cor * (l > -0.1 ? 1.0 : sombra), opacidade);
+      #include <colorspace_fragment>
+      }`,
+    transparent: (extra.opacity ?? 1) < 1, depthWrite: (extra.opacity ?? 1) >= 1, side: extra.side ?? THREE.FrontSide,
+  });
+  cacheMat.set(chave, m); return m;
+}
+
+const matContorno = new THREE.MeshBasicMaterial({ color: K, side: THREE.BackSide });
+// contorno preto grosso (casco invertido), pro 3D conversar com o traço da marca
+function contorno(mesh, grossura = 0.035) {
+  const c = new THREE.Mesh(mesh.geometry, matContorno);
+  mesh.geometry.computeBoundingSphere();
+  const r = mesh.geometry.boundingSphere.radius || 1;
+  const s = 1 + grossura / r;
+  c.scale.set(s, s, s); c.position.copy(mesh.geometry.boundingSphere.center).multiplyScalar(1 - s);
+  c.renderOrder = -1; mesh.add(c); return mesh;
+}
+function malha(geo, mat, pos = [0, 0, 0], esc = [1, 1, 1], linha = 0.03) {
+  const m = new THREE.Mesh(geo, mat); m.position.set(...pos); m.scale.set(...esc);
+  if (linha) contorno(m, linha / Math.max(...esc));
+  return m;
+}
+function caixaArred(l, a, p, r = 0.08, seg = 4) {
+  const s = new THREE.Shape(), x = -l / 2, y = -a / 2;
+  s.moveTo(x + r, y); s.lineTo(x + l - r, y); s.quadraticCurveTo(x + l, y, x + l, y + r);
+  s.lineTo(x + l, y + a - r); s.quadraticCurveTo(x + l, y + a, x + l - r, y + a);
+  s.lineTo(x + r, y + a); s.quadraticCurveTo(x, y + a, x, y + a - r);
+  s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y);
+  const g = new THREE.ExtrudeGeometry(s, { depth: p - 2 * Math.min(r, p / 3), bevelEnabled: true, bevelThickness: Math.min(r, p / 3), bevelSize: Math.min(r, p / 3) * 0.9, bevelSegments: seg, curveSegments: seg });
+  g.center(); return g;
+}
+const esfera = new THREE.SphereGeometry(1, 28, 20);
+const esferaB = new THREE.SphereGeometry(1, 14, 10);
+
+// ---------- pelúcias ----------
+// Cada uma tem uns 0,55 de altura, com o centro no meio do corpo.
+// As carinhas são desenhadas em 2D (no traço dos jogos) e coladas numa "casca" na frente da cabeça.
+function casca(desenho, larg = 2.0, alt = 1.7, tam = 512) {
+  const c = document.createElement('canvas'); c.width = tam; c.height = Math.round(tam * alt / larg);
+  const x = c.getContext('2d'); x.lineCap = x.lineJoin = 'round';
+  desenho(x, c.width, c.height);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  const g = new THREE.SphereGeometry(1.012, 40, 30, Math.PI / 2 - larg / 2, larg, Math.PI / 2 - alt / 2, alt);
+  const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false }));
+  m.renderOrder = 2; return m;
+}
+const tinta = '#171614';
+function oval(x, cx, cy, rx, ry, cor, linha = 0) {
+  x.beginPath(); x.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+  if (cor) { x.fillStyle = cor; x.fill(); }
+  if (linha) { x.lineWidth = linha; x.strokeStyle = tinta; x.stroke(); }
+}
+function linhaCurva(x, pts, w = 9, cor = tinta) {
+  x.beginPath(); x.moveTo(...pts[0]);
+  if (pts.length === 3) x.quadraticCurveTo(...pts[1], ...pts[2]); else for (const p of pts.slice(1)) x.lineTo(...p);
+  x.lineWidth = w; x.strokeStyle = cor; x.stroke();
+}
+function bigodes(x, cx, cy, cor = tinta, w = 5) {
+  for (const s of [-1, 1]) for (const dy of [-10, 10]) linhaCurva(x, [[cx + s * 60, cy + dy * 0.4], [cx + s * 130, cy + dy * 1.6]], w, cor);
+}
+function cabeca(g, cor, pos = [0, 0.12, 0], esc = [0.24, 0.21, 0.21], linha = 0.028) {
+  const h = malha(esfera, toon(cor), pos, esc, linha); g.add(h); return h;
+}
+function corpo(g, cor, pos = [0, -0.13, 0], esc = [0.18, 0.16, 0.16]) {
+  const b = malha(esfera, toon(cor), pos, esc, 0.028); g.add(b); return b;
+}
+function rabo(g, cor, pts, raio = 0.022) {
+  const curva = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p)));
+  const r = new THREE.Mesh(new THREE.TubeGeometry(curva, 24, raio, 8), toon(cor));
+  contornoTubo(r, curva, raio); g.add(r); return r;
+}
+function contornoTubo(mesh, curva, raio) {
+  const c = new THREE.Mesh(new THREE.TubeGeometry(curva, 24, raio + 0.012, 8), matContorno); c.renderOrder = -1; mesh.add(c);
+}
+function orelhaRedonda(g, cor, dentro, x, y, r = 0.1) {
+  const o = malha(esfera, toon(cor), [x, y, -0.02], [r, r, r * 0.35], 0.025); g.add(o);
+  g.add(malha(esfera, toon(dentro), [x, y, -0.02 + r * 0.3], [r * 0.62, r * 0.62, r * 0.12], 0));
+}
+function orelhaPonta(g, cor, dentro, lado) {
+  const geo = new THREE.ConeGeometry(0.085, 0.15, 16);
+  const o = malha(geo, toon(cor), [lado * 0.14, 0.31, 0], [1, 1, 0.55], 0.025); o.rotation.z = -lado * 0.32; g.add(o);
+  const i = malha(geo, toon(dentro), [lado * 0.138, 0.3, 0.03], [0.6, 0.62, 0.2], 0); i.rotation.z = -lado * 0.32; g.add(i);
+}
+function patas(g, cor, y = -0.27, dx = 0.09, z = 0.07) {
+  for (const s of [-1, 1]) g.add(malha(esfera, toon(cor), [s * dx, y, z], [0.065, 0.045, 0.075], 0.022));
+}
+
+const FABRICA = {
+  gata() {
+    const g = new THREE.Group(), preto = 0x2b2733;
+    corpo(g, preto, [0, -0.13, -0.01], [0.17, 0.16, 0.15]);
+    const peito = casca(x => { oval(x, 256, 250, 120, 150, '#fff6e6'); }, 1.4, 1.5); peito.scale.set(0.17, 0.16, 0.15); peito.position.set(0, -0.13, -0.01); g.add(peito);
+    patas(g, preto, -0.26, 0.08, 0.1);
+    rabo(g, preto, [[0.1, -0.22, -0.1], [0.22, -0.12, -0.14], [0.24, 0.04, -0.1], [0.18, 0.1, -0.06]], 0.028);
+    const h = cabeca(g, preto, [0, 0.11, 0], [0.24, 0.2, 0.2]);
+    for (const s of [-1, 1]) orelhaPonta(g, preto, 0xf8135b, s);
+    // cara de gata sarcástica: olho amarelo meio fechado, pálpebra reta, pupila fininha
+    h.add(casca((x, w, hh) => {
+      const cy = hh * 0.5;
+      for (const s of [-1, 1]) {
+        const cx = 256 + s * 92;
+        x.save(); x.beginPath(); x.ellipse(cx, cy, 50, 40, 0, 0, Math.PI * 2); x.clip();
+        x.fillStyle = '#ffd23f'; x.fill();
+        oval(x, cx + s * 4, cy + 6, 9, 30, tinta);
+        x.fillStyle = '#2b2733'; x.fillRect(cx - 60, cy - 60, 120, 52);   // pálpebra
+        x.restore();
+        x.beginPath(); x.ellipse(cx, cy, 50, 40, 0, 0, Math.PI * 2); x.lineWidth = 10; x.strokeStyle = tinta; x.stroke();
+        linhaCurva(x, [[cx - 54, cy - 8], [cx + 54, cy - 8]], 11);
+      }
+      oval(x, 256, cy + 62, 17, 12, '#ff6f9a', 6);
+      linhaCurva(x, [[226, cy + 90], [241, cy + 104], [256, cy + 88]], 7, '#fff6e6');
+      linhaCurva(x, [[256, cy + 88], [271, cy + 104], [286, cy + 90]], 7, '#fff6e6');
+      bigodes(x, 256, cy + 76, '#fff6e6', 5);
+    }));
+    return g;
+  },
+  pitu() {
+    const g = new THREE.Group(), cinza = 0xa9a6b8;
+    corpo(g, 0xf4f1ea, [0, -0.14, 0], [0.17, 0.16, 0.15]);
+    const roupa = casca(x => {
+      x.fillStyle = '#7b5cff'; x.fillRect(0, 250, 512, 44);                    // cinto roxo
+      x.fillStyle = '#ff472f'; x.fillRect(0, 300, 512, 14);
+      x.fillStyle = '#7b5cff'; x.strokeStyle = tinta; x.lineWidth = 8;          // crachá
+      x.beginPath(); x.roundRect(196, 120, 120, 86, 12); x.fill(); x.stroke();
+      x.fillStyle = '#fff6e6'; x.font = '800 34px Unbounded, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('PITÚ', 256, 166);
+    }, 1.6, 1.6);
+    roupa.scale.set(0.17, 0.16, 0.15); roupa.position.set(0, -0.14, 0); g.add(roupa);
+    for (const s of [-1, 1]) g.add(malha(esfera, toon(0x7b5cff), [s * 0.08, -0.28, 0.06], [0.065, 0.05, 0.08], 0.022));   // botas
+    for (const s of [-1, 1]) g.add(malha(esfera, toon(0xf4f1ea), [s * 0.17, -0.12, 0.04], [0.05, 0.08, 0.05], 0.02));      // braços
+    rabo(g, 0xffa3c0, [[0.08, -0.24, -0.12], [0.2, -0.26, -0.2], [0.28, -0.14, -0.18], [0.27, -0.02, -0.12]], 0.016);
+    const h = cabeca(g, cinza, [0, 0.12, 0], [0.22, 0.19, 0.19]);
+    for (const s of [-1, 1]) orelhaRedonda(g, cinza, 0xffa3c0, s * 0.19, 0.27, 0.105);
+    h.add(casca((x, w, hh) => {
+      const cy = hh * 0.52;
+      oval(x, 256, cy + 62, 80, 52, '#fff6e6');                                   // focinho claro
+      for (const s of [-1, 1]) { oval(x, 256 + s * 82, cy, 22, 27, tinta); oval(x, 256 + s * 82 + 7, cy - 9, 8, 8, '#fff'); oval(x, 256 + s * 128, cy + 40, 24, 13, 'rgba(255,111,154,.75)'); }
+      oval(x, 256, cy + 40, 17, 12, '#ff6f9a', 6);
+      linhaCurva(x, [[234, cy + 70], [256, cy + 86], [278, cy + 70]], 7);
+      bigodes(x, 256, cy + 54, tinta, 4);
+    }));
+    // capacete de bolha e gola roxa
+    const gola = malha(new THREE.TorusGeometry(0.16, 0.03, 10, 28), toon(0x7b5cff), [0, -0.035, 0], [1, 1, 1], 0.018); gola.rotation.x = Math.PI / 2; g.add(gola);
+    const bolha = new THREE.Mesh(esfera, new THREE.MeshBasicMaterial({ color: 0xbff0ff, transparent: true, opacity: 0.22, depthWrite: false }));
+    bolha.position.set(0, 0.13, 0); bolha.scale.set(0.3, 0.27, 0.27); bolha.renderOrder = 3; g.add(bolha);
+    const brilho = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.012, 6, 16, 0.9), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9 }));
+    brilho.position.set(0, 0.13, 0.07); brilho.rotation.z = 1.9; brilho.renderOrder = 4; g.add(brilho);
+    return g;
+  },
+  madame() {
+    const g = new THREE.Group(), branca = 0xfffdf8;
+    corpo(g, 0x53d37e, [0, -0.14, 0], [0.18, 0.16, 0.15]);
+    patas(g, 0xfffdf8, -0.27, 0.08, 0.06);
+    rabo(g, 0xffa3c0, [[0.08, -0.24, -0.12], [0.22, -0.24, -0.18], [0.27, -0.1, -0.16], [0.22, 0.0, -0.1]], 0.016);
+    // bola de cristal segurada na frente
+    g.add(malha(esfera, toon(0x7b5cff), [0, -0.14, 0.16], [0.1, 0.1, 0.1], 0.02));
+    const reflexo = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.01, 6, 12, 1.1), new THREE.MeshBasicMaterial({ color: 0xffffff })); reflexo.position.set(0, -0.14, 0.255); reflexo.rotation.z = 1.7; g.add(reflexo);
+    for (const s of [-1, 1]) g.add(malha(esfera, toon(branca), [s * 0.1, -0.17, 0.18], [0.045, 0.04, 0.04], 0.018));
+    const h = cabeca(g, branca, [0, 0.11, 0], [0.22, 0.19, 0.19]);
+    for (const s of [-1, 1]) orelhaRedonda(g, branca, 0xffa3c0, s * 0.2, 0.2, 0.095);
+    h.add(casca((x, w, hh) => {
+      const cy = hh * 0.6;
+      for (const s of [-1, 1]) { linhaCurva(x, [[256 + s * 50, cy - 6], [256 + s * 80, cy + 16], [256 + s * 112, cy - 6]], 11); oval(x, 256 + s * 128, cy + 44, 26, 13, 'rgba(255,111,154,.75)'); }
+      oval(x, 256, cy + 42, 18, 13, '#f8135b', 6);
+      linhaCurva(x, [[234, cy + 72], [256, cy + 86], [278, cy + 72]], 7);
+      bigodes(x, 256, cy + 56, tinta, 4);
+    }));
+    // turbante roxo com listras, joia laranja e folhinha verde em cima
+    const turb = malha(esfera, toon(0x7b5cff), [0, 0.25, -0.01], [0.215, 0.13, 0.2], 0.026); g.add(turb);
+    turb.add(casca(x => { x.strokeStyle = '#5a3fd6'; x.lineWidth = 16; for (const y of [150, 230]) { x.beginPath(); x.moveTo(30, y); x.quadraticCurveTo(256, y - 40, 482, y); x.stroke(); } }, 2.4, 1.6));
+    const joia = malha(new THREE.OctahedronGeometry(0.035), toon(0xffb11f), [0, 0.2, 0.2], [1, 1.25, 0.5], 0.014); g.add(joia);
+    const folha = malha(esfera, toon(0x53d37e), [0.02, 0.41, -0.01], [0.035, 0.07, 0.015], 0.016); folha.rotation.z = -0.35; g.add(folha);
+    return g;
+  },
+  capuz() {
+    const g = new THREE.Group(), amarelo = 0xffb11f;
+    // pernas pretas e tênis vermelho
+    for (const s of [-1, 1]) {
+      g.add(malha(new THREE.CylinderGeometry(0.05, 0.05, 0.1, 14), toon(0x171614), [s * 0.065, -0.24, 0.01], [1, 1, 1], 0.016));
+      g.add(malha(esfera, toon(0xff472f), [s * 0.07, -0.3, 0.05], [0.06, 0.035, 0.08], 0.02));
+    }
+    corpo(g, amarelo, [0, -0.12, 0], [0.16, 0.14, 0.13]);
+    const bolso = casca(x => { x.strokeStyle = tinta; x.lineWidth = 9; x.fillStyle = '#ffa000'; x.beginPath(); x.roundRect(150, 250, 212, 80, 18); x.fill(); x.stroke();
+      linhaCurva(x, [[226, 70], [222, 150]], 7); linhaCurva(x, [[286, 70], [290, 150]], 7); }, 1.5, 1.6);
+    bolso.scale.set(0.16, 0.14, 0.13); bolso.position.set(0, -0.12, 0); g.add(bolso);
+    for (const s of [-1, 1]) {   // braços com mãozinha
+      const b = malha(esfera, toon(amarelo), [s * 0.16, -0.11, 0.02], [0.05, 0.09, 0.05], 0.02); b.rotation.z = s * 0.4; g.add(b);
+      g.add(malha(esfera, toon(0xfff6e6), [s * 0.2, -0.19, 0.03], [0.037, 0.037, 0.037], 0.016));
+    }
+    // capuz: bola amarela atrás, rosto creme na frente, orelhinha pontuda em cima
+    g.add(malha(esfera, toon(amarelo), [0, 0.12, -0.02], [0.24, 0.22, 0.2], 0.028));
+    const ponta = malha(new THREE.ConeGeometry(0.06, 0.11, 14), toon(amarelo), [-0.09, 0.33, -0.03], [1, 1, 0.7], 0.022); ponta.rotation.z = 0.3; g.add(ponta);
+    const rosto = malha(esfera, toon(0xfff6e6), [0, 0.1, 0.07], [0.17, 0.155, 0.13], 0.024); g.add(rosto);
+    rosto.add(casca((x, w, hh) => {
+      // franjinha preta
+      x.fillStyle = tinta; x.beginPath(); x.moveTo(0, 0); x.lineTo(512, 0); x.lineTo(512, 215);
+      x.quadraticCurveTo(440, 250, 360, 205); x.quadraticCurveTo(300, 255, 240, 208); x.quadraticCurveTo(170, 250, 110, 205); x.quadraticCurveTo(50, 240, 0, 215); x.closePath(); x.fill();
+      const cy = hh * 0.7;
+      for (const s of [-1, 1]) { oval(x, 256 + s * 66, cy, 14, 19, tinta); oval(x, 256 + s * 112, cy + 36, 22, 11, 'rgba(255,111,154,.75)'); }
+      x.fillStyle = '#f8135b'; x.strokeStyle = tinta; x.lineWidth = 8;
+      x.beginPath(); x.moveTo(222, cy + 34); x.quadraticCurveTo(256, cy + 92, 290, cy + 34); x.closePath(); x.fill(); x.stroke();
+    }, 2.1, 1.8));
+    return g;
+  },
+};
+
+// ---------- juntar peças ----------
+// Uma pelúcia tem dezenas de pecinhas (e cada uma com contorno). Desenhar tudo separado pesa no celular.
+// Aqui as pecinhas de cor lisa viram uma peça só (cor guardada em cada vértice) e os contornos viram outra.
+const matVC = new THREE.ShaderMaterial({
+  uniforms: { luz: LUZ, sombra: { value: 0.8 } }, vertexColors: true,
+  vertexShader: `varying vec3 vN; varying vec3 vC; void main() { vN = normalize(mat3(modelMatrix) * normal); vC = color; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+  fragmentShader: `uniform vec3 luz; uniform float sombra; varying vec3 vN; varying vec3 vC;
+    void main() { float l = dot(normalize(vN), luz); gl_FragColor = vec4(vC * (l > -0.1 ? 1.0 : sombra), 1.0);
+    #include <colorspace_fragment>
+    }`,
+});
+function juntar(lista, inv, comCor) {
+  let n = 0; const partes = [];
+  for (const o of lista) {
+    const g = (o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone());
+    g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld));
+    partes.push([g, o]); n += g.attributes.position.count;
+  }
+  const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), cor = comCor ? new Float32Array(n * 3) : null;
+  let k = 0;
+  for (const [g, o] of partes) {
+    pos.set(g.attributes.position.array, k * 3); nor.set(g.attributes.normal.array, k * 3);
+    if (cor) { const c = o.material.uniforms.cor.value; for (let i = 0; i < g.attributes.position.count; i++) cor.set([c.r, c.g, c.b], (k + i) * 3); }
+    k += g.attributes.position.count; g.dispose();
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+  if (cor) geo.setAttribute('color', new THREE.BufferAttribute(cor, 3));
+  geo.computeBoundingSphere();
+  return new THREE.Mesh(geo, comCor ? matVC : matContorno);
+}
+function assar(grupo) {
+  grupo.updateMatrixWorld(true);
+  const inv = new THREE.Matrix4().copy(grupo.matrixWorld).invert();
+  const cores = [], linhas = [], outros = [];
+  grupo.traverse(o => {
+    if (!o.isMesh) return;
+    if (o.material === matContorno) linhas.push(o);
+    else if (o.material.isShaderMaterial && o.material.uniforms?.cor && !o.material.transparent) cores.push(o);
+    else outros.push(o);
+  });
+  const novo = new THREE.Group();
+  if (cores.length) novo.add(juntar(cores, inv, true));
+  if (linhas.length) novo.add(juntar(linhas, inv, false));
+  const mats = outros.map(o => new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld));
+  for (const o of [...linhas, ...cores]) o.removeFromParent();
+  outros.forEach((o, i) => { o.removeFromParent(); o.children.length = 0; mats[i].decompose(o.position, o.quaternion, o.scale); novo.add(o); });
+  return novo;
+}
+const moldes = new Map();
+const pronta = t => { if (!moldes.has(t)) moldes.set(t, assar(FABRICA[t]())); return moldes.get(t).clone(); };
+export const TIPOS = {
+  gata:   { nome: 'Gata', fazer: () => pronta('gata') },
+  pitu:   { nome: 'Pitú', fazer: () => pronta('pitu') },
+  madame: { nome: 'Madame Ratô', fazer: () => pronta('madame') },
+  capuz:  { nome: 'Pamonha', fazer: () => pronta('capuz') },
+};
+
+
+// ---------- texturas da máquina ----------
+function texturaPlaca(texto, fundo, cor, w = 512, h = 128, tam = 64) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const x = c.getContext('2d'); x.fillStyle = fundo; x.fillRect(0, 0, w, h);
+  x.font = `800 ${tam}px Unbounded, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = cor;
+  x.fillText(texto, w / 2, h / 2 + 4);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function brilhos(x, lista, cor) {
+  x.fillStyle = cor; x.strokeStyle = '#171614'; x.lineWidth = 6; x.lineJoin = 'round';
+  for (const [sx, sy, r] of lista) {
+    x.beginPath();
+    for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 - Math.PI / 2, rr = i % 2 ? r * 0.3 : r; x.lineTo(sx + Math.cos(a) * rr, sy + Math.sin(a) * rr); }
+    x.closePath(); x.fill(); x.stroke();
+  }
+}
+function texturaLogo() {   // logo "prismo" em minúsculas, azul, no painel do topo
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 300;
+  const x = c.getContext('2d');
+  x.fillStyle = '#fff6e6'; x.fillRect(0, 0, 1024, 300);
+  x.font = '800 168px Unbounded, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.fillStyle = '#0134a7'; x.fillText('prismo', 512, 140);
+  brilhos(x, [[905, 70, 34], [960, 165, 18], [104, 228, 22]], '#ffd23f');
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+}
+function texturaLateral() {   // adesivo do lado: gata sarcástica e brilhos
+  const c = document.createElement('canvas'); c.width = c.height = 512;
+  const x = c.getContext('2d'); x.lineWidth = 12; x.strokeStyle = '#171614'; x.lineJoin = 'round';
+  x.fillStyle = '#2b2733';
+  x.beginPath(); x.moveTo(160, 260); x.lineTo(178, 140); x.lineTo(240, 200); x.lineTo(300, 200); x.lineTo(362, 140); x.lineTo(380, 260);
+  x.bezierCurveTo(400, 380, 140, 380, 160, 260); x.closePath(); x.fill(); x.stroke();
+  x.fillStyle = '#f8135b'; x.beginPath(); x.moveTo(188, 172); x.lineTo(222, 206); x.lineTo(194, 220); x.fill(); x.beginPath(); x.moveTo(352, 172); x.lineTo(318, 206); x.lineTo(346, 220); x.fill();
+  for (const s of [-1, 1]) {
+    const cx = 270 + s * 55, cy = 270;
+    x.save(); x.beginPath(); x.ellipse(cx, cy, 30, 24, 0, 0, 7); x.clip(); x.fillStyle = '#ffd23f'; x.fill();
+    x.fillStyle = '#171614'; x.beginPath(); x.ellipse(cx, cy + 4, 6, 18, 0, 0, 7); x.fill(); x.fillStyle = '#2b2733'; x.fillRect(cx - 40, cy - 40, 80, 34); x.restore();
+    x.lineWidth = 8; x.beginPath(); x.moveTo(cx - 32, cy - 6); x.lineTo(cx + 32, cy - 6); x.stroke();
+  }
+  x.fillStyle = '#ff6f9a'; x.beginPath(); x.ellipse(270, 312, 11, 8, 0, 0, 7); x.fill();
+  brilhos(x, [[100, 150, 44], [430, 370, 32], [420, 110, 24], [120, 400, 24]], '#ffd23f');
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+
+// ---------- a máquina ----------
+function montarMaquina(cena) {
+  const M = new THREE.Group(); cena.add(M);
+  const { meia, alto } = CAIXA;
+  const azul = toon(AZUL), rosa = toon(ROSA), amarelo = toon(AMARELO), creme = toon(CREME), azulEsc = toon(0x0a2370);
+  const L = 2 * meia + 0.06;                     // largura do gabinete (a borda arredondada soma uns 0,16)
+  const frente = meia + 0.1;
+  // ---- base rosa ----
+  M.add(malha(caixaArred(L, 1.2, L, 0.1), rosa, [0, -0.66, 0], [1, 1, 1], 0.025));
+  M.add(malha(caixaArred(L + 0.04, 0.14, L + 0.04, 0.05), azulEsc, [0, -1.3, 0], [1, 1, 1], 0.02));
+  // bancada creme saindo pra frente, com botões e alavanca
+  M.add(malha(caixaArred(L, 0.16, 0.5, 0.06), creme, [0, -0.02, frente + 0.2], [1, 1, 1], 0.025));
+  M.add(malha(caixaArred(L - 0.04, 0.34, 0.34, 0.05), rosa, [0, -0.25, frente + 0.12], [1, 1, 1], 0.02));
+  const botoes = [];
+  for (const [bx, cor] of [[-0.22, 0xff472f], [0.02, AMARELO]]) {
+    const bt = malha(new THREE.CylinderGeometry(0.075, 0.08, 0.07, 24), toon(cor), [bx, 0.1, frente + 0.22], [1, 1, 1], 0.016); M.add(bt); botoes.push(bt);
+  }
+  const alav = new THREE.Group(); alav.position.set(0.42, 0.08, frente + 0.22);
+  alav.add(malha(new THREE.CylinderGeometry(0.12, 0.13, 0.04, 24), toon(K), [0, 0, 0], [1, 1, 1], 0));
+  alav.add(malha(new THREE.CylinderGeometry(0.022, 0.022, 0.24, 10), toon(0xdfd5cd), [0, 0.12, 0], [1, 1, 1], 0.012));
+  alav.add(malha(esfera, rosa, [0, 0.26, 0], [0.085, 0.085, 0.085], 0.02));
+  // saída do prêmio (esquerda): moldura creme com buraco escuro
+  M.add(malha(caixaArred(0.72, 0.6, 0.06, 0.07), creme, [-0.5, -0.82, frente + 0.01], [1, 1, 1], 0.02));
+  const nicho = new THREE.Mesh(new THREE.PlaneGeometry(0.54, 0.42), new THREE.MeshBasicMaterial({ color: 0x5c0a2a })); nicho.position.set(-0.5, -0.82, frente + 0.06); M.add(nicho);
+  const nichoFundo = new THREE.Mesh(new THREE.PlaneGeometry(0.54, 0.12), new THREE.MeshBasicMaterial({ color: 0x8a0f3c })); nichoFundo.position.set(-0.5, -0.97, frente + 0.062); M.add(nichoFundo);
+  // moedeiro (direita): painel azul com fenda
+  M.add(malha(caixaArred(0.46, 0.34, 0.06, 0.06), azul, [0.5, -0.88, frente + 0.01], [1, 1, 1], 0.02));
+  M.add(malha(caixaArred(0.04, 0.16, 0.03, 0.015), toon(K), [0.42, -0.88, frente + 0.06], [1, 1, 1], 0));
+  M.add(malha(caixaArred(0.12, 0.08, 0.03, 0.02), amarelo, [0.56, -0.88, frente + 0.06], [1, 1, 1], 0.012));
+  // adesivo nas laterais
+  const ad = texturaLateral();
+  for (const s of [-1, 1]) {
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 1.0), new THREE.MeshBasicMaterial({ map: ad, transparent: true }));
+    p.position.set(s * (L / 2 + 0.085), -0.66, 0); p.rotation.y = s * Math.PI / 2; M.add(p);
+  }
+  // ---- aquário ----
+  for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) M.add(malha(caixaArred(0.1, alto, 0.1, 0.035), azul, [x * (meia + 0.05), alto / 2, z * (meia + 0.05)], [1, 1, 1], 0.02));
+  const chao = new THREE.Mesh(new THREE.BoxGeometry(2 * meia, 0.06, 2 * meia), new THREE.MeshBasicMaterial({ color: 0x8fd3ff })); chao.position.y = -0.03; M.add(chao);
+  const fundo = new THREE.Mesh(new THREE.PlaneGeometry(2 * meia, alto), new THREE.MeshBasicMaterial({ color: 0xc9f1ff }));
+  fundo.position.set(0, alto / 2, -meia + 0.005); M.add(fundo);
+  // piscina de bolinhas
+  const corBola = [toon(0x0134a7), toon(0x8fd3ff), toon(0x4a7bff), toon(0x0134a7), toon(0x8fd3ff), toon(CREME)];
+  const geoBola = new THREE.SphereGeometry(0.085, 14, 10);
+  let semente = 99; const r = () => ((semente = (semente * 16807) % 2147483647) / 2147483647);
+  for (let i = 0; i < 130; i++) {
+    const bx = (r() * 2 - 1) * (meia - 0.09), bz = (r() * 2 - 1) * (meia - 0.09);
+    if (Math.abs(bx - CHUTE.x) < CHUTE.meia + 0.06 && Math.abs(bz - CHUTE.z) < CHUTE.meia + 0.06) continue;
+    M.add(malha(geoBola, corBola[i % corBola.length], [bx, 0.06 + r() * 0.1, bz], [1, 1, 1], 0.012));
+  }
+  // ---- topo azul com painel do logo e a gata espiando ----
+  M.add(malha(caixaArred(L, 0.62, L, 0.12), azul, [0, alto + 0.31, 0], [1, 1, 1], 0.025));
+  M.add(malha(caixaArred(1.6, 0.4, 0.04, 0.08), creme, [0, alto + 0.31, meia + 0.07], [1, 1, 1], 0.018));
+  const logo = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.44), new THREE.MeshBasicMaterial({ map: texturaLogo() }));
+  logo.position.set(0, alto + 0.31, meia + 0.1); logo.scale.y = 0.8; M.add(logo);
+  const gata = FABRICA.gata(); gata.scale.setScalar(1.2); gata.position.set(-0.62, alto + 0.84, 0.55); gata.rotation.y = 0.15; M.add(gata);
+  for (const s of [-1, 1]) M.add(malha(esfera, toon(0x2b2733), [-0.62 + s * 0.12, alto + 0.64, 0.78], [0.075, 0.045, 0.08], 0.02));   // patinhas na beirada
+  const estrela = new THREE.Shape();
+  for (let i = 0; i < 8; i++) { const a = -Math.PI / 2 + i * Math.PI / 4, rr = i % 2 ? 0.05 : 0.17; estrela[i ? 'lineTo' : 'moveTo'](Math.cos(a) * rr, -Math.sin(a) * rr); }
+  M.add(malha(new THREE.ExtrudeGeometry(estrela, { depth: 0.05, bevelEnabled: true, bevelSize: 0.012, bevelThickness: 0.012, bevelSegments: 2 }), amarelo, [0.72, alto + 0.85, 0.7], [1, 1, 1], 0.02));
+  // trilhos da garra
+  for (const s of [-1, 1]) M.add(malha(new THREE.BoxGeometry(2 * meia, 0.05, 0.05), toon(0xdfd5cd), [0, alto - 0.08, s * (meia - 0.06)], [1, 1, 1], 0.012));
+  // saída por dentro: buraco com acrílico e borda amarela
+  const ch = new THREE.Group(); ch.position.set(CHUTE.x, 0, CHUTE.z);
+  const acr = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.25, depthWrite: false, side: THREE.DoubleSide });
+  const m = CHUTE.meia, h = CHUTE.alto;
+  for (const [x, z, ry] of [[m, 0, Math.PI / 2], [0, -m, 0]]) {
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(2 * m, h), acr); p.position.set(x, h / 2, z); p.rotation.y = ry; ch.add(p);
+    ch.add(malha(new THREE.BoxGeometry(ry ? 0.05 : 2 * m + 0.05, 0.05, ry ? 2 * m + 0.05 : 0.05), amarelo, [x, h, z], [1, 1, 1], 0.012));
+  }
+  const buraco = new THREE.Mesh(new THREE.PlaneGeometry(2 * m, 2 * m), new THREE.MeshBasicMaterial({ color: 0x5c0a2a }));
+  buraco.rotation.x = -Math.PI / 2; buraco.position.y = 0.005; ch.add(buraco);
+  M.add(ch);
+  // vidro azulado com dois riscos de brilho, como nas referências
+  const vidroMat = new THREE.MeshBasicMaterial({ color: 0xc9f1ff, transparent: true, opacity: 0.18, depthWrite: false, side: THREE.DoubleSide });
+  const risco = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9, depthWrite: false, side: THREE.DoubleSide });
+  for (const [x, z, ry] of [[0, meia, 0], [meia, 0, Math.PI / 2], [-meia, 0, -Math.PI / 2], [0, -meia, Math.PI]]) {
+    const v = new THREE.Group(); v.position.set(x, alto / 2, z); v.rotation.y = ry;
+    v.add(new THREE.Mesh(new THREE.PlaneGeometry(2 * meia, alto), vidroMat));
+    if (z !== -meia) for (const [ox, oy, comp] of [[-0.6, 0.72, 0.4], [-0.47, 0.58, 0.2]]) {
+      const rk = new THREE.Mesh(new THREE.PlaneGeometry(0.035, comp), risco); rk.position.set(ox, oy, 0.004); rk.rotation.z = -0.75; v.add(rk);
+    }
+    M.add(v);
+  }
+  cena.remove(M);
+  const pronto = assar(M); cena.add(pronto); cena.add(alav);
+  return { M: pronto, lampadas: [], alavanca: alav, botao: botoes[0] };
+}
+
+
+// ---------- garra ----------
+function montarGarra() {
+  const G = new THREE.Group();
+  const metal = toon(0xd9d9e6), escuro = toon(0x8f8fa3);
+  const carro = malha(caixaArred(0.3, 0.1, 0.3, 0.04), toon(ROSA), [0, 0, 0], [1, 1, 1], 0.025);
+  G.add(carro);
+  const cabo = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 1, 6), toon(K)); cabo.position.y = -0.5; G.add(cabo);
+  const cabeca = new THREE.Group(); G.add(cabeca);
+  cabeca.add(malha(new THREE.CylinderGeometry(0.1, 0.13, 0.14, 16), metal, [0, 0, 0], [1, 1, 1], 0.02));
+  cabeca.add(malha(new THREE.SphereGeometry(0.06, 12, 8), toon(AMARELO), [0, 0.09, 0], [1, 1, 1], 0.015));
+  const dedos = [];
+  for (let i = 0; i < 3; i++) {
+    const piv = new THREE.Group(); piv.rotation.y = i * Math.PI * 2 / 3; piv.position.y = -0.06; cabeca.add(piv);
+    const junta = new THREE.Group(); junta.position.set(0, 0, 0.1); piv.add(junta);
+    const sup = malha(new THREE.BoxGeometry(0.035, 0.2, 0.035), escuro, [0, -0.1, 0], [1, 1, 1], 0.012); junta.add(sup);
+    const cot = new THREE.Group(); cot.position.y = -0.2; junta.add(cot);
+    const inf = malha(new THREE.BoxGeometry(0.035, 0.17, 0.035), escuro, [0, -0.07, -0.04], [1, 1, 1], 0.012); inf.rotation.x = 0.55; cot.add(inf);
+    const ponta = malha(new THREE.SphereGeometry(0.025, 8, 6), metal, [0, -0.15, -0.09], [1, 1, 1], 0.01); cot.add(ponta);
+    dedos.push(junta);
+  }
+  return { G, cabo, cabeca, dedos };
+}
+
+// ---------- o que a cena expõe ----------
+export function criarCena(canvas, opcoes = {}) {
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: !!opcoes.foto });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  const cena = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 50);
+  cena.add(new THREE.HemisphereLight(0xfff6e6, 0x3a2a9a, 1.6));
+  const sol = new THREE.DirectionalLight(0xffffff, 1.8); sol.position.set(3, 6, 5); cena.add(sol);
+  const dentro = new THREE.PointLight(0xffffff, 0.9, 4, 1.5); dentro.position.set(0, CAIXA.alto - 0.3, 0.3); cena.add(dentro);
+  // sombra no chão
+  const sc = document.createElement('canvas'); sc.width = sc.height = 128;
+  const sx = sc.getContext('2d'); const sg = sx.createRadialGradient(64, 64, 10, 64, 64, 64); sg.addColorStop(0, 'rgba(23,22,20,.45)'); sg.addColorStop(1, 'rgba(23,22,20,0)');
+  sx.fillStyle = sg; sx.fillRect(0, 0, 128, 128);
+  const sombra = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 4.2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sc), transparent: true, depthWrite: false }));
+  sombra.rotation.x = -Math.PI / 2; sombra.position.y = -1.45; cena.add(sombra);
+
+  const maq = montarMaquina(cena);
+  const garra = montarGarra(); cena.add(garra.G);
+
+  // ----- estado -----
+  const pels = [];          // {tipo, obj, p: Vector3, v: Vector3, presa, id}
+  const S = {
+    angulo: opcoes.angulo ?? -0.32, alvoAngulo: opcoes.angulo ?? -0.32, zoom: 1,
+    gx: 0.55, gz: -0.55,        // posição da garra (começa no canto de trás-direita)
+    gy: CAIXA.alto - 0.18,      // altura da cabeça da garra
+    abertura: 1,                // 1 aberta, 0 fechada
+    fase: 'parada',             // parada | mirando | descendo | fechando | subindo | levando | soltando | voltando
+    forte: false, presa: null, escorregaEm: 0, t: 0, mexer: { x: 0, z: 0 },
+    aoFim: null,
+  };
+  const topoY = CAIXA.alto - 0.18, limite = CAIXA.meia - 0.18;
+
+  function rand(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
+  function encher(lista, seed = 7) {
+    for (const p of pels) cena.remove(p.obj);
+    pels.length = 0;
+    const r = rand(seed);
+    lista.forEach((tipo, i) => {
+      const obj = TIPOS[tipo].fazer(); obj.scale.setScalar(1);
+      let x, z, tent = 0;
+      do { x = (r() * 2 - 1) * (CAIXA.meia - R_PEL); z = (r() * 2 - 1) * (CAIXA.meia - R_PEL); tent++; }
+      while (dentroChute(x, z, R_PEL + 0.05) && tent < 50);
+      const p = { tipo, obj, id: i, p: new THREE.Vector3(x, R_PEL + (i % 6) * 0.35 + Math.floor(i / 6) * 0.12, z), v: new THREE.Vector3(), giro: r() * 6.28, solta: false };
+      obj.rotation.y = p.giro - 0.3 + r() * 0.6;
+      obj.rotation.z = (r() - 0.5) * 0.5; obj.rotation.x = (r() - 0.5) * 0.4;
+      cena.add(obj); pels.push(p);
+    });
+    for (let i = 0; i < 600; i++) passoFisica(1 / 60);   // deixa assentar antes de mostrar
+    for (const p of pels) p.v.set(0, 0, 0);
+    sincronizar();
+  }
+  function dentroChute(x, z, folga = 0) {
+    return Math.abs(x - CHUTE.x) < CHUTE.meia + folga && Math.abs(z - CHUTE.z) < CHUTE.meia + folga;
+  }
+  function passoFisica(dt) {
+    const g = -9.8;
+    for (const p of pels) {
+      if (p === S.presa || p.saindo) continue;
+      p.v.y += g * dt;
+      p.v.multiplyScalar(0.985);
+      p.p.addScaledVector(p.v, dt);
+      // chão (com o buraco da saída)
+      if (!dentroChute(p.p.x, p.p.z, -R_PEL * 0.6) && p.p.y < R_PEL + 0.1) { p.p.y = R_PEL + 0.1; p.v.y = Math.max(0, p.v.y) * 0.2; p.v.x *= 0.85; p.v.z *= 0.85; }
+      // paredes
+      const lim = CAIXA.meia - R_PEL * 0.9;
+      if (p.p.x < -lim) { p.p.x = -lim; p.v.x = Math.abs(p.v.x) * 0.3; }
+      if (p.p.x > lim) { p.p.x = lim; p.v.x = -Math.abs(p.v.x) * 0.3; }
+      if (p.p.z < -lim) { p.p.z = -lim; p.v.z = Math.abs(p.v.z) * 0.3; }
+      if (p.p.z > lim) { p.p.z = lim; p.v.z = -Math.abs(p.v.z) * 0.3; }
+      // paredinhas de acrílico da saída (por fora)
+      if (!p.caindo && p.p.y < CHUTE.alto + R_PEL) {
+        const dx = p.p.x - CHUTE.x, dz = p.p.z - CHUTE.z, m = CHUTE.meia + R_PEL * 0.8;
+        if (Math.abs(dx) < m && Math.abs(dz) < m && p.p.y < CHUTE.alto + R_PEL * 0.5) {
+          if (m - Math.abs(dx) < m - Math.abs(dz)) p.p.x = CHUTE.x + Math.sign(dx) * m; else p.p.z = CHUTE.z + Math.sign(dz) * m;
+        }
+      }
+      if (p.caindo && p.p.y < -0.9) { p.saindo = true; S.evento?.('saiu', p); }
+    }
+    // pelúcia com pelúcia
+    for (let i = 0; i < pels.length; i++) for (let j = i + 1; j < pels.length; j++) {
+      const a = pels[i], b = pels[j];
+      if (a.saindo || b.saindo || a.caindo || b.caindo) continue;
+      const d = b.p.clone().sub(a.p), dist = d.length(), min = R_PEL * 1.75;
+      if (dist < min && dist > 1e-5) {
+        const n = d.divideScalar(dist), empurra = (min - dist) / 2;
+        const aFixa = a === S.presa, bFixa = b === S.presa;
+        if (!aFixa) a.p.addScaledVector(n, bFixa ? -empurra * 2 : -empurra);
+        if (!bFixa) b.p.addScaledVector(n, aFixa ? empurra * 2 : empurra);
+        const vr = b.v.clone().sub(a.v).dot(n);
+        if (vr < 0) { if (!aFixa) a.v.addScaledVector(n, vr * 0.5); if (!bFixa) b.v.addScaledVector(n, -vr * 0.5); }
+      }
+    }
+  }
+  function sincronizar() {
+    for (const p of pels) { p.obj.position.copy(p.p); p.obj.visible = !p.saindo; }
+  }
+
+  // ----- garra: posição e dedos -----
+  function poseGarra() {
+    garra.G.position.set(S.gx, CAIXA.alto - 0.08, S.gz);
+    const desce = CAIXA.alto - 0.08 - S.gy;
+    garra.cabeca.position.y = -desce - 0.12;
+    garra.cabo.scale.y = desce + 0.12; garra.cabo.position.y = -(desce + 0.12) / 2;
+    const ang = -0.05 + S.abertura * 0.55;
+    for (const d of garra.dedos) d.rotation.x = ang;
+  }
+  function pelucaEmbaixo() {
+    let melhor = null, md = 0.25;
+    for (const p of pels) {
+      if (p.saindo || p.caindo) continue;
+      const d = Math.hypot(p.p.x - S.gx, p.p.z - S.gz);
+      if (d < md) { md = d; melhor = p; }
+    }
+    return { pel: melhor, dist: md };
+  }
+  function alturaDoMonte() {
+    let h = 0.05;
+    for (const p of pels) {
+      if (p.saindo || p.caindo) continue;
+      const d = Math.hypot(p.p.x - S.gx, p.p.z - S.gz);
+      if (d < R_PEL * 1.1) h = Math.max(h, p.p.y + R_PEL * Math.sqrt(Math.max(0, 1 - (d / (R_PEL * 1.1)) ** 2)));
+    }
+    return h;
+  }
+
+  // ----- máquina de estados da jogada -----
+  function atualizarGarra(dt) {
+    const vel = 0.9;
+    switch (S.fase) {
+      case 'mirando': {
+        // joystick relativo à câmera: "pra direita" é a direita da tela
+        const c = Math.cos(S.angulo), s = Math.sin(S.angulo);
+        const dx = S.mexer.x * c + S.mexer.z * s, dz = -S.mexer.x * s + S.mexer.z * c;
+        S.gx = THREE.MathUtils.clamp(S.gx + dx * vel * dt, -limite, limite);
+        S.gz = THREE.MathUtils.clamp(S.gz + dz * vel * dt, -limite, limite);
+        break;
+      }
+      case 'descendo': {
+        if (S.alvo && !S.alvo.saindo) {   // ajudinha na mira: escorrega de leve até o bichinho mais perto
+          const k = Math.min(1, dt * 3);
+          S.gx += (S.alvo.p.x - S.gx) * k; S.gz += (S.alvo.p.z - S.gz) * k;
+        }
+        const chao = alturaDoMonte() + 0.12;
+        S.gy -= 1.1 * dt;
+        if (S.gy <= chao) { S.gy = chao; S.fase = 'fechando'; S.t = 0; }
+        break;
+      }
+      case 'fechando': {
+        S.t += dt; S.abertura = Math.max(0, 1 - S.t / 0.55);
+        if (S.t > 0.7) {
+          S.alvo = null;
+          const { pel, dist } = pelucaEmbaixo();
+          const pegou = pel && dist < 0.2 && Math.abs(pel.p.y - (S.gy - 0.12)) < 0.3;
+          if (pegou) {
+            S.presa = pel; pel.v.set(0, 0, 0);
+            S.ofs = pel.p.clone().sub(new THREE.Vector3(S.gx, S.gy, S.gz));
+            S.ofs.x *= 0.4; S.ofs.z *= 0.4; S.ofs.y = -0.22;
+            // garra fraca: escorrega no meio da subida ou lá em cima balançando
+            S.escorregaEm = S.forte ? Infinity : (Math.random() < 0.55 ? topoY - 0.45 - Math.random() * 0.5 : topoY - 0.02);
+          }
+          S.fase = 'subindo';
+          S.evento?.('fechou', { pegou: !!pegou });
+        }
+        break;
+      }
+      case 'subindo': {
+        S.gy += 0.8 * dt;
+        if (S.presa && S.gy >= S.escorregaEm) soltarPresa(true);
+        if (S.gy >= topoY) {
+          S.gy = topoY;
+          if (S.presa) { S.fase = 'levando'; S.t = 0; }
+          else { S.fase = 'voltando'; S.t = 0; }
+        }
+        break;
+      }
+      case 'levando': {   // vai até a saída
+        S.t += dt;
+        const ax = CHUTE.x, az = CHUTE.z, d = Math.hypot(ax - S.gx, az - S.gz);
+        if (!S.forte && S.t > 0.25 && S.presa && Math.random() < dt * 1.6) { soltarPresa(true); break; }
+        if (d < 0.02) { S.fase = 'soltando'; S.t = 0; break; }
+        const k = Math.min(1, 0.7 * dt / d); S.gx += (ax - S.gx) * k; S.gz += (az - S.gz) * k;
+        break;
+      }
+      case 'soltando': {
+        S.t += dt; S.abertura = Math.min(1, S.t / 0.35);
+        if (S.presa && S.t > 0.15) { const p = S.presa; soltarPresa(false); p.caindo = true; p.v.set(0, -0.5, 0); }
+        if (S.t > 0.8) { S.fase = 'voltando'; S.t = 0; }
+        break;
+      }
+      case 'voltando': {
+        S.abertura = Math.min(1, S.abertura + dt * 2);
+        const ax = 0.55, az = -0.55, d = Math.hypot(ax - S.gx, az - S.gz);
+        if (d < 0.02) { S.fase = 'parada'; const f = S.aoFim; S.aoFim = null; f?.(); break; }
+        const k = Math.min(1, 0.9 * dt / d); S.gx += (ax - S.gx) * k; S.gz += (az - S.gz) * k;
+        break;
+      }
+    }
+    if (S.presa) {
+      const p = S.presa; const bal = Math.sin(performance.now() / 120) * (S.forte ? 0.01 : 0.03);
+      p.p.set(S.gx + S.ofs.x + bal, S.gy + S.ofs.y, S.gz + S.ofs.z);
+    }
+  }
+  function soltarPresa(escorregou) {
+    const p = S.presa; if (!p) return;
+    S.presa = null; p.v.set((Math.random() - 0.5) * 0.6, -0.2, (Math.random() - 0.5) * 0.6);
+    if (escorregou) S.evento?.('escorregou', p);
+  }
+
+  // ----- câmera e giro com o dedo -----
+  let arrasto = null;
+  canvas.addEventListener('pointerdown', e => { if (opcoes.semGiro) return; arrasto = { x: e.clientX, a: S.alvoAngulo, id: e.pointerId }; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointermove', e => {
+    if (!arrasto || e.pointerId !== arrasto.id) return;
+    S.alvoAngulo = arrasto.a - (e.clientX - arrasto.x) / canvas.clientWidth * Math.PI * 1.6;
+  });
+  const fimArrasto = () => { arrasto = null; };
+  canvas.addEventListener('pointerup', fimArrasto); canvas.addEventListener('pointercancel', fimArrasto);
+  canvas.style.touchAction = 'pan-y';
+
+  function posicionarCamera() {
+    const dist = 10 / S.zoom, alvoY = 1.25;
+    camera.position.set(Math.sin(S.angulo) * dist, alvoY + 1.6, Math.cos(S.angulo) * dist);
+    camera.lookAt(0, alvoY, 0);
+    LUZ.value.set(-0.45, 0.55, 0.7).normalize().applyQuaternion(camera.quaternion);
+  }
+  function tamanho() {
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    if (!w || !h) return;
+    renderer.setSize(w, h, false); camera.aspect = w / h;
+    // cabe a máquina inteira: o que apertar mais (altura ou largura) manda
+    const d = 10, alturaV = 2 * Math.atan(3.05 / d), larguraV = 2 * Math.atan(1.85 / d / (w / h));
+    camera.fov = THREE.MathUtils.radToDeg(Math.max(alturaV, larguraV));
+    camera.updateProjectionMatrix();
+  }
+  new ResizeObserver(tamanho).observe(canvas); tamanho();
+
+  let ultimo = performance.now(), rodando = true, quadro = 0;
+  function animar(agora) {
+    if (!rodando) return;
+    const dt = Math.min(0.05, (agora - ultimo) / 1000); ultimo = agora;
+    passo(dt, agora);
+    requestAnimationFrame(animar);
+  }
+  function passo(dt, agora = performance.now()) {
+    S.angulo += (S.alvoAngulo - S.angulo) * Math.min(1, dt * 10);
+    atualizarGarra(dt);
+    for (let i = 0; i < 2; i++) passoFisica(dt / 2);
+    sincronizar();
+    poseGarra();
+    // lâmpadas em sequência
+    quadro = Math.floor(agora / 140);
+    maq.lampadas.forEach((l, i) => l.material.color.setHex((i + quadro) % 3 === 0 ? 0xffffff : (i + quadro) % 3 === 1 ? 0xffd23f : 0xff7aa8));
+    for (const p of pels) if (p.obj.userData.brilho) p.obj.userData.brilho.scale.setScalar(0.6 + 0.5 * Math.abs(Math.sin(agora / 300)));
+    maq.alavanca.rotation.z = -S.mexer.x * 0.35; maq.alavanca.rotation.x = S.mexer.z * 0.35;
+    posicionarCamera();
+    renderer.render(cena, camera);
+  }
+  requestAnimationFrame(animar);
+  poseGarra();
+
+  return {
+    THREE, S, encher,
+    pausar() { rodando = false; }, continuar() { if (!rodando) { rodando = true; ultimo = performance.now(); requestAnimationFrame(animar); } },
+    passo, render: () => renderer.render(cena, camera),
+    set angulo(a) { S.alvoAngulo = S.angulo = a; },
+    aoEvento(f) { S.evento = f; },
+    mirar() { if (S.fase === 'parada') S.fase = 'mirando'; },
+    mexer(x, z) { S.mexer.x = x; S.mexer.z = z; },
+    // forte vem do servidor; aoFim avisa quando a garra volta pro lugar
+    pegar(forte, aoFim, ajuda = 0.3) {
+      if (S.fase !== 'mirando') return false;
+      S.forte = forte; S.aoFim = aoFim; S.mexer.x = S.mexer.z = 0; S.fase = 'descendo';
+      // garra forte ajuda na mira; a fraca quase não
+      const raio = forte ? ajuda : 0.12;
+      S.alvo = null; let md = raio;
+      for (const p of pels) {
+        if (p.saindo || p.caindo) continue;
+        const d = Math.hypot(p.p.x - S.gx, p.p.z - S.gz);
+        if (d < md) { md = d; S.alvo = p; }
+      }
+      return true;
+    },
+    remover(tipo) {   // alguém pegou lá fora: some uma desse tipo (a que está mais no alto)
+      const cand = pels.filter(p => p.tipo === tipo && !p.saindo && p !== S.presa).sort((a, b) => b.p.y - a.p.y)[0];
+      if (cand) { cand.saindo = true; cand.obj.visible = false; }
+    },
+    contagem() { const c = {}; for (const p of pels) if (!p.saindo) c[p.tipo] = (c[p.tipo] || 0) + 1; return c; },
+    fotoPelucia, pels,
+  };
+}
+
+// miniatura de uma pelúcia (pra cartela), renderizada uma vez e guardada como imagem
+const fotos = new Map();
+let rFoto = null;
+export function fotoPelucia(tipo, tam = 160) {
+  const chave = tipo + tam; if (fotos.has(chave)) return fotos.get(chave);
+  if (!rFoto) { const c = document.createElement('canvas'); rFoto = new THREE.WebGLRenderer({ canvas: c, antialias: true, alpha: true, preserveDrawingBuffer: true }); rFoto.outputColorSpace = THREE.SRGBColorSpace; }
+  rFoto.setSize(tam, tam, false); rFoto.setPixelRatio(1);
+  const cena = new THREE.Scene();
+  cena.add(new THREE.HemisphereLight(0xfff6e6, 0x8a7ac0, 1.8));
+  const sol = new THREE.DirectionalLight(0xffffff, 1.6); sol.position.set(2, 3, 4); cena.add(sol);
+  const obj = TIPOS[tipo].fazer(); obj.rotation.y = -0.3; cena.add(obj);
+  const cam = new THREE.PerspectiveCamera(30, 1, 0.1, 10); cam.position.set(0, 0.12, 1.95); cam.lookAt(0, 0.03, 0);
+  LUZ.value.set(-0.45, 0.55, 0.7).normalize();
+  rFoto.setClearColor(0x000000, 0); rFoto.render(cena, cam);
+  const url = rFoto.domElement.toDataURL('image/png'); fotos.set(chave, url); return url;
+}
