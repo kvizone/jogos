@@ -72,6 +72,17 @@ const CSS = `
 .pc-lista b { display: block; font-size: 13px; margin-bottom: 2px; }
 .pc-choro { display: block; width: 160px; margin: -96px auto 0; }
 .pc-modal .pc-pel { width: 130px; height: 130px; margin-top: -90px; }
+@media (max-width: 559px) and (max-height: 860px) {
+  .pc-f { max-height: calc(100dvh - 12px); padding-top: 12px; padding-bottom: calc(18px + env(safe-area-inset-bottom)); }
+  .pc-f.pc-com-pel { margin-top: 0; padding-top: 14px; overflow: auto; }
+  .pc-d:not(.pc-modal) .pc-pel { width: 96px; height: 96px; margin: 0 auto -4px; }
+  .pc-d h2 { font-size: 21px; }
+  .pc-sub { margin-bottom: 8px !important; }
+  .pc-d label { margin: 8px 0 4px 4px; }
+  .pc-d input { height: 46px; }
+  .pc-btn { height: 50px; margin-top: 12px; }
+  .pc-lk { margin-top: 8px; }
+}
 @media (prefers-reduced-motion: reduce) { .pc-d[open] { animation: none; } }
 `;
 const OLHO = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
