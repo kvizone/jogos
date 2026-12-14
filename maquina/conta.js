@@ -30,7 +30,9 @@ const CSS = `
 .pc-d input { width: 100%; height: 52px; padding: 0 16px; font: 600 16px Unbounded, U, system-ui, sans-serif; color: #171614; background: #fff; border: 0; border-radius: 14px; box-shadow: inset 0 0 0 2px #ece2d7; outline: none; }
 .pc-d input:focus { box-shadow: inset 0 0 0 2px #0134a7; }
 .pc-d input[aria-invalid="true"] { box-shadow: inset 0 0 0 2px #f8135b; }
-.pc-olho { position: absolute; right: 8px; top: 8px; height: 36px; padding: 0 10px; border: 0; border-radius: 10px; background: none; font: 800 11px Unbounded, U, system-ui, sans-serif; color: #171614; opacity: .6; cursor: pointer; }
+.pc-olho { position: absolute; right: 6px; top: 6px; width: 40px; height: 40px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 10px; background: none; color: #171614; opacity: .55; cursor: pointer; }
+.pc-olho:hover, .pc-olho[aria-pressed="true"] { opacity: .9; }
+.pc-d input[type="password"], .pc-d input[data-senha] { padding-right: 50px; }
 .pc-dica { font-size: 11px !important; margin: 6px 4px 0 !important; opacity: .6; }
 .pc-erro { min-height: 18px; margin: 8px 4px 0 !important; font-size: 12px !important; font-weight: 800; color: #c4003c; }
 .pc-erro.pc-ok { color: #0a7a3c; }
@@ -72,6 +74,8 @@ const CSS = `
 .pc-modal .pc-pel { width: 130px; height: 130px; margin-top: -90px; }
 @media (prefers-reduced-motion: reduce) { .pc-d[open] { animation: none; } }
 `;
+const OLHO = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const OLHO_FECHADO = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M3 3l18 18"/></svg>';
 const ICONE_LAPIS = '<svg viewBox="0 0 24 24" fill="none" stroke="#171614" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-1 11-11-3-3L5 16z"/></svg>';
 const CHORO = `<svg class="pc-choro" viewBox="0 0 220 200" aria-hidden="true"><g stroke="#171614" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
 <path d="M58 70 L66 26 L88 48" fill="#ffb11f"/><path d="M30 190 C26 150 40 120 110 118 C180 120 194 150 190 190 Z" fill="#ffb11f"/>
@@ -82,7 +86,7 @@ const CHORO = `<svg class="pc-choro" viewBox="0 0 220 200" aria-hidden="true"><g
 <path d="M136 118 C140 135 144 150 138 168 C132 152 130 136 132 118 Z" fill="#8fd3ff" stroke="#171614" stroke-width="4"/>
 <ellipse cx="72" cy="128" rx="10" ry="6" fill="#ff8fb0"/><ellipse cx="148" cy="128" rx="10" ry="6" fill="#ff8fb0"/></svg>`;
 
-const campo = (id, rotulo, tipo = 'text', extra = '') => `<label for="${id}">${rotulo}</label><div class="pc-campo"><input id="${id}" type="${tipo}" ${extra}>${tipo === 'password' ? `<button type="button" class="pc-olho" data-olho="${id}">MOSTRAR</button>` : ''}</div>`;
+const campo = (id, rotulo, tipo = 'text', extra = '') => `<label for="${id}">${rotulo}</label><div class="pc-campo"><input id="${id}" type="${tipo}" ${extra}>${tipo === 'password' ? `<button type="button" class="pc-olho" data-olho="${id}" aria-label="Mostrar senha" aria-pressed="false">${OLHO}</button>` : ''}</div>`;
 const CAMPOS_CADASTRO = campo('pc-email', 'E-MAIL', 'email', 'autocomplete="email" inputmode="email" required') +
   campo('pc-senha', 'SENHA', 'password', 'autocomplete="new-password" minlength="6" required') + '<p class="pc-dica">Mínimo de 6 caracteres</p>' +
   campo('pc-nome', 'NOME DE USUÁRIO', 'text', 'maxlength="12" autocomplete="nickname" placeholder="Até 12 letras"');
@@ -110,7 +114,8 @@ export async function iniciarConta(opcoes = {}) {
     $('.pc-x')?.addEventListener('click', () => d.close());
     d.querySelectorAll('[data-olho]').forEach(b => b.addEventListener('click', () => {
       const i = d.querySelector('#' + b.dataset.olho), ver = i.type === 'password';
-      i.type = ver ? 'text' : 'password'; b.textContent = ver ? 'ESCONDER' : 'MOSTRAR';
+      i.type = ver ? 'text' : 'password'; b.innerHTML = ver ? OLHO_FECHADO : OLHO;
+      b.setAttribute('aria-label', ver ? 'Esconder senha' : 'Mostrar senha'); b.setAttribute('aria-pressed', String(ver));
     }));
     d.querySelectorAll('[data-ir]').forEach(b => b.addEventListener('click', () => abrir(b.dataset.ir)));
     if (!d.open) d.showModal();

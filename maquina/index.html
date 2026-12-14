@@ -24,14 +24,15 @@ button:disabled { cursor: default; }
 
 /* topo */
 .topo { display: flex; align-items: center; gap: 8px; padding: calc(10px + env(safe-area-inset-top)) 16px 4px; }
-.marca { display: flex; align-items: center; gap: 6px; padding: 6px 4px; font-weight: 800; font-size: 21px; color: var(--c); background: none; text-decoration: none; }
+.marca { display: flex; align-items: center; gap: 6px; padding: 6px 4px; font-weight: 800; font-size: 16px; color: var(--c); background: none; text-decoration: none; }
 .marca span { opacity: .6; font-size: 18px; }
 .topo .esp { flex: 1; }
 .bt { height: 42px; padding: 0 14px; display: inline-flex; align-items: center; gap: 7px; font-weight: 800; font-size: 12px; color: var(--c); background: rgba(255,246,230,.12); border-radius: 99px; }
 .bt svg { width: 17px; height: 17px; }
 .av { width: 42px; height: 42px; padding: 0; border-radius: 50%; overflow: hidden; flex: none; }
 .av img { width: 140%; margin: 8px 0 0 -20%; display: block; }
-.info { text-align: center; padding: 2px 16px 0; min-height: 52px; }
+.info { text-align: center; padding: 2px 16px 0; min-height: 30px; }
+.info .n { display: none; }
 .info .n { font-weight: 800; font-size: 15px; } .info .n b { font-size: 22px; color: var(--am); }
 .info small { display: inline-block; margin-top: 5px; padding: 5px 12px; border-radius: 99px; background: rgba(255,246,230,.1); font-size: 11px; }
 
@@ -144,7 +145,7 @@ dialog#colecao { width: min(480px, 100vw); height: 100dvh; max-height: 100dvh; m
   .lado { grid-row: 2; grid-column: 2; display: flex; flex-direction: column; justify-content: center; gap: 16px; }
   .info { text-align: left; padding: 0; min-height: 0; }
   .info .selo { margin-bottom: 10px; }
-  .info .n { font-size: 34px; line-height: 1.08; } .info .n b { font-size: 34px; color: var(--c); }
+  .info .n { display: block; font-size: 34px; line-height: 1.08; }
   .info small { background: none; padding: 0; font-size: 13px; opacity: .75; }
   .base { border-radius: 30px; padding: 22px; }
   .teclado { display: block; text-align: center; font-size: 11px; opacity: .65; margin: 16px 0 0; }
@@ -158,7 +159,7 @@ dialog#colecao { width: min(480px, 100vw); height: 100dvh; max-height: 100dvh; m
 <body>
 <div class="app" id="app">
   <header class="topo">
-    <a class="marca" id="voltar" href="https://www.prismo.space/"><span aria-hidden="true">‹</span>prismo</a>
+    <a class="marca" id="voltar" href="https://www.prismo.space/"><span aria-hidden="true">‹</span>Voltar</a>
     <span class="esp"></span>
     <button class="bt" id="abrir-colecao" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Coleção</button>
     <button class="bt" id="entrar" type="button">Entrar</button>
@@ -174,7 +175,7 @@ dialog#colecao { width: min(480px, 100vw); height: 100dvh; max-height: 100dvh; m
     <div class="fora" id="fora" hidden><div><img src="img/capuz.webp" alt=""><h2>A máquina está fora do ar</h2><p>Confira sua internet e tente de novo. Suas fichas e seus bichinhos continuam guardados.</p><button class="btn" type="button" onclick="location.reload()">TENTAR DE NOVO</button></div></div>
   </div>
   <div class="lado">
-    <div class="info" aria-live="polite"><span class="selo">MÁQUINA DO DIA</span><div class="n" id="estoque">&nbsp;</div><small id="ultima">&nbsp;</small></div>
+    <div class="info" aria-live="polite"><span class="selo">MÁQUINA DO DIA</span><div class="n" id="titulo">Pegue seu bichinho do dia</div><small id="ultima">&nbsp;</small></div>
     <div class="base" id="base">
       <div id="jogavel">
         <div class="fichas" id="fichas" aria-live="polite"></div>
@@ -260,7 +261,6 @@ B.aoMudarMaquina(m => {
   if (!m) { $('fora').hidden = false; return; }
   const antes = maquina; maquina = m;
   const total = totalNaMaquina();
-  $('estoque').innerHTML = `<b>${total}</b> ${total === 1 ? 'bichinho' : 'bichinhos'} na máquina`;
   const local = cena.contagem(), somaLocal = Object.values(local).reduce((a, b) => a + b, 0);
   if (!antes || total > somaLocal) cena.encher(listaDoEstoque(m.estoque), total);
   else for (const t of TIPOS_VALIDOS) for (let i = (local[t] || 0) - (m.estoque?.[t] || 0); i > 0; i--) cena.remover(t);
@@ -484,7 +484,7 @@ function desenharColecao() {
   }
   const pe = $('col-pe'), faltam = TIPOS_VALIDOS.length - tem;
   if (!total) pe.innerHTML = '<p class="vaziac">Sua coleção está vazia... por enquanto.</p><button class="btn" type="button" data-fecha>IR PARA A MÁQUINA</button>';
-  else if (!logado) pe.innerHTML = `<div class="avisoc rosa">${total === 1 ? 'Seu bichinho está' : 'Seus bichinhos estão'} só neste aparelho. Crie uma conta para não perder sua coleção.<button class="btn" type="button" id="col-criar">CRIAR CONTA</button></div>`;
+  else if (!logado) pe.innerHTML = `<div class="avisoc rosa">${total === 1 ? 'Seu bichinho não está' : 'Seus bichinhos não estão'} na sua coleção, crie uma conta para salvar.<button class="btn" type="button" id="col-criar">CRIAR CONTA</button></div>`;
   else pe.innerHTML = `<div class="avisoc">${faltam ? `${faltam === 1 ? 'Falta 1' : `Faltam ${faltam}`} para completar. Amanhã a máquina abre de novo para você!` : 'Coleção completa! Você é lenda.'}</div>`;
   pe.querySelector('[data-fecha]')?.addEventListener('click', () => $('colecao').close());
   $('col-criar')?.addEventListener('click', () => { $('colecao').close(); C.abrir('salvar', { tipo: eu?.ultimo }); });
