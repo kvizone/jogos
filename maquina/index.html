@@ -224,7 +224,7 @@ dialog#colecao { width: min(480px, 100vw); height: 100dvh; max-height: 100dvh; m
 <script type="module">
 import { criarCena } from './cena.js';
 import { REGRAS, Recusa, hoje, proximaMeiaNoite, TIPOS_VALIDOS, NOMES, ARTIGO } from './banco.js';
-import { iniciarConta, imgBichinho, avatarDe, corAvatar, tempoBonito } from './conta.js';
+import { iniciarConta, contaLembrada, imgBichinho, avatarDe, corAvatar, tempoBonito } from './conta.js';
 
 const $ = id => document.getElementById(id);
 const q = new URLSearchParams(location.search);
@@ -288,15 +288,18 @@ function desenharFichas(caiu = false) {
   }
   const em = document.createElement('em'); em.textContent = plural(n, 'ficha', 'fichas'); f.append(em);
 }
+B.aoMudarConta(c => { conta = c; desenharTopo(); });
+let conviteFeito = false;
 B.aoMudarEu(p => {
   if (!p) return;
   eu = p;
   desenharFichas(fichasAntes !== null && p.fichas === fichasAntes - 1); fichasAntes = p.fichas;
   atualizar(); desenharTopo(); if ($('colecao').open) desenharColecao();
-  if (!boasVindasVista && eu.jogadas === 0) { boasVindasVista = true; try { localStorage.setItem('maquina-boasvindas', '1'); } catch {} $('boasvindas').showModal(); }
+  // já teve conta neste aparelho e está sem login: oferece entrar antes de jogar
+  if (!conviteFeito && conta?.anonima && contaLembrada() && !(Object.keys(eu.colecao || {}).length)) { conviteFeito = true; boasVindasVista = true; C.abrir('entrar', { convite: true }); }
+  else if (!boasVindasVista && eu.jogadas === 0) { boasVindasVista = true; try { localStorage.setItem('maquina-boasvindas', '1'); } catch {} $('boasvindas').showModal(); }
 });
 $('bv-ok').onclick = () => $('boasvindas').close();
-B.aoMudarConta(c => { conta = c; desenharTopo(); });
 function desenharTopo() {
   const logado = conta && !conta.anonima;
   $('entrar').hidden = logado; $('meu-avatar').hidden = !logado;

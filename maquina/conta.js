@@ -106,6 +106,10 @@ const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 export function tempoBonito(s = 0) { const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return h ? `${h}h${String(m).padStart(2, '0')}` : `${m} min`; }
 
 let instancia = null;
+// guarda o e-mail de quem já entrou neste aparelho, para oferecer o login em vez de criar conta de novo
+const LEMBRA = 'prismo-conta';
+export function contaLembrada() { try { return localStorage.getItem(LEMBRA) || ''; } catch { return ''; } }
+function lembrar(email) { try { email ? localStorage.setItem(LEMBRA, email) : localStorage.removeItem(LEMBRA); } catch {} }
 // opcoes.aoAbrirColecao(): o que fazer quando a pessoa toca em "Minha coleção"
 export async function iniciarConta(opcoes = {}) {
   if (instancia) return instancia;
@@ -116,7 +120,7 @@ export async function iniciarConta(opcoes = {}) {
   d.addEventListener('click', e => { if (e.target === d) d.close(); });
   let eu = null, conta = null, telaAtual = null, antes = null;
   B.aoMudarEu(p => { eu = p; if (d.open && telaAtual === 'conta') abrir('conta'); });
-  B.aoMudarConta(c => { conta = c; });
+  B.aoMudarConta(c => { conta = c; if (c && !c.anonima && c.email) lembrar(c.email); });
 
   const $ = s => d.querySelector(s);
   function montar(html, { modal = false, comPel = false } = {}) {
@@ -165,12 +169,16 @@ export async function iniciarConta(opcoes = {}) {
         if (ok) { d.close(); opcoes.aviso?.(salvar ? 'Bichinho salvo na sua coleção!' : 'Conta criada!'); }
       });
     } else if (tela === 'entrar') {
-      montar(`<h2>Oi de novo!</h2><p class="pc-sub">Entre para ver sua coleção e continuar jogando.</p>
+      const convite = !!dados.convite;
+      montar(`<h2>Oi de novo!</h2><p class="pc-sub">${convite ? 'Entre na sua conta para jogar e guardar os bichinhos na sua coleção.' : 'Entre para ver sua coleção e continuar jogando.'}</p>
         <form novalidate>${campo('pc-email', 'E-MAIL', 'email', 'autocomplete="email" inputmode="email" required')}${campo('pc-senha', 'SENHA', 'password', 'autocomplete="current-password" required')}
         <p class="pc-erro" role="alert"></p><button class="pc-btn az" type="submit">ENTRAR</button></form>
         <button type="button" class="pc-lk" data-ir="esqueci"><u>Esqueci a senha</u></button>
-        <button type="button" class="pc-lk" style="margin-top:6px" data-ir="criar"><span>Não tem conta?</span> <u>Criar conta</u></button>`);
-      if (dados.email) $('#pc-email').value = dados.email;
+        <button type="button" class="pc-lk" style="margin-top:6px" data-ir="criar"><span>Não tem conta?</span> <u>Criar conta</u></button>
+        ${convite ? '<p class="pc-mini"><button type="button" data-fecha>Jogar sem entrar</button></p>' : ''}`);
+      const email0 = dados.email || contaLembrada();
+      if (email0) { $('#pc-email').value = email0; $('#pc-senha').focus({ preventScroll: true }); }
+      $('[data-fecha]')?.addEventListener('click', () => d.close());
       $('form').addEventListener('submit', async e => {
         e.preventDefault();
         const email = $('#pc-email').value.trim(), senha = $('#pc-senha').value;
@@ -230,7 +238,7 @@ export async function iniciarConta(opcoes = {}) {
       const total = Object.values(eu?.colecao || {}).reduce((a, b) => a + b, 0);
       montar(`${CHORO}<h2>Apagar tudo mesmo?</h2><p class="pc-sub">Sua conta, a coleção com ${plural(total, 'bichinho', 'bichinhos')} e o tempo de máquina somem para sempre. Os bichinhos não voltam para a máquina.</p>
         <p class="pc-erro" role="alert"></p><button class="pc-btn" type="button" id="pc-sim">SIM, APAGAR</button><button class="pc-btn cl" type="button" style="margin-top:10px" data-ir="conta">CANCELAR</button>`, { modal: true });
-      $('#pc-sim').addEventListener('click', async () => { if (await enviar($('#pc-sim'), () => B.apagarConta())) { d.close(); opcoes.aviso?.('Conta apagada.'); } });
+      $('#pc-sim').addEventListener('click', async () => { if (await enviar($('#pc-sim'), () => B.apagarConta())) { lembrar(''); d.close(); opcoes.aviso?.('Conta apagada.'); } });
     } else if (tela === 'privacidade') {
       const volta = antes && antes !== 'privacidade' ? antes : null;
       montar(`<h2>Seus dados</h2><p class="pc-sub">Sem letra miúda.</p><ul class="pc-lista">
