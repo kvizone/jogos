@@ -406,7 +406,7 @@
       <section class="cartao nome-jogador">
         <label for="nome-jogador">SEU NOME NO RANKING</label>
         <input id="nome-jogador" maxlength="12" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="DIGITA AQUI">
-        <p id="nome-aviso">Tua melhor pontuação da semana vai pro ranking sozinha</p>
+        <p id="nome-aviso">Sua melhor pontuação da semana vai para o ranking sozinha</p>
       </section>
 
 
@@ -1717,7 +1717,7 @@
     function exigirNome() {
       const c = campoNome();
       if (!c.value.trim()) {
-        avisoNome("Escreve teu nome pra entrar no ranking", true);
+        avisoNome("Escreva seu nome para entrar no ranking", true);
         c.classList.remove("treme");
         void c.offsetWidth;
         c.classList.add("treme");
@@ -1727,7 +1727,7 @@
       const nome = limparNome(c.value);
       c.value = nome;
       guardarNome(nome);
-      avisoNome("Tua melhor pontuação da semana vai pro ranking sozinha");
+      avisoNome("Sua melhor pontuação da semana vai para o ranking sozinha");
       return true;
     }
 
@@ -1746,7 +1746,7 @@
       if (fimSalvo || !nome || pontos <= 0) return;
       const anterior = lerRecorde(nome);
       if (anterior !== null && !ehMelhor(pontos, anterior)) {
-        status.textContent = "Teu recorde da semana segue " + anterior + " pts";
+        status.textContent = "Seu recorde da semana segue " + anterior + " pts";
         return;
       }
       status.textContent = "Salvando no ranking…";
@@ -1814,7 +1814,7 @@
       document.getElementById("btn-sair").addEventListener("click", () => { tocar("botao"); abrirMenu(); });
       document.getElementById("btn-salvar").addEventListener("click", salvarAutomatico);
       campoNome().value = lerNomeGuardado();
-      campoNome().addEventListener("input", () => { campoNome().classList.remove("treme"); avisoNome("Tua melhor pontuação da semana vai pro ranking sozinha"); });
+      campoNome().addEventListener("input", () => { campoNome().classList.remove("treme"); avisoNome("Sua melhor pontuação da semana vai para o ranking sozinha"); });
       campoNome().addEventListener("keydown", (e) => { if (e.key === "Enter") document.getElementById("btn-jogar").click(); });
       document.getElementById("btn-som").addEventListener("click", () => {
         garantirAudio();

@@ -277,7 +277,7 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 50; pointer-event
     <div class="acoes"><a class="gravar" id="baixar" download="wobble-pad.gif">BAIXAR GIF</a></div>
     <form class="pendurar" id="pendurar">
       <label for="nome-artista">POSTAR NA GALERIA</label>
-      <div class="linha-p"><input id="nome-artista" maxlength="12" autocomplete="nickname" placeholder="Teu nome" required><button type="submit" id="btn-pendurar">POSTAR</button></div>
+      <div class="linha-p"><input id="nome-artista" maxlength="12" autocomplete="nickname" placeholder="Seu nome" required><button type="submit" id="btn-pendurar">POSTAR</button></div>
       <p class="status" id="status-galeria" aria-live="polite"></p>
     </form>
   </div>
@@ -729,7 +729,7 @@ function prepararPendurar() {
 $("pendurar").addEventListener("submit", async (e) => {
   e.preventDefault(); if (jaPendurou) return;
   const nome = $("nome-artista").value.replace(/\s+/g, " ").trim().slice(0, 12).trim(), st = $("status-galeria"), btn = $("btn-pendurar");
-  if (!nome) { st.textContent = "Escreve teu nome pra assinar o desenho."; $("nome-artista").focus(); return; }
+  if (!nome) { st.textContent = "Escreva seu nome para assinar o desenho."; $("nome-artista").focus(); return; }
   if (!strokes.length) { st.textContent = "O papel tá vazio. Desenha alguma coisa primeiro!"; return; }
   guardarNome(nome); btn.disabled = true; btn.textContent = "..."; st.textContent = "Postando...";
   try {

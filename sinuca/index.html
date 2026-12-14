@@ -553,9 +553,9 @@
       <section class="cartao lousa" aria-labelledby="t-mural">
         <h2 id="t-mural">MURAL DE RECADOS</h2>
         <form id="form-recado" autocomplete="off">
-          <input id="recado-nome" maxlength="12" placeholder="teu nome" aria-label="Teu nome">
+          <input id="recado-nome" maxlength="12" placeholder="seu nome" aria-label="Seu nome">
           <div class="campo-recado">
-            <textarea id="recado-texto" rows="2" maxlength="90" placeholder="teu recado (até 90 letras)" aria-label="Teu recado"></textarea>
+            <textarea id="recado-texto" rows="2" maxlength="90" placeholder="seu recado (até 90 letras)" aria-label="Seu recado"></textarea>
             <span class="contador" id="recado-contador">0/90</span>
           </div>
           <button id="btn-recado" type="submit">ENVIAR</button>
@@ -1677,7 +1677,7 @@
     function exigirNome() {
       const c = campoNome();
       if (!c.value.trim()) {
-        avisoNome("Escreve teu nome pra entrar no ranking", true);
+        avisoNome("Escreva seu nome para entrar no ranking", true);
         c.classList.remove("treme");
         void c.offsetWidth;
         c.classList.add("treme");
@@ -1707,7 +1707,7 @@
       const tacadasFeitas = fimInfo.pontos;
       const anterior = lerRecorde(nome);
       if (anterior !== null && !(tacadasFeitas < anterior)) {
-        status.textContent = "Teu recorde do mês segue " + anterior + " tacadas";
+        status.textContent = "Seu recorde do mês segue " + anterior + " tacadas";
         return;
       }
       status.textContent = "Salvando no ranking…";
@@ -2002,7 +2002,7 @@
         garantirAudio();
         const n = limparNome(nome.value);
         const t = limparRecado(texto.value);
-        if (!nome.value.trim()) { status.textContent = "Põe teu nome"; nome.focus(); return; }
+        if (!nome.value.trim()) { status.textContent = "Escreva seu nome"; nome.focus(); return; }
         if (t.length < 2) { status.textContent = "Escreve alguma coisa"; texto.focus(); return; }
         if (Date.now() - ultimoRecado < 20000) { status.textContent = "Calma, espera uns segundos"; return; }
         btn.disabled = true;
