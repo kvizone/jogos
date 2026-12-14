@@ -413,7 +413,25 @@ function montarMaquina(cena) {
   }
   cena.remove(M);
   const pronto = assar(M); cena.add(pronto); cena.add(alav);
-  return { M: pronto, lampadas: [], alavanca: alav, botao: botoes[0] };
+  // lâmpadas em volta do letreiro (piscam em sequência quando alguém ganha ou a máquina chama)
+  const lampadas = [], geoLamp = new THREE.SphereGeometry(0.034, 10, 8);
+  const zL = L / 2 + 0.03, yL = alto + 0.31;
+  const pontos = [];
+  for (let i = 0; i < 12; i++) { const x = -0.88 + i * 0.16; pontos.push([x, yL + 0.245]); }
+  pontos.push([0.92, yL + 0.08], [0.92, yL - 0.08]);
+  for (let i = 11; i >= 0; i--) { const x = -0.88 + i * 0.16; pontos.push([x, yL - 0.245]); }
+  pontos.push([-0.92, yL - 0.08], [-0.92, yL + 0.08]);
+  for (const [x, y] of pontos) {
+    const l = new THREE.Mesh(geoLamp, new THREE.MeshBasicMaterial({ color: 0xfff6e6 })); l.position.set(x, y, zL); cena.add(l); lampadas.push(l);
+  }
+  // portinha da saída: abre para fora quando o bichinho cai
+  const porta = new THREE.Group(); porta.position.set(-0.5, -0.61, frente + 0.075);
+  const folha = new THREE.Mesh(new THREE.PlaneGeometry(0.54, 0.42), new THREE.MeshBasicMaterial({ color: 0xf8135b, transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false }));
+  folha.position.y = -0.21; porta.add(folha);
+  const puxador = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.035), new THREE.MeshBasicMaterial({ color: 0xfff6e6, side: THREE.DoubleSide }));
+  puxador.position.set(0, -0.38, 0.002); porta.add(puxador);
+  cena.add(porta);
+  return { M: pronto, lampadas, alavanca: alav, botao: botoes[0], porta };
 }
 
 
@@ -447,6 +465,9 @@ function montarGarra() {
 }
 
 // ---------- o que a cena expõe ----------
+const APERTO = { forte: 0.3, fraco: 0.42 };   // quanto os dedos ficam abertos abraçando o bichinho
+const PENDURADO = -0.47;
+const OCIOSO = 20;                              // segundos parada até começar a chamar                        // altura do bichinho em relação à cabeça da garra
 export function criarCena(canvas, opcoes = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: !!opcoes.foto });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -476,7 +497,9 @@ export function criarCena(canvas, opcoes = {}) {
     fase: 'parada',             // parada | mirando | descendo | fechando | subindo | levando | soltando | voltando
     forte: false, presa: null, escorregaEm: 0, t: 0, mexer: { x: 0, z: 0 },
     aoFim: null,
+    tremor: 0, lento: 0, festa: 0, ocioso: 0, porta: 0, portaAte: 0, tempo: 0,
   };
+  const CASA = { x: 0.55, z: -0.55 };
   const topoY = CAIXA.alto - 0.18, limite = CAIXA.meia - 0.18;
 
   function rand(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
@@ -492,6 +515,7 @@ export function criarCena(canvas, opcoes = {}) {
       const p = { tipo, obj, id: i, p: new THREE.Vector3(x, R_PEL + (i % 6) * 0.35 + Math.floor(i / 6) * 0.12, z), v: new THREE.Vector3(), giro: r() * 6.28, solta: false };
       obj.rotation.y = p.giro - 0.3 + r() * 0.6;
       obj.rotation.z = (r() - 0.5) * 0.5; obj.rotation.x = (r() - 0.5) * 0.4;
+      p.rot0 = obj.rotation.clone(); p.amassa = 0; p.treme = 0; p.balanco = 0;
       cena.add(obj); pels.push(p);
     });
     for (let i = 0; i < 600; i++) passoFisica(1 / 60);   // deixa assentar antes de mostrar
@@ -510,7 +534,7 @@ export function criarCena(canvas, opcoes = {}) {
       p.v.multiplyScalar(0.985);
       p.p.addScaledVector(p.v, dt);
       // chão (com o buraco da saída)
-      if (!dentroChute(p.p.x, p.p.z, -R_PEL * 0.6) && p.p.y < R_PEL + 0.1) { p.p.y = R_PEL + 0.1; p.v.y = Math.max(0, p.v.y) * 0.2; p.v.x *= 0.85; p.v.z *= 0.85; }
+      if (!dentroChute(p.p.x, p.p.z, -R_PEL * 0.6) && p.p.y < R_PEL + 0.1) { if (p.v.y < -1.6) p.amassa = Math.max(p.amassa || 0, Math.min(0.8, -p.v.y / 5)); p.p.y = R_PEL + 0.1; p.v.y = Math.max(0, p.v.y) * 0.2; p.v.x *= 0.85; p.v.z *= 0.85; }
       // paredes
       const lim = CAIXA.meia - 0.3;   // o corpo da pelúcia tem uns 0,3 de raio: assim ninguém atravessa o vidro
       if (p.p.x < -lim) { p.p.x = -lim; p.v.x = Math.abs(p.v.x) * 0.3; }
@@ -528,7 +552,7 @@ export function criarCena(canvas, opcoes = {}) {
           else { p.p.z = CHUTE.z - m; p.v.z = Math.min(0, p.v.z); }
         }
       }
-      if (p.caindo && p.p.y < -0.9) { p.saindo = true; S.evento?.('saiu', p); }
+      if (p.caindo && p.p.y < -0.9) { p.saindo = true; S.lento = 0; S.portaAte = S.tempo + 2.2; S.evento?.('saiu', p); }
     }
     // pelúcia com pelúcia
     for (let i = 0; i < pels.length; i++) for (let j = i + 1; j < pels.length; j++) {
@@ -576,8 +600,22 @@ export function criarCena(canvas, opcoes = {}) {
   function acordar(x, z, raio) {
     for (const p of pels) if (!p.saindo && Math.hypot(p.p.x - x, p.p.z - z) < raio) { p.dorme = false; p.quieto = 0; p.ancora = null; }
   }
-  function sincronizar() {
-    for (const p of pels) { p.obj.position.copy(p.p); p.obj.visible = !p.saindo; }
+  function sincronizar(dt = 0) {
+    for (const p of pels) {
+      p.obj.position.copy(p.p); p.obj.visible = !p.saindo;
+      if (!p.rot0) continue;
+      // amassadinho de pelúcia: achata e volta, como mola
+      if (p.amassa > 0) {
+        const e = p.amassa * Math.cos((1 - p.amassa) * 14);
+        p.obj.scale.set(1 + 0.12 * e, 1 - 0.15 * e, 1 + 0.12 * e);
+        p.amassa = Math.max(0, p.amassa - dt * 2.4); if (!p.amassa) p.obj.scale.setScalar(1);
+      }
+      // vizinho tremendo quando a garra encosta perto
+      let rx = 0, rz = 0;
+      if (p.treme > 0) { rz = Math.sin(S.tempo * 38) * 0.09 * p.treme; rx = Math.cos(S.tempo * 31) * 0.05 * p.treme; p.treme = Math.max(0, p.treme - dt * 2.2); }
+      if (p === S.presa) rz += (p.balanco || 0) * 4;
+      p.obj.rotation.set(p.rot0.x + rx, p.rot0.y, p.rot0.z + rz);
+    }
   }
 
   // ----- garra: posição e dedos -----
@@ -612,6 +650,19 @@ export function criarCena(canvas, opcoes = {}) {
   function atualizarGarra(dt) {
     const vel = 0.9;
     switch (S.fase) {
+      case 'parada': {
+        S.ocioso += dt;
+        if (S.ocioso > OCIOSO) {   // ninguém mexe faz tempo: a garra dança pra chamar
+          const t = S.ocioso - OCIOSO;
+          S.gx += (CASA.x - 0.32 + Math.cos(t * 1.1) * 0.32 - S.gx) * Math.min(1, dt * 2);
+          S.gz += (CASA.z + 0.2 + Math.sin(t * 2.2) * 0.2 - S.gz) * Math.min(1, dt * 2);
+          S.alvoAbertura = Math.sin(t * 3) > 0.2 ? 0.75 : 0.12;
+        } else {
+          S.gx += (CASA.x - S.gx) * Math.min(1, dt * 1.5); S.gz += (CASA.z - S.gz) * Math.min(1, dt * 1.5);
+          S.alvoAbertura = 0.12;
+        }
+        break;
+      }
       case 'mirando': {
         // joystick relativo à câmera: "pra direita" é a direita da tela
         const c = Math.cos(S.angulo), s = Math.sin(S.angulo);
@@ -627,11 +678,18 @@ export function criarCena(canvas, opcoes = {}) {
         }
         const chao = alturaDoMonte() + 0.12;
         S.gy -= 1.1 * dt;
-        if (S.gy <= chao) { S.gy = chao; S.fase = 'fechando'; S.t = 0; }
+        if (S.gy <= chao) {
+          S.gy = chao; S.fase = 'fechando'; S.t = 0;
+          // se tem bichinho embaixo, os dedos param quando encostam nele (ficam abraçando) em vez de fechar no vazio
+          const { pel, dist } = pelucaEmbaixo();
+          S.aperto = pel && dist < 0.2 ? (S.forte ? APERTO.forte : APERTO.fraco) : 0;
+          for (const p of pels) if (!p.saindo && !p.caindo && Math.hypot(p.p.x - S.gx, p.p.z - S.gz) < 0.7) p.treme = 1;
+          S.evento?.('encostou', { x: S.gx, z: S.gz });
+        }
         break;
       }
       case 'fechando': {
-        S.t += dt; S.alvoAbertura = 0;
+        S.t += dt; S.alvoAbertura = S.aperto ?? 0;
         if (S.t > 0.7) {
           S.alvo = null;
           const { pel, dist } = pelucaEmbaixo();
@@ -639,11 +697,13 @@ export function criarCena(canvas, opcoes = {}) {
           if (pegou) {
             S.presa = pel; pel.v.set(0, 0, 0); pel.dorme = false;
             acordar(pel.p.x, pel.p.z, 0.75);   // quem estava apoiado nele pode escorregar
+            // o bichinho sobe encaixado entre os dedos: centralizado e com a cabeça na altura das pontas
             S.ofs = pel.p.clone().sub(new THREE.Vector3(S.gx, S.gy, S.gz));
-            S.ofs.x *= 0.4; S.ofs.z *= 0.4; S.ofs.y = -0.22;
+            pel.amassa = 1;
             // garra fraca: escorrega no meio da subida ou lá em cima balançando
             S.escorregaEm = S.forte ? Infinity : (Math.random() < 0.55 ? topoY - 0.45 - Math.random() * 0.5 : topoY - 0.02);
           }
+          if (!pegou) S.alvoAbertura = 0;
           S.fase = 'subindo';
           S.evento?.('fechou', { pegou: !!pegou });
         }
@@ -669,13 +729,13 @@ export function criarCena(canvas, opcoes = {}) {
       }
       case 'soltando': {
         S.t += dt; S.alvoAbertura = 1;
-        if (S.presa && S.t > 0.15) { const p = S.presa; soltarPresa(false); p.caindo = true; p.dorme = false; p.v.set(0, -0.5, 0); }
+        if (S.presa && S.t > 0.15) { const p = S.presa; soltarPresa(false); p.caindo = true; p.dorme = false; p.v.set(0, -0.5, 0); S.lento = 0.75; S.evento?.('soltou', p); }
         if (S.t > 0.8) { S.fase = 'voltando'; S.t = 0; }
         break;
       }
       case 'voltando': {
         S.alvoAbertura = 0.12;
-        const ax = 0.55, az = -0.55, d = Math.hypot(ax - S.gx, az - S.gz);
+        const ax = CASA.x, az = CASA.z, d = Math.hypot(ax - S.gx, az - S.gz);
         if (d < 0.02) { S.fase = 'parada'; const f = S.aoFim; S.aoFim = null; f?.(); break; }
         const k = Math.min(1, 0.9 * dt / d); S.gx += (ax - S.gx) * k; S.gz += (az - S.gz) * k;
         break;
@@ -684,12 +744,16 @@ export function criarCena(canvas, opcoes = {}) {
     S.abertura += (S.alvoAbertura - S.abertura) * Math.min(1, dt * 7);
     if (S.presa) {
       const p = S.presa; const bal = Math.sin(performance.now() / 120) * (S.forte ? 0.01 : 0.03);
+      const k = Math.min(1, dt * 5);
+      S.ofs.x += (0 - S.ofs.x) * k; S.ofs.z += (0 - S.ofs.z) * k; S.ofs.y += (PENDURADO - S.ofs.y) * k;
       p.p.set(S.gx + S.ofs.x + bal, S.gy + S.ofs.y, S.gz + S.ofs.z);
+      p.balanco = bal;
     }
   }
   function soltarPresa(escorregou) {
     const p = S.presa; if (!p) return;
-    S.presa = null; p.dorme = false; p.quieto = 0; p.ancora = null; p.v.set((Math.random() - 0.5) * 0.6, -0.2, (Math.random() - 0.5) * 0.6);
+    S.presa = null; p.dorme = false; p.quieto = 0; p.ancora = null; p.balanco = 0; p.v.set((Math.random() - 0.5) * 0.6, -0.2, (Math.random() - 0.5) * 0.6);
+    if (escorregou) { S.alvoAbertura = 0.05; S.tremor = 1; }   // escapou: os dedos fecham no vazio e a máquina dá um tranco
     if (escorregou) S.evento?.('escorregou', p);
   }
 
@@ -708,6 +772,11 @@ export function criarCena(canvas, opcoes = {}) {
     const dist = 10 / S.zoom, alvoY = 1.25;
     camera.position.set(Math.sin(S.angulo) * dist, alvoY + 1.6, Math.cos(S.angulo) * dist);
     camera.lookAt(0, alvoY, 0);
+    if (S.tremor > 0) {   // tranco: a câmera treme um pouco e para
+      const k = S.tremor * S.tremor * 0.07;
+      camera.position.x += (Math.random() - 0.5) * k; camera.position.y += (Math.random() - 0.5) * k;
+      S.tremor = Math.max(0, S.tremor - 0.05);
+    }
     LUZ.value.set(-0.45, 0.55, 0.7).normalize().applyQuaternion(camera.quaternion);
   }
   function tamanho() {
@@ -728,19 +797,33 @@ export function criarCena(canvas, opcoes = {}) {
     passo(dt, agora);
     requestAnimationFrame(animar);
   }
-  function passo(dt, agora = performance.now()) {
+  function passo(dt, agora = performance.now(), semDesenho = false) {
     S.angulo += (S.alvoAngulo - S.angulo) * Math.min(1, dt * 10);
-    atualizarGarra(dt);
-    for (let i = 0; i < 2; i++) passoFisica(dt / 2);
-    sincronizar();
+    S.tempo += dt;
+    // câmera lenta: só a jogada fica devagar; câmera e luzes seguem no tempo normal
+    const jdt = S.lento > 0 ? dt * 0.3 : dt;
+    if (S.lento > 0) S.lento = Math.max(0, S.lento - dt);
+    const faseAntes = S.fase;
+    atualizarGarra(jdt);
+    for (let i = 0; i < 2; i++) passoFisica(jdt / 2);
+    if (S.fase !== faseAntes) S.evento?.('fase', { de: faseAntes, para: S.fase });
+    sincronizar(jdt);
     poseGarra();
-    // lâmpadas em sequência
-    quadro = Math.floor(agora / 140);
-    maq.lampadas.forEach((l, i) => l.material.color.setHex((i + quadro) % 3 === 0 ? 0xffffff : (i + quadro) % 3 === 1 ? 0xffd23f : 0xff7aa8));
+    // lâmpadas: festa quando alguém ganha, corrida quando a máquina chama, piscadinha calma no resto
+    if (S.festa > 0) S.festa = Math.max(0, S.festa - dt);
+    const chamando = S.fase === 'parada' && S.ocioso > OCIOSO;
+    const n = maq.lampadas.length;
+    if (S.festa > 0) { quadro = Math.floor(S.tempo / 0.07); maq.lampadas.forEach((l, i) => l.material.color.setHex([0xffffff, 0xffb11f, 0xf8135b][(i + quadro) % 3])); }
+    else if (chamando) { quadro = Math.floor(S.tempo / 0.12); maq.lampadas.forEach((l, i) => l.material.color.setHex((i - quadro) % 4 === 0 || (i - quadro + n) % 4 === 0 ? 0xffb11f : 0xfff6e6)); }
+    else { quadro = Math.floor(S.tempo / 0.8); maq.lampadas.forEach((l, i) => l.material.color.setHex((i + quadro) % 2 ? 0xffe9b8 : 0xfff6e6)); }
+    // portinha
+    const alvoPorta = S.tempo < S.portaAte ? 1 : 0;
+    S.porta += (alvoPorta - S.porta) * Math.min(1, dt * (alvoPorta ? 9 : 4));
+    maq.porta.rotation.x = -S.porta * 1.15;
     for (const p of pels) if (p.obj.userData.brilho) p.obj.userData.brilho.scale.setScalar(0.6 + 0.5 * Math.abs(Math.sin(agora / 300)));
     maq.alavanca.rotation.z = -S.mexer.x * 0.35; maq.alavanca.rotation.x = S.mexer.z * 0.35;
     posicionarCamera();
-    renderer.render(cena, camera);
+    if (!semDesenho) renderer.render(cena, camera);
   }
   requestAnimationFrame(animar);
   poseGarra();
@@ -751,7 +834,13 @@ export function criarCena(canvas, opcoes = {}) {
     passo, render: () => renderer.render(cena, camera),
     set angulo(a) { S.alvoAngulo = S.angulo = a; },
     aoEvento(f) { S.evento = f; },
-    mirar() { if (S.fase === 'parada') S.fase = 'mirando'; },
+    mirar() { if (S.fase === 'parada') { S.fase = 'mirando'; S.ocioso = 0; S.alvoAbertura = 0.12; } },
+    acordarMaquina() { S.ocioso = 0; },   // alguém mexeu: para de chamar e volta a contar
+    festejar(seg = 4) { S.festa = seg; },
+    tremer(f = 1) { S.tremor = Math.max(S.tremor, f); },
+    get chamando() { return S.fase === 'parada' && S.ocioso > OCIOSO; },
+    portaNaTela() { return this.tela(-0.5, -0.82, CAIXA.meia + 0.17); },
+    fendaNaTela() { return this.tela(0.42, -0.88, CAIXA.meia + 0.16); },
     mexer(x, z) { S.mexer.x = x; S.mexer.z = z; },
     // forte vem do servidor; aoFim avisa quando a garra volta pro lugar
     pegar(forte, aoFim, ajuda = 0.3) {
@@ -771,6 +860,8 @@ export function criarCena(canvas, opcoes = {}) {
       const cand = pels.filter(p => p.tipo === tipo && !p.saindo && p !== S.presa).sort((a, b) => b.p.y - a.p.y)[0];
       if (cand) { cand.saindo = true; cand.obj.visible = false; acordar(cand.p.x, cand.p.z, 0.75); }
     },
+    // posição na tela (px, relativo ao canvas) de um ponto da cena
+    tela(x, y, z) { const v = new THREE.Vector3(x, y, z).project(camera); return { x: (v.x + 1) / 2 * canvas.clientWidth, y: (1 - v.y) / 2 * canvas.clientHeight }; },
     contagem() { const c = {}; for (const p of pels) if (!p.saindo) c[p.tipo] = (c[p.tipo] || 0) + 1; return c; },
     fotoPelucia, pels,
   };

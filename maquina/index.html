@@ -105,6 +105,27 @@ dialog.folha[open] { animation: sobe .3s cubic-bezier(.2,.9,.3,1.05); }
 @keyframes pula { 50% { translate: 0 -8px; rotate: 3deg; } }
 .selo { display: inline-block; padding: 5px 12px; border-radius: 99px; background: var(--am); color: var(--k); font-size: 11px; font-weight: 800; }
 .selo.rosa { background: var(--r); color: var(--c); }
+.somb { width: 42px; height: 42px; display: grid; place-items: center; padding: 0; color: var(--c); background: rgba(255,246,230,.12); border-radius: 50%; }
+.somb svg { width: 19px; height: 19px; }
+.somb[aria-pressed="false"] { opacity: .6; }
+/* ficha voando até a fenda */
+.voa { position: fixed; z-index: 8; width: 24px; height: 24px; margin: -12px 0 0 -12px; border-radius: 50%; background: var(--am); box-shadow: inset 0 -3px 0 #d98e00; display: grid; place-items: center; font-size: 10px; font-weight: 800; color: var(--k); pointer-events: none; }
+/* QUASE! */
+.quase { position: absolute; left: 50%; top: 40%; translate: -50% -50%; font-size: 54px; font-weight: 800; color: var(--am); letter-spacing: -.02em; text-shadow: 0 4px 0 var(--k), 0 10px 30px rgba(0,0,0,.35); pointer-events: none; animation: quase 1.1s cubic-bezier(.2,1.6,.4,1) forwards; z-index: 3; }
+@keyframes quase { 0% { scale: .3; rotate: -14deg; opacity: 0; } 25% { scale: 1.15; rotate: -6deg; opacity: 1; } 40% { scale: 1; } 80% { opacity: 1; } 100% { opacity: 0; translate: -50% -80%; } }
+/* revelação do prêmio */
+.revela { position: absolute; inset: 0; z-index: 4; display: grid; place-items: center; cursor: pointer; overflow: hidden; }
+.revela .raios { position: absolute; inset: -40%; background: repeating-conic-gradient(from 0deg, rgba(255,177,31,.22) 0 10deg, transparent 10deg 20deg); animation: gira 6s linear infinite; opacity: 0; transition: opacity .4s; -webkit-mask-image: radial-gradient(circle, #000 18%, transparent 46%); mask-image: radial-gradient(circle, #000 18%, transparent 46%); }
+.revela.on .raios { opacity: 1; }
+.revela .fundo { position: absolute; inset: 0; background: radial-gradient(circle at 50% 50%, rgba(27,20,80,.15), rgba(27,20,80,.6) 75%); opacity: 0; transition: opacity .4s; }
+.revela.on .fundo { opacity: 1; }
+.revela .bicho { position: relative; width: min(58%, 260px); aspect-ratio: 1; }
+.revela img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 18px 24px rgba(0,0,0,.35)); }
+.revela .rv-selo { position: absolute; right: -6%; top: 2%; padding: 8px 14px; border-radius: 99px; background: var(--r); color: var(--c); font-weight: 800; font-size: 20px; rotate: 10deg; scale: 0; }
+.revela .rv-selo.novo { background: var(--v); color: var(--k); }
+.revela .rv-selo.ve { animation: selo .5s cubic-bezier(.3,1.8,.5,1) forwards; }
+@keyframes selo { to { scale: 1; } }
+@keyframes gira { to { rotate: 360deg; } }
 .confete { position: fixed; top: -20px; width: 10px; height: 14px; border-radius: 2px; z-index: 9; pointer-events: none; animation: confete linear forwards; }
 @keyframes confete { to { translate: var(--dx) 110dvh; rotate: var(--r); } }
 
@@ -163,6 +184,7 @@ dialog#colecao { width: min(480px, 100vw); height: 100dvh; max-height: 100dvh; m
 <div class="app" id="app">
   <header class="topo">
     <span class="esp"></span>
+    <button class="somb" id="som" type="button" aria-pressed="true" aria-label="Som"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="onda" d="M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11"/><path class="mudo" d="M17 9l5 6M22 9l-5 6" hidden/></svg></button>
     <a class="fechar" id="fechar" href="https://www.prismo.space/" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></a>
   </header>
   <div class="palco" id="palco">
@@ -172,6 +194,7 @@ dialog#colecao { width: min(480px, 100vw); height: 100dvh; max-height: 100dvh; m
     <div class="timer" id="timer" hidden><b id="timer-n">20</b></div>
     <span class="status" id="status" hidden>A garra está levando...</span>
     <div class="toast" id="toast" role="status"></div>
+    <div class="revela" id="revela" hidden><div class="fundo"></div><div class="raios"></div><div class="bicho"><img id="rv-img" alt=""><span class="rv-selo" id="rv-selo"></span></div></div>
     <div class="fora" id="fora" hidden><div><img src="img/capuz.webp" alt=""><h2>A máquina está fora do ar</h2><p>Confira sua internet e tente de novo. Suas fichas e seus bichinhos continuam guardados.</p><button class="btn" type="button" onclick="location.reload()">TENTAR DE NOVO</button></div></div>
   </div>
   <div class="lado">
@@ -223,6 +246,7 @@ dialog#colecao { width: min(480px, 100vw); height: 100dvh; max-height: 100dvh; m
 
 <script type="module">
 import { criarCena } from './cena.js';
+import { tocar, motorLigado, somLigado, ligarSom, vibrar } from './som.js';
 import { REGRAS, Recusa, hoje, proximaMeiaNoite, TIPOS_VALIDOS, NOMES, ARTIGO } from './banco.js';
 import { iniciarConta, contaLembrada, imgBichinho, avatarDe, corAvatar, tempoBonito } from './conta.js';
 
@@ -250,6 +274,22 @@ if (B.demo) { $('demo').hidden = false; $('d-dia').onclick = () => B._virarDia()
 await document.fonts.load('800 40px Unbounded').catch(() => {});
 const cena = criarCena($('tela'));
 $('carregando').remove();
+
+// ---------- som ----------
+function desenharSom() {
+  const on = somLigado(), b = $('som');
+  b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', on ? 'Desligar som' : 'Ligar som');
+  b.querySelector('.onda').toggleAttribute('hidden', !on); b.querySelector('.mudo').toggleAttribute('hidden', on);
+}
+$('som').onclick = () => { ligarSom(!somLigado()); desenharSom(); };
+desenharSom();
+setInterval(() => {   // zumbido enquanto a garra anda
+  const f = cena.S.fase, mexendo = f === 'mirando' && (cena.S.mexer.x || cena.S.mexer.z);
+  motorLigado(!document.hidden && (mexendo || ['descendo', 'subindo', 'levando', 'voltando'].includes(f)));
+}, 100);
+// qualquer toque ou tecla: a máquina para de "chamar"
+addEventListener('pointerdown', () => cena.acordarMaquina(), { passive: true });
+addEventListener('keydown', () => cena.acordarMaquina());
 
 function listaDoEstoque(e) {
   const l = []; for (const t of TIPOS_VALIDOS) for (let i = 0; i < (e?.[t] || 0); i++) l.push(t);
@@ -349,9 +389,12 @@ const RECUSAS = {
 $('principal').addEventListener('click', () => (fase === 'mirando' ? soltarGarra() : comecar()));
 async function comecar() {
   if (fase !== 'pronto') return;
-  fase = 'jogando'; atualizar();
+  fase = 'jogando';
+  const moeda = [...$('fichas').querySelectorAll('i:not(.g)')].at(-1)?.getBoundingClientRect();
+  atualizar();
   try {
     const r = await B.jogar();
+    voarFicha(moeda); tocar('ficha'); vibrar(15);
     jogadaAtual = { forte: r.forte, saiu: null, terminou: false };
     fase = 'mirando'; cena.mirar(); $('joy').classList.remove('off');
     fimMira = Date.now() + TEMPO_MIRA * 1000; $('timer').hidden = false;
@@ -368,6 +411,20 @@ async function comecar() {
   }
   atualizar();
 }
+function voarFicha(de) {
+  if (!de || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const tela = $('tela').getBoundingClientRect(), alvo = cena.fendaNaTela();
+  const x0 = de.left + de.width / 2, y0 = de.top + de.height / 2, x1 = tela.left + alvo.x, y1 = tela.top + alvo.y;
+  const c = document.createElement('i'); c.className = 'voa'; c.textContent = 'P'; c.style.left = x0 + 'px'; c.style.top = y0 + 'px';
+  document.body.append(c);
+  const dx = x1 - x0, dy = y1 - y0, alto = Math.min(dy, 0) - 90;
+  c.animate([
+    { transform: 'translate(0,0) scale(1)' },
+    { transform: `translate(${dx * 0.5}px, ${alto}px) scale(1.25) rotate(200deg)`, offset: 0.5 },
+    { transform: `translate(${dx}px, ${dy}px) scale(.5) rotate(400deg)`, opacity: 1, offset: 0.92 },
+    { transform: `translate(${dx}px, ${dy}px) scale(.2) rotate(420deg)`, opacity: 0 },
+  ], { duration: 700, easing: 'cubic-bezier(.4,.1,.5,1)' }).onfinish = () => c.remove();
+}
 function soltarGarra() {
   if (fase !== 'mirando') return;
   clearInterval(relogioMira); $('timer').hidden = true;
@@ -378,10 +435,21 @@ function soltarGarra() {
 }
 cena.aoEvento((tipo, p) => {
   if (!jogadaAtual) return;
-  if (tipo === 'escorregou') { $('status').hidden = true; avisar(sorteia(FRASES.escorregou)); }
-  if (tipo === 'fechou') { if (p.pegou) setTimeout(() => { if (jogadaAtual && !jogadaAtual.saiu) $('status').hidden = false; }, 400); else setTimeout(() => avisar(sorteia(FRASES.vazio)), 500); }
-  if (tipo === 'saiu') { $('status').hidden = true; jogadaAtual.saiu = p.tipo; levar(p.tipo); }
+  if (tipo === 'encostou') tocar('encostou');
+  if (tipo === 'escorregou') { $('status').hidden = true; quase(); tocar('quase'); vibrar([40, 40, 60]); setTimeout(() => avisar(sorteia(FRASES.escorregou)), 900); }
+  if (tipo === 'fechou') {
+    tocar('fechou'); vibrar(25);
+    if (p.pegou) setTimeout(() => { if (jogadaAtual && !jogadaAtual.saiu) $('status').hidden = false; }, 400);
+    else setTimeout(() => { tocar('vazio'); avisar(sorteia(FRASES.vazio)); }, 500);
+  }
+  if (tipo === 'soltou') tocar('soltou');
+  if (tipo === 'saiu') { $('status').hidden = true; tocar('caiu'); vibrar(60); jogadaAtual.saiu = p.tipo; levar(p.tipo); }
 });
+function quase() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const q = document.createElement('div'); q.className = 'quase'; q.textContent = 'QUASE!'; q.setAttribute('aria-hidden', 'true');
+  $('palco').append(q); setTimeout(() => q.remove(), 1200);
+}
 async function levar(tipo) {
   try { const r = await B.pegar(tipo); jogadaAtual.levou = r.tipo; celebrar(r.tipo, r.trocou); }
   catch (e) {
@@ -430,7 +498,32 @@ $('tela').addEventListener('pointerdown', () => setTimeout(() => $('gira').class
 
 // ---------- prêmio ----------
 function celebrar(tipo, trocou) {
-  confete();
+  const qtd = eu?.colecao?.[tipo] || 1;
+  cena.festejar(4.5); tocar('fanfarra'); vibrar([80, 60, 140]); confete();
+  revelar(tipo, qtd, () => mostrarPremio(tipo, trocou));
+}
+// o bichinho pula da portinha para a frente da tela, girando, com o selo de novo ou repetido
+function revelar(tipo, qtd, depois) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { depois(); return; }
+  const rv = $('revela'), img = $('rv-img'), selo = $('rv-selo'), palco = $('palco').getBoundingClientRect(), tela = $('tela').getBoundingClientRect();
+  img.src = imgBichinho(tipo); img.alt = NOMES[tipo];
+  selo.textContent = qtd > 1 ? `${qtd}x` : 'NOVO!'; selo.classList.toggle('novo', qtd <= 1); selo.classList.remove('ve');
+  rv.hidden = false; void rv.offsetWidth; rv.classList.add('on');
+  const porta = cena.portaNaTela(), box = rv.querySelector('.bicho').getBoundingClientRect();
+  const dx = tela.left + porta.x - (box.left + box.width / 2), dy = tela.top + porta.y - (box.top + box.height / 2);
+  rv.querySelector('.bicho').animate([
+    { transform: `translate(${dx}px, ${dy}px) scale(.18) rotateY(0deg)`, opacity: 0 },
+    { opacity: 1, offset: 0.12 },
+    { transform: 'translate(0, -30px) scale(1.15) rotateY(540deg)', offset: 0.7 },
+    { transform: 'translate(0, 0) scale(1) rotateY(720deg)' },
+  ], { duration: 1100, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'both' });
+  setTimeout(() => selo.classList.add('ve'), 1000);
+  let foi = false;
+  const fim = () => { if (foi) return; foi = true; clearTimeout(t); rv.classList.remove('on'); setTimeout(() => { rv.hidden = true; }, 300); depois(); };
+  const t = setTimeout(fim, 2300);
+  rv.onclick = fim;
+}
+function mostrarPremio(tipo, trocou) {
   if (!conta || conta.anonima) { C.abrir('salvar', { tipo }); return; }   // sem conta: pede para salvar
   const qtd = eu?.colecao?.[tipo] || 1;
   $('p-img').src = imgBichinho(tipo); $('p-img').alt = NOMES[tipo];
