@@ -487,8 +487,8 @@ export function criarCena(canvas, opcoes = {}) {
     lista.forEach((tipo, i) => {
       const obj = TIPOS[tipo].fazer(); obj.scale.setScalar(1);
       let x, z, tent = 0;
-      do { x = (r() * 2 - 1) * (CAIXA.meia - R_PEL); z = (r() * 2 - 1) * (CAIXA.meia - R_PEL); tent++; }
-      while (dentroChute(x, z, R_PEL + 0.05) && tent < 50);
+      do { x = (r() * 2 - 1) * (CAIXA.meia - 0.3); z = (r() * 2 - 1) * (CAIXA.meia - 0.3); tent++; }
+      while (dentroChute(x, z, 0.32) && tent < 80);
       const p = { tipo, obj, id: i, p: new THREE.Vector3(x, R_PEL + (i % 6) * 0.35 + Math.floor(i / 6) * 0.12, z), v: new THREE.Vector3(), giro: r() * 6.28, solta: false };
       obj.rotation.y = p.giro - 0.3 + r() * 0.6;
       obj.rotation.z = (r() - 0.5) * 0.5; obj.rotation.x = (r() - 0.5) * 0.4;
@@ -512,16 +512,20 @@ export function criarCena(canvas, opcoes = {}) {
       // chão (com o buraco da saída)
       if (!dentroChute(p.p.x, p.p.z, -R_PEL * 0.6) && p.p.y < R_PEL + 0.1) { p.p.y = R_PEL + 0.1; p.v.y = Math.max(0, p.v.y) * 0.2; p.v.x *= 0.85; p.v.z *= 0.85; }
       // paredes
-      const lim = CAIXA.meia - R_PEL * 0.9;
+      const lim = CAIXA.meia - 0.3;   // o corpo da pelúcia tem uns 0,3 de raio: assim ninguém atravessa o vidro
       if (p.p.x < -lim) { p.p.x = -lim; p.v.x = Math.abs(p.v.x) * 0.3; }
       if (p.p.x > lim) { p.p.x = lim; p.v.x = -Math.abs(p.v.x) * 0.3; }
       if (p.p.z < -lim) { p.p.z = -lim; p.v.z = Math.abs(p.v.z) * 0.3; }
       if (p.p.z > lim) { p.p.z = lim; p.v.z = -Math.abs(p.v.z) * 0.3; }
-      // paredinhas de acrílico da saída (por fora)
-      if (!p.caindo && p.p.y < CHUTE.alto + R_PEL) {
-        const dx = p.p.x - CHUTE.x, dz = p.p.z - CHUTE.z, m = CHUTE.meia + R_PEL * 0.8;
-        if (Math.abs(dx) < m && Math.abs(dz) < m && p.p.y < CHUTE.alto + R_PEL * 0.5) {
-          if (m - Math.abs(dx) < m - Math.abs(dz)) p.p.x = CHUTE.x + Math.sign(dx) * m; else p.p.z = CHUTE.z + Math.sign(dz) * m;
+      // saída: uma coluna invisível em volta do buraco, de baixo até o teto.
+      // Só entra quem a garra soltou lá em cima. Os outros são empurrados para os dois lados de dentro
+      // (direita ou fundo), nunca para o lado da parede da máquina, que empurraria de volta e faria tremer.
+      if (!p.caindo) {
+        const m = CHUTE.meia + 0.3, dentroX = p.p.x - CHUTE.x < m, dentroZ = CHUTE.z - p.p.z < m;
+        if (dentroX && dentroZ) {
+          const paraDireita = CHUTE.x + m - p.p.x, paraFundo = p.p.z - (CHUTE.z - m);
+          if (paraDireita < paraFundo) { p.p.x = CHUTE.x + m; p.v.x = Math.max(0, p.v.x); }
+          else { p.p.z = CHUTE.z - m; p.v.z = Math.min(0, p.v.z); }
         }
       }
       if (p.caindo && p.p.y < -0.9) { p.saindo = true; S.evento?.('saiu', p); }
@@ -537,22 +541,40 @@ export function criarCena(canvas, opcoes = {}) {
         const aFixa = a === S.presa || a.dorme, bFixa = b === S.presa || b.dorme;
         if (!aFixa) a.p.addScaledVector(n, bFixa ? -empurra * 2 : -empurra);
         if (!bFixa) b.p.addScaledVector(n, aFixa ? empurra * 2 : empurra);
+        // choque de pelúcia: absorve todo o empurrão (não quica) e tem atrito, pra assentar de vez
         const vr = b.v.clone().sub(a.v).dot(n);
-        if (vr < 0) { if (!aFixa) a.v.addScaledVector(n, vr * 0.5); if (!bFixa) b.v.addScaledVector(n, -vr * 0.5); }
+        if (vr < 0) {
+          if (aFixa && !bFixa) b.v.addScaledVector(n, -vr);
+          else if (bFixa && !aFixa) a.v.addScaledVector(n, vr);
+          else { a.v.addScaledVector(n, vr * 0.5); b.v.addScaledVector(n, -vr * 0.5); }
+        }
+        if (!aFixa) a.v.multiplyScalar(0.9);
+        if (!bFixa) b.v.multiplyScalar(0.9);
       }
+    }
+    // parede e chão valem por último: nenhum empurrão entre pelúcias joga alguém pra fora do vidro
+    // ou pra dentro do chão (era esse sobe e desce que fazia tremer)
+    const lim = CAIXA.meia - 0.3, chao = R_PEL + 0.1;
+    for (const p of pels) {
+      if (p.saindo || p.caindo || p === S.presa) continue;
+      p.p.x = THREE.MathUtils.clamp(p.p.x, -lim, lim);
+      p.p.z = THREE.MathUtils.clamp(p.p.z, -lim, lim);
+      if (p.p.y < chao) { p.p.y = chao; if (p.v.y < 0) p.v.y = 0; }
     }
     // quem parou de mexer dorme: fica parado até a garra ou um vizinho mexer nele
     for (const p of pels) {
       if (p.dorme || p.saindo || p.caindo || p === S.presa) continue;
-      // mede quanto andou de verdade (a velocidade não zera em quem está apoiado em outro bichinho)
-      if (!p.ult) p.ult = p.p.clone();
-      if (p.p.distanceToSquared(p.ult) < 1e-6) { if (++p.quieto > 40) { p.dorme = true; p.v.set(0, 0, 0); } }
-      else p.quieto = 0;
-      p.ult.copy(p.p);
+      // A cada 20 passos, mede quanto andou de verdade. Numa pilha, quem está acordado fica num
+      // vai e vem de 1 a 2 mm que nunca zera; se em 20 passos andou menos de 4 mm, é só isso: dorme.
+      if (!p.ancora) { p.ancora = p.p.clone(); p.quieto = 0; }
+      if (++p.quieto >= 20) {
+        if (p.p.distanceToSquared(p.ancora) < 0.004 * 0.004) { p.dorme = true; p.v.set(0, 0, 0); }
+        p.ancora.copy(p.p); p.quieto = 0;
+      }
     }
   }
   function acordar(x, z, raio) {
-    for (const p of pels) if (!p.saindo && Math.hypot(p.p.x - x, p.p.z - z) < raio) { p.dorme = false; p.quieto = 0; }
+    for (const p of pels) if (!p.saindo && Math.hypot(p.p.x - x, p.p.z - z) < raio) { p.dorme = false; p.quieto = 0; p.ancora = null; }
   }
   function sincronizar() {
     for (const p of pels) { p.obj.position.copy(p.p); p.obj.visible = !p.saindo; }
@@ -667,7 +689,7 @@ export function criarCena(canvas, opcoes = {}) {
   }
   function soltarPresa(escorregou) {
     const p = S.presa; if (!p) return;
-    S.presa = null; p.dorme = false; p.quieto = 0; p.v.set((Math.random() - 0.5) * 0.6, -0.2, (Math.random() - 0.5) * 0.6);
+    S.presa = null; p.dorme = false; p.quieto = 0; p.ancora = null; p.v.set((Math.random() - 0.5) * 0.6, -0.2, (Math.random() - 0.5) * 0.6);
     if (escorregou) S.evento?.('escorregou', p);
   }
 
