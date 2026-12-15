@@ -234,7 +234,6 @@ dialog#colecao { width: min(480px, 100vw); height: 100dvh; max-height: 100dvh; m
   <div class="colhead">
     <button class="x" type="button" data-fecha aria-label="Fechar">✕</button>
     <div class="quem"><button class="av" id="col-av" type="button" aria-label="Trocar avatar" hidden><img alt=""></button><div><p id="col-nome" hidden></p><h2 id="col-tt">Minha coleção</h2></div></div>
-    <div class="prog"><i id="col-prog"></i></div><p class="cont" id="col-cont"></p>
     <div class="nums" id="col-nums"></div>
   </div>
   <div class="colcorpo"><div class="gradec" id="col-grade"></div><div id="col-pe"></div></div>
@@ -586,8 +585,6 @@ function desenharColecao() {
   const logado = conta && !conta.anonima;
   $('col-av').hidden = !logado; $('col-nome').hidden = !logado;
   if (logado) { const a = avatarDe(eu); $('col-av').style.background = corAvatar(a); $('col-av').querySelector('img').src = imgBichinho(a); $('col-nome').textContent = eu?.apelido || 'Sem nome'; }
-  $('col-prog').style.width = (tem / TIPOS_VALIDOS.length * 100) + '%';
-  $('col-cont').textContent = `${tem} de ${TIPOS_VALIDOS.length} bichinhos`;
   $('col-nums').hidden = !total;
   $('col-nums').innerHTML = `<div><b>${total}</b><span>${total === 1 ? 'bichinho' : 'bichinhos'}</span></div><div><b>${eu?.jogadas || 0}</b><span>jogadas</span></div><div><b>${tempoBonito(eu?.tempo)}</b><span>de máquina</span></div>`;
   const grade = $('col-grade'); grade.innerHTML = '';
@@ -605,7 +602,7 @@ function desenharColecao() {
   const pe = $('col-pe'), faltam = TIPOS_VALIDOS.length - tem;
   if (!total) pe.innerHTML = '<p class="vaziac">Sua coleção está vazia... por enquanto.</p><button class="btn" type="button" data-fecha>IR PARA A MÁQUINA</button>';
   else if (!logado) pe.innerHTML = `<div class="avisoc rosa">${total === 1 ? 'Seu bichinho não está' : 'Seus bichinhos não estão'} na sua coleção, crie uma conta para salvar.<button class="btn" type="button" id="col-criar">CRIAR CONTA</button></div>`;
-  else pe.innerHTML = `<div class="avisoc">${faltam ? `${faltam === 1 ? 'Falta 1' : `Faltam ${faltam}`} para completar. Amanhã a máquina abre de novo para você!` : 'Coleção completa! Você é lenda.'}</div>`;
+  else pe.innerHTML = faltam ? '' : '<div class="avisoc">Coleção completa! Você é lenda.</div>';
   pe.querySelector('[data-fecha]')?.addEventListener('click', () => $('colecao').close());
   $('col-criar')?.addEventListener('click', () => { $('colecao').close(); C.abrir('salvar', { tipo: eu?.ultimo }); });
 }

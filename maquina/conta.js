@@ -61,6 +61,14 @@ const CSS = `
 .pc-card { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 10px; padding: 14px 16px; border: 0; border-radius: 18px; background: #fff; text-align: left; font: 600 12px Unbounded, U, system-ui, sans-serif; color: #171614; cursor: pointer; }
 .pc-card b { display: block; font-size: 14px; margin-bottom: 2px; } .pc-card span { opacity: .65; } .pc-card em { margin-left: auto; font-style: normal; font-weight: 800; opacity: .4; }
 .pc-perigo { display: block; margin: 20px auto 0; padding: 4px; border: 0; background: none; font: 800 12px Unbounded, U, system-ui, sans-serif; color: #c4003c; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.pc-discreto { display: block; margin: 6px auto 0; padding: 6px; border: 0; background: none; font: 600 12px Unbounded, U, system-ui, sans-serif; color: #171614; opacity: .55; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.pc-discreto:first-of-type { margin-top: 18px; }
+.pc-nomel { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.pc-nomel h2 { min-width: 0; }
+.pc-nomel input { height: 38px; padding: 0 10px; font-size: 16px; font-weight: 800; min-width: 0; flex: 1; }
+.pc-mini { flex: none; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%; background: #fff; display: grid; place-items: center; box-shadow: 0 2px 8px rgba(23, 22, 20, .18); cursor: pointer; }
+.pc-mini svg { width: 14px; height: 14px; }
+.pc-mini:disabled { opacity: .5; }
 .pc-grade { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 14px; }
 .pc-op { padding: 10px 6px; border: 0; border-radius: 20px; background: #fff; font: 800 12px Unbounded, U, system-ui, sans-serif; color: #171614; cursor: pointer; }
 .pc-op span { display: block; width: 96px; height: 96px; margin: 0 auto 6px; border-radius: 50%; overflow: hidden; }
@@ -87,6 +95,7 @@ const CSS = `
 `;
 const OLHO = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 const OLHO_FECHADO = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M3 3l18 18"/></svg>';
+const ICONE_OK = '<svg viewBox="0 0 24 24" fill="none" stroke="#171614" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
 const ICONE_LAPIS = '<svg viewBox="0 0 24 24" fill="none" stroke="#171614" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-1 11-11-3-3L5 16z"/></svg>';
 const CHORO = `<svg class="pc-choro" viewBox="0 0 220 200" aria-hidden="true"><g stroke="#171614" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
 <path d="M58 70 L66 26 L88 48" fill="#ffb11f"/><path d="M30 190 C26 150 40 120 110 118 C180 120 194 150 190 190 Z" fill="#ffb11f"/>
@@ -219,17 +228,29 @@ export async function iniciarConta(opcoes = {}) {
       $('#pc-de-novo').addEventListener('click', () => enviar($('#pc-de-novo'), () => B.esqueci(dados.email), 'Enviamos de novo!'));
     } else if (tela === 'conta') {
       if (!conta || conta.anonima) return abrir('entrar');
-      const col = eu?.colecao || {}, total = Object.values(col).reduce((a, b) => a + b, 0), av = avatarDe(eu);
-      montar(`<div class="pc-topo"><button type="button" class="pc-av" data-ir="avatar" aria-label="Trocar avatar"><span style="background:${corAvatar(av)}"><img src="${imgBichinho(av)}" alt=""></span><i>${ICONE_LAPIS}</i></button><div><h2 id="pc-nome-t"></h2><p id="pc-email-t"></p></div></div>
-        <button type="button" class="pc-card" id="pc-col"><div><b>Minha coleção</b><span>${plural(total, 'bichinho', 'bichinhos')} · ${plural(eu?.jogadas || 0, 'jogada', 'jogadas')} · ${tempoBonito(eu?.tempo)} de máquina</span></div><em>›</em></button>
-        <form novalidate>${campo('pc-nome', 'NOME DE USUÁRIO', 'text', 'maxlength="12" autocomplete="nickname"')}<p class="pc-erro" role="status"></p><button class="pc-btn v" type="submit">SALVAR</button></form>
-        <button type="button" class="pc-card" style="margin-top:16px" data-ir="privacidade"><div><b>Privacidade</b><span>O que guardamos e por quê</span></div><em>›</em></button>
-        <button class="pc-btn cl" type="button" id="pc-sair">SAIR DA CONTA</button>
-        <button type="button" class="pc-perigo" data-ir="apagar">Apagar minha conta</button>`);
+      const av = avatarDe(eu);
+      montar(`<div class="pc-topo"><button type="button" class="pc-av" data-ir="avatar" aria-label="Trocar avatar"><span style="background:${corAvatar(av)}"><img src="${imgBichinho(av)}" alt=""></span><i>${ICONE_LAPIS}</i></button>
+        <div style="min-width:0;flex:1"><div class="pc-nomel"><h2 id="pc-nome-t"></h2><input id="pc-nome" type="text" maxlength="12" autocomplete="nickname" aria-label="Nome de usuário" hidden><button type="button" class="pc-mini" id="pc-nome-b" aria-label="Editar nome">${ICONE_LAPIS}</button></div><p id="pc-email-t"></p></div></div>
+        <p class="pc-erro" role="status"></p>
+        <button class="pc-btn cl" type="button" id="pc-sair" style="margin-top:20px">SAIR DA CONTA</button>
+        <button type="button" class="pc-discreto" data-ir="privacidade">Privacidade</button>
+        <button type="button" class="pc-discreto" data-ir="apagar">Apagar minha conta</button>`);
       $('#pc-nome-t').textContent = eu?.apelido || 'Sem nome'; $('#pc-email-t').textContent = conta.email;
-      $('#pc-nome').value = eu?.apelido || '';
-      $('#pc-col').addEventListener('click', () => { d.close(); opcoes.aoAbrirColecao?.(); });
-      $('form').addEventListener('submit', async e => { e.preventDefault(); await enviar($('form .pc-btn'), () => B.mudarApelido(limpaNome($('#pc-nome').value)), 'Nome salvo!'); });
+      // nome: o mesmo botãozinho edita e salva, como o do avatar
+      const tNome = $('#pc-nome-t'), iNome = $('#pc-nome'), bNome = $('#pc-nome-b');
+      let editando = false;
+      const editar = (sim) => {
+        editando = sim; tNome.hidden = sim; iNome.hidden = !sim;
+        bNome.innerHTML = sim ? ICONE_OK : ICONE_LAPIS; bNome.setAttribute('aria-label', sim ? 'Salvar nome' : 'Editar nome');
+        if (sim) { iNome.value = eu?.apelido || ''; iNome.focus(); iNome.select(); }
+      };
+      const salvarNome = async () => {
+        const novo = limpaNome(iNome.value);
+        if (!novo || novo === (eu?.apelido || '')) { editar(false); return; }
+        if (await enviar(bNome, () => B.mudarApelido(novo))) { tNome.textContent = novo; editar(false); }
+      };
+      bNome.addEventListener('click', () => (editando ? salvarNome() : editar(true)));
+      iNome.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); salvarNome(); } if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); editar(false); } });
       $('#pc-sair').addEventListener('click', async () => { await B.sair(); d.close(); opcoes.aviso?.('Você saiu da conta.'); });
     } else if (tela === 'avatar') {
       let esc = avatarDe(eu);
