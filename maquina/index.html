@@ -561,7 +561,7 @@ function mostrarPremio(tipo, trocou) {
   $('p-selo').textContent = qtd > 1 ? `REPETIDO · ${qtd}x` : 'NOVO NA COLEÇÃO'; $('p-selo').classList.toggle('rosa', qtd > 1);
   $('premio-tt').textContent = `Você pegou ${ARTIGO[tipo]} ${NOMES[tipo]}!`;
   $('p-sub').textContent = (trocou ? 'O que você pegou acabou de sair para outra pessoa, então você levou este. ' : '') +
-    (qtd > 1 ? 'Repetido! Fica marcado na sua coleção. ' : 'Já está guardado na sua coleção. ') + 'Amanhã a máquina abre de novo para você.';
+    (qtd > 1 ? 'Repetido! Foi para a sua coleção. ' : 'Já está na sua coleção. ') + 'Amanhã tem mais (se você conseguir...)';
   $('premio').showModal();
 }
 function confete() {
