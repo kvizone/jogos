@@ -266,6 +266,7 @@
     <p id="aviso" role="status" hidden></p>
   </div>
 
+  <script src="/jogos/nomes.js"></script>
   <script>
     /* ============================================================
        CONFIG: tamanhos, textos e falas da Pitú
@@ -462,6 +463,7 @@
       const lista = await carregarRankingDoBanco(...args); guardarRanking(chave, lista); return lista;
     }
     async function salvarPontuacao(m, nome, pts) {
+      if (window.PRISMO_NOMES && !(await window.PRISMO_NOMES.checar(nome)).livre) throw new Error("nomeReservado");
       const { pasta, semana } = pastaRanking(m), b = await conectarBanco();
       if (b) { const { setDoc, doc, serverTimestamp, collection } = b.fs; await setDoc(doc(collection(b.db, "jogos", pasta, "ranking"), nome), { nome, pontos: Math.round(pts), semana, quando: serverTimestamp() }); }
       else { const lista = lerLocal(); lista.push({ pasta, nome, pontos: pts, quando: Date.now() }); try { localStorage.setItem(CHAVE_LOCAL, JSON.stringify(lista.slice(-300))); } catch (e) { /* ignora */ } }
@@ -827,7 +829,7 @@
         gravarRecorde(m, nome, pts);
         if (id !== partida) return;
         jaSalvou = true; status.textContent = pos ? nome + " em " + pos + "º no ranking" : "Salvo no ranking!";
-      } catch (e) { console.error(e); if (id === partida) { status.textContent = "Não deu pra salvar agora"; btnSalvar.hidden = false; } }
+      } catch (e) { console.error(e); if (id === partida) { status.textContent = (e && e.message === "nomeReservado") ? "Esse nome já é de outra pessoa. Troque o nome para entrar no ranking." : "Não deu para salvar agora"; btnSalvar.hidden = false; } }
     }
 
     /* ============================================================

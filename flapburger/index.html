@@ -194,6 +194,7 @@
     <p id="aviso" role="status" hidden></p>
   </div>
 
+  <script src="/jogos/nomes.js"></script>
   <script>
     /* ============================================================
        CONFIG
@@ -346,6 +347,7 @@
     }
 
     async function salvarPontuacao(nome, pts) {
+      if (window.PRISMO_NOMES && !(await window.PRISMO_NOMES.checar(nome)).livre) throw new Error("nomeReservado");
       const semana = chaveMes();
       const b = await conectarBanco();
       if (b) {
@@ -984,7 +986,7 @@
         gravarRecordeMes(nome, pts);
         if (!naTela()) return;
         jaSalvou = true; status.textContent = pos ? nome + " em " + pos + "º no ranking" : "Salvo no ranking!";
-      } catch (e) { console.error(e); if (naTela()) { status.textContent = "Não deu pra salvar agora"; btnSalvar.hidden = false; } }
+      } catch (e) { console.error(e); if (naTela()) { status.textContent = (e && e.message === "nomeReservado") ? "Esse nome já é de outra pessoa. Troque o nome para entrar no ranking." : "Não deu para salvar agora"; btnSalvar.hidden = false; } }
     }
 
     /* ============================================================

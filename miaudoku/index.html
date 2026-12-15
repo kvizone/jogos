@@ -337,6 +337,7 @@
     <p id="aviso" role="status" hidden></p>
   </div>
 
+  <script src="/jogos/nomes.js"></script>
   <script>
     /* ============================================================
        CONFIG: textos, falas do gato e regras
@@ -539,6 +540,7 @@
       const lista = await carregarRankingDoBanco(...args); guardarRanking(chave, lista); return lista;
     }
     async function salvarPontuacao(modo, nome, pts, info) {
+      if (window.PRISMO_NOMES && !(await window.PRISMO_NOMES.checar(nome)).livre) throw new Error("nomeReservado");
       const { pasta, semana } = info || pastaRanking(modo), b = await conectarBanco();
       if (b) {
         const { setDoc, doc, serverTimestamp, collection } = b.fs;
@@ -981,7 +983,7 @@
         gravarRecorde(info.pasta, nome, pts);
         if (id !== partida) return;
         jaSalvou = true; status.textContent = pos ? nome + " em " + pos + "º no ranking" : "Salvo no ranking!";
-      } catch (e) { console.error(e); if (id === partida) { status.textContent = "Não deu pra salvar agora"; btnSalvar.hidden = false; } }
+      } catch (e) { console.error(e); if (id === partida) { status.textContent = (e && e.message === "nomeReservado") ? "Esse nome já é de outra pessoa. Troque o nome para entrar no ranking." : "Não deu para salvar agora"; btnSalvar.hidden = false; } }
     }
     let avisoTimer = 0;
     function avisar(t) { const a = $("aviso"); a.textContent = t; a.hidden = false; clearTimeout(avisoTimer); avisoTimer = setTimeout(() => { a.hidden = true; }, 1800); }

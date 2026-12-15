@@ -53,6 +53,18 @@ allow create: if jogo == 'wobble-pad'
 && request.resource.data.quando == request.time;
 allow update, delete: if false;
 }
+// Nomes reservados: quem tem conta (com e-mail) é dono do nome de usuário. O id é o nome no formato
+// do ranking (sem acento, maiúsculas). Os jogos leem aqui para não deixar outra pessoa usar o nome.
+match /nomes/{k} {
+allow read: if true;
+allow create: if request.auth != null && request.auth.token.firebase.sign_in_provider != 'anonymous'
+&& request.resource.data.keys().hasOnly(['uid', 'nome'])
+&& request.resource.data.uid == request.auth.uid
+&& request.resource.data.nome is string && request.resource.data.nome.size() <= 12
+&& k.size() > 0 && k.size() <= 12;
+allow delete: if request.auth != null && resource.data.uid == request.auth.uid;
+allow update: if false;
+}
 // ===== Máquina PRISMO =====
 // maquina/estado: {estoque: {tipo: n}, jogadas}. Só muda junto com a pessoa, na mesma transação.
 // pessoas/{uid}: fichas, cartela e contadores de cada um. Só a própria pessoa mexe, e só de jeitos previstos.

@@ -568,6 +568,7 @@
     </div>
   </div>
 
+  <script src="/jogos/nomes.js"></script>
   <script type="module">
     // ============================================================
     // CONFIG — tudo que muda de cliente pra cliente fica aqui.
@@ -1715,7 +1716,7 @@
         status.textContent = "Salvo no ranking! " + (pos ? nome + " em " + pos + "º lugar" : "");
       } catch (e) {
         console.error(e);
-        status.textContent = "Não deu pra salvar agora";
+        status.textContent = (e && e.message === "nomeReservado") ? "Esse nome já é de outra pessoa. Troque o nome para entrar no ranking." : "Não deu para salvar agora";
         btn.classList.remove("oculto");
       }
     }
@@ -1847,6 +1848,7 @@
     }
 
     async function salvarPontuacao(nome, pontos) {
+      if (window.PRISMO_NOMES && !(await window.PRISMO_NOMES.checar(nome)).livre) throw new Error("nomeReservado");
       const semana = chaveMes();
       const b = await conectarBanco();
       if (b) {

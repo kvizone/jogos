@@ -30,6 +30,21 @@ const FIREBASE_CONFIG = {
 // Erros com nome pra tela saber o que dizer
 export class Recusa extends Error { constructor(motivo) { super(motivo); this.motivo = motivo; } }
 
+// Nome de usuário: quem tem conta é dono dele. Mesmo formato dos nomes do ranking dos jogos.
+export function chaveNome(n) {
+  return String(n || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase()
+    .replace(/[^A-Z0-9 ]/g, '').replace(/\s+/g, ' ').trim().slice(0, 12);
+}
+const NOME_OCUPADO = 'Esse nome já tem dono. Escolha outro.';
+// os jogos usam isso para deixar o dono jogar com o próprio nome no ranking
+function lembrarMeuNome(apelido) {
+  try {
+    const k = chaveNome(apelido);
+    if (k) { localStorage.setItem('prismo-meu-nome', k); localStorage.setItem('prismo-nome', k); }
+    else localStorage.removeItem('prismo-meu-nome');
+  } catch {}
+}
+
 function pessoaNova(apelido = '') {
   return { apelido, avatar: '', fichas: REGRAS.fichasIniciais, recarga: hoje(), jogadas: 0, forte: false, ganhas: 0, pegouDia: 0, ultimo: '', colecao: {}, tempo: 0 };
 }
@@ -40,14 +55,14 @@ function recargaDevida(p) {
 const ehForte = (p, jogadasMaquina) => p.ganhas < REGRAS.primeirasFaceis || jogadasMaquina % REGRAS.forteACada === 0;
 function traduzErroAuth(e) {
   const c = e?.code || '';
-  if (c.includes('email-already-in-use') || c.includes('credential-already-in-use')) return 'Esse e-mail já tem conta. Tenta entrar.';
-  if (c.includes('invalid-email')) return 'Esse e-mail parece estranho. Confere?';
+  if (c.includes('email-already-in-use') || c.includes('credential-already-in-use')) return 'Esse e-mail já tem conta. Tente entrar.';
+  if (c.includes('invalid-email')) return 'Esse e-mail parece estranho. Confira?';
   if (c.includes('weak-password')) return 'A senha precisa ter pelo menos 6 caracteres.';
   if (c.includes('wrong-password') || c.includes('invalid-credential') || c.includes('user-not-found')) return 'E-mail ou senha não batem.';
   if (c.includes('too-many-requests')) return 'Muitas tentativas. Espera um pouquinho.';
   if (c.includes('requires-recent-login')) return 'Por segurança, entra de novo antes de apagar a conta.';
-  if (c.includes('network')) return 'Sem internet agora. Tenta de novo.';
-  return 'Não deu certo agora. Tenta de novo.';
+  if (c.includes('network')) return 'Sem internet agora. Tente de novo.';
+  return 'Não deu certo agora. Tente de novo.';
 }
 
 // ======================================================================
@@ -82,9 +97,28 @@ export async function bancoFirebase(opcoes = {}) {
       if (r) await fs.updateDoc(refEu(), r).catch(() => { if (tentativa < 6) setTimeout(() => garantirPessoa(tentativa + 1).catch(() => {}), 10000); });
     }
   }
+  const refNome = k => fs.doc(db, 'nomes', k || '-');
+  async function reservarNome(apelido, antigo) {
+    const k = chaveNome(apelido), ka = chaveNome(antigo), uid = auth.currentUser.uid;
+    if (k && k !== ka) {
+      const s = await fs.getDoc(refNome(k));
+      if (s.exists() && s.data().uid !== uid) throw new Recusa(NOME_OCUPADO);
+      if (!s.exists()) await fs.setDoc(refNome(k), { uid, nome: String(apelido).slice(0, 12) }).catch(e => { if (e?.code === 'permission-denied') throw new Recusa(NOME_OCUPADO); throw e; });
+    }
+    if (ka && ka !== k) await fs.deleteDoc(refNome(ka)).catch(() => {});
+  }
+  let nomeConferido = false;
   function ouvirEu() {
     paraDeOuvirEu?.();
-    paraDeOuvirEu = fs.onSnapshot(refEu(), s => { eu = s.exists() ? s.data() : null; ouvintesEu.forEach(f => f(eu)); });
+    paraDeOuvirEu = fs.onSnapshot(refEu(), s => {
+      eu = s.exists() ? s.data() : null;
+      if (eu && auth.currentUser && !auth.currentUser.isAnonymous) {
+        lembrarMeuNome(eu.apelido);
+        // contas criadas antes da reserva de nomes: reserva o nome na primeira visita (se ainda estiver livre)
+        if (!nomeConferido && eu.apelido) { nomeConferido = true; reservarNome(eu.apelido, '').catch(() => {}); }
+      }
+      ouvintesEu.forEach(f => f(eu));
+    });
   }
   const conta = () => {
     const u = auth.currentUser;
@@ -150,17 +184,26 @@ export async function bancoFirebase(opcoes = {}) {
       });
     },
     async somarTempo(seg) { if (eu) await fs.updateDoc(refEu(), { tempo: (eu.tempo || 0) + seg }).catch(() => {}); },
-    async mudarApelido(apelido) { await fs.updateDoc(refEu(), { apelido }); },
+    async mudarApelido(apelido) { await reservarNome(apelido, eu?.apelido); await fs.updateDoc(refEu(), { apelido }); lembrarMeuNome(apelido); },
     async mudarAvatar(avatar) { await fs.updateDoc(refEu(), { avatar }); },
     async criarConta(email, senha, apelido) {
+      if (apelido) {   // confere antes de criar a conta, para não deixar a pessoa com conta e sem nome
+        const s = await fs.getDoc(refNome(chaveNome(apelido))).catch(() => null);
+        if (s?.exists()) throw new Recusa(NOME_OCUPADO);
+      }
       try {
         const cred = authM.EmailAuthProvider.credential(email, senha);
         if (auth.currentUser?.isAnonymous) await authM.linkWithCredential(auth.currentUser, cred);   // mantém a coleção
         else await authM.createUserWithEmailAndPassword(auth, email, senha);
         await garantirPessoa();
-        if (apelido) await fs.updateDoc(refEu(), { apelido });
-        ouvintesConta.forEach(f => f(conta()));
       } catch (e) { throw new Recusa(traduzErroAuth(e)); }
+      if (apelido) {
+        await auth.currentUser.getIdToken(true).catch(() => {});   // o crachá novo já diz que a conta tem e-mail
+        await reservarNome(apelido, '');
+        await fs.updateDoc(refEu(), { apelido });
+        lembrarMeuNome(apelido);
+      }
+      ouvintesConta.forEach(f => f(conta()));
     },
     async entrar(email, senha) {
       try { await authM.signInWithEmailAndPassword(auth, email, senha); } catch (e) { throw new Recusa(traduzErroAuth(e)); }
@@ -168,9 +211,13 @@ export async function bancoFirebase(opcoes = {}) {
     async esqueci(email) {
       try { await authM.sendPasswordResetEmail(auth, email); } catch (e) { throw new Recusa(traduzErroAuth(e)); }
     },
-    async sair() { await authM.signOut(auth); },
+    async sair() { lembrarMeuNome(''); await authM.signOut(auth); },
     async apagarConta() {
-      try { await fs.deleteDoc(refEu()); await authM.deleteUser(auth.currentUser); } catch (e) { throw new Recusa(traduzErroAuth(e)); }
+      try {
+        const k = chaveNome(eu?.apelido);
+        if (k) await fs.deleteDoc(refNome(k)).catch(() => {});
+        await fs.deleteDoc(refEu()); await authM.deleteUser(auth.currentUser); lembrarMeuNome('');
+      } catch (e) { throw new Recusa(traduzErroAuth(e)); }
     },
   };
 }
@@ -220,15 +267,23 @@ export async function bancoDemo() {
       salvar(); avisar(); return { tipo: leva, trocou: leva !== tipo };
     },
     async somarTempo(seg) { eu().tempo += seg; salvar(); avisar(); },
-    async mudarApelido(a) { eu().apelido = a; salvar(); avisar(); },
+    async mudarApelido(a) {
+      const k = chaveNome(a), dono = (D.nomes ||= {})[k];
+      if (k && dono && dono !== D.atual) throw new Recusa(NOME_OCUPADO);
+      const ka = chaveNome(eu().apelido); if (ka && ka !== k && D.nomes[ka] === D.atual) delete D.nomes[ka];
+      if (k) D.nomes[k] = D.atual;
+      eu().apelido = a; lembrarMeuNome(a); salvar(); avisar();
+    },
     async mudarAvatar(a) { eu().avatar = a; salvar(); avisar(); },
     async criarConta(email, senha, apelido) {
       await espera(400);
-      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new Recusa('Esse e-mail parece estranho. Confere?');
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new Recusa('Esse e-mail parece estranho. Confira?');
       if (senha.length < 6) throw new Recusa('A senha precisa ter pelo menos 6 caracteres.');
-      if (D.contas[email]) throw new Recusa('Esse e-mail já tem conta. Tenta entrar.');
+      if (D.contas[email]) throw new Recusa('Esse e-mail já tem conta. Tente entrar.');
+      const k = chaveNome(apelido);
+      if (k && (D.nomes ||= {})[k] && D.nomes[k] !== D.atual) throw new Recusa(NOME_OCUPADO);
       D.contas[email] = { senha, uid: D.atual };
-      if (apelido) eu().apelido = apelido;
+      if (apelido) { eu().apelido = apelido; if (k) D.nomes[k] = D.atual; lembrarMeuNome(apelido); }
       salvar(); ouvConta.forEach(f => f(conta())); avisar();
     },
     async entrar(email, senha) {
@@ -236,10 +291,11 @@ export async function bancoDemo() {
       const c = D.contas[email]; if (!c || c.senha !== senha) throw new Recusa('E-mail ou senha não batem.');
       D.atual = c.uid; garantir(); ouvConta.forEach(f => f(conta())); avisar();
     },
-    async esqueci(email) { await espera(400); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new Recusa('Esse e-mail parece estranho. Confere?'); },
-    async sair() { D.atual = 'anon-' + Date.now(); garantir(); ouvConta.forEach(f => f(conta())); avisar(); },
+    async esqueci(email) { await espera(400); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new Recusa('Esse e-mail parece estranho. Confira?'); },
+    async sair() { lembrarMeuNome(''); D.atual = 'anon-' + Date.now(); garantir(); ouvConta.forEach(f => f(conta())); avisar(); },
     async apagarConta() {
       for (const [e, c] of Object.entries(D.contas)) if (c.uid === D.atual) delete D.contas[e];
+      const k = chaveNome(eu()?.apelido); if (k && D.nomes?.[k] === D.atual) delete D.nomes[k]; lembrarMeuNome('');
       delete D.pessoas[D.atual]; D.atual = 'anon-' + Date.now(); garantir(); ouvConta.forEach(f => f(conta())); avisar();
     },
     // só na demonstração: botões pra testar
