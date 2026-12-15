@@ -391,12 +391,8 @@
     const CHAVE_LOCAL = "campo_miado_prismo_ranking";
     function lerLocal() { try { return JSON.parse(localStorage.getItem(CHAVE_LOCAL) || "[]"); } catch (e) { return []; } }
     function melhorPorNome(lista) { const ord = lista.slice().sort((a, b) => (b.pontos - a.pontos) || ((a.quando || 0) - (b.quando || 0))); const mapa = new Map(); for (const i of ord) if (!mapa.has(i.nome)) mapa.set(i.nome, i); return [...mapa.values()]; }
-    // Ranking leve: lê só o topo, guarda por 2 minutos no aparelho e vale a última pontuação de cada nome.
-    function ultimaPorNome(lista) {
-      const mapa = new Map();
-      for (const i of lista.slice().sort((a, b) => (b.quando || 0) - (a.quando || 0))) if (!mapa.has(i.nome)) mapa.set(i.nome, i);
-      return melhorPorNome([...mapa.values()]);
-    }
+    // Ranking leve: lê só o topo, guarda por 2 minutos no aparelho e vale a melhor pontuação de cada nome.
+    function ultimaPorNome(lista) { return melhorPorNome(lista); }
     const RANKING_GUARDADO = new Map();
     function rankingGuardado(chave) {
       let c = RANKING_GUARDADO.get(chave);
@@ -413,7 +409,7 @@
     }
     // põe a pontuação nova na lista que já tem, sem ler o banco de novo
     function comMinha(lista, nome, pts) {
-      return melhorPorNome(lista.filter((x) => x.nome !== nome).concat([{ nome, pontos: Math.round(pts), quando: Date.now() }])).slice(0, 10);
+      return melhorPorNome(lista.concat([{ nome, pontos: Math.round(pts), quando: Date.now() }])).slice(0, 10);
     }
     async function carregarRankingDoBanco(m) {
       const { pasta } = pastaRanking(m), b = await conectarBanco();
@@ -432,7 +428,9 @@
     async function salvarPontuacao(m, nome, pts) {
       if (window.PRISMO_NOMES && !(await window.PRISMO_NOMES.checar(nome)).livre) throw new Error("nomeReservado");
       const { pasta, semana } = pastaRanking(m), b = await conectarBanco();
-      if (b) { const { setDoc, doc, serverTimestamp, collection } = b.fs; await setDoc(doc(collection(b.db, "jogos", pasta, "ranking"), nome), { nome, pontos: Math.round(pts), semana, quando: serverTimestamp() }); }
+      if (b) { const { setDoc, doc, serverTimestamp, collection, getDoc } = b.fs; const ref = doc(collection(b.db, "jogos", pasta, "ranking"), nome), antes = await getDoc(ref), novo = { nome, pontos: Math.round(pts), semana, quando: serverTimestamp() };
+        // só grava se for melhor que a marca que a pessoa já tem (vale a melhor pontuação)
+        if (!antes.exists() || melhorPorNome([{ nome, pontos: Number(antes.data().pontos), quando: 0 }, { nome, pontos: novo.pontos, quando: 1 }])[0].quando === 1) await setDoc(ref, novo); }
       else { const lista = lerLocal(); lista.push({ pasta, nome, pontos: pts, quando: Date.now() }); try { localStorage.setItem(CHAVE_LOCAL, JSON.stringify(lista.slice(-300))); } catch (e) { /* ignora */ } }
       const top = comMinha(await carregarRanking(m), nome, pts), i = top.findIndex((x) => x.nome === nome);
       esquecerRankings(); return i >= 0 ? i + 1 : 0;

@@ -313,12 +313,8 @@
       return [...mapa.values()];
     }
 
-    // Ranking leve: lê só o topo, guarda por 2 minutos no aparelho e vale a última pontuação de cada nome.
-    function ultimaPorNome(lista) {
-      const mapa = new Map();
-      for (const i of lista.slice().sort((a, b) => (b.quando || 0) - (a.quando || 0))) if (!mapa.has(i.nome)) mapa.set(i.nome, i);
-      return melhorPorNome([...mapa.values()]);
-    }
+    // Ranking leve: lê só o topo, guarda por 2 minutos no aparelho e vale a melhor pontuação de cada nome.
+    function ultimaPorNome(lista) { return melhorPorNome(lista); }
     const RANKING_GUARDADO = new Map();
     function rankingGuardado(chave) {
       let c = RANKING_GUARDADO.get(chave);
@@ -335,7 +331,7 @@
     }
     // põe a pontuação nova na lista que já tem, sem ler o banco de novo
     function comMinha(lista, nome, pts) {
-      return melhorPorNome(lista.filter((x) => x.nome !== nome).concat([{ nome, pontos: Math.round(pts), quando: Date.now() }])).slice(0, 10);
+      return melhorPorNome(lista.concat([{ nome, pontos: Math.round(pts), quando: Date.now() }])).slice(0, 10);
     }
     async function carregarRankingDoBanco() {
       const semana = chaveSemana();
@@ -361,8 +357,10 @@
       const semana = chaveSemana();
       const b = await conectarBanco();
       if (b) {
-        const { collection, doc, setDoc, serverTimestamp } = b.fs;
-        await setDoc(doc(collection(b.db, "jogos", ID_DO_JOGO, "ranking"), semana + "_" + nome), { nome, pontos: Math.round(pts), semana, quando: serverTimestamp() });
+        const { collection, doc, setDoc, serverTimestamp, getDoc } = b.fs;
+        const ref = doc(collection(b.db, "jogos", ID_DO_JOGO, "ranking"), semana + "_" + nome), antes = await getDoc(ref), novo = { nome, pontos: Math.round(pts), semana, quando: serverTimestamp() };
+        // só grava se for melhor que a marca que a pessoa já tem (vale a melhor pontuação)
+        if (!antes.exists() || melhorPorNome([{ nome, pontos: Number(antes.data().pontos), quando: 0 }, { nome, pontos: novo.pontos, quando: 1 }])[0].quando === 1) await setDoc(ref, novo);
       } else {
         const lista = lerLocal().filter((x) => x.semana === semana);
         lista.push({ nome, pontos: pts, semana, quando: Date.now() });
