@@ -72,12 +72,14 @@ export async function bancoFirebase(opcoes = {}) {
   const ouvintesEu = new Set(), ouvintesConta = new Set();
   let eu = null;
 
-  async function garantirPessoa() {
+  async function garantirPessoa(tentativa = 0) {
     const snap = await fs.getDoc(refEu());
     if (!snap.exists()) await fs.setDoc(refEu(), { ...pessoaNova(), criado: fs.serverTimestamp() });
     else {
       const r = recargaDevida(snap.data());
-      if (r) await fs.updateDoc(refEu(), r).catch(() => {});
+      // o relógio do aparelho pode estar uns segundos na frente do servidor bem na virada do dia:
+      // se a recarga for recusada, tenta de novo daqui a pouco em vez de deixar a pessoa sem ficha
+      if (r) await fs.updateDoc(refEu(), r).catch(() => { if (tentativa < 6) setTimeout(() => garantirPessoa(tentativa + 1).catch(() => {}), 10000); });
     }
   }
   function ouvirEu() {

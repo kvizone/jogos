@@ -348,12 +348,24 @@ function atualizar() {
   b.className = 'grande v'; b.disabled = !eu || !maquina;
   b.innerHTML = eu && maquina ? 'JOGAR<small>usa 1 ficha</small>' : 'JOGAR<small>carregando</small>';
 }
+// virada do dia: o celular pausa o relógio quando a aba fica em segundo plano, então em vez de
+// esperar a contagem bater zero, confere se o dia mudou e recarrega a máquina (sem cortar uma jogada)
+let diaVisto = hoje(), recarregando = false;
+function conferirDia() {
+  if (recarregando || hoje() === diaVisto) return;
+  if (fase === 'jogando' || pendente) { setTimeout(conferirDia, 5000); return; }
+  recarregando = true;
+  setTimeout(() => location.reload(), 2000 + Math.random() * 4000);   // espalha um pouco para o servidor já estar no dia novo
+}
+setInterval(conferirDia, 1000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) conferirDia(); });
+addEventListener('pageshow', conferirDia);
+
 function mostrarFechada(motivo) {
   const f = $('fechada');
   const relogio = () => {
     const s = Math.max(0, Math.floor((proximaMeiaNoite() - Date.now()) / 1000)), h = $('hora');
     if (h) h.textContent = [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60].map(n => String(n).padStart(2, '0')).join(':');
-    if (s === 0) setTimeout(() => location.reload(), 1500);
   };
   const verCol = '<button class="btn az" type="button" data-col>VER MINHA COLEÇÃO</button>';
   if (motivo === 'fechada') f.innerHTML = `<h2>Já pegou o de hoje!</h2><p>Próximo bichinho em</p><div class="contagem" id="hora"></div>${verCol}`;
