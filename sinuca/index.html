@@ -1706,17 +1706,13 @@
       if (!fimInfo || fimSalvo || !nome) return;
       const tacadasFeitas = fimInfo.pontos;
       const anterior = lerRecorde(nome);
-      if (anterior !== null && !(tacadasFeitas < anterior)) {
-        status.textContent = "Seu recorde do mês segue " + anterior + " tacadas";
-        return;
-      }
       status.textContent = "Salvando no ranking…";
       try {
         const pos = await salvarPontuacao(nome, tacadasFeitas);
         fimSalvo = true;
         gravarRecorde(nome, tacadasFeitas);
         tocar("salvou");
-        status.textContent = (anterior !== null ? "Novo recorde! " : "Salvo no ranking! ") + (pos ? nome + " em " + pos + "º lugar" : "");
+        status.textContent = "Salvo no ranking! " + (pos ? nome + " em " + pos + "º lugar" : "");
       } catch (e) {
         console.error(e);
         status.textContent = "Não deu pra salvar agora";
@@ -1806,33 +1802,62 @@
       return [...mapa.values()];
     }
 
-    async function carregarRankingSemana() {
+    // Ranking leve: lê só o topo, guarda por 2 minutos no aparelho e vale a última pontuação de cada nome.
+    function ultimaPorNome(lista) {
+      const mapa = new Map();
+      for (const i of lista.slice().sort((a, b) => (b.quando || 0) - (a.quando || 0))) if (!mapa.has(i.nome)) mapa.set(i.nome, i);
+      return melhorPorNome([...mapa.values()]);
+    }
+    const RANKING_GUARDADO = new Map();
+    function rankingGuardado(chave) {
+      let c = RANKING_GUARDADO.get(chave);
+      if (!c) { try { c = JSON.parse(sessionStorage.getItem("rk:" + chave) || "null"); } catch (e) { c = null; } }
+      return c && Date.now() - c.t < 120000 ? c.lista : null;
+    }
+    function guardarRanking(chave, lista) {
+      const c = { t: Date.now(), lista }; RANKING_GUARDADO.set(chave, c);
+      try { sessionStorage.setItem("rk:" + chave, JSON.stringify(c)); } catch (e) { /* ignora */ }
+    }
+    function esquecerRankings() {
+      RANKING_GUARDADO.clear();
+      try { Object.keys(sessionStorage).filter((k) => k.startsWith("rk:")).forEach((k) => sessionStorage.removeItem(k)); } catch (e) { /* ignora */ }
+    }
+    // põe a pontuação nova na lista que já tem, sem ler o banco de novo
+    function comMinha(lista, nome, pts) {
+      return melhorPorNome(lista.filter((x) => x.nome !== nome).concat([{ nome, pontos: Math.round(pts), quando: Date.now() }])).slice(0, 10);
+    }
+    async function carregarRankingSemanaDoBanco() {
       const b = await conectarBanco();
       if (b) {
-        const { collection, query, where, limit, getDocs } = b.fs;
-        const q = query(collection(b.db, "jogos", CONFIG.idDoJogo, "ranking"), where("semana", ">=", chaveMes()), where("semana", "<", chaveProximoMes()), limit(500));
+        const { collection, query, where, orderBy, limit, getDocs } = b.fs;
+        const q = query(collection(b.db, "jogos", CONFIG.idDoJogo, "ranking"), where("semana", "==", chaveMes()), orderBy("pontos", "asc"), limit(20));
         const snap = await getDocs(q);
         const lista = snap.docs.map((d) => {
           const x = d.data();
           return { nome: String(x.nome || ""), pontos: Number(x.pontos) || 999, quando: x.quando && x.quando.toMillis ? x.quando.toMillis() : 0 };
         });
-        return melhorPorNome(lista).slice(0, 10);
+        return ultimaPorNome(lista).slice(0, 10);
       }
-      return melhorPorNome(lerLocal(LOCAL_RANKING).filter((x) => doMes(x.semana))).slice(0, 10);
+      return ultimaPorNome(lerLocal(LOCAL_RANKING).filter((x) => doMes(x.semana))).slice(0, 10);
+    }
+    async function carregarRankingSemana(...args) {
+      const chave = location.pathname + JSON.stringify(args), g = rankingGuardado(chave);
+      if (g) return g;
+      const lista = await carregarRankingSemanaDoBanco(...args); guardarRanking(chave, lista); return lista;
     }
 
     async function salvarPontuacao(nome, pontos) {
       const semana = chaveMes();
       const b = await conectarBanco();
       if (b) {
-        const { collection, addDoc, serverTimestamp } = b.fs;
-        await addDoc(collection(b.db, "jogos", CONFIG.idDoJogo, "ranking"), { nome, pontos: Math.round(pontos), semana, quando: serverTimestamp() });
+        const { collection, doc, setDoc, serverTimestamp } = b.fs;
+        await setDoc(doc(collection(b.db, "jogos", CONFIG.idDoJogo, "ranking"), semana + "_" + nome), { nome, pontos: Math.round(pontos), semana, quando: serverTimestamp() });
       } else {
         const lista = lerLocal(LOCAL_RANKING).filter((x) => doMes(x.semana));
         lista.push({ nome, pontos, semana, quando: Date.now() });
         gravarLocal(LOCAL_RANKING, lista.slice(-200));
       }
-      const top = await carregarRankingSemana();
+      const top = comMinha(await carregarRankingSemana(), nome, pontos); esquecerRankings();
       const i = top.findIndex((x) => x.nome === nome);
       return i >= 0 ? i + 1 : 0;
     }

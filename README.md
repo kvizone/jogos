@@ -30,6 +30,8 @@ O Flap Burger e o Paciência têm ranking mensal: cada mês grava numa pasta pr�
 
 O Miaudoku tem desafio diário: a data de Brasília vira a semente do sorteio, então todo mundo recebe o mesmo sudoku no mesmo dia e ele troca sozinho à meia-noite. O Campo Minado e o Campo Miado têm só os níveis com ranking mensal. O ranking do dia fica em `jogos/<jogo>-dia-AAAA-MM-DD/ranking` e os níveis fácil, médio e difícil têm ranking mensal em `jogos/<jogo>-<nivel>-AAAA-MM/ranking`. Ganha quem termina mais rápido (`pontos` = 90000 menos os segundos).
 
+Ranking leve (desde 15/12/2026): cada nome tem um registro por período, que é sobrescrito a cada partida, então vale a última pontuação. O jogo lê só as 20 melhores e guarda a lista por 2 minutos no aparelho. Os rankings semanais e o da Tacada usam o índice composto `semana` + `pontos` da coleção `ranking`, criado no console do Firebase.
+
 As regras de segurança estão em `firestore.rules`: todo mundo lê, só dá pra criar registro no formato certo, ninguém edita ou apaga pelo jogo. Pra apagar um recado ou pontuação, use o console do Firebase.
 
 ## Personalizar um jogo

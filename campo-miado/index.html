@@ -390,21 +390,50 @@
     const CHAVE_LOCAL = "campo_miado_prismo_ranking";
     function lerLocal() { try { return JSON.parse(localStorage.getItem(CHAVE_LOCAL) || "[]"); } catch (e) { return []; } }
     function melhorPorNome(lista) { const ord = lista.slice().sort((a, b) => (b.pontos - a.pontos) || ((a.quando || 0) - (b.quando || 0))); const mapa = new Map(); for (const i of ord) if (!mapa.has(i.nome)) mapa.set(i.nome, i); return [...mapa.values()]; }
-    async function carregarRanking(m) {
+    // Ranking leve: lê só o topo, guarda por 2 minutos no aparelho e vale a última pontuação de cada nome.
+    function ultimaPorNome(lista) {
+      const mapa = new Map();
+      for (const i of lista.slice().sort((a, b) => (b.quando || 0) - (a.quando || 0))) if (!mapa.has(i.nome)) mapa.set(i.nome, i);
+      return melhorPorNome([...mapa.values()]);
+    }
+    const RANKING_GUARDADO = new Map();
+    function rankingGuardado(chave) {
+      let c = RANKING_GUARDADO.get(chave);
+      if (!c) { try { c = JSON.parse(sessionStorage.getItem("rk:" + chave) || "null"); } catch (e) { c = null; } }
+      return c && Date.now() - c.t < 120000 ? c.lista : null;
+    }
+    function guardarRanking(chave, lista) {
+      const c = { t: Date.now(), lista }; RANKING_GUARDADO.set(chave, c);
+      try { sessionStorage.setItem("rk:" + chave, JSON.stringify(c)); } catch (e) { /* ignora */ }
+    }
+    function esquecerRankings() {
+      RANKING_GUARDADO.clear();
+      try { Object.keys(sessionStorage).filter((k) => k.startsWith("rk:")).forEach((k) => sessionStorage.removeItem(k)); } catch (e) { /* ignora */ }
+    }
+    // põe a pontuação nova na lista que já tem, sem ler o banco de novo
+    function comMinha(lista, nome, pts) {
+      return melhorPorNome(lista.filter((x) => x.nome !== nome).concat([{ nome, pontos: Math.round(pts), quando: Date.now() }])).slice(0, 10);
+    }
+    async function carregarRankingDoBanco(m) {
       const { pasta } = pastaRanking(m), b = await conectarBanco();
       if (b) {
         const { query, orderBy, limit, getDocs, collection } = b.fs;
-        const snap = await getDocs(query(collection(b.db, "jogos", pasta, "ranking"), orderBy("pontos", "desc"), limit(100)));
-        return melhorPorNome(snap.docs.map((d) => { const x = d.data(); return { nome: String(x.nome || ""), pontos: Number(x.pontos) || 0, quando: x.quando && x.quando.toMillis ? x.quando.toMillis() : 0 }; })).slice(0, 10);
+        const snap = await getDocs(query(collection(b.db, "jogos", pasta, "ranking"), orderBy("pontos", "desc"), limit(20)));
+        return ultimaPorNome(snap.docs.map((d) => { const x = d.data(); return { nome: String(x.nome || ""), pontos: Number(x.pontos) || 0, quando: x.quando && x.quando.toMillis ? x.quando.toMillis() : 0 }; })).slice(0, 10);
       }
-      return melhorPorNome(lerLocal().filter((x) => x.pasta === pasta)).slice(0, 10);
+      return ultimaPorNome(lerLocal().filter((x) => x.pasta === pasta)).slice(0, 10);
+    }
+    async function carregarRanking(...args) {
+      const chave = location.pathname + JSON.stringify(args), g = rankingGuardado(chave);
+      if (g) return g;
+      const lista = await carregarRankingDoBanco(...args); guardarRanking(chave, lista); return lista;
     }
     async function salvarPontuacao(m, nome, pts) {
       const { pasta, semana } = pastaRanking(m), b = await conectarBanco();
-      if (b) { const { addDoc, serverTimestamp, collection } = b.fs; await addDoc(collection(b.db, "jogos", pasta, "ranking"), { nome, pontos: Math.round(pts), semana, quando: serverTimestamp() }); }
+      if (b) { const { setDoc, doc, serverTimestamp, collection } = b.fs; await setDoc(doc(collection(b.db, "jogos", pasta, "ranking"), nome), { nome, pontos: Math.round(pts), semana, quando: serverTimestamp() }); }
       else { const lista = lerLocal(); lista.push({ pasta, nome, pontos: pts, quando: Date.now() }); try { localStorage.setItem(CHAVE_LOCAL, JSON.stringify(lista.slice(-300))); } catch (e) { /* ignora */ } }
-      const top = await carregarRanking(m), i = top.findIndex((x) => x.nome === nome);
-      return i >= 0 ? i + 1 : 0;
+      const top = comMinha(await carregarRanking(m), nome, pts), i = top.findIndex((x) => x.nome === nome);
+      esquecerRankings(); return i >= 0 ? i + 1 : 0;
     }
     function lerNomeGuardado() { try { return localStorage.getItem("prismo-nome") || ""; } catch (e) { return ""; } }
     function guardarNome(n) { try { localStorage.setItem("prismo-nome", n); } catch (e) { /* ignora */ } }
@@ -771,7 +800,6 @@
       btnSalvar.hidden = true; status.textContent = "";
       if (jaSalvou || !nome || pts <= 0) return;
       const anterior = lerRecorde(m, nome);
-      if (anterior !== null && pts <= anterior) { status.textContent = "Seu melhor continua " + relogio(TETO - anterior); return; }
       status.textContent = "Salvando no ranking…";
       try {
         const pos = await comPrazo(salvarPontuacao(m, nome, pts), 12000);

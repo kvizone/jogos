@@ -3,13 +3,15 @@ rules_version = '2';
 // Cada jogo grava em jogos/<id-do-jogo>/ranking e jogos/<id-do-jogo>/mural.
 // A Máquina PRISMO usa maquina/estado e pessoas/<uid> (veja lá embaixo).
 // A Wobble Pad também grava desenhos em jogos/wobble-pad/galeria.
-// Todo mundo lê. Só dá pra criar com o formato certo. Ninguém edita nem apaga
-// pelo jogo (pra limpar, use o console do Firebase).
+// Todo mundo lê. Só dá pra criar ou atualizar com o formato certo (ranking: 1 registro por nome,
+// sobrescrito a cada partida). Ninguém apaga pelo jogo (para limpar, use o console do Firebase).
+
 service cloud.firestore {
 match /databases/{database}/documents {
+// Ranking: um registro por nome e período, que é sobrescrito a cada partida (vale a última pontuação).
 match /jogos/{jogo}/ranking/{id} {
 allow read: if true;
-allow create: if request.resource.data.keys().hasOnly(['nome', 'pontos', 'semana', 'quando'])
+allow create, update: if request.resource.data.keys().hasOnly(['nome', 'pontos', 'semana', 'quando'])
 && request.resource.data.nome is string
 && request.resource.data.nome.size() > 0
 && request.resource.data.nome.size() <= 12
@@ -21,7 +23,7 @@ allow create: if request.resource.data.keys().hasOnly(['nome', 'pontos', 'semana
 && request.resource.data.semana is string
 && request.resource.data.semana.size() == 10
 && request.resource.data.quando == request.time;
-allow update, delete: if false;
+allow delete: if false;
 }
 match /jogos/{jogo}/mural/{id} {
 allow read: if true;
@@ -100,7 +102,10 @@ allow create: if request.auth != null && request.auth.uid == uid
 allow update: if request.auth != null && request.auth.uid == uid && (
 // recarga da meia-noite: +3, sem passar de 5 (quem tem mais não perde)
 (so(['fichas', 'recarga']) && resource.data.recarga < hoje() && request.resource.data.recarga == hoje()
-&& request.resource.data.fichas == math.max(resource.data.fichas, math.min(5, resource.data.fichas + 3)))
+// (as regras do Firebase não têm max/min, por isso a conta vem em três casos)
+&& ((resource.data.fichas >= 5 && request.resource.data.fichas == resource.data.fichas)
+|| (resource.data.fichas < 5 && resource.data.fichas + 3 >= 5 && request.resource.data.fichas == 5)
+|| (resource.data.fichas + 3 < 5 && request.resource.data.fichas == resource.data.fichas + 3)))
 ||
 // jogada: gasta 1 ficha. Garra forte nas 3 primeiras pelúcias ou a cada 8 jogadas da máquina
 (so(['fichas', 'jogadas', 'forte']) && resource.data.pegouDia != hoje()
