@@ -194,6 +194,31 @@ const FABRICA = {
     const folha = malha(esfera, toon(0x53d37e), [0.02, 0.41, -0.01], [0.035, 0.07, 0.015], 0.016); folha.rotation.z = -0.35; g.add(folha);
     return g;
   },
+  urso() {
+    const g = new THREE.Group(), mel = 0xc98a4b, claro = 0xf6dcb0;
+    corpo(g, mel, [0, -0.14, 0], [0.18, 0.165, 0.155]);
+    const barriga = casca(x => { oval(x, 256, 270, 130, 150, '#f6dcb0'); }, 1.4, 1.5); barriga.scale.set(0.18, 0.165, 0.155); barriga.position.set(0, -0.14, 0); g.add(barriga);
+    patas(g, mel, -0.27, 0.09, 0.08);
+    for (const s of [-1, 1]) g.add(malha(esfera, toon(claro), [s * 0.09, -0.27, 0.15], [0.035, 0.028, 0.012], 0));        // almofadinhas das patas
+    for (const s of [-1, 1]) { const b = malha(esfera, toon(mel), [s * 0.17, -0.11, 0.04], [0.055, 0.085, 0.055], 0.02); b.rotation.z = s * 0.35; g.add(b); }   // braços
+    g.add(malha(esfera, toon(mel), [0, -0.25, -0.15], [0.04, 0.04, 0.04], 0.018));                                    // rabinho
+    // gravata-borboleta vermelha
+    for (const s of [-1, 1]) { const l = malha(new THREE.ConeGeometry(0.045, 0.08, 14), toon(0xf8135b), [s * 0.045, -0.02, 0.14], [1, 1, 0.6], 0.016); l.rotation.z = s * Math.PI / 2; g.add(l); }
+    g.add(malha(esfera, toon(0xf8135b), [0, -0.02, 0.145], [0.025, 0.025, 0.02], 0.014));
+    const h = cabeca(g, mel, [0, 0.12, 0], [0.24, 0.205, 0.2]);
+    for (const s of [-1, 1]) orelhaRedonda(g, mel, claro, s * 0.17, 0.29, 0.085);
+    h.add(casca((x, w, hh) => {
+      const cy = hh * 0.5;
+      oval(x, 256, cy + 62, 74, 54, '#f6dcb0');                                    // focinho claro
+      for (const s of [-1, 1]) { oval(x, 256 + s * 84, cy, 18, 22, tinta); oval(x, 256 + s * 84 + 6, cy - 8, 7, 7, '#fff'); oval(x, 256 + s * 128, cy + 42, 24, 13, 'rgba(255,111,154,.75)'); }
+      oval(x, 256, cy + 38, 26, 18, tinta);                                         // nariz
+      oval(x, 248, cy + 32, 8, 5, 'rgba(255,255,255,.7)');
+      linhaCurva(x, [[256, cy + 54], [256, cy + 72]], 7);
+      linhaCurva(x, [[226, cy + 78], [241, cy + 92], [256, cy + 74]], 7);
+      linhaCurva(x, [[256, cy + 74], [271, cy + 92], [286, cy + 78]], 7);
+    }));
+    return g;
+  },
   capuz() {
     const g = new THREE.Group(), amarelo = 0xffb11f;
     // pernas pretas e tênis vermelho
@@ -282,6 +307,7 @@ export const TIPOS = {
   pitu:   { nome: 'Pitú', fazer: () => pronta('pitu') },
   madame: { nome: 'Madame Ratô', fazer: () => pronta('madame') },
   capuz:  { nome: 'Pamonha', fazer: () => pronta('capuz') },
+  urso:   { nome: 'Ursinho', fazer: () => pronta('urso') },
 };
 
 

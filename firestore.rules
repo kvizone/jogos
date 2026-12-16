@@ -70,7 +70,7 @@ allow update: if false;
 // pessoas/{uid}: fichas, cartela e contadores de cada um. Só a própria pessoa mexe, e só de jeitos previstos.
 // Encher a máquina: pelo console do Firebase.
 function hoje() { return math.floor((request.time.toMillis() - 10800000) / 86400000); }
-function tipoOk(t) { return t in ['madame', 'gata', 'capuz', 'pitu']; }
+function tipoOk(t) { return t in ['madame', 'gata', 'capuz', 'pitu', 'urso']; }
 function maqAntes() { return get(/databases/$(database)/documents/maquina/estado).data; }
 function maqDepois() { return getAfter(/databases/$(database)/documents/maquina/estado).data; }
 function euAntes() { return get(/databases/$(database)/documents/pessoas/$(request.auth.uid)).data; }

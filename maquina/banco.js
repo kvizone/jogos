@@ -10,9 +10,9 @@ export const REGRAS = {
   forteACada: 8,          // depois disso, 1 jogada a cada 8 (contando todo mundo) tem garra forte
   segundoMinuto: 60,      // de quanto em quanto tempo soma o tempo de máquina
 };
-export const TIPOS_VALIDOS = ['madame', 'gata', 'capuz', 'pitu'];
-export const NOMES = { madame: 'Madame Ratô', gata: 'Gata', capuz: 'Pamonha', pitu: 'Pitú' };
-export const ARTIGO = { madame: 'a', gata: 'a', capuz: 'a', pitu: 'a' };
+export const TIPOS_VALIDOS = ['madame', 'gata', 'capuz', 'pitu', 'urso'];
+export const NOMES = { madame: 'Madame Ratô', gata: 'Gata', capuz: 'Pamonha', pitu: 'Pitú', urso: 'Ursinho' };
+export const ARTIGO = { madame: 'a', gata: 'a', capuz: 'a', pitu: 'a', urso: 'o' };
 
 // dia no horário de Brasília (UTC-3), como número inteiro. A meia-noite vira o dia.
 export const hoje = (ms = Date.now()) => Math.floor((ms - 3 * 3600e3) / 86400e3);
@@ -227,7 +227,7 @@ export async function bancoFirebase(opcoes = {}) {
 // ======================================================================
 export async function bancoDemo() {
   const CH = 'maquina-demo-v2';
-  const base = () => ({ maquina: { estoque: { madame: 8, gata: 8, capuz: 8, pitu: 8 }, jogadas: 0 }, pessoas: {}, contas: {}, atual: 'anon-1', pegadas: [{ apelido: 'Bia', tipo: 'gata', quando: Date.now() - 180e3 }] });
+  const base = () => ({ maquina: { estoque: { madame: 8, gata: 8, capuz: 8, pitu: 8, urso: 8 }, jogadas: 0 }, pessoas: {}, contas: {}, atual: 'anon-1', pegadas: [{ apelido: 'Bia', tipo: 'gata', quando: Date.now() - 180e3 }] });
   let D; try { D = JSON.parse(localStorage.getItem(CH)) || base(); } catch { D = base(); }
   const salvar = () => { try { localStorage.setItem(CH, JSON.stringify(D)); } catch {} };
   const ouvEu = new Set(), ouvConta = new Set(), ouvMaq = new Set(), ouvPeg = new Set();
