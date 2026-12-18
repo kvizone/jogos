@@ -53,7 +53,7 @@ const CSS = `
 .pc-topo { display: flex; align-items: center; gap: 14px; margin: 4px 48px 0 0; }
 .pc-av { position: relative; flex: none; width: 72px; height: 72px; padding: 0; border: 0; border-radius: 50%; cursor: pointer; }
 .pc-av span { display: block; width: 100%; height: 100%; border-radius: 50%; overflow: hidden; }
-.pc-av img { width: 140%; margin: 8px 0 0 -20%; }
+.pc-av img { display: block; width: 100% !important; height: 100% !important; max-width: none; object-fit: contain; transform: scale(1.5); transform-origin: 50% 36%; margin: 0 !important; }   /* bichinho centralizado e maior, igual em qualquer aparelho */
 .pc-av i { position: absolute; right: -2px; bottom: -2px; width: 26px; height: 26px; border-radius: 50%; background: #fff; display: grid; place-items: center; box-shadow: 0 2px 8px rgba(23, 22, 20, .18); }
 .pc-av i svg { width: 13px; height: 13px; }
 .pc-topo h2 { margin: 0; word-break: break-word; }
@@ -72,7 +72,7 @@ const CSS = `
 .pc-grade { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 14px; }
 .pc-op { padding: 10px 6px; border: 0; border-radius: 20px; background: #fff; font: 800 12px Unbounded, U, system-ui, sans-serif; color: #171614; cursor: pointer; }
 .pc-op span { display: block; width: 96px; height: 96px; margin: 0 auto 6px; border-radius: 50%; overflow: hidden; }
-.pc-op img { width: 140%; margin: 12px 0 0 -20%; }
+.pc-op img { display: block; width: 100% !important; height: 100% !important; max-width: none; object-fit: contain; transform: scale(1.5); transform-origin: 50% 36%; margin: 0 !important; }
 .pc-op[aria-pressed="true"] { box-shadow: inset 0 0 0 3px #0134a7; }
 .pc-op[aria-pressed="true"]::after { content: " ✓"; color: #0134a7; }
 .pc-lista { margin: 12px 0 0; padding: 0; list-style: none; display: grid; gap: 10px; }

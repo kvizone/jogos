@@ -33,7 +33,7 @@ button:disabled { cursor: default; }
 .bt { height: 42px; padding: 0 14px; display: inline-flex; align-items: center; gap: 7px; font-weight: 800; font-size: 12px; color: var(--c); background: rgba(255,246,230,.12); border-radius: 99px; }
 .bt svg { width: 17px; height: 17px; }
 .av { width: 42px; height: 42px; padding: 0; border-radius: 50%; overflow: hidden; flex: none; }
-.av img { width: 140%; margin: 8px 0 0 -20%; display: block; }
+.av img { display: block; width: 100% !important; height: 100% !important; max-width: none; object-fit: contain; transform: scale(1.5); transform-origin: 50% 36%; margin: 0 !important; }
 .info { text-align: center; padding: 2px 16px 0; min-height: 30px; }
 .info .n { display: none; }
 .info .n { font-weight: 800; font-size: 15px; } .info .n b { font-size: 22px; color: var(--am); }
@@ -596,8 +596,7 @@ function desenharColecao() {
     s.className = 'slot' + (n ? '' : ' nao');
     const img = new Image(); img.src = imgBichinho(t); img.alt = n ? NOMES[t] : 'Bichinho que falta';
     const b = document.createElement('b'); b.textContent = n ? NOMES[t] : '???';
-    const sp = document.createElement('span'); sp.textContent = !n ? 'ainda não pegou' : n === 1 ? 'pegou 1 vez' : `pegou ${n} vezes`;
-    s.append(img, b, sp);
+    s.append(img, b);
     if (n > 1) { const qd = document.createElement('span'); qd.className = 'qtd'; qd.textContent = n + 'x'; s.append(qd); }
     if (n && eu?.ultimo === t) { const nv = document.createElement('span'); nv.className = 'nova'; nv.textContent = 'NOVO'; s.append(nv); }
     grade.append(s);
