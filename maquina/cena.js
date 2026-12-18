@@ -251,6 +251,34 @@ const FABRICA = {
   },
 };
 
+// ---------- versões de Natal ----------
+// Cada bichinho de Natal é o mesmo bichinho com um enfeite: gorro de Papai Noel, cachecol ou azevinho.
+const VERMELHO = 0xe8253f, NEVE = 0xfffdf8, FOLHA = 0x2fa35a;
+function gorro(g, pos, tam = 1, inclina = -0.35) {
+  const gr = new THREE.Group();
+  gr.add(malha(new THREE.ConeGeometry(0.12, 0.22, 20), toon(VERMELHO), [0, 0.11, 0], [1, 1, 1], 0.02));
+  const aba = malha(new THREE.TorusGeometry(0.115, 0.035, 10, 24), toon(NEVE), [0, 0, 0], [1, 1, 1], 0.016); aba.rotation.x = Math.PI / 2; gr.add(aba);
+  gr.add(malha(esfera, toon(NEVE), [0, 0.23, 0], [0.042, 0.042, 0.042], 0.014));
+  gr.position.set(...pos); gr.scale.setScalar(tam); gr.rotation.z = inclina; g.add(gr); return gr;
+}
+function cachecol(g, y = -0.03, raio = 0.15) {
+  const c = malha(new THREE.TorusGeometry(raio, 0.036, 10, 28), toon(VERMELHO), [0, y, 0], [1, 1, 1], 0.016); c.rotation.x = Math.PI / 2; g.add(c);
+  const ponta = malha(esfera, toon(VERMELHO), [0.08, y - 0.08, raio * 0.78], [0.04, 0.075, 0.02], 0.014); ponta.rotation.z = 0.25; g.add(ponta);
+  for (const dy of [-0.03, -0.1]) g.add(malha(esfera, toon(NEVE), [0.085 + dy * 0.25, y + dy, raio * 0.8], [0.036, 0.01, 0.012], 0));
+}
+function azevinho(g, pos) {
+  for (const s of [-1, 1]) { const f = malha(esfera, toon(FOLHA), [pos[0] + s * 0.035, pos[1], pos[2]], [0.04, 0.02, 0.01], 0.01); f.rotation.z = s * 0.5; g.add(f); }
+  for (const [dx, dy] of [[-0.012, 0.012], [0.012, 0.012], [0, -0.006]]) g.add(malha(esfera, toon(VERMELHO), [pos[0] + dx, pos[1] + dy, pos[2] + 0.01], [0.014, 0.014, 0.014], 0.008));
+}
+const NATAL = {
+  gata_natal:   () => { const g = FABRICA.gata();   gorro(g, [0.05, 0.27, 0.01], 1, -0.4); return g; },
+  pitu_natal:   () => { const g = FABRICA.pitu();   gorro(g, [0.03, 0.39, 0], 0.85, -0.3); cachecol(g, -0.06, 0.16); return g; },
+  madame_natal: () => { const g = FABRICA.madame(); cachecol(g, -0.03, 0.155); azevinho(g, [0.09, 0.27, 0.17]); return g; },
+  capuz_natal:  () => { const g = FABRICA.capuz();  gorro(g, [0.05, 0.31, -0.01], 1, -0.35); return g; },
+  urso_natal:   () => { const g = FABRICA.urso();   gorro(g, [0.03, 0.3, 0], 1, -0.3); cachecol(g, -0.03, 0.165); return g; },
+};
+Object.assign(FABRICA, NATAL);
+
 // ---------- juntar peças ----------
 // Uma pelúcia tem dezenas de pecinhas (e cada uma com contorno). Desenhar tudo separado pesa no celular.
 // Aqui as pecinhas de cor lisa viram uma peça só (cor guardada em cada vértice) e os contornos viram outra.
@@ -308,6 +336,11 @@ export const TIPOS = {
   madame: { nome: 'Madame Ratô', fazer: () => pronta('madame') },
   capuz:  { nome: 'Pamonha', fazer: () => pronta('capuz') },
   urso:   { nome: 'Ursinho', fazer: () => pronta('urso') },
+  gata_natal:   { nome: 'Gata Noel', fazer: () => pronta('gata_natal') },
+  pitu_natal:   { nome: 'Pitú Noel', fazer: () => pronta('pitu_natal') },
+  madame_natal: { nome: 'Madame Natalina', fazer: () => pronta('madame_natal') },
+  capuz_natal:  { nome: 'Pamonha Noel', fazer: () => pronta('capuz_natal') },
+  urso_natal:   { nome: 'Ursinho Noel', fazer: () => pronta('urso_natal') },
 };
 
 
@@ -904,7 +937,8 @@ export function fotoPelucia(tipo, tam = 160) {
   cena.add(new THREE.HemisphereLight(0xfff6e6, 0x8a7ac0, 1.8));
   const sol = new THREE.DirectionalLight(0xffffff, 1.6); sol.position.set(2, 3, 4); cena.add(sol);
   const obj = TIPOS[tipo].fazer(); obj.rotation.y = -0.3; cena.add(obj);
-  const cam = new THREE.PerspectiveCamera(30, 1, 0.1, 10); cam.position.set(0, 0.12, 1.95); cam.lookAt(0, 0.03, 0);
+  const natal = tipo.endsWith('_natal');   // o gorro deixa o bichinho mais alto: afasta um pouco a câmera
+  const cam = new THREE.PerspectiveCamera(30, 1, 0.1, 10); cam.position.set(0, natal ? 0.15 : 0.12, natal ? 2.2 : 1.95); cam.lookAt(0, natal ? 0.07 : 0.03, 0);
   LUZ.value.set(-0.45, 0.55, 0.7).normalize();
   rFoto.setClearColor(0x000000, 0); rFoto.render(cena, cam);
   const url = rFoto.domElement.toDataURL('image/png'); fotos.set(chave, url); return url;

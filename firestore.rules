@@ -70,7 +70,10 @@ allow update: if false;
 // pessoas/{uid}: fichas, cartela e contadores de cada um. Só a própria pessoa mexe, e só de jeitos previstos.
 // Encher a máquina: pelo console do Firebase.
 function hoje() { return math.floor((request.time.toMillis() - 10800000) / 86400000); }
-function tipoOk(t) { return t in ['madame', 'gata', 'capuz', 'pitu', 'urso']; }
+function tipoOk(t) { return t in ['madame', 'gata', 'capuz', 'pitu', 'urso', 'gata_natal', 'pitu_natal', 'madame_natal', 'capuz_natal', 'urso_natal']; }
+// Até 25/12/2026 (dia 20812 no horário de Brasília) cada pessoa pega 2 por dia; depois, 1.
+function limite() { return hoje() <= 20812 ? 2 : 1; }
+function pegasHoje(d) { return d.pegouDia == hoje() ? d.get('pegasHoje', 1) : 0; }
 function maqAntes() { return get(/databases/$(database)/documents/maquina/estado).data; }
 function maqDepois() { return getAfter(/databases/$(database)/documents/maquina/estado).data; }
 function euAntes() { return get(/databases/$(database)/documents/pessoas/$(request.auth.uid)).data; }
@@ -112,23 +115,23 @@ allow create: if request.auth != null && request.auth.uid == uid
 && request.resource.data.ultimo == '' && request.resource.data.colecao == {}
 && request.resource.data.tempo == 0 && request.resource.data.criado == request.time;
 allow update: if request.auth != null && request.auth.uid == uid && (
-// recarga da meia-noite: +3, sem passar de 5 (quem tem mais não perde)
+// recarga da meia-noite: volta a ter 5 fichas (quem tem mais não perde)
+// (as regras do Firebase não têm max/min, por isso a conta vem em dois casos)
 (so(['fichas', 'recarga']) && resource.data.recarga < hoje() && request.resource.data.recarga == hoje()
-// (as regras do Firebase não têm max/min, por isso a conta vem em três casos)
 && ((resource.data.fichas >= 5 && request.resource.data.fichas == resource.data.fichas)
-|| (resource.data.fichas < 5 && resource.data.fichas + 3 >= 5 && request.resource.data.fichas == 5)
-|| (resource.data.fichas + 3 < 5 && request.resource.data.fichas == resource.data.fichas + 3)))
+|| (resource.data.fichas < 5 && request.resource.data.fichas == 5)))
 ||
-// jogada: gasta 1 ficha. Garra forte nas 3 primeiras pelúcias ou a cada 8 jogadas da máquina
-(so(['fichas', 'jogadas', 'forte']) && resource.data.pegouDia != hoje()
+// jogada: gasta 1 ficha. Garra forte nas 3 primeiras pelúcias ou a cada 3 jogadas da própria pessoa
+(so(['fichas', 'jogadas', 'forte']) && pegasHoje(resource.data) < limite()
 && resource.data.fichas >= 1 && request.resource.data.fichas == resource.data.fichas - 1
 && request.resource.data.jogadas == resource.data.jogadas + 1
 && maqDepois().jogadas == maqAntes().jogadas + 1
-&& request.resource.data.forte == (resource.data.ganhas < 3 || maqDepois().jogadas % 8 == 0))
+&& request.resource.data.forte == (resource.data.ganhas < 3 || request.resource.data.jogadas % 3 == 0))
 ||
-// pegada: só com garra forte, 1 por dia, e a pelúcia sai da máquina na mesma transação
-(so(['forte', 'ganhas', 'pegouDia', 'ultimo', 'colecao']) && resource.data.forte == true
-&& resource.data.pegouDia != hoje() && request.resource.data.forte == false
+// pegada: só com garra forte, até o limite do dia, e a pelúcia sai da máquina na mesma transação
+(so(['forte', 'ganhas', 'pegouDia', 'pegasHoje', 'ultimo', 'colecao']) && resource.data.forte == true
+&& pegasHoje(resource.data) < limite() && request.resource.data.pegasHoje == pegasHoje(resource.data) + 1
+&& request.resource.data.forte == false
 && request.resource.data.ganhas == resource.data.ganhas + 1 && request.resource.data.pegouDia == hoje()
 && tipoOk(request.resource.data.ultimo)
 && request.resource.data.colecao.diff(resource.data.colecao).affectedKeys().hasOnly([request.resource.data.ultimo])

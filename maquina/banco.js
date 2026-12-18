@@ -4,19 +4,25 @@
 
 export const REGRAS = {
   fichasIniciais: 5,      // primeiro acesso
-  recargaDia: 3,          // à meia-noite
-  tetoFichas: 5,          // a recarga não passa disso
+  fichasDia: 5,           // à meia-noite a pessoa volta a ter 5 fichas (quem tem mais não perde)
   primeirasFaceis: 3,     // as 3 primeiras pelúcias de cada pessoa saem com garra forte
-  forteACada: 8,          // depois disso, 1 jogada a cada 8 (contando todo mundo) tem garra forte
+  forteACada: 3,          // depois disso, a cada 3 jogadas da própria pessoa a garra vem forte
+  natalAte: 20812,        // até 25/12/2026 (dia no horário de Brasília) dá para pegar 2 por dia
+  porDiaNatal: 2,
+  porDia: 1,
   segundoMinuto: 60,      // de quanto em quanto tempo soma o tempo de máquina
 };
-export const TIPOS_VALIDOS = ['madame', 'gata', 'capuz', 'pitu', 'urso'];
-export const NOMES = { madame: 'Madame Ratô', gata: 'Gata', capuz: 'Pamonha', pitu: 'Pitú', urso: 'Ursinho' };
-export const ARTIGO = { madame: 'a', gata: 'a', capuz: 'a', pitu: 'a', urso: 'o' };
+export const TIPOS_VALIDOS = ['madame', 'gata', 'capuz', 'pitu', 'urso', 'gata_natal', 'pitu_natal', 'madame_natal', 'capuz_natal', 'urso_natal'];
+export const NOMES = { madame: 'Madame Ratô', gata: 'Gata', capuz: 'Pamonha', pitu: 'Pitú', urso: 'Ursinho', gata_natal: 'Gata Noel', pitu_natal: 'Pitú Noel', madame_natal: 'Madame Natalina', capuz_natal: 'Pamonha Noel', urso_natal: 'Ursinho Noel' };
+export const ARTIGO = { madame: 'a', gata: 'a', capuz: 'a', pitu: 'a', urso: 'o', gata_natal: 'a', pitu_natal: 'a', madame_natal: 'a', capuz_natal: 'a', urso_natal: 'o' };
 
 // dia no horário de Brasília (UTC-3), como número inteiro. A meia-noite vira o dia.
 export const hoje = (ms = Date.now()) => Math.floor((ms - 3 * 3600e3) / 86400e3);
 export function proximaMeiaNoite(ms = Date.now()) { return (hoje(ms) + 1) * 86400e3 + 3 * 3600e3; }
+// quantos bichinhos cada pessoa pode pegar no dia (2 até o Natal, depois 1) e quantos já pegou hoje
+export const limiteDoDia = (dia = hoje()) => (dia <= REGRAS.natalAte ? REGRAS.porDiaNatal : REGRAS.porDia);
+export const pegasHoje = p => (p && p.pegouDia === hoje() ? (p.pegasHoje || 1) : 0);
+export const fechadaHoje = p => !!p && pegasHoje(p) >= limiteDoDia();
 
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyCWDUfZ_1tgsIdJMxrP-di5BKiy0IPPHO0",
@@ -50,9 +56,9 @@ function pessoaNova(apelido = '') {
 }
 function recargaDevida(p) {
   if (p.recarga >= hoje()) return null;
-  return { fichas: Math.max(p.fichas, Math.min(REGRAS.tetoFichas, p.fichas + REGRAS.recargaDia)), recarga: hoje() };
+  return { fichas: Math.max(p.fichas, REGRAS.fichasDia), recarga: hoje() };
 }
-const ehForte = (p, jogadasMaquina) => p.ganhas < REGRAS.primeirasFaceis || jogadasMaquina % REGRAS.forteACada === 0;
+const ehForte = (p, jogadasDaPessoa) => p.ganhas < REGRAS.primeirasFaceis || jogadasDaPessoa % REGRAS.forteACada === 0;
 function traduzErroAuth(e) {
   const c = e?.code || '';
   if (c.includes('email-already-in-use') || c.includes('credential-already-in-use')) return 'Esse e-mail já tem conta. Tente entrar.';
@@ -156,11 +162,11 @@ export async function bancoFirebase(opcoes = {}) {
         const [sm, se] = await Promise.all([t.get(refMaq), t.get(refEu())]);
         if (!sm.exists()) throw new Recusa('vazia');
         const m = sm.data(), p = se.data();
-        if (p.pegouDia === hoje()) throw new Recusa('fechada');
+        if (fechadaHoje(p)) throw new Recusa('fechada');
         if (p.fichas < 1) throw new Recusa('semFicha');
         const total = Object.values(m.estoque || {}).reduce((a, b) => a + b, 0);
         if (total < 1) throw new Recusa('vazia');
-        const jogadas = (m.jogadas || 0) + 1, forte = ehForte(p, jogadas);
+        const jogadas = (m.jogadas || 0) + 1, forte = ehForte(p, p.jogadas + 1);
         t.update(refMaq, { jogadas });
         t.update(refEu(), { fichas: p.fichas - 1, jogadas: p.jogadas + 1, forte });
         return { forte };
@@ -171,14 +177,14 @@ export async function bancoFirebase(opcoes = {}) {
       return fs.runTransaction(db, async t => {
         const [sm, se] = await Promise.all([t.get(refMaq), t.get(refEu())]);
         const m = sm.data(), p = se.data();
-        if (!p.forte || p.pegouDia === hoje()) throw new Recusa('naoVale');
+        if (!p.forte || fechadaHoje(p)) throw new Recusa('naoVale');
         let leva = tipo;
         if (!(m.estoque?.[leva] > 0)) {   // alguém levou a última desse tipo: fica com outra que ainda tem
           leva = TIPOS_VALIDOS.find(k => m.estoque?.[k] > 0);
           if (!leva) throw new Recusa('alguemPegou');
         }
         t.update(refMaq, { [`estoque.${leva}`]: m.estoque[leva] - 1 });
-        t.update(refEu(), { forte: false, ganhas: p.ganhas + 1, pegouDia: hoje(), ultimo: leva, [`colecao.${leva}`]: (p.colecao?.[leva] || 0) + 1 });
+        t.update(refEu(), { forte: false, ganhas: p.ganhas + 1, pegouDia: hoje(), pegasHoje: pegasHoje(p) + 1, ultimo: leva, [`colecao.${leva}`]: (p.colecao?.[leva] || 0) + 1 });
         t.set(fs.doc(colPegadas), { apelido: p.apelido || '', tipo: leva, quando: fs.serverTimestamp() });
         return { tipo: leva, trocou: leva !== tipo };
       });
@@ -227,7 +233,7 @@ export async function bancoFirebase(opcoes = {}) {
 // ======================================================================
 export async function bancoDemo() {
   const CH = 'maquina-demo-v2';
-  const base = () => ({ maquina: { estoque: { madame: 8, gata: 8, capuz: 8, pitu: 8, urso: 8 }, jogadas: 0 }, pessoas: {}, contas: {}, atual: 'anon-1', pegadas: [{ apelido: 'Bia', tipo: 'gata', quando: Date.now() - 180e3 }] });
+  const base = () => ({ maquina: { estoque: { gata_natal: 8, pitu_natal: 8, madame_natal: 8, capuz_natal: 8, urso_natal: 8 }, jogadas: 0 }, pessoas: {}, contas: {}, atual: 'anon-1', pegadas: [{ apelido: 'Bia', tipo: 'gata', quando: Date.now() - 180e3 }] });
   let D; try { D = JSON.parse(localStorage.getItem(CH)) || base(); } catch { D = base(); }
   const salvar = () => { try { localStorage.setItem(CH, JSON.stringify(D)); } catch {} };
   const ouvEu = new Set(), ouvConta = new Set(), ouvMaq = new Set(), ouvPeg = new Set();
@@ -251,18 +257,18 @@ export async function bancoDemo() {
     aoNovaPegada(f) { ouvPeg.add(f); f(D.pegadas[0] || null); return () => ouvPeg.delete(f); },
     async jogar() {
       await espera(); const p = eu(), m = D.maquina;
-      if (p.pegouDia === hoje()) throw new Recusa('fechada');
+      if (fechadaHoje(p)) throw new Recusa('fechada');
       if (p.fichas < 1) throw new Recusa('semFicha');
       if (Object.values(m.estoque).reduce((a, b) => a + b, 0) < 1) throw new Recusa('vazia');
-      m.jogadas++; p.fichas--; p.jogadas++; p.forte = ehForte(p, m.jogadas);
+      m.jogadas++; p.fichas--; p.jogadas++; p.forte = ehForte(p, p.jogadas);
       salvar(); avisar(); return { forte: p.forte };
     },
     async pegar(tipo) {
       await espera(); const p = eu(), m = D.maquina;
-      if (!p.forte || p.pegouDia === hoje()) throw new Recusa('naoVale');
+      if (!p.forte || fechadaHoje(p)) throw new Recusa('naoVale');
       let leva = tipo; if (!(m.estoque[leva] > 0)) leva = TIPOS_VALIDOS.find(k => m.estoque[k] > 0);
       if (!leva) throw new Recusa('alguemPegou');
-      m.estoque[leva]--; p.forte = false; p.ganhas++; p.pegouDia = hoje(); p.ultimo = leva; p.colecao[leva] = (p.colecao[leva] || 0) + 1;
+      m.estoque[leva]--; p.forte = false; p.ganhas++; p.pegasHoje = pegasHoje(p) + 1; p.pegouDia = hoje(); p.ultimo = leva; p.colecao[leva] = (p.colecao[leva] || 0) + 1;
       D.pegadas.unshift({ apelido: p.apelido, tipo: leva, quando: Date.now() }); D.pegadas.length = Math.min(D.pegadas.length, 5);
       salvar(); avisar(); return { tipo: leva, trocou: leva !== tipo };
     },

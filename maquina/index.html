@@ -206,7 +206,7 @@ dialog#colecao { width: min(480px, 100vw); height: 100dvh; max-height: 100dvh; m
       </div>
       <div class="fechada" id="fechada" hidden></div>
     </div>
-    <p class="regra" id="regra">1 bichinho por dia · +3 fichas à meia-noite</p>
+    <p class="regra" id="regra">1 bichinho por dia · 5 fichas todo dia</p>
   </div>
 </div>
 <div class="demo" id="demo" hidden>DEMONSTRAÇÃO <button id="d-dia" type="button">Virar o dia</button><button id="d-zerar" type="button">Zerar</button></div>
@@ -218,7 +218,7 @@ dialog#colecao { width: min(480px, 100vw); height: 100dvh; max-height: 100dvh; m
     <div class="passo"><span style="background:#f8135b;color:#fff6e6">✥</span><div><b>Mexa a alavanca</b><br>para mirar a garra</div></div>
     <div class="passo"><span style="background:#53d37e">✓</span><div><b>Aperte PEGAR</b><br>antes do tempo acabar</div></div>
   </div>
-  <p class="mini">Cada pessoa leva 1 bichinho por dia. Todo dia à meia-noite chegam mais 3 fichas.</p>
+  <p class="mini" id="bv-regra">Cada pessoa leva 1 bichinho por dia. Todo dia, à meia-noite, você volta a ter 5 fichas.</p>
   <button class="btn" type="button" id="bv-ok">BORA JOGAR</button>
 </div></dialog>
 
@@ -242,13 +242,13 @@ dialog#colecao { width: min(480px, 100vw); height: 100dvh; max-height: 100dvh; m
 <script type="module">
 import { criarCena } from './cena.js';
 import { tocar, motorLigado, vibrar } from './som.js';
-import { REGRAS, Recusa, hoje, proximaMeiaNoite, TIPOS_VALIDOS, NOMES, ARTIGO } from './banco.js';
+import { REGRAS, Recusa, hoje, proximaMeiaNoite, TIPOS_VALIDOS, NOMES, ARTIGO, limiteDoDia, pegasHoje, fechadaHoje } from './banco.js';
 import { iniciarConta, contaLembrada, imgBichinho, avatarDe, corAvatar, tempoBonito } from './conta.js';
 
 const $ = id => document.getElementById(id);
 const q = new URLSearchParams(location.search);
 const embutida = q.has('embed');
-const UM = { madame: 'uma', gata: 'uma', capuz: 'uma', pitu: 'uma', urso: 'um' };
+const UM = { madame: 'uma', gata: 'uma', capuz: 'uma', pitu: 'uma', urso: 'um', gata_natal: 'uma', pitu_natal: 'uma', madame_natal: 'uma', capuz_natal: 'uma', urso_natal: 'um' };
 const TEMPO_MIRA = 20;
 const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 let eu = null, maquina = null, conta = null, fase = 'pronto', jogadaAtual = null, pendente = null;
@@ -333,14 +333,16 @@ B.aoMudarEu(p => {
 });
 $('bv-ok').onclick = () => $('boasvindas').close();
 function desenharTopo() {}   // a conta fica no menu do site
+if (limiteDoDia() > 1) $('bv-regra').textContent = `Até o Natal, cada pessoa leva ${limiteDoDia()} bichinhos por dia. Todo dia, à meia-noite, você volta a ter 5 fichas.`;
 
 // ---------- botão principal e painel fechado ----------
 function atualizar() {
-  const b = $('principal'), fechadaHoje = eu && eu.pegouDia === hoje(), total = totalNaMaquina();
+  const b = $('principal'), fechou = fechadaHoje(eu), total = totalNaMaquina();
   clearInterval(tiqueTampa);
   let motivo = null;
-  if (fase === 'pronto' && eu && maquina) motivo = fechadaHoje ? 'fechada' : !total ? 'vazia' : eu.fichas < 1 ? 'semFicha' : null;
+  if (fase === 'pronto' && eu && maquina) motivo = fechou ? 'fechada' : !total ? 'vazia' : eu.fichas < 1 ? 'semFicha' : null;
   $('jogavel').hidden = !!motivo; $('fechada').hidden = !motivo; $('regra').hidden = motivo === 'fechada';
+  $('regra').textContent = limiteDoDia() > 1 ? `${limiteDoDia()} bichinhos por dia até o Natal · 5 fichas todo dia` : '1 bichinho por dia · 5 fichas todo dia';
   if (motivo) return mostrarFechada(motivo);
   if (fase === 'mirando') { b.className = 'grande r'; b.disabled = false; b.innerHTML = 'PEGAR!<small>ou espere o tempo</small>'; return; }
   if (fase === 'jogando') { b.className = 'grande'; b.disabled = true; b.innerHTML = '...'; return; }
@@ -367,8 +369,8 @@ function mostrarFechada(motivo) {
     if (h) h.textContent = [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60].map(n => String(n).padStart(2, '0')).join(':');
   };
   const verCol = '<button class="btn az" type="button" data-col>VER MINHA COLEÇÃO</button>';
-  if (motivo === 'fechada') f.innerHTML = `<h2>Já pegou o de hoje!</h2><p>Próximo bichinho em</p><div class="contagem" id="hora"></div>${verCol}`;
-  else if (motivo === 'semFicha') f.innerHTML = `<div class="fichas" style="margin:0 0 6px">${'<i class="g">P</i>'.repeat(5)}<em>0 fichas</em></div><h2>Acabaram as fichas</h2><p>À meia-noite chegam mais ${REGRAS.recargaDia}. Faltam</p><div class="contagem" id="hora"></div>${verCol.replace('btn az', 'btn cl')}`;
+  if (motivo === 'fechada') f.innerHTML = `<h2>${limiteDoDia() > 1 ? `Já pegou os ${limiteDoDia()} de hoje!` : 'Já pegou o de hoje!'}</h2><p>Próximo bichinho em</p><div class="contagem" id="hora"></div>${verCol}`;
+  else if (motivo === 'semFicha') f.innerHTML = `<div class="fichas" style="margin:0 0 6px">${'<i class="g">P</i>'.repeat(5)}<em>0 fichas</em></div><h2>Acabaram as fichas</h2><p>À meia-noite você volta a ter ${REGRAS.fichasDia}. Faltam</p><div class="contagem" id="hora"></div>${verCol.replace('btn az', 'btn cl')}`;
   else f.innerHTML = `<h2>A máquina está vazia!</h2><p>Todo mundo levou tudo. Logo enchemos de novo.</p>${verCol.replace('btn az', 'btn cl')}`;
   f.querySelector('[data-col]').onclick = abrirColecao;
   relogio(); tiqueTampa = setInterval(relogio, 1000);
@@ -385,7 +387,7 @@ const FRASES = {
 };
 const sorteia = l => l[Math.floor(Math.random() * l.length)];
 const RECUSAS = {
-  semFicha: 'Sem ficha por hoje. Amanhã tem mais!', fechada: 'Seu bichinho de hoje já está na coleção.',
+  semFicha: 'Sem ficha por hoje. Amanhã tem mais!', fechada: 'Os bichinhos de hoje já estão na coleção.',
   vazia: 'A máquina está vazia.', naoVale: 'Essa não valeu. Tente de novo!', alguemPegou: 'Ih, alguém pegou antes!',
 };
 
@@ -560,7 +562,8 @@ function mostrarPremio(tipo, trocou) {
   $('p-selo').textContent = qtd > 1 ? `REPETIDO · ${qtd}x` : 'NOVO NA COLEÇÃO'; $('p-selo').classList.toggle('rosa', qtd > 1);
   $('premio-tt').textContent = `Você pegou ${ARTIGO[tipo]} ${NOMES[tipo]}!`;
   $('p-sub').textContent = (trocou ? 'O que você pegou acabou de sair para outra pessoa, então você levou este. ' : '') +
-    (qtd > 1 ? 'Repetido! Foi para a sua coleção. ' : 'Já está na sua coleção. ') + 'Amanhã tem mais (se você conseguir...)';
+    (qtd > 1 ? 'Repetido! Foi para a sua coleção. ' : 'Já está na sua coleção. ') +
+    (pegasHoje(eu) < limiteDoDia() ? 'Ainda dá para pegar mais um hoje!' : 'Amanhã tem mais (se você conseguir...)');
   $('premio').showModal();
 }
 function confete() {
