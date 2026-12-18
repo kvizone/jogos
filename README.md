@@ -14,6 +14,7 @@ Cada jogo fica numa pasta própria, com um `index.html` que roda sozinho no nave
 | Campo Minado (com a Pitú) | `campo-minado/` | https://www.prismo.space/jogos/campo-minado/ |
 | Campo Miado (campo minado na caixa de areia da gata) | `campo-miado/` | https://www.prismo.space/jogos/campo-miado/ |
 | Wobble Pad (paint com traço que treme, salva GIF e tem galeria pública) | `wobble-pad/` | https://www.prismo.space/jogos/wobble-pad/ |
+| Gatinete (gata de patinete elétrico, acelera, desvia de carros e pega peixinhos) | `gatinete/` | https://www.prismo.space/jogos/gatinete/ |
 | Máquina PRISMO (máquina de bichinhos em 3D, igual para todo mundo, com conta e coleção) | `maquina/` | https://www.prismo.space/jogos/maquina/ |
 
 ## Banco de dados
@@ -26,7 +27,7 @@ Todos os jogos usam o mesmo projeto do Firebase, `prismo-jogos`, e cada um grava
 - `pessoas/<uid>` — fichas, coleção, nome de usuário, avatar e tempo de máquina de cada pessoa (login anônimo ou e-mail e senha).
 - `jogos/wobble-pad/galeria` — desenhos da Wobble Pad (GIF pequeno em texto, campos `nome`, `gif`, `w`, `h`, `quando`). A página pública fica em `wobble-pad/galeria/`.
 
-O Flap Burger e o Paciência têm ranking mensal: cada mês grava numa pasta própria (`jogos/flapburger-2026-12/ranking`, por exemplo), então o ranking zera sozinho todo dia 1º e os meses antigos ficam guardados. No Paciência, `pontos` é 90000 menos os segundos da partida.
+O Flap Burger, o Paciência e o Gatinete têm ranking mensal: cada mês grava numa pasta própria (`jogos/flapburger-2026-12/ranking`, por exemplo), então o ranking zera sozinho todo dia 1º e os meses antigos ficam guardados. No Gatinete o id é `gatinete` (`jogos/gatinete-2026-12/ranking`) e o som fica sempre ligado. No Paciência, `pontos` é 90000 menos os segundos da partida.
 
 O Miaudoku tem desafio diário: a data de Brasília vira a semente do sorteio, então todo mundo recebe o mesmo sudoku no mesmo dia e ele troca sozinho à meia-noite. O Campo Minado e o Campo Miado têm só os níveis com ranking mensal. O ranking do dia fica em `jogos/<jogo>-dia-AAAA-MM-DD/ranking` e os níveis fácil, médio e difícil têm ranking mensal em `jogos/<jogo>-<nivel>-AAAA-MM/ranking`. Ganha quem termina mais rápido (`pontos` = 90000 menos os segundos).
 
