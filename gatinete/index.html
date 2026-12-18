@@ -51,9 +51,9 @@
 
     /* ---------- início ---------- */
     #logo { position: absolute; left: calc(var(--u) * 12); top: calc(var(--u) * 10); width: calc(var(--u) * 134); height: calc(var(--u) * 31); }
-    #frase { position: absolute; left: calc(var(--u) * 14); top: calc(var(--u) * 46); width: calc(var(--u) * 118); font-size: calc(var(--u) * 8); line-height: 1.25; font-weight: 400; }
+    #frase { position: absolute; left: calc(var(--u) * 14); top: calc(var(--u) * 45); width: calc(var(--u) * 136); font-size: calc(var(--u) * 7.5); line-height: 1.25; font-weight: 400; }
     .rotulo { display: block; font-size: calc(var(--u) * 6); letter-spacing: .12em; color: var(--m); margin-bottom: calc(var(--u) * 2); font-weight: 700; }
-    #bloco-nome { position: absolute; left: calc(var(--u) * 14); top: calc(var(--u) * 76); width: calc(var(--u) * 112); }
+    #bloco-nome { position: absolute; left: calc(var(--u) * 14); top: calc(var(--u) * 78); width: calc(var(--u) * 112); }
     #nome-jogador {
       width: 100%; height: calc(var(--u) * 17); padding: 0 calc(var(--u) * 5);
       font-size: calc(var(--u) * 9); letter-spacing: .08em; text-transform: uppercase;
@@ -65,11 +65,11 @@
     #nome-aviso { font-size: calc(var(--u) * 6); color: var(--s); margin-top: calc(var(--u) * 2); font-weight: 600; }
     #nome-jogador.treme { animation: treme .3s; }
     @keyframes treme { 20%, 60% { transform: translateX(calc(var(--u) * -3)); } 40%, 80% { transform: translateX(calc(var(--u) * 3)); } }
-    #bloco-veiculo { position: absolute; left: calc(var(--u) * 14); top: calc(var(--u) * 108); width: calc(var(--u) * 112); }
+    #bloco-veiculo { position: absolute; left: calc(var(--u) * 14); top: calc(var(--u) * 110); width: calc(var(--u) * 112); }
     #veiculos { display: flex; gap: calc(var(--u) * 2); }
     #veiculos button { flex: 1; background: none; color: var(--s); height: calc(var(--u) * 12); font-size: calc(var(--u) * 6.5); letter-spacing: .06em; text-transform: uppercase; opacity: .75; }
     #veiculos button[aria-pressed="true"] { background: var(--p); opacity: 1; box-shadow: inset 0 calc(var(--u) * -1) 0 var(--m); }
-    #btn-jogar { position: absolute; left: calc(var(--u) * 14); top: calc(var(--u) * 134); width: calc(var(--u) * 112); min-height: calc(var(--u) * 22); font-size: calc(var(--u) * 12); animation: pulsa 1.5s steps(2) infinite; }
+    #btn-jogar { position: absolute; left: calc(var(--u) * 14); top: calc(var(--u) * 136); width: calc(var(--u) * 112); min-height: calc(var(--u) * 22); font-size: calc(var(--u) * 12); animation: pulsa 1.5s steps(2) infinite; }
     #btn-jogar:active { animation: none; }
     @keyframes pulsa { 50% { transform: translateY(calc(var(--u) * -1)); } }
     #rodape { position: absolute; left: calc(var(--u) * 14); bottom: calc(var(--u) * 3); font-size: calc(var(--u) * 6); color: var(--s); font-weight: 600; }
@@ -106,10 +106,11 @@
     #pontos { left: 50%; transform: translateX(-50%); font-size: calc(var(--u) * 14); font-weight: 700; text-align: center; top: calc(var(--u) * 3) !important; line-height: 1; }
     #pontos.pula { animation: pula .12s steps(2); }
     @keyframes pula { 50% { transform: translateX(-50%) scale(1.18); } }
-    #distancia { right: calc(var(--u) * 8); text-align: right; font-size: calc(var(--u) * 7.5); font-weight: 700; line-height: 1.3; }
-    #distancia small { display: block; font-size: calc(var(--u) * 6.5); color: var(--m); }
-    #mini { position: absolute; right: calc(var(--u) * 8); top: calc(var(--u) * 26); width: calc(var(--u) * 92); background: rgba(5, 31, 56, .8); padding: calc(var(--u) * 3) calc(var(--u) * 4); font-size: calc(var(--u) * 6.5); font-weight: 700; }
-    #mini .linha { display: flex; align-items: center; gap: calc(var(--u) * 3); }
+    #dinheiro-box { right: calc(var(--u) * 8); text-align: right; font-size: calc(var(--u) * 7.5); font-weight: 700; line-height: 1.3; }
+    #dinheiro-box small { display: block; font-size: calc(var(--u) * 6.5); color: var(--m); }
+    #mini { position: absolute; right: calc(var(--u) * 8); top: calc(var(--u) * 26); min-width: calc(var(--u) * 100); white-space: nowrap; background: rgba(5, 31, 56, .8); padding: calc(var(--u) * 3) calc(var(--u) * 4); font-size: calc(var(--u) * 6.5); font-weight: 700; }
+    #mini .linha { display: flex; align-items: center; gap: calc(var(--u) * 3); white-space: nowrap; }
+    #mini .m { padding-left: calc(var(--u) * 6); }
     #mini img { width: auto; height: calc(var(--u) * 8); }
     #mini b { color: var(--m); font-weight: 700; }
     #mini .m { margin-left: auto; }
@@ -150,7 +151,7 @@
 
     /* ---------- celular do pedido (opção A) ---------- */
     #cel {
-      position: absolute; z-index: 7; right: calc(var(--u) * 14); top: calc(var(--u) * 46); width: calc(var(--u) * 80);
+      position: absolute; z-index: 7; right: calc(var(--u) * 14); top: calc(var(--u) * 40); width: calc(var(--u) * 80);
       background: var(--k); border-radius: calc(var(--u) * 7); padding: calc(var(--u) * 8) calc(var(--u) * 6) calc(var(--u) * 7);
       box-shadow: 0 0 0 calc(var(--u) * 2) var(--p), 0 0 0 calc(var(--u) * 3) var(--m);
       animation: cel-entra .3s steps(5) both;
@@ -172,20 +173,43 @@
     #cel .fala { left: calc(var(--u) * 26); top: calc(var(--u) * -6); transform: translate(-50%, -100%) rotate(-3deg); animation: fala-pula .5s steps(4) both; }
     @keyframes fala-pula { 0% { transform: translate(-50%, -100%) scale(.2); } 50% { transform: translate(-50%, -110%) rotate(-3deg) scale(1.15); } 100% { transform: translate(-50%, -100%) rotate(-3deg); } }
 
-    /* ---------- botões de toque (sempre visíveis no celular) ---------- */
-    #toque { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
-    #toque div { position: absolute; background: rgba(75, 36, 129, .5); display: grid; place-items: center; transition: background .05s; }
-    #toque div.on { background: rgba(197, 58, 157, .55); }
-    #toque img { width: calc(var(--u) * 11); height: auto; opacity: .9; }
-    #t-sobe { left: calc(var(--u) * 8); top: calc(var(--u) * 116); width: calc(var(--u) * 26); height: calc(var(--u) * 24); }
-    #t-desce { left: calc(var(--u) * 8); top: calc(var(--u) * 144); width: calc(var(--u) * 26); height: calc(var(--u) * 24); }
-    #t-acel { right: calc(var(--u) * 8); bottom: calc(var(--u) * 8); width: calc(var(--u) * 42); height: calc(var(--u) * 42); border-radius: 50%; }
-    #t-acel img { width: calc(var(--u) * 12); }
+    /* ---------- controles de toque: direcional à esquerda, ação e turbo à direita ---------- */
+    #controles { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+    #joy { position: absolute; width: calc(var(--u) * 40); height: calc(var(--u) * 40); border-radius: 50%; background: rgba(75, 36, 129, .45); transform: translate(-50%, -50%); }
+    #joy.on { background: rgba(75, 36, 129, .65); }
+    #joy b { position: absolute; width: calc(var(--u) * 3); height: calc(var(--u) * 3); background: var(--s); opacity: .55; }
+    #joy-k { position: absolute; left: 50%; top: 50%; width: calc(var(--u) * 16); height: calc(var(--u) * 16); border-radius: 50%; background: var(--m); box-shadow: 0 calc(var(--u) * 2) 0 var(--p); transform: translate(-50%, -50%); }
+    .bt { position: absolute; border-radius: 50%; background: rgba(75, 36, 129, .5); display: grid; place-items: center; font-size: calc(var(--u) * 6.5); font-weight: 700; color: var(--s); letter-spacing: .04em; }
+    .bt.on { background: rgba(197, 58, 157, .6); }
+    #b-acao { right: calc(var(--u) * 10); bottom: calc(var(--u) * 10); width: calc(var(--u) * 38); height: calc(var(--u) * 38); }
+    #b-turbo { right: calc(var(--u) * 12); bottom: calc(var(--u) * 54); width: calc(var(--u) * 28); height: calc(var(--u) * 28); opacity: .55; }
+    #b-turbo.pronto { opacity: 1; animation: pronto .5s steps(2) infinite; }
+    @keyframes pronto { 50% { background: rgba(197, 58, 157, .7); } }
+    #b-turbo img { width: calc(var(--u) * 9); height: auto; }
+
+    /* ---------- notificação de entrega (celular) ---------- */
+    #notif { position: absolute; z-index: 7; left: calc(var(--u) * 10); top: calc(var(--u) * 28); width: calc(var(--u) * 86); background: var(--k); border-radius: calc(var(--u) * 7); padding: calc(var(--u) * 8) calc(var(--u) * 6) calc(var(--u) * 7);
+      box-shadow: 0 0 0 calc(var(--u) * 2) var(--p), 0 0 0 calc(var(--u) * 3) var(--m); animation: notif-entra .3s steps(5) both; }
+    #notif.sai { animation: notif-sai .25s steps(4) forwards; }
+    @keyframes notif-entra { from { transform: translateX(calc(var(--u) * -120)); } }
+    @keyframes notif-sai { to { transform: translateX(calc(var(--u) * -130)); } }
+    #notif .app { font-size: calc(var(--u) * 5.5); color: var(--m); letter-spacing: .1em; font-weight: 700; }
+    #notif-titulo { font-size: calc(var(--u) * 9); font-weight: 700; margin-top: calc(var(--u) * 3); line-height: 1.1; }
+    #notif-estrelas { display: flex; gap: calc(var(--u) * 2); margin: calc(var(--u) * 4) 0; }
+    #notif-estrelas span { width: calc(var(--u) * 9); height: calc(var(--u) * 9); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 9' shape-rendering='crispEdges'%3E%3Cpath fill='%23ff8e80' d='M4 0h1v2H4zM3 2h3v1H3zM0 3h9v1H0zM1 4h7v1H1zM2 5h5v1H2zM2 6h2v1H2zM5 6h2v1H5zM1 7h2v1H1zM6 7h2v1H6z'/%3E%3C/svg%3E") 0 0 / 100% 100%; }
+    #notif-estrelas span.off { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 9' shape-rendering='crispEdges'%3E%3Cpath fill='%234b2481' d='M4 0h1v2H4zM3 2h3v1H3zM0 3h9v1H0zM1 4h7v1H1zM2 5h5v1H2zM2 6h2v1H2zM5 6h2v1H5zM1 7h2v1H1zM6 7h2v1H6z'/%3E%3C/svg%3E"); }
+    #notif .lin { display: flex; justify-content: space-between; font-size: calc(var(--u) * 6.5); line-height: 1.6; font-weight: 600; }
+    #notif .lin b { color: var(--m); }
+    #notif .lin.tot { border-top: calc(var(--u) * 1) solid var(--p); margin-top: calc(var(--u) * 2); padding-top: calc(var(--u) * 2); font-size: calc(var(--u) * 8.5); }
+    #notif .lin.tot b { color: var(--s); }
+    #notif-frase { margin-top: calc(var(--u) * 3); font-size: calc(var(--u) * 6); font-weight: 400; line-height: 1.3; }
+    #cofre { position: absolute; left: calc(var(--u) * 14); top: calc(var(--u) * 165); font-size: calc(var(--u) * 6.5); color: var(--m); font-weight: 700; letter-spacing: .06em; }
+    #cofre-fim { font-size: calc(var(--u) * 6.5); color: var(--s); margin-top: calc(var(--u) * 3); font-weight: 600; }
 
     /* dicas de teclado */
     #dicas .zona { position: absolute; display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 3); font-size: calc(var(--u) * 7); font-weight: 700; letter-spacing: .06em; transition: opacity .4s; text-align: center; background: rgba(5, 31, 56, .8); padding: calc(var(--u) * 4) calc(var(--u) * 6); }
-    #dicas .e { left: calc(var(--u) * 10); top: calc(var(--u) * 96); }
-    #dicas .d { right: calc(var(--u) * 10); top: calc(var(--u) * 110); }
+    #dicas .e { left: calc(var(--u) * 10); top: calc(var(--u) * 150); }
+    #dicas .d { right: calc(var(--u) * 10); top: calc(var(--u) * 150); }
     #dicas img { width: calc(var(--u) * 13); height: calc(var(--u) * 8); }
     #dicas.fora .zona { opacity: 0; }
 
@@ -193,11 +217,11 @@
     #painel-fim { right: calc(var(--u) * 10); top: calc(var(--u) * 8); width: calc(var(--u) * 178); padding: calc(var(--u) * 8); }
     #titulo-fim { font-size: calc(var(--u) * 15); font-weight: 700; line-height: 1; color: var(--m); }
     #linha-pontos { display: flex; align-items: baseline; gap: calc(var(--u) * 6); margin: calc(var(--u) * 4) 0 calc(var(--u) * 4); }
-    #pontos-fim { font-size: calc(var(--u) * 26); font-weight: 700; line-height: 1; color: var(--s); }
+    #pontos-fim { font-size: calc(var(--u) * 22); font-weight: 700; line-height: 1; color: var(--s); }
     #recorde-tag { font-size: calc(var(--u) * 7); background: var(--s); color: var(--k); padding: calc(var(--u) * 1.5) calc(var(--u) * 4); font-weight: 700; animation: pisca2 .5s steps(2) infinite; }
     @keyframes pisca2 { 50% { background: var(--m); color: var(--s); } }
-    #detalhes { display: grid; grid-template-columns: 1fr auto auto; column-gap: calc(var(--u) * 8); font-size: calc(var(--u) * 7.5); }
-    #detalhes > * { height: calc(var(--u) * 9); display: flex; align-items: center; }
+    #detalhes { display: grid; grid-template-columns: 1fr auto auto; column-gap: calc(var(--u) * 8); font-size: calc(var(--u) * 7); }
+    #detalhes > * { height: calc(var(--u) * 8.2); display: flex; align-items: center; }
     #detalhes .n { justify-content: flex-end; color: var(--m); font-weight: 700; }
     #detalhes .v { justify-content: flex-end; font-weight: 700; min-width: calc(var(--u) * 24); }
     #detalhes .l { font-weight: 400; }
@@ -225,20 +249,20 @@
       <div class="canto" id="vidas"></div>
       <div class="canto" id="turbo"><img src="img/raio.png" alt="" /><span id="pips"></span></div>
       <div class="canto sombra" id="pontos">0</div>
-      <div class="canto sombra" id="distancia"><span id="metros">0 m</span><small id="n-entregas">ENTREGAS 0</small></div>
+      <div class="canto sombra" id="dinheiro-box"><span id="dinheiro">R$ 0</span><small id="n-entregas">ENTREGAS 0</small></div>
       <div id="mini" hidden>
         <div class="linha"><img id="mini-ic" src="img/pino.png" alt="" /><span id="mini-txt"></span><span class="m" id="mini-m"></span></div>
         <div class="barra"><i id="mini-barra"></i></div>
       </div>
     </div>
     <div id="dicas" hidden>
-      <div class="zona e sombra"><img src="img/seta-cima.png" alt="" /><span>SETAS ↑ ↓<br>MUDAM DE FAIXA</span><img src="img/seta-baixo.png" alt="" /></div>
-      <div class="zona d sombra"><span>SEGURE ESPAÇO<br>PARA ACELERAR<br><br>NO AR, ESPAÇO 2X<br>FAZ MANOBRA</span></div>
+      <div class="zona e sombra"><span>SETAS: ANDAR PARA<br>QUALQUER LADO<br><br>A CALÇADA É SEGURA</span></div>
+      <div class="zona d sombra"><span>ESPAÇO: PULAR, MANOBRA<br>E CARONA (ATRÁS DO<br>ÔNIBUS OU CAMINHÃO)<br><br>SHIFT: TURBO</span></div>
     </div>
-    <div id="toque" hidden>
-      <div id="t-sobe"><img src="img/seta-cima.png" alt="" /></div>
-      <div id="t-desce"><img src="img/seta-baixo.png" alt="" /></div>
-      <div id="t-acel"><img src="img/raio.png" alt="" /></div>
+    <div id="controles" hidden>
+      <div id="joy"><b style="left:50%;top:calc(var(--u)*3);margin-left:calc(var(--u)*-1.5)"></b><b style="left:50%;bottom:calc(var(--u)*3);margin-left:calc(var(--u)*-1.5)"></b><b style="left:calc(var(--u)*3);top:50%;margin-top:calc(var(--u)*-1.5)"></b><b style="right:calc(var(--u)*3);top:50%;margin-top:calc(var(--u)*-1.5)"></b><i id="joy-k"></i></div>
+      <div class="bt" id="b-turbo"><img src="img/raio.png" alt="Turbo" /></div>
+      <div class="bt" id="b-acao">AÇÃO</div>
     </div>
     <div id="camada-falas"></div>
     <div id="centro" class="sombra" hidden></div>
@@ -252,6 +276,14 @@
       <div class="valor"><strong id="cel-valor">R$ 0</strong><span id="cel-gorjeta"></span></div>
       <div class="barra"><i id="cel-barra"></i></div>
       <button id="btn-aceitar" class="btn" type="button">Aceitar</button>
+    </div>
+
+    <div id="notif" hidden role="status">
+      <div class="app">MIAU EXPRESS</div>
+      <div id="notif-titulo"></div>
+      <div id="notif-estrelas"></div>
+      <div id="notif-linhas"></div>
+      <div id="notif-frase"></div>
     </div>
 
     <!-- ===== INÍCIO ===== -->
@@ -272,6 +304,7 @@
         </div>
       </div>
       <button id="btn-jogar" class="btn" type="button">Jogar</button>
+      <p id="cofre" class="sombra"></p>
       <p id="rodape" class="sombra">Feito por PRISMO 💜 @prismo_studio</p>
       <aside id="painel-ranking" class="painel" aria-live="polite">
         <h2>RANKING DO MÊS</h2>
@@ -287,6 +320,7 @@
         <div id="titulo-fim" class="sombra">Ops, bateu!</div>
         <div id="linha-pontos"><span id="pontos-fim">0</span><span id="recorde-tag" hidden>NOVO RECORDE!</span></div>
         <div id="detalhes"></div>
+        <p id="cofre-fim"></p>
         <p id="status-ranking"></p>
         <button id="btn-salvar" class="btn sec" type="button" hidden>Salvar de novo</button>
         <div id="botoes-fim">
@@ -309,73 +343,74 @@
        ============================================================ */
     const CONFIG = {
       vidas: 3,
-      vMin: 48, vMax: 150, vTurbo: 190,  // pixels por segundo
-      acelera: 170, freia: 90,
-      velCarro: 14,                      // carros andam devagar no mesmo sentido
-      invencivel: 1.6,                   // segundos sem levar dano depois de bater
+      vRua: 150, vCalcada: 100, turboX: 1.35,  // velocidade máxima (pixels por segundo)
+      acelera: 210, freia: 420, solta: 170,    // aceleração, freada (virando) e quando solta o direcional
+      vLado: 75,                               // subir e descer (calçada e faixas)
+      invencivel: 1.6,
       pxPorMetro: 12,
-      pontos: { peixe: 10, pulo: 25, raspao: 15, salto: 5, manobra: 40, porReal: 10, porPixel: 0.04 },
+      pontos: { peixe: 10, pulo: 25, salto: 5, manobra: 40, porReal: 10, fuga: 60, caronaPorSeg: 4 },
       peixesParaTurbo: 5, turboTempo: 3,
-      dificuldadeACada: 2500,            // pixels de pista para subir um nível (até 4)
+      bairroACada: 1536,                       // pixels de rua até mudar de bairro
+      faixas: { y: [177, 191, 205], v: [-90, 110, 70], quantos: [1.6, 2.2, 1.6] },
       pedidos: {
-        primeiro: 6,                     // segundos até o primeiro pedido
-        intervalo: [4, 8],               // espera entre um pedido e outro
-        aceitarEm: 5,                    // segundos para aceitar antes de sumir
-        camera: 0.35,                    // câmera lenta enquanto o celular está na tela
-        valor: [8, 18],                  // R$ do pedido; a gorjeta vai até metade disso
-        ateLoja: [650, 950], ateCasa: [700, 1100],   // distância em pixels
+        primeiro: 5, intervalo: [3, 6], aceitarEm: 6, camera: 0.35,
+        valor: [8, 18], ateLoja: [450, 850], ateCasa: [450, 900],
+        preparo: 2.6, campainha: 0.8, cancelaDepois: 18,
       },
+      blitz: { primeira: [35, 55], depois: [40, 70], chanceAoBater: 0.4, vRua: 135, vCalcada: 92, desiste: 25 },
       textos: {
         vazio: "Ninguém correu esse mês. Seja o primeiro!",
         carregando: "Carregando…",
         erro: "Não deu para carregar o ranking",
         tentar: "TENTAR DE NOVO",
         semNome: "Escreva seu nome para entrar no ranking",
-        fim: ["Ops, bateu!", "Capotou!", "Fim da corrida!"],
+        fim: ["Fim do turno!", "Capotou!", "Ops, bateu!"],
       },
     };
 
-    /* ---------- cardápio, endereços e falas (quanto mais, melhor) ---------- */
+    /* ---------- cardápio, endereços e falas ---------- */
     const LOJAS = {
-      pizza: { nome: "PIZZA", onde: "na PIZZA", itens: ["Pizza meia frango, meia calabresa", "Pizza margherita", "Pizza quatro queijos", "Pizza de atum com cebola", "Pizza de brigadeiro", "Calzone de presunto", "Pizza portuguesa", "Esfiha de carne"] },
-      sushi: { nome: "SUSHI", onde: "no SUSHI", itens: ["Combo de sushi, 20 peças", "Temaki de salmão", "Hot roll com cream cheese", "Yakisoba de frango", "Uramaki de skin", "Sashimi de atum", "Gyoza de porco", "Missoshiru"] },
-      lanche: { nome: "LANCHE", onde: "no LANCHE", itens: ["X-salada com fritas", "X-bacon duplo", "Cachorro-quente completo", "Misto quente e suco", "Hambúrguer de peixe", "Batata frita grande", "X-tudo sem cebola", "Pastel de queijo"] },
-      cafe: { nome: "CAFE", onde: "no CAFÉ", itens: ["Pingado e pão na chapa", "Cappuccino e pão de queijo", "Café gelado", "Bolo de cenoura", "Croissant de queijo", "Chocolate quente", "Coxinha e café", "Torta de limão"] },
-      sorvete: { nome: "SORVETE", onde: "no SORVETE", itens: ["Sorvete de flocos, 2 bolas", "Açaí com granola", "Milkshake de morango", "Picolé de limão", "Casquinha mista", "Sundae de caramelo", "Pote de napolitano", "Banana split"] },
-      mercado: { nome: "MERCADO", onde: "no MERCADO", itens: ["Ração e sachê", "Leite e bolacha", "Pão, queijo e presunto", "Caixa de sardinha", "Areia de gato", "Frutas da estação", "Novelo de lã", "Petisco de atum"] },
+      pizza: { nome: "PIZZA", onde: "na PIZZA", jan: 54, itens: ["Pizza meia frango, meia calabresa", "Pizza margherita", "Pizza quatro queijos", "Pizza de atum com cebola", "Pizza de brigadeiro", "Calzone de presunto", "Pizza portuguesa", "Esfiha de carne"] },
+      sushi: { nome: "SUSHI", onde: "no SUSHI", jan: 54, itens: ["Combo de sushi, 20 peças", "Temaki de salmão", "Hot roll com cream cheese", "Yakisoba de frango", "Uramaki de skin", "Sashimi de atum", "Gyoza de porco", "Missoshiru"] },
+      lanche: { nome: "LANCHE", onde: "no LANCHE", jan: 51, itens: ["X-salada com fritas", "X-bacon duplo", "Cachorro-quente completo", "Misto quente e suco", "Hambúrguer de peixe", "Batata frita grande", "X-tudo sem cebola", "Pastel de queijo"] },
+      cafe: { nome: "CAFE", onde: "no CAFÉ", jan: 52, itens: ["Pingado e pão na chapa", "Cappuccino e pão de queijo", "Café gelado", "Bolo de cenoura", "Croissant de queijo", "Chocolate quente", "Coxinha e café", "Torta de limão"] },
+      sorvete: { nome: "SORVETE", onde: "no SORVETE", jan: 63, itens: ["Sorvete de flocos, 2 bolas", "Açaí com granola", "Milkshake de morango", "Picolé de limão", "Casquinha mista", "Sundae de caramelo", "Pote de napolitano", "Banana split"] },
+      mercado: { nome: "MERCADO", onde: "no MERCADO", jan: 50, itens: ["Ração e sachê", "Leite e bolacha", "Pão, queijo e presunto", "Caixa de sardinha", "Areia de gato", "Frutas da estação", "Novelo de lã", "Petisco de atum"] },
     };
     const CASAS = {
-      terrea: { nome: "na casa 12", porta: 36, topo: 26 },
-      sobrado: { nome: "no sobrado 45", porta: 35, topo: 42 },
-      predio: { nome: "no prédio 308", porta: 27, topo: 74 },
-      jardim: { nome: "na casa 7", porta: 35, topo: 23 },
-      vila: { nome: "na vila 3B", porta: 60, topo: 22 },
+      terrea: { nome: "na casa 12", curto: "CASA 12", porta: 36, topo: 26 },
+      sobrado: { nome: "no sobrado 45", curto: "SOBRADO 45", porta: 35, topo: 42 },
+      predio: { nome: "no prédio 308", curto: "PRÉDIO 308", porta: 27, topo: 74 },
+      jardim: { nome: "na casa 7", curto: "CASA 7", porta: 35, topo: 23 },
+      vila: { nome: "na vila 3B", curto: "VILA 3B", porta: 60, topo: 22 },
     };
     const FALAS = {
-      atendente: ["Tá quentinho!", "Saindo!", "Capricha!", "Boa entrega!", "Cuidado aí!", "Valeu, gata!", "Pedido pronto!", "Vai com tudo!", "Segura firme!", "Fresquinho!", "Não derruba!", "Voa, gata!", "Tá na mão!", "Até a próxima!"],
-      atendenteErro: ["Ei, volta!", "Seu pedido!", "Esqueceu!", "Psiu!"],
-      cliente: ["Oba!", "Que rápido!", "Valeu!", "Cheirinho bom!", "Miau, valeu!", "Nota 5!", "Chegou voando!", "Perfeito!", "Toma a gorjeta!", "Que delícia!", "Salvou o jantar!", "Já tô com fome!", "Amei!", "Volta sempre!"],
-      atrasado: ["Demorou, hein!", "Esfriou…", "Até que enfim!", "Quase desisti!", "Sem gorjeta!", "Achei que não vinha!", "Derreteu tudo!", "Nota 2…"],
-      clienteErro: ["Ei, é aqui!", "Meu pedido!", "Passou reto!", "Volta aqui!"],
+      preparando: ["Tá saindo!", "Só um minutinho!", "Já vai!", "Quase pronto!", "No forno!", "Embalando!"],
+      gataEspera: ["Tô esperando…", "Cheirinho bom!", "Capricha!", "Pode ir sem pressa…", "Miau?"],
+      atendente: ["Tá quentinho!", "Boa entrega!", "Cuidado aí!", "Valeu, gata!", "Pedido pronto!", "Vai com tudo!", "Segura firme!", "Fresquinho!", "Não derruba!", "Voa, gata!", "Tá na mão!"],
+      volta: ["Ei, volta aqui!", "Seu pedido!", "Psiu!", "Para aqui!"],
+      cliente: ["Oba!", "Que rápido!", "Valeu!", "Cheirinho bom!", "Miau, valeu!", "Nota 5!", "Chegou voando!", "Perfeito!", "Toma a gorjeta!", "Que delícia!", "Salvou o jantar!", "Amei!", "Volta sempre!"],
+      atrasado: ["Demorou, hein!", "Esfriou…", "Até que enfim!", "Quase desisti!", "Derreteu tudo!", "Nota 2…"],
+      amassado: ["Tá meio amassado…", "Caiu no chão?", "Que bagunça!", "Virou purê!"],
       gataRetira: ["Deixa comigo!", "Partiu!", "Já volto!", "Bora!"],
       gataEntrega: ["Entregue!", "Mais uma!", "Fácil!", "Missão feita!"],
       gataBate: ["Ai!", "Opa!", "Minha cauda!", "Ui!"],
       gataManobra: ["Uhul!", "Olha só!", "Radical!", "Miau!", "Viu essa?"],
       gataErraManobra: ["Ops!", "Quase!", "Faltou chão!"],
-      gataPassou: ["Ih, passei!", "Era ali!", "Esqueci!"],
       gataTurbo: ["Zum!", "Segura!", "Lá vou eu!"],
+      gataCarona: ["Carona!", "Valeu, moço!", "Pé na tábua!"],
+      guarda: ["Parada aí, sem carteira!", "Documento, mocinha!", "Encosta aí!", "Volta aqui, gata!"],
+      guardaPegou: ["Te peguei!", "Multada!", "Sem carteira, hein?"],
+      guardaDesiste: ["Ufa… escapou!", "Volta aqui…", "Essa gata é rápida!"],
     };
     const MANOBRA = { patinete: "TAILWHIP", patins: "GIRO 360", skate: "KICKFLIP" };
-    // posição dos sprites da gata (gerados com a mesma origem): recorte e linha do chão
     const SPR = { patinete: { ox: 0, oy: 2, chao: 36, mdy: [0, 0, -2, -2] }, patins: { ox: 1, oy: 1, chao: 37, mdy: [-3, -3, 0, 0] }, skate: { ox: 0, oy: 4, chao: 36, mdy: [0, 0, 0, 0] } };
+    const VEIC = { hatch1: { w: 44, iw: 84, h: 24 }, hatch2: { w: 44, iw: 84, h: 24 }, sedan1: { w: 50, iw: 90, h: 24 }, sedan2: { w: 50, iw: 90, h: 24 }, van: { w: 58, iw: 98, h: 30 }, onibus: { w: 104, iw: 144, h: 40, carona: true }, caminhao: { w: 92, iw: 132, h: 39, carona: true } };
+    const GUARDA = { w: 40, iw: 70, h: 35 };
+    const BAIRROS = ["centro", "feira", "orla", "parque"];
+    const NOME_BAIRRO = { centro: "CENTRO", feira: "FEIRA", orla: "ORLA", parque: "PARQUE" };
 
-    /* ============================================================
-       RANKING DO MÊS (Firebase, projeto prismo-jogos)
-         jogos/<idDoJogo>-<ano>-<mês>/ranking/<doc> { nome, pontos, semana, quando }
-       Cada mês tem a sua pasta: no dia 1º o ranking começa vazio e os meses
-       antigos continuam guardados. O campo "semana" guarda o primeiro dia do mês
-       (as regras do banco pedem esse nome). Sem internet, usa este aparelho.
-       ============================================================ */
+    /* RANKING DO MÊS (Firebase prismo-jogos): jogos/gatinete-<ano>-<mês>/ranking/<nome> { nome, pontos, semana, quando } */
     const ID_DO_JOGO = "gatinete";
     const FIREBASE_CONFIG = {
       apiKey: "AIzaSyCWDUfZ_1tgsIdJMxrP-di5BKiy0IPPHO0",
@@ -490,7 +525,7 @@
     
 
     /* ============================================================
-       SOM (tudo sintetizado, sem arquivo e sem música). O som fica sempre ligado.
+       SOM (sintetizado, sempre ligado)
        ============================================================ */
     const Som = (() => {
       let ac = null, mestre = null, motor = null;
@@ -528,15 +563,16 @@
         botao() { tom(440, 0.05, "square", 0.1, 660); tom(880, 0.05, "square", 0.05, 0, 0.04); },
         inicio() { [392, 523, 659, 784].forEach((f, i) => tom(f, 0.1, "square", 0.09, 0, i * 0.06)); },
         conta(n) { tom(n > 0 ? 330 : 660, n > 0 ? 0.12 : 0.28, "square", 0.12); },
-        faixa() { ruido(0.07, 0.12, 2400, "bandpass", 0, 900); tom(520, 0.05, "triangle", 0.07, 300); },
+        derrapa() { ruido(0.18, 0.14, 3000, "bandpass", 0, 900); },
         peixe(n) { const f = escala[Math.min(n, 7)]; tom(f, 0.09, "square", 0.09); tom(f * 2, 0.12, "triangle", 0.1, 0, 0.05); },
+        turboPronto() { [784, 1047].forEach((f, i) => tom(f, 0.08, "square", 0.07, 0, i * 0.07)); },
         turbo() { tom(180, 0.5, "sawtooth", 0.16, 1100); ruido(0.45, 0.2, 500, "highpass", 0, 4000); },
-        raspao() { ruido(0.18, 0.22, 700, "bandpass", 0, 3200); tom(980, 0.08, "triangle", 0.1, 1400, 0.06); },
         buzina() { tom(300, 0.22, "square", 0.06); tom(378, 0.22, "square", 0.06); },
         rampa() { tom(170, 0.3, "sawtooth", 0.12, 760); ruido(0.2, 0.15, 800, "bandpass", 0, 2600); },
+        pulo() { tom(260, 0.14, "square", 0.08, 620); },
         lombada() { tom(140, 0.12, "square", 0.1, 260); ruido(0.08, 0.15, 500, "lowpass"); },
         pouso() { tom(120, 0.12, "sine", 0.5, 50); ruido(0.08, 0.22, 900, "lowpass"); },
-        pulo() { [660, 880, 1175].forEach((f, i) => tom(f, 0.08, "square", 0.07, 0, i * 0.05)); },
+        pulou() { [660, 880, 1175].forEach((f, i) => tom(f, 0.08, "square", 0.07, 0, i * 0.05)); },
         manobra() { ruido(0.25, 0.2, 900, "bandpass", 0, 4000); tom(500, 0.2, "triangle", 0.09, 1200); },
         manobraOk() { [784, 988, 1319].forEach((f, i) => tom(f, 0.1, "square", 0.08, 0, i * 0.05)); },
         manobraErro() { tom(400, 0.25, "sawtooth", 0.12, 90); ruido(0.15, 0.3, 700, "lowpass"); },
@@ -544,9 +580,14 @@
         bateu() { ruido(0.3, 0.55, 900, "lowpass", 0, 120); tom(160, 0.32, "sawtooth", 0.3, 40); tom(1100, 0.06, "square", 0.14, 120); },
         pedido() { [1319, 1568, 1319, 1568].forEach((f, i) => tom(f, 0.07, "square", 0.07, 0, i * 0.09)); },
         aceitar() { [659, 988].forEach((f, i) => tom(f, 0.09, "square", 0.09, 0, i * 0.07)); },
+        pronto() { tom(1568, 0.12, "triangle", 0.12); tom(2093, 0.2, "triangle", 0.1, 0, 0.1); },
         retirar() { tom(330, 0.08, "triangle", 0.15, 660); tom(880, 0.12, "square", 0.07, 0, 0.08); },
+        campainha() { tom(988, 0.25, "sine", 0.18); tom(784, 0.35, "sine", 0.18, 0, 0.22); },
         entregar() { [1047, 1319, 1568, 2093].forEach((f, i) => tom(f, 0.12, "square", 0.07, 0, i * 0.06)); ruido(0.2, 0.1, 6000, "highpass", 0.1); },
         errou() { tom(330, 0.18, "triangle", 0.16, 220); tom(262, 0.3, "triangle", 0.16, 170, 0.16); },
+        sirene(alta) { tom(alta ? 960 : 720, 0.3, "square", 0.045); },
+        carona() { tom(220, 0.15, "square", 0.1, 440); ruido(0.1, 0.15, 1500); },
+        fuga() { [523, 659, 784, 1047].forEach((f, i) => tom(f, 0.12, "square", 0.08, 0, i * 0.07)); },
         perdeu() { [392, 330, 262, 196].forEach((f, i) => tom(f, 0.3, "triangle", 0.2, f * 0.96, i * 0.2)); },
         tique(i) { tom(600 + i * 25, 0.03, "square", 0.05); },
         recorde() { [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => tom(f, 0.2, "triangle", 0.2, 0, i * 0.08)); },
@@ -559,10 +600,10 @@
             o.connect(f); o2.connect(f); f.connect(g); g.connect(mestre); o.start(); o2.start();
             motor = { o, o2, f, g };
           }
-          const f0 = 70 + v * 1.7 + (turbo ? 40 : 0), t = c.currentTime;
+          const f0 = 60 + v * 1.6 + (turbo ? 40 : 0), t = c.currentTime;
           motor.o.frequency.setTargetAtTime(f0, t, 0.05); motor.o2.frequency.setTargetAtTime(f0 * 1.5, t, 0.05);
-          motor.f.frequency.setTargetAtTime(380 + v * 5, t, 0.05);
-          motor.g.gain.setTargetAtTime(ar ? 0.012 : 0.026, t, 0.05);
+          motor.f.frequency.setTargetAtTime(300 + v * 5, t, 0.05);
+          motor.g.gain.setTargetAtTime(v < 5 ? 0.004 : (ar ? 0.012 : 0.024), t, 0.05);
         },
       };
     })();
@@ -572,10 +613,12 @@
     /* ============================================================
        IMAGENS
        ============================================================ */
-    const NOMES_IMG = ["ceu", "longe", "meio", "rua", "gata-ko", "peixe", "carro", "carro-longo", "van", "cone", "rampa", "lombada", "mochila", "sacola", "pino", "coracao", "coracao-vazio"];
+    const NOMES_IMG = ["ceu", "gata-ko", "peixe", "cone", "rampa", "lombada", "mochila", "sacola", "pino", "guarda0-d", "guarda0-e", "guarda1-d", "guarda1-e"];
     for (const v of ["patinete", "patins", "skate"]) { for (const f of ["andar0", "andar1", "manobra0", "manobra1"]) NOMES_IMG.push(v + "-" + f); NOMES_IMG.push("capotado-" + v); }
     for (const l of Object.keys(LOJAS)) for (let e = 0; e < 3; e++) NOMES_IMG.push("loja-" + l + "-" + e);
     for (const c of Object.keys(CASAS)) for (let e = 0; e < 3; e++) NOMES_IMG.push("casa-" + c + "-" + e);
+    for (const v of Object.keys(VEIC)) NOMES_IMG.push("v-" + v + "-d", "v-" + v + "-e");
+    for (const b of BAIRROS) NOMES_IMG.push("b-" + b + "-longe", "b-" + b + "-meio", "b-" + b + "-chao");
     const IMG = {};
     const carregarImagens = () => Promise.all(NOMES_IMG.map((n) => new Promise((ok, erro) => {
       const i = new Image(); i.onload = () => { IMG[n] = i; ok(); }; i.onerror = () => erro(new Error("imagem " + n)); i.src = "img/" + n + ".png";
@@ -586,17 +629,20 @@
        ============================================================ */
     const $ = (id) => document.getElementById(id);
     const L = 384, A = 216, COR = { k: "#051f38", p: "#4b2481", m: "#c53a9d", s: "#ff8e80" };
-    const BASE = [182, 194, 206];          // pé do veículo em cada faixa
-    const CALCADA = 156;
-    const CATX_JOGO = 96, CATX_MENU = 206;
+    const CT = 132, CB = 160, GY_MIN = 140, GY_CALCADA = 158, GY_RUA = 166, GY_MAX = 206;
+    const FY = CONFIG.faixas.y, FV = CONFIG.faixas.v;
     const palco = $("palco"), canvas = $("tela"), ctx = canvas.getContext("2d");
     ctx.imageSmoothingEnabled = false;
     const rnd = (a, b) => a + Math.random() * (b - a), ri = (a, b) => Math.floor(rnd(a, b + 1)), pick = (v) => v[Math.floor(Math.random() * v.length)];
     const limitar = (x, a, b) => Math.max(a, Math.min(b, x));
+    const modp = (a, n) => ((a % n) + n) % n;
     const reais = (n) => "R$ " + n;
     let U = 1;
+    function semente(n) { let a = (n * 2654435761) >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+    function bairroDe(x) { return BAIRROS[modp(Math.floor(x / CONFIG.bairroACada), BAIRROS.length)]; }
+    const naCalcada = (gy) => gy <= GY_CALCADA;
+    function faixaDe(gy) { let m = -1, d = 7; FY.forEach((y, i) => { if (Math.abs(gy - y) < d) { d = Math.abs(gy - y); m = i; } }); return m; }
 
-    // véu de trama (pontilhado) que esmaece o cenário atrás dos textos
     function fazerVeu(dir) {
       const c = document.createElement("canvas"); c.width = L; c.height = A; const x = c.getContext("2d"), d = x.createImageData(L, A);
       const B = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
@@ -610,114 +656,106 @@
     let VEU_MENU, VEU_FIM;
 
     /* ============================================================
-       ESTADO DO JOGO
+       ESTADO
        ============================================================ */
     let estado = "menu";           // menu | conta | jogo | ko | fim | pausa
-    let antesDaPausa = "jogo";
-    let veiculo = "patinete";
-    let partida = 0, jaSalvou = false;
-    let dist = 0, v = 0, catX = CATX_MENU, tCena = 0;
-    let gx = 0, objs = [], parts = [], linhas = [], predios = [], voos = [], zonasLivres = [];
-    let gata = null, vidas = 3, combo = 0, ultimoPeixe = -9, carga = 0, turbo = 0;
-    let placar = null, scoreDist = 0, tremor = 0, paraTudo = 0, flash = 0, invenc = 0, relogioDica = 0;
-    let pedido = null, oferta = null, proximoPedido = 0, falas = [], ultimaFalaGata = -9;
-    let acelerando = false, botLigado = false, botTroca = 0, testeBot = false, ultimoToque = -9;
-    let ultimo = 0, contaT = 0, contaN = 99, koT = 0, ko = null;
-    const entradaAcel = new Set();
+    let antesDaPausa = "jogo", veiculo = "patinete", partida = 0, jaSalvou = false;
+    let camX = 0, tCena = 0, tJogo = 0;
+    let gata = null, vidas = 3, invenc = 0, carga = 0, turbo = 0, turboPronto = false, combo = 0, ultimoPeixe = -9;
+    let carros = [], parts = [], linhas = [], predios = [], voos = [], falas = [], chunks = new Map(), usados = new Set();
+    let placar = null, tremor = 0, paraTudo = 0, flash = 0, bairroAtual = "";
+    let pedido = null, oferta = null, proximoPedido = 0, notifT = 0;
+    let blitz = null, proximaBlitz = 0, sireneT = 0;
+    let botLigado = false, testeBot = false, ultimaFalaGata = -9;
+    let ultimo = 0, contaT = 0, contaN = 99, koT = 0;
+    let entrada = { x: 0, y: 0 }, teclas = new Set(), joy = { id: null, ox: 0, oy: 0, x: 0, y: 0 };
 
-    function novaGata() { return { lane: 1, lc: 1, z: 0, vz: 0, noAr: 0, anim: 0, poeira: 0, manobra: 0, mT: 0, manobrasNoAr: 0 }; }
-    function zerarPlacar() { return { peixes: 0, pulos: 0, raspoes: 0, saltos: 0, manobras: 0, entregas: 0, reais: 0, gorjetas: 0, pPeixes: 0, pPulos: 0, pRaspoes: 0, pSaltos: 0, pManobras: 0 }; }
+    function novaGata() { return { x: 0, gy: 194, z: 0, vz: 0, vx: 0, face: 1, anim: 0, poeira: 0, manobra: 0, mT: 0, noAr: 0, manobrasNoAr: 0, carona: null, caronaT: 0 }; }
+    function zerarPlacar() { return { peixes: 0, pulos: 0, saltos: 0, manobras: 0, entregas: 0, reais: 0, gorjetas: 0, estrelas: 0, fugas: 0, carona: 0, pPeixes: 0, pPulos: 0, pSaltos: 0, pManobras: 0, pFugas: 0 }; }
     function pontosTotal() {
       const p = placar;
-      return Math.min(99999, Math.round(scoreDist + p.pPeixes + p.pPulos + p.pRaspoes + p.pSaltos + p.pManobras + (p.reais + p.gorjetas) * CONFIG.pontos.porReal));
+      return Math.min(99999, Math.round(p.pPeixes + p.pPulos + p.pSaltos + p.pManobras + p.pFugas + p.carona * CONFIG.pontos.caronaPorSeg + (p.reais + p.gorjetas) * CONFIG.pontos.porReal));
     }
-    function nivel(x) { return Math.min(4, Math.floor(x / CONFIG.dificuldadeACada)); }
 
     function reiniciarMundo(menu) {
-      dist = 0; objs = []; parts = []; linhas = []; predios = []; voos = []; zonasLivres = []; gx = 380;
-      gata = novaGata(); v = menu ? 70 : 0; placar = zerarPlacar(); scoreDist = 0;
-      vidas = CONFIG.vidas; combo = 0; carga = 0; turbo = 0; invenc = 0; tremor = 0; paraTudo = 0; flash = 0;
-      pedido = null; fecharOferta(true); proximoPedido = CONFIG.pedidos.primeiro; limparFalas();
-      gerar();
+      gata = novaGata(); gata.vx = menu ? 80 : 0; camX = gata.x - 120;
+      carros = []; parts = []; linhas = []; predios = []; voos = []; chunks = new Map(); usados = new Set();
+      placar = zerarPlacar(); vidas = CONFIG.vidas; invenc = 0; carga = 0; turbo = 0; turboPronto = false; combo = 0;
+      tremor = 0; paraTudo = 0; flash = 0; tJogo = 0; bairroAtual = bairroDe(0);
+      pedido = null; fecharOferta(true); proximoPedido = CONFIG.pedidos.primeiro; notifT = 0; $("notif").hidden = true;
+      blitz = null; proximaBlitz = rnd(CONFIG.blitz.primeira[0], CONFIG.blitz.primeira[1]);
+      limparFalas();
     }
 
-    /* ---------- geração da pista (quarteirões sorteados, para sempre) ---------- */
-    function livre(x, lane) { return !(lane === 0 && zonasLivres.some((z) => x > z.a && x < z.b)); }
-    function criar(t, x, lane, extra) {
-      const im = IMG[t];
-      const o = Object.assign({ t, x, lane, z: 0, w: im.width, h: im.height, vx: 0 }, extra);
-      if (t === "carro" || t === "carro-longo" || t === "van") o.carro = true;
-      if ((o.carro || t === "cone" || t === "rampa") && !livre(x, lane)) return o;   // a faixa de entrega fica livre na frente da loja/casa
-      objs.push(o); return o;
+    /* ---------- objetos fixos da rua (gerados por pedaço, sempre iguais) ---------- */
+    const CH = 384;
+    function pedaco(i) {
+      if (chunks.has(i)) return chunks.get(i);
+      const r = semente(i + 777), lista = [], x0 = i * CH;
+      if (Math.abs(i) <= 0) { chunks.set(i, lista); return lista; }   // começo livre
+      const nPad = 1 + Math.floor(r() * 2);
+      for (let k = 0; k < nPad; k++) {
+        const x = x0 + 30 + r() * (CH - 120), q = r();
+        const id = (n) => i + ":" + k + ":" + n;
+        if (q < 0.3) {                                   // fila de peixes numa faixa ou na calçada
+          const gy = r() < 0.25 ? 150 : FY[Math.floor(r() * 3)], n = 4 + Math.floor(r() * 4);
+          for (let j = 0; j < n; j++) lista.push({ t: "peixe", x: x + j * 18, gy, z: 3, fase: j * 0.7, id: id(j) });
+        } else if (q < 0.5) {                            // lombada com peixes no ar
+          const gy = FY[Math.floor(r() * 3)];
+          lista.push({ t: "lombada", x, gy, id: id("l") });
+          for (let j = 0; j < 3; j++) lista.push({ t: "peixe", x: x + 34 + j * 16, gy, z: j === 1 ? 16 : 11, fase: 0, ar: true, id: id(j) });
+        } else if (q < 0.68) {                           // rampa (para quem vai para a direita)
+          const gy = FY[1 + Math.floor(r() * 2)];
+          lista.push({ t: "rampa", x, gy, id: id("r") });
+          for (let j = 0; j < 3; j++) lista.push({ t: "peixe", x: x + 70 + j * 22, gy, z: j === 1 ? 40 : 32, fase: 0, ar: true, id: id(j) });
+        } else if (q < 0.85) {                           // cones
+          const gy = FY[Math.floor(r() * 3)];
+          lista.push({ t: "cone", x, gy, id: id("c") }); if (r() < 0.5) lista.push({ t: "cone", x: x + 12, gy, id: id("c2") });
+        } else {                                         // peixes espalhados na calçada
+          for (let j = 0; j < 5; j++) lista.push({ t: "peixe", x: x + j * 22, gy: 146 + (j % 2) * 8, z: 3, fase: j, id: id(j) });
+        }
+      }
+      chunks.set(i, lista); return lista;
     }
-    function carroAleatorio() { return pick(["carro", "carro", "carro-longo"]); }
-    function linhaDePeixes(lane, x, n, esp = 20, z = 3) { for (let i = 0; i < n; i++) criar("peixe", x + i * esp, lane, { z, fase: i * 0.7 }); }
-    function outrasFaixas(a) { return [0, 1, 2].filter((l) => l !== a); }
-    function padrao(nome, x, n) {
-      const a = ri(0, 2), resto = outrasFaixas(a);
-      if (nome === "row1") {
-        if (Math.random() < 0.35) criar("lombada", x - 34, a);       // lombada antes do carro: dá para pular
-        criar(carroAleatorio(), x, a, { vx: CONFIG.velCarro });
-        if (Math.random() < 0.6) linhaDePeixes(pick(resto), x - 30, 4);
-        return 60;
-      }
-      if (nome === "row2") {
-        const livreL = ri(0, 2), cs = outrasFaixas(livreL);
-        cs.forEach((l, i) => criar(i ? carroAleatorio() : pick(["carro", "carro-longo", "van"]), x + (i ? 12 : 0), l, { vx: CONFIG.velCarro }));
-        linhaDePeixes(livreL, x - 36, 5);
-        return 70;
-      }
-      if (nome === "van") {
-        criar("van", x, a, { vx: CONFIG.velCarro });
-        criar(carroAleatorio(), x + 18, resto[0], { vx: CONFIG.velCarro });
-        linhaDePeixes(resto[1], x - 30, 5);
-        return 80;
-      }
-      if (nome === "cones") {
-        const q = ri(1, 2), ls = [0, 1, 2].sort(() => Math.random() - 0.5);
-        for (let i = 0; i < q; i++) criar("cone", x + ri(0, 24), ls[i]);
-        linhaDePeixes(ls[2], x - 20, 4);
-        return 50;
-      }
-      if (nome === "peixes") {
-        const q = ri(5, 8), b = pick(outrasFaixas(a).filter((l) => Math.abs(l - a) === 1));
-        for (let i = 0; i < q; i++) criar("peixe", x + i * 20, i < q / 2 || Math.random() < 0.2 ? a : b, { z: 3, fase: i * 0.7 });
-        return q * 20;
-      }
-      if (nome === "lombadas") {
-        const ls = Math.random() < 0.5 ? [a] : [a, pick(resto)];
-        ls.forEach((l) => { criar("lombada", x, l); for (let i = 0; i < 3; i++) criar("peixe", x + 34 + i * 16, l, { z: i === 1 ? 16 : 11, fase: 0, ar: true }); });
-        return 90;
-      }
-      if (nome === "rampa") {
-        const alvo = n >= 2 && Math.random() < 0.5 ? "van" : carroAleatorio();
-        criar("rampa", x, a);
-        const cx = x + 88;
-        criar(alvo, cx, a, { vx: 0 });
-        const w = IMG[alvo].width;
-        [0, 1, 2].forEach((i) => criar("peixe", cx + 4 + i * ((w - 14) / 2), a, { z: i === 1 ? 38 : 30, fase: 0, ar: true }));
-        if (Math.random() < 0.5) criar(carroAleatorio(), x + 110, pick(resto), { vx: 0 });
-        return 170;
-      }
-      return 40;
+    function objetosVisiveis(margem = 60) {
+      const a = Math.floor((camX - margem) / CH), b = Math.floor((camX + L + margem) / CH), out = [];
+      for (let i = a; i <= b; i++) for (const o of pedaco(i)) if (!usados.has(o.id)) out.push(o);
+      return out;
     }
-    function gerar() {
-      while (gx < dist + 560) {
-        const n = nivel(gx);
-        const tab = [["row1", 3], ["row2", n ? 1.5 + n : 0.5], ["cones", 2], ["peixes", 3], ["rampa", 1.6], ["lombadas", 1.6], ["van", n >= 1 ? 1 + n * 0.4 : 0]];
-        let r = Math.random() * tab.reduce((s, t) => s + t[1], 0), nome = "peixes";
-        for (const t of tab) { if ((r -= t[1]) <= 0) { nome = t[0]; break; } }
-        const ext = padrao(nome, gx, n);
-        gx += ext + rnd(120, 175) - n * 9;
+
+    /* ---------- trânsito: carros em mão dupla ---------- */
+    function tiposDaFaixa(f) {
+      if (f === 0) return ["hatch1", "hatch2", "sedan1", "sedan2", "hatch1", "onibus"];
+      if (f === 1) return ["hatch1", "hatch2", "sedan1", "sedan2", "van", "caminhao"];
+      return ["hatch1", "hatch2", "sedan1", "sedan2", "van"];
+    }
+    function transito(dt) {
+      const ja = estado === "jogo" || estado === "menu" || estado === "conta" || estado === "ko";
+      for (const c of carros) c.x += c.v * dt;
+      const a = camX - 420, b = camX + L + 420;
+      carros = carros.filter((c) => (c.x + c.w > a && c.x < b) || (gata.carona === c));
+      if (!ja) return;
+      const fator = { centro: 1, feira: 0.8, orla: 0.6, parque: 0.5 }[bairroDe(camX + L / 2)];
+      for (let f = 0; f < 3; f++) {
+        const naFaixa = carros.filter((c) => c.f === f);
+        if (naFaixa.length >= Math.round(CONFIG.faixas.quantos[f] * fator + 0.3)) continue;
+        if (Math.random() > dt * 1.5) continue;
+        const tipo = pick(tiposDaFaixa(f)), w = VEIC[tipo].w;
+        // nasce fora da tela, do lado que estiver livre
+        const lado = Math.random() < 0.5 ? -1 : 1;
+        const x = lado < 0 ? camX - 60 - w - rnd(0, 140) : camX + L + 60 + rnd(0, 140);
+        if (naFaixa.some((c) => Math.abs(c.x - x) < Math.max(c.w, w) + 70)) continue;
+        if (Math.abs(x - gata.x) < 220) continue;
+        carros.push({ tipo, f, x, w, v: FV[f], h: VEIC[tipo].h, id: Math.random() });
       }
     }
 
     /* ---------- partículas e efeitos ---------- */
-    function part(x, y, vx, vy, vida, cor, tam = 1, g = 0) { parts.push({ x, y, vx, vy, vida, max: vida, cor, tam, g }); }
+    function part(x, y, vx, vy, vida, cor, tam = 1, g = 0) { parts.push({ x, y, vx, vy, vida, cor, tam, g }); }   // x em coordenada da rua
     function faiscas(x, y, n, cores, vel = 90) { for (let i = 0; i < n; i++) { const a = rnd(0, 6.283), s = rnd(vel * 0.3, vel); part(x, y, Math.cos(a) * s, Math.sin(a) * s - 20, rnd(0.25, 0.6), pick(cores), pick([1, 1, 2]), 220); } }
-    function popup(texto, x, y, cls = "") {
+    function popup(texto, wx, y, cls = "") {
       const d = document.createElement("div"); d.className = "pop sombra " + cls; d.textContent = texto;
-      d.style.left = x * U + "px"; d.style.top = y * U + "px"; palco.appendChild(d); d.addEventListener("animationend", () => d.remove()); setTimeout(() => d.remove(), 1200);
+      d.style.left = limitar(wx - camX, 30, L - 30) * U + "px"; d.style.top = y * U + "px"; palco.appendChild(d); d.addEventListener("animationend", () => d.remove()); setTimeout(() => d.remove(), 1200);
     }
     function centro(txt, ms, pequeno) {
       const c = $("centro"); c.hidden = false; c.className = "sombra" + (pequeno ? " pequeno" : ""); c.textContent = txt;
@@ -725,21 +763,23 @@
     }
 
     /* ---------- balões de fala ---------- */
-    // ancora: { wx (pista) ou gata: true, y }
     function falar(texto, ancora, dur = 1.6) {
-      const camada = $("camada-falas");
-      // um balão por dono: o novo substitui o antigo
       falas.filter((f) => f.dono === ancora.dono).forEach((f) => { f.t = Math.min(f.t, 0.01); });
-      const el = document.createElement("div"); el.className = "fala"; el.textContent = texto; camada.append(el);
+      const el = document.createElement("div"); el.className = "fala"; el.textContent = texto; $("camada-falas").append(el);
       const f = Object.assign({ el, t: dur }, ancora); falas.push(f); posicionarFala(f); return f;
     }
-    function falaGata(lista, forcar) {
+    function falaGata(lista, forcar, dur = 1.3) {
       if (!forcar && tCena - ultimaFalaGata < 2.5) return;
-      ultimaFalaGata = tCena; falar(pick(lista), { gata: true, y: -36, dono: "gata" }, 1.3);
+      ultimaFalaGata = tCena;
+      const ocupado = falas.some((f) => f.dono === "predio" && f.t > 0 && Math.abs(f.wx - gata.x) < 80);
+      falar(pick(lista), { gata: true, y: ocupado ? -30 : -40, dx: ocupado ? 44 : 0, dono: "gata" }, dur);
     }
     function posicionarFala(f) {
-      const sx = f.gata ? catX + 22 : catX + (f.wx - dist), sy = f.gata ? posCat() - Math.round(gata.z) + f.y : f.y;
-      f.el.style.left = Math.round(limitar(sx, 24, L - 24)) * U + "px"; f.el.style.top = Math.round(sy) * U + "px";
+      let sx, sy;
+      if (f.gata) { sx = gata.x - camX + (f.dx || 0); sy = gata.gy - Math.round(gata.z) + f.y; }
+      else if (f.guarda) { if (!blitz) return; sx = blitz.x - camX; sy = blitz.gy - 38; }
+      else { sx = f.wx - camX; sy = f.y; }
+      f.el.style.left = Math.round(limitar(sx, 30, L - 30)) * U + "px"; f.el.style.top = Math.round(sy) * U + "px";
     }
     function atualizarFalas(dt) {
       for (const f of falas) {
@@ -770,66 +810,90 @@
     }
     function aceitar() {
       if (!oferta || estado !== "jogo") return;
-      const P = CONFIG.pedidos, o = oferta, d1 = rnd(P.ateLoja[0], P.ateLoja[1]), d2 = rnd(P.ateCasa[0], P.ateCasa[1]);
-      const tempo = (d1 + d2) / 85 + 5;
-      pedido = Object.assign({}, o, { fase: "retirar", tempo, resta: tempo, d2 });
-      pedido.predio = criarPredio("loja", o.loja, dist + d1);
+      const P = CONFIG.pedidos, o = oferta;
+      const dir1 = Math.random() < 0.65 ? gata.face : -gata.face, d1 = rnd(P.ateLoja[0], P.ateLoja[1]), d2 = rnd(P.ateCasa[0], P.ateCasa[1]);
+      const tempo = (d1 + d2) / 80 + 9;
+      pedido = Object.assign({}, o, { fase: "retirar", tempo, resta: tempo, d2, amassou: 0 });
+      pedido.predio = criarPredio("loja", o.loja, gata.x + dir1 * d1);
       fecharOferta(); Som.aceitar(); atualizarMini(true);
     }
     function criarPredio(tipo, nome, x) {
-      const im = IMG[tipo + "-" + nome + "-0"], b = { tipo, nome, x: Math.round(x), w: im.width, h: im.height, estado: 0, feito: false, t: 0 };
-      b.alvo = tipo === "loja" ? 23 : CASAS[nome].porta;           // onde ela precisa passar
-      b.topo = tipo === "loja" ? 30 : CASAS[nome].topo;            // altura do balcão/porta (para a fala)
-      // libera a faixa de cima na frente do prédio e tira o que já estava lá
-      const z = { a: b.x - 90, b: b.x + b.w + 30 }; zonasLivres.push(z);
-      objs = objs.filter((o) => !(o.lane === 0 && (o.carro || o.t === "cone" || o.t === "rampa") && o.x > z.a && o.x < z.b));
+      const im = IMG[tipo + "-" + nome + "-0"];
+      const b = { tipo, nome, x: Math.round(x), w: im.width, h: im.height, estado: 0, prep: 0, espera: 0, falou: false, avisou: false };
+      b.alvo = tipo === "loja" ? 23 : CASAS[nome].porta;
+      b.topo = tipo === "loja" ? 30 : CASAS[nome].topo;
+      b.jan = tipo === "loja" ? LOJAS[nome].jan : 0;
       predios.push(b); return b;
     }
     function encerrarPedido() { pedido = null; proximoPedido = rnd(CONFIG.pedidos.intervalo[0], CONFIG.pedidos.intervalo[1]); atualizarMini(true); }
+    function notificar(titulo, estrelas, linhas, frase) {
+      const n = $("notif"); $("notif-titulo").textContent = titulo;
+      const e = $("notif-estrelas"); e.replaceChildren();
+      for (let i = 0; i < 5; i++) { const s = document.createElement("span"); if (i >= estrelas) s.className = "off"; e.append(s); }
+      e.hidden = estrelas == null;
+      const l = $("notif-linhas"); l.replaceChildren();
+      for (const [a, b, tot] of linhas) { const d = document.createElement("div"); d.className = "lin" + (tot ? " tot" : ""); const x = document.createElement("span"), y = document.createElement("b"); x.textContent = a; y.textContent = b; d.append(x, y); l.append(d); }
+      $("notif-frase").textContent = frase || ""; n.hidden = false; n.classList.remove("sai"); void n.offsetWidth; notifT = 2.8;
+    }
 
+    function noPonto(b) {
+      return Math.abs(gata.x - (b.x + b.alvo)) < 16 && naCalcada(gata.gy) && Math.abs(gata.vx) < 28 && gata.z <= 0 && !gata.carona;
+    }
     function atualizarPedidos(dt, dtReal) {
       if (estado !== "jogo") return;
-      if (oferta) { oferta.t -= dtReal; $("cel-barra").style.width = (limitar(oferta.t / CONFIG.pedidos.aceitarEm, 0, 1) * 100).toFixed(1) + "%"; if (botLigado && oferta.t < CONFIG.pedidos.aceitarEm - 0.8) aceitar(); else if (oferta.t <= 0) { fecharOferta(); proximoPedido = 6; } return; }
+      if (oferta) {
+        oferta.t -= dtReal; $("cel-barra").style.width = (limitar(oferta.t / CONFIG.pedidos.aceitarEm, 0, 1) * 100).toFixed(1) + "%";
+        if (botLigado && oferta.t < CONFIG.pedidos.aceitarEm - 0.8) aceitar(); else if (oferta.t <= 0) { fecharOferta(); proximoPedido = 5; }
+        return;
+      }
       if (!pedido) { proximoPedido -= dt; if (proximoPedido <= 0) ofertar(); return; }
       pedido.resta -= dt;
-      const b = pedido.predio, sx = catX + (b.x + b.alvo - dist);
-      if (!b.feito && b.x - dist < 150 && b.estado === 0) b.estado = 1;
-      if (!b.feito && sx <= catX + 20) {
-        b.feito = true;
-        const ok = gata.lane === 0 && gata.z < 16;
-        const falaY = CALCADA - b.h + b.topo - 4;
-        if (pedido.fase === "retirar") {
-          if (ok) {
-            b.estado = 2; b.t = 0.6;
-            voar(b.x + b.alvo, falaY + 14, true);
-            falar(pick(FALAS.atendente), { wx: b.x + b.alvo, y: falaY, dono: "predio" });
+      const b = pedido.predio, alvoX = b.x + b.alvo, perto = Math.abs(gata.x - alvoX) < 140;
+      const yFala = CT - b.h + b.topo - 4;
+      if (pedido.resta < -CONFIG.pedidos.cancelaDepois) {
+        notificar("Pedido cancelado", null, [["O cliente desistiu", ""]], "Tente ser mais rápida no próximo!"); Som.errou();
+        encerrarPedido(); return;
+      }
+      if (pedido.fase === "retirar") {
+        if (perto && b.estado === 0) b.estado = 1;
+        if (noPonto(b)) {
+          if (!b.falou) { b.falou = true; falar(pick(FALAS.preparando), { wx: alvoX, y: yFala, dono: "predio" }, 1.8); setTimeout(() => { if (pedido && pedido.predio === b) falaGata(FALAS.gataEspera, true, 1.5); }, 700); }
+          b.prep += dt; b.avisou = false;
+          if (b.prep >= CONFIG.pedidos.preparo) {
+            b.estado = 2; setTimeout(() => { b.estado = 1; }, 600);
+            voar(alvoX, CT - b.h + b.jan - 8, true);
+            falar(pick(FALAS.atendente), { wx: alvoX, y: yFala, dono: "predio" });
             setTimeout(() => falaGata(FALAS.gataRetira, true), 500);
-            Som.retirar(); vibrar(20);
-            pedido.fase = "entregar"; pedido.predio = criarPredio("casa", pedido.casa, dist + pedido.d2);
-          } else {
-            falar(pick(FALAS.atendenteErro), { wx: b.x + b.alvo, y: falaY, dono: "predio" }); falaGata(FALAS.gataPassou, true); Som.errou();
-            encerrarPedido();
+            Som.pronto(); Som.retirar(); vibrar(20);
+            pedido.fase = "entregar";
+            const dir = Math.random() < 0.5 ? 1 : -1;
+            pedido.predio = criarPredio("casa", pedido.casa, gata.x + dir * pedido.d2);
+            atualizarMini(true);
           }
-        } else {
-          if (ok) {
-            b.estado = 2; voar(b.x + b.alvo, falaY + 16, false);
+        } else if (b.prep > 0 && !b.avisou && Math.abs(gata.x - alvoX) > 40) { b.avisou = true; falar(pick(FALAS.volta), { wx: alvoX, y: yFala, dono: "predio" }); }
+      } else {
+        if (perto && b.estado === 0 && Math.abs(gata.x - alvoX) < 60) b.estado = 1;
+        if (noPonto(b)) {
+          if (b.espera === 0) Som.campainha();
+          b.espera += dt;
+          if (b.espera >= CONFIG.pedidos.campainha) {
+            b.estado = 2; voar(alvoX, yFala + 16, false);
             const atrasado = pedido.resta <= 0, folga = limitar(pedido.resta / (pedido.tempo * 0.4), 0, 1);
-            const gorj = atrasado ? 0 : Math.round(pedido.gorjeta * folga);
-            placar.entregas++; placar.reais += pedido.valor; placar.gorjetas += gorj;
-            falar(pick(atrasado ? FALAS.atrasado : FALAS.cliente), { wx: b.x + b.alvo, y: falaY, dono: "predio" });
-            popup("+" + reais(pedido.valor) + (gorj ? " +" + reais(gorj) + " GORJETA" : ""), catX + 30, posCat() - 50, "m g");
+            const estrelas = limitar(5 - (atrasado ? 2 : 0) - pedido.amassou, 1, 5);
+            const gorj = estrelas >= 4 ? Math.round(pedido.gorjeta * folga) : estrelas === 3 ? Math.round(pedido.gorjeta * folga * 0.5) : 0;
+            placar.entregas++; placar.reais += pedido.valor; placar.gorjetas += gorj; placar.estrelas += estrelas;
+            const frase = pick(atrasado ? FALAS.atrasado : pedido.amassou ? FALAS.amassado : FALAS.cliente);
+            falar(frase, { wx: alvoX, y: yFala, dono: "predio" });
             setTimeout(() => falaGata(FALAS.gataEntrega, true), 700);
+            notificar("Entrega realizada!", estrelas, [["Pedido", reais(pedido.valor)], ["Gorjeta", reais(gorj)], ["Total", reais(pedido.valor + gorj), true]], "“" + frase + "”");
+            popup("+" + reais(pedido.valor + gorj), gata.x, gata.gy - 52, "m g");
             Som.entregar(); vibrar([20, 30, 40]); atualizarHud(true);
             encerrarPedido(); return;
-          } else {
-            falar(pick(FALAS.clienteErro), { wx: b.x + b.alvo, y: falaY, dono: "predio" }); falaGata(FALAS.gataPassou, true); Som.errou();
-            encerrarPedido(); return;
           }
-        }
+        } else b.espera = 0;
       }
       atualizarMini();
     }
-    // a sacola voa entre o balcão/porta e a gata
     function voar(wx, y, paraGata) { voos.push({ wx, y, paraGata, t: 0 }); }
 
     let miniAntes = "";
@@ -837,78 +901,148 @@
       const el = $("mini");
       if (!pedido) { el.hidden = true; miniAntes = ""; return; }
       el.hidden = false;
-      const b = pedido.predio, m = Math.max(0, Math.round((b.x + b.alvo - dist) / CONFIG.pxPorMetro));
-      const txt = pedido.fase === "retirar" ? LOJAS[pedido.loja].nome : CASAS[pedido.casa].nome.replace(/^n[ao] /, "").toUpperCase();
+      const b = pedido.predio, dx = b.x + b.alvo - gata.x, m = Math.round(Math.abs(dx) / CONFIG.pxPorMetro);
+      const txt = pedido.fase === "retirar" ? LOJAS[pedido.loja].nome : CASAS[pedido.casa].curto;
       const chave = pedido.fase + txt;
       if (forcar || chave !== miniAntes) {
         miniAntes = chave; $("mini-ic").src = pedido.fase === "retirar" ? "img/ic-" + pedido.loja + ".png" : "img/sacola.png";
         $("mini-txt").innerHTML = "<b>" + (pedido.fase === "retirar" ? "RETIRE" : "ENTREGUE") + "</b> " + txt;
       }
-      $("mini-m").textContent = pedido.resta > 0 ? m + " m" : "ATRASADO";
+      const aqui = Math.abs(dx) < 24;
+      $("mini-m").textContent = aqui ? "PARE AQUI" : (dx < 0 ? "← " : "") + m + " m" + (dx > 0 ? " →" : "");
       $("mini-barra").style.width = (limitar(pedido.resta / pedido.tempo, 0, 1) * 100).toFixed(1) + "%";
       el.classList.toggle("atrasado", pedido.resta <= 0);
     }
 
-    /* ---------- controles ---------- */
-    function mudarFaixa(d) {
-      if (estado !== "jogo" && estado !== "conta" && estado !== "menu") return;
-      const n = limitar(gata.lane + d, 0, 2), som = estado !== "menu";
-      if (n === gata.lane) return;
-      const velha = gata.lane, dir = catX + 32;
-      for (const o of objs) {
-        if (!o.carro || o.lane !== velha || o.raspou) continue;
-        const sx = catX + (o.x - dist), folga = sx + 2 - dir;
-        if (folga > -2 && folga < 20 && gata.z < 8 && estado === "jogo") {
-          o.raspou = true; placar.raspoes++; placar.pRaspoes += CONFIG.pontos.raspao;
-          popup("RASPÃO! +" + CONFIG.pontos.raspao, catX + 20, BASE[gata.lane] - 46, "m"); Som.raspao(); setTimeout(() => Som.buzina(), 80); tremor = Math.max(tremor, 2);
-          for (let i = 0; i < 6; i++) part(dir, BASE[velha] - rnd(4, 14), rnd(-40, 10), rnd(-30, 10), 0.3, pick([COR.s, COR.m]), 1);
-        }
+    /* ============================================================
+       BLITZ
+       ============================================================ */
+    function iniciarBlitz() {
+      if (blitz || estado !== "jogo") return;
+      const lado = -gata.face || -1;
+      blitz = { x: gata.x + lado * 240, gy: Math.max(GY_RUA + 4, gata.gy), t: 0, longe: 0, face: -lado };
+      centro("BLITZ!", 900, true); Som.sirene(true);
+      setTimeout(() => { if (blitz) falar(pick(FALAS.guarda), { guarda: true, dono: "guarda" }, 1.8); }, 400);
+    }
+    function fimBlitz(escapou) {
+      if (!blitz) return;
+      if (escapou) {
+        placar.fugas++; placar.pFugas += CONFIG.pontos.fuga; falar(pick(FALAS.guardaDesiste), { guarda: true, dono: "guarda" }, 1.4);
+        popup("ESCAPOU! +" + CONFIG.pontos.fuga, gata.x, gata.gy - 56, "m g"); Som.fuga();
       }
-      gata.lane = n; if (som) Som.faixa();
-      for (let i = 0; i < 4; i++) part(catX + 16, BASE[velha] - 2, rnd(-50, -10), rnd(-20, 10), 0.3, pick([COR.m, COR.p]), 1);
+      const b = blitz; setTimeout(() => { if (blitz === b) blitz = null; }, escapou ? 1400 : 0);
+      blitz.saindo = true;
+      proximaBlitz = rnd(CONFIG.blitz.depois[0], CONFIG.blitz.depois[1]);
     }
-    function toqueAcel() {
-      const agora = performance.now();
-      if (agora - ultimoToque < 320 && estado === "jogo") tentarManobra();
-      ultimoToque = agora;
+    function atualizarBlitz(dt) {
+      if (estado !== "jogo") return;
+      if (!blitz) { proximaBlitz -= dt; if (proximaBlitz <= 0) iniciarBlitz(); return; }
+      const B = CONFIG.blitz, g = blitz;
+      g.t += dt;
+      if (g.saindo) { g.x += g.face * -160 * dt; return; }
+      sireneT -= dt; if (sireneT <= 0) { sireneT = 0.35; Som.sirene(Math.floor(g.t / 0.35) % 2 === 0); }
+      const dx = gata.x - g.x, vmax = naCalcada(g.gy) ? B.vCalcada : B.vRua;
+      g.face = dx >= 0 ? 1 : -1;
+      g.x += Math.sign(dx) * Math.min(Math.abs(dx), vmax * dt);
+      g.gy += Math.sign(gata.gy - g.gy) * Math.min(Math.abs(gata.gy - g.gy), 55 * dt);
+      if (Math.abs(dx) < 14 && Math.abs(gata.gy - g.gy) < 7 && gata.z < 10 && !gata.carona) {   // pegou
+        falar(pick(FALAS.guardaPegou), { guarda: true, dono: "guarda" }, 1.4);
+        perderVida("blitz");
+        if (pedido) { notificar("Pedido apreendido!", null, [["A blitz ficou com a comida", ""]], "Fica para a próxima…"); encerrarPedido(); }
+        fimBlitz(false); return;
+      }
+      if (Math.abs(dx) > 280 || gata.carona) g.longe += dt * (gata.carona ? 2 : 1); else g.longe = Math.max(0, g.longe - dt);
+      if (g.longe > 2.5 || g.t > B.desiste) fimBlitz(true);
     }
-    function pressAcel(id) { entradaAcel.add(id); acelerando = true; Som.destravar(); marcarToque("t-acel", true); }
-    function soltaAcel(id) { entradaAcel.delete(id); acelerando = entradaAcel.size > 0; if (!acelerando) marcarToque("t-acel", false); }
-    function marcarToque(id, on) { const el = $(id); if (el) el.classList.toggle("on", on); }
+
+    /* ============================================================
+       ENTRADA (direcional, ação e turbo)
+       ============================================================ */
+    const emJogo = () => estado === "jogo" || estado === "conta";
+    const toque = window.matchMedia && matchMedia("(pointer: coarse)").matches;
+    function acao() {
+      if (estado !== "jogo") return;
+      Som.destravar();
+      if (gata.carona) { soltarCarona(); return; }
+      if (gata.z > 2) { tentarManobra(); return; }
+      if (gata.z <= 0) {
+        // carona: encostada na traseira de ônibus ou caminhão
+        for (const c of carros) {
+          if (!VEIC[c.tipo].carona || Math.abs(gata.gy - FY[c.f]) > 8) continue;
+          const tras = c.v > 0 ? c.x : c.x + c.w;
+          const ok = c.v > 0 ? gata.x > tras - 26 && gata.x < tras + 4 : gata.x < tras + 26 && gata.x > tras - 4;
+          if (ok) { pegarCarona(c); return; }
+        }
+        gata.vz = 112; gata.z = 0.5; gata.noAr = 0; Som.pulo();
+      }
+    }
+    function pegarCarona(c) {
+      gata.carona = c; gata.caronaT = 0; gata.gy = FY[c.f]; Som.carona(); falaGata(FALAS.gataCarona, true); vibrar(20);
+      popup("CARONA!", gata.x, gata.gy - 52, "m g");
+    }
+    function soltarCarona() { if (!gata.carona) return; gata.vx = gata.carona.v * 0.9; gata.carona = null; Som.pulo(); }
+    function usarTurbo() {
+      if (estado !== "jogo" || !turboPronto) return;
+      turboPronto = false; turbo = CONFIG.turboTempo; Som.turbo(); flash = 0.5; centro("TURBO!", 700, true); vibrar(30);
+      gata.vx = gata.face * CONFIG.vRua * CONFIG.turboX; if (Math.random() < 0.5) falaGata(FALAS.gataTurbo); atualizarHud(true);
+    }
     function tentarManobra() {
       if (gata.z < 3 || gata.manobra > 0) return;
       gata.manobra = 0.45; gata.mT = 0; Som.manobra();
     }
-
-    const emJogo = () => estado === "jogo" || estado === "conta";
-    const toque = window.matchMedia && matchMedia("(pointer: coarse)").matches;
+    function lerTeclas() {
+      if (joy.id !== null) return;
+      const t = (k) => teclas.has(k);
+      entrada.x = (t("ArrowRight") || t("d") || t("D") ? 1 : 0) - (t("ArrowLeft") || t("a") || t("A") ? 1 : 0);
+      entrada.y = (t("ArrowDown") || t("s") || t("S") ? 1 : 0) - (t("ArrowUp") || t("w") || t("W") ? 1 : 0);
+    }
+    function posJoy() {
+      const el = $("joy"), k = $("joy-k");
+      el.style.left = joy.ox * U + "px"; el.style.top = joy.oy * U + "px";
+      k.style.transform = `translate(calc(-50% + ${joy.x * 12 * U}px), calc(-50% + ${joy.y * 12 * U}px))`;
+    }
+    function joyPadrao() { joy.ox = 34; joy.oy = A - 34; joy.x = 0; joy.y = 0; posJoy(); }
+    function pontoPalco(e) { const r = palco.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * L, y: (e.clientY - r.top) / r.height * A }; }
     palco.addEventListener("pointerdown", (e) => {
       if (estado === "pausa") { retomar(); return; }
       if (!emJogo() || e.target.closest("button")) return;
-      e.preventDefault();
-      const r = palco.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * L, y = (e.clientY - r.top) / r.height * A;
-      Som.destravar();
-      if (x < 140) { const d = y < 142 ? -1 : 1; mudarFaixa(d); const id = d < 0 ? "t-sobe" : "t-desce"; marcarToque(id, true); setTimeout(() => marcarToque(id, false), 120); }
-      else { toqueAcel(); pressAcel("p" + e.pointerId); try { palco.setPointerCapture(e.pointerId); } catch (er) { /* ignora */ } }
+      e.preventDefault(); Som.destravar();
+      const p = pontoPalco(e);
+      if (p.x < L * 0.45) {
+        joy.id = e.pointerId; joy.ox = limitar(p.x, 22, L * 0.45 - 20); joy.oy = limitar(p.y, 40, A - 22); joy.x = 0; joy.y = 0; posJoy(); $("joy").classList.add("on");
+        try { palco.setPointerCapture(e.pointerId); } catch (er) { /* ignora */ }
+      } else {
+        const dT = Math.hypot(p.x - (L - 26), p.y - (A - 84));
+        if (dT < 22) { usarTurbo(); marcar("b-turbo"); } else { acao(); marcar("b-acao"); }
+      }
     });
-    const soltou = (e) => soltaAcel("p" + e.pointerId);
-    palco.addEventListener("pointerup", soltou); palco.addEventListener("pointercancel", soltou); palco.addEventListener("lostpointercapture", soltou);
+    palco.addEventListener("pointermove", (e) => {
+      if (e.pointerId !== joy.id) return;
+      const p = pontoPalco(e); let dx = (p.x - joy.ox) / 14, dy = (p.y - joy.oy) / 14;
+      const m = Math.hypot(dx, dy); if (m > 1) { dx /= m; dy /= m; }
+      joy.x = dx; joy.y = dy; posJoy();
+      if (m < 0.3) { entrada.x = 0; entrada.y = 0; return; }
+      const ang = Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) * (Math.PI / 4);   // 8 direções
+      entrada.x = Math.round(Math.cos(ang) * 100) / 100; entrada.y = Math.round(Math.sin(ang) * 100) / 100;
+      if (Math.abs(entrada.x) < 0.1) entrada.x = 0; if (Math.abs(entrada.y) < 0.1) entrada.y = 0;
+    });
+    const soltouJoy = (e) => { if (e.pointerId !== joy.id) return; joy.id = null; entrada.x = 0; entrada.y = 0; joyPadrao(); $("joy").classList.remove("on"); };
+    palco.addEventListener("pointerup", soltouJoy); palco.addEventListener("pointercancel", soltouJoy); palco.addEventListener("lostpointercapture", soltouJoy);
+    function marcar(id) { const el = $(id); el.classList.add("on"); setTimeout(() => el.classList.remove("on"), 140); }
     palco.addEventListener("contextmenu", (e) => e.preventDefault());
-    const teclaAcel = (k) => k === " " || k === "ArrowRight" || k === "d" || k === "D" || k === "Shift";
     window.addEventListener("keydown", (e) => {
       if (estado === "pausa") { retomar(); return; }
       if (e.target.closest && e.target.closest("input")) return;
       const k = e.key;
       if (oferta && (k === "Enter" || k === "e" || k === "E")) { e.preventDefault(); aceitar(); return; }
-      if (emJogo()) {
-        if (k === "ArrowUp" || k === "w" || k === "W") { e.preventDefault(); if (!e.repeat) mudarFaixa(-1); }
-        else if (k === "ArrowDown" || k === "s" || k === "S") { e.preventDefault(); if (!e.repeat) mudarFaixa(1); }
-        else if (teclaAcel(k)) { e.preventDefault(); if (!e.repeat) toqueAcel(); pressAcel("k"); }
-        else if (k === "Escape" || k === "p" || k === "P") pausar();
-      }
+      if (!emJogo()) return;
+      if (k.startsWith("Arrow") || "wasdWASD".includes(k)) { e.preventDefault(); teclas.add(k); }
+      else if (k === " ") { e.preventDefault(); if (!e.repeat) acao(); }
+      else if (k === "Shift" || k === "x" || k === "X") { e.preventDefault(); usarTurbo(); }
+      else if (k === "Escape" || k === "p" || k === "P") pausar();
     });
-    window.addEventListener("keyup", (e) => { if (teclaAcel(e.key)) soltaAcel("k"); });
-    function pausar() { if (!emJogo()) return; antesDaPausa = estado; estado = "pausa"; $("pausa").hidden = false; Som.motor(0, 0, 0, false); }
+    window.addEventListener("keyup", (e) => teclas.delete(e.key));
+    function pausar() { if (!emJogo()) return; antesDaPausa = estado; estado = "pausa"; $("pausa").hidden = false; Som.motor(0, 0, 0, false); teclas.clear(); }
     function retomar() { if (estado !== "pausa") return; estado = antesDaPausa; $("pausa").hidden = true; ultimo = 0; }
     document.addEventListener("visibilitychange", () => { if (document.hidden) pausar(); });
     window.addEventListener("blur", () => pausar());
@@ -916,30 +1050,49 @@
     $("btn-aceitar").addEventListener("click", aceitar);
 
     /* ---------- piloto automático (tela inicial e testes) ---------- */
-    function pensar(dt) {
-      botTroca -= dt;
-      const dir = catX + 34, alcance = 90 + v * 0.6, lc = gata.lane;
-      const livreF = [Infinity, Infinity, Infinity], peixe = [0, 0, 0];
-      for (const o of objs) {
-        const sx = catX + (o.x - dist);
-        if (o.carro && sx + o.w - 2 > catX + 4 && sx - 2 < dir + 200) {
-          const d = Math.max(0, sx - 4 - dir); if (d < livreF[o.lane]) livreF[o.lane] = d;
-        } else if (o.t === "peixe" && !o.pego && sx > catX && sx < dir + 120 && !o.ar) peixe[o.lane] += 1;
+    function faixaLivre(dir, alcance) {
+      const livres = [0, 1, 2].map((f) => {
+        let d = Infinity;
+        for (const c of carros) {
+          if (c.f !== f) continue;
+          const perto = dir > 0 ? c.x - gata.x : gata.x - (c.x + c.w);
+          const vemDeFrente = Math.sign(c.v) !== dir;
+          const efetivo = vemDeFrente ? perto * 0.5 : perto;
+          if (perto > -30 && efetivo < d) d = Math.max(0, efetivo);
+        }
+        return d;
+      });
+      return livres;
+    }
+    function pensar() {
+      let alvo = null;
+      if (pedido) alvo = pedido.predio.x + pedido.predio.alvo;
+      if (estado === "menu" || !alvo) {
+        const lv = faixaLivre(1), f = faixaDe(gata.gy);
+        let melhor = lv.indexOf(Math.max(...lv));
+        if (lv[melhor] < 60) { entrada.y = Math.sign(150 - gata.gy); entrada.x = 1; return; }
+        if (f >= 0 && lv[f] > 120) melhor = f;
+        entrada.y = Math.abs(FY[melhor] - gata.gy) > 2 ? Math.sign(FY[melhor] - gata.gy) : 0; entrada.x = estado === "menu" ? 0.55 : 1;
+        if (gata.z > 12 && gata.vz > 0 && Math.random() < 0.3) tentarManobra();
+        return;
       }
-      const alvo = pedido && pedido.predio.x - dist < 320 && !pedido.predio.feito;
-      let melhor = lc, ms = -1e9;
-      const nota = (l) => Math.min(livreF[l], 260) + peixe[l] * 8 - Math.abs(l - lc) * 25 + (l === 1 ? 6 : 0) + (alvo && l === 0 ? 300 : 0);
-      for (let l = 0; l < 3; l++) { const s = nota(l); if (s > ms) { ms = s; melhor = l; } }
-      if (melhor !== lc && botTroca <= 0 && (livreF[lc] < alcance || ms - nota(lc) > 40)) { mudarFaixa(Math.sign(melhor - lc)); botTroca = 0.28; }
-      acelerando = v < 100 || livreF[lc] > 170;
-      if (estado === "jogo" && gata.z > 12 && gata.vz > 0 && gata.manobra <= 0 && Math.random() < 0.5) tentarManobra();
+      const dx = alvo - gata.x, dir = Math.sign(dx) || 1;
+      if (Math.abs(dx) > 170) {
+        const lv = faixaLivre(dir); let f = 0, m = -1;
+        for (let i = 0; i < 3; i++) if (lv[i] > m) { m = lv[i]; f = i; }
+        const embalada = Math.sign(gata.vx) === dir && Math.abs(gata.vx) > 70;
+        const destinoY = m < 90 || !embalada ? 150 : FY[f];
+        entrada.y = Math.abs(destinoY - gata.gy) > 2 ? Math.sign(destinoY - gata.gy) : 0; entrada.x = dir;
+      } else {
+        entrada.y = gata.gy > 150 ? -1 : 0;
+        entrada.x = Math.abs(dx) > 8 ? dir * (Math.abs(dx) > 50 ? 1 : 0.35) : 0;
+        if (Math.abs(dx) <= 8 && Math.abs(gata.vx) > 10) entrada.x = -Math.sign(gata.vx) * 0.3;
+      }
     }
 
     /* ============================================================
        ATUALIZAÇÃO
        ============================================================ */
-    function posCat() { return BASE[0] + 12 * gata.lc; }
-
     function atualizar(dtReal) {
       tCena += dtReal;
       if (estado === "pausa") return;
@@ -947,33 +1100,38 @@
       if (paraTudo > 0) { paraTudo -= dtReal; return; }
       const dt = oferta && estado === "jogo" ? dtReal * CONFIG.pedidos.camera : dtReal;
       const menu = estado === "menu", jogando = estado === "jogo";
-      if (menu || botLigado) pensar(dt);
+      if (menu || botLigado) pensar(); else lerTeclas();
+      if (jogando) tJogo += dt;
 
-      const d = gata.lane - gata.lc; gata.lc += Math.sign(d) * Math.min(Math.abs(d), dt * 9);
+      transito(dt);
+      if (gata.carona && !carros.includes(gata.carona)) soltarCarona();
 
-      if (jogando || menu) {
-        const vmax = turbo > 0 ? CONFIG.vTurbo : CONFIG.vMax;
-        if (acelerando) v = Math.min(vmax, v + (turbo > 0 ? 260 : CONFIG.acelera) * dt);
-        else if (v > CONFIG.vMin) v = Math.max(CONFIG.vMin, v - CONFIG.freia * dt);
-        if (v > vmax) v = Math.max(vmax, v - 150 * dt);
-        if (v < CONFIG.vMin) v = Math.min(CONFIG.vMin, v + 70 * dt);
-        if (menu) v = 74;
-      } else if (estado === "ko") v = Math.max(0, v - 260 * dt);
-      else if (estado === "conta") v = 0;
+      // movimento
+      if (gata.carona) {
+        const c = gata.carona, tras = c.v > 0 ? c.x : c.x + c.w;
+        gata.x = tras + (c.v > 0 ? -12 : 12); gata.gy = FY[c.f]; gata.vx = c.v; gata.face = Math.sign(c.v); gata.z = 0;
+        gata.caronaT += dt; if (jogando) placar.carona += dt;
+        if ((entrada.y !== 0 && Math.abs(entrada.y) > 0.6) || (entrada.x !== 0 && Math.sign(entrada.x) !== Math.sign(c.v))) soltarCarona();
+      } else if (jogando || menu) {
+        const vmax = (naCalcada(gata.gy) ? CONFIG.vCalcada : CONFIG.vRua) * (turbo > 0 ? CONFIG.turboX : 1);
+        const ix = entrada.x, alvo = ix * vmax;
+        if (ix !== 0) {
+          const virando = Math.sign(gata.vx) !== Math.sign(ix) && Math.abs(gata.vx) > 25;
+          const ac = virando ? CONFIG.freia : CONFIG.acelera;
+          gata.vx += Math.sign(alvo - gata.vx) * Math.min(Math.abs(alvo - gata.vx), ac * dt);
+          if (virando && gata.z <= 0 && Math.random() < dt * 30) { part(gata.x, gata.gy - 1, -gata.vx * 0.3 + rnd(-20, 20), rnd(-20, -5), 0.3, pick([COR.s, COR.m]), 1, 100); if (Math.random() < dt * 4) Som.derrapa(); }
+          gata.face = Math.sign(ix);
+        } else gata.vx -= Math.sign(gata.vx) * Math.min(Math.abs(gata.vx), CONFIG.solta * dt);
+        if (Math.abs(gata.vx) > vmax + 5) gata.vx -= Math.sign(gata.vx) * Math.min(Math.abs(gata.vx) - vmax, 200 * dt);
+        gata.x += gata.vx * dt;
+        gata.gy = limitar(gata.gy + entrada.y * CONFIG.vLado * (gata.z > 0 ? 0.5 : 1) * dt, GY_MIN, GY_MAX);
+      } else if (estado === "ko") gata.vx *= 0.9;
 
-      if (estado !== "conta") dist += v * dt;
-      for (const o of objs) if (o.vx) o.x += o.vx * dt;
-      if (jogando) scoreDist += v * dt * CONFIG.pontos.porPixel;
-      gerar();
-      if (menu && dist > 20000) { const S = 15360; dist -= S; gx -= S; for (const o of objs) o.x -= S; }
-      objs = objs.filter((o) => catX + (o.x - dist) > -90 && !o.morto);
-      predios = predios.filter((b) => catX + (b.x + b.w - dist) > -40);
-      zonasLivres = zonasLivres.filter((z) => z.b > dist - 200);
+      // câmera
+      const alvoCam = menu ? gata.x - 236 : gata.x - L / 2 + gata.face * 50 + gata.vx * 0.25;
+      camX += (alvoCam - camX) * Math.min(1, dt * 3.5);
 
-      const alvoX = menu ? CATX_MENU : CATX_JOGO;
-      if (catX !== alvoX) { const dx = alvoX - catX; catX += Math.sign(dx) * Math.min(Math.abs(dx), dt * 260); }
-
-      // no ar
+      // ar
       if (gata.z > 0 || gata.vz > 0) {
         gata.vz -= 280 * dt; gata.z += gata.vz * dt; gata.noAr += dt;
         if (gata.manobra > 0) {
@@ -981,53 +1139,57 @@
           if (gata.manobra <= 0 && gata.z > 0) {
             gata.manobrasNoAr++; const pts = CONFIG.pontos.manobra * gata.manobrasNoAr;
             placar.manobras++; placar.pManobras += pts;
-            popup(MANOBRA[veiculo] + "! +" + pts, catX + 20, posCat() - 56 - gata.z, "m g"); Som.manobraOk();
+            popup(MANOBRA[veiculo] + "! +" + pts, gata.x, gata.gy - 56 - gata.z, "m g"); Som.manobraOk();
             if (Math.random() < 0.6) falaGata(FALAS.gataManobra);
           }
         }
         if (gata.z <= 0) {
           gata.z = 0; gata.vz = 0;
-          if (gata.manobra > 0 && jogando) {   // pousou no meio da manobra
-            gata.manobra = 0; v *= 0.6; tremor = Math.max(tremor, 5); Som.manobraErro(); vibrar(40);
-            popup("QUASE!", catX + 20, posCat() - 46, "m"); falaGata(FALAS.gataErraManobra, true);
-            for (let i = 0; i < 10; i++) part(catX + rnd(8, 30), posCat() - 2, rnd(-80, 60), rnd(-70, -10), 0.4, pick([COR.m, COR.s]), 1, 200);
+          if (gata.manobra > 0 && jogando) {
+            gata.manobra = 0; gata.vx *= 0.5; tremor = Math.max(tremor, 5); Som.manobraErro(); vibrar(40);
+            popup("QUASE!", gata.x, gata.gy - 46, "m"); falaGata(FALAS.gataErraManobra, true);
+            if (pedido && pedido.fase === "entregar") pedido.amassou = Math.min(2, pedido.amassou + 1);
+            for (let i = 0; i < 10; i++) part(gata.x + rnd(-12, 12), gata.gy - 2, rnd(-80, 60), rnd(-70, -10), 0.4, pick([COR.m, COR.s]), 1, 200);
           } else if (jogando || menu) {
-            Som.pouso(); for (let i = 0; i < 8; i++) part(catX + rnd(8, 30), posCat() - 1, rnd(-60, 30), rnd(-40, -5), 0.35, pick([COR.m, COR.s, COR.p]), 1, 120); tremor = Math.max(tremor, 2.5);
+            Som.pouso(); for (let i = 0; i < 8; i++) part(gata.x + rnd(-12, 12), gata.gy - 1, rnd(-60, 30), rnd(-40, -5), 0.35, pick([COR.m, COR.s, COR.p]), 1, 120); tremor = Math.max(tremor, 2.5);
           }
           if (gata.noAr > 0.5 && jogando) { placar.saltos++; placar.pSaltos += CONFIG.pontos.salto; }
           gata.noAr = 0; gata.manobrasNoAr = 0; gata.manobra = 0;
         }
       }
-      gata.anim += dt * (4 + v / 14);
+      gata.anim += dt * (2 + Math.abs(gata.vx) / 14);
 
       gata.poeira -= dt;
-      if (v > 20 && gata.z <= 0 && gata.poeira <= 0 && (jogando || menu)) {
+      if (Math.abs(gata.vx) > 30 && gata.z <= 0 && gata.poeira <= 0) {
         gata.poeira = turbo > 0 ? 0.025 : 0.07;
-        part(catX + 7, posCat() - 1, rnd(-70, -30) - v * 0.3, rnd(-14, -2), rnd(0.2, 0.4), turbo > 0 ? pick([COR.s, COR.m]) : pick([COR.m, COR.p]), turbo > 0 ? 2 : 1);
+        part(gata.x - gata.face * 12, gata.gy - 1, -gata.face * rnd(30, 70) - gata.vx * 0.3, rnd(-14, -2), rnd(0.2, 0.4), turbo > 0 ? pick([COR.s, COR.m]) : pick([COR.m, COR.p]), turbo > 0 ? 2 : 1);
       }
-      if ((v > 105 || turbo > 0) && Math.random() < dt * (turbo > 0 ? 40 : 18)) linhas.push({ x: L + 4, y: rnd(30, 205), len: rnd(10, 26), vel: v * 2.2 + 120 });
-      for (const l of linhas) l.x -= l.vel * dt; linhas = linhas.filter((l) => l.x + l.len > 0);
-
-      for (const b of predios) if (b.t > 0 && (b.t -= dt) <= 0 && b.estado === 2 && b.tipo === "loja") b.estado = 1;
+      if ((Math.abs(gata.vx) > 120 || turbo > 0) && Math.random() < dt * (turbo > 0 ? 40 : 14)) linhas.push({ x: gata.face > 0 ? L + 4 : -30, y: rnd(30, 205), len: rnd(10, 26), vel: -gata.face * (Math.abs(gata.vx) * 2 + 120) });
+      for (const l of linhas) l.x += l.vel * dt; linhas = linhas.filter((l) => l.x > -40 && l.x < L + 40);
       for (const s of voos) s.t += dt; voos = voos.filter((s) => s.t < 0.4);
+      predios = predios.filter((b) => (pedido && pedido.predio === b) || Math.abs(b.x - gata.x) < 900);
 
       if (jogando) {
         invenc = Math.max(0, invenc - dt);
         if (turbo > 0) { turbo -= dt; if (turbo <= 0) { turbo = 0; atualizarHud(true); } }
         colisoes();
         atualizarPedidos(dt, dtReal);
-        relogioDica += dt; if (relogioDica > 8) $("dicas").classList.add("fora");
-        Som.motor(v, turbo > 0, gata.z > 0, true);
-      } else if (estado === "conta") Som.motor(48, false, false, true);
+        atualizarBlitz(dt);
+        const b = bairroDe(gata.x); if (b !== bairroAtual) { bairroAtual = b; centro(NOME_BAIRRO[b], 1300, true); }
+        if (tJogo > 9) $("dicas").classList.add("fora");
+        Som.motor(Math.abs(gata.vx), turbo > 0, gata.z > 0, true);
+      } else if (estado === "conta") Som.motor(0, false, false, true);
       else if (estado === "ko") { koT += dt; if (koT > 1.5) terminar(); Som.motor(0, 0, 0, false); }
       else Som.motor(0, 0, 0, false);
+      if (blitz && blitz.saindo && estado !== "jogo") blitz = null;
 
       if (estado === "conta") {
         contaT -= dt;
         const n = Math.ceil(contaT / 0.6) - 1;
         if (n !== contaN) { contaN = n; if (n >= 0) { centro(n > 0 ? String(n) : "VAI!", 0); Som.conta(n); } }
-        if (contaT <= 0) { estado = "jogo"; v = CONFIG.vMin; relogioDica = 0; setTimeout(() => { if (estado === "jogo") $("centro").hidden = true; }, 500); }
+        if (contaT <= 0) { estado = "jogo"; setTimeout(() => { if (estado === "jogo") $("centro").hidden = true; }, 500); falaGata(["Bora trabalhar!"], true, 1.6); }
       }
+      if (notifT > 0 && (notifT -= dtReal) <= 0) { const n = $("notif"); n.classList.add("sai"); setTimeout(() => { if (notifT <= 0) n.hidden = true; }, 260); }
 
       for (const p of parts) { p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vida -= dt; }
       parts = parts.filter((p) => p.vida > 0);
@@ -1037,81 +1199,88 @@
     }
 
     function colisoes() {
-      const esq = catX + 8, dir = catX + 32, lc = gata.lc;
-      for (const o of objs) {
-        const sx = catX + (o.x - dist);
-        if (sx > L + 20 || sx + o.w < -10) continue;
-        const naFaixa = Math.abs(lc - o.lane) < 0.55;
-        const sobre = dir > sx + 2 && esq < sx + o.w - 2;
-        if (o.carro) {
-          if (naFaixa && sobre && gata.z >= 8) o.sobrevoou = true;
-          if (naFaixa && sobre && gata.z < 8 && invenc <= 0 && !o.bateu) { bater(o); return; }
-          if (o.sobrevoou && !o.contou && sx + o.w - 2 < esq) { o.contou = true; placar.pulos++; placar.pPulos += CONFIG.pontos.pulo; popup("PULOU! +" + CONFIG.pontos.pulo, catX + 14, posCat() - 52, "m g"); Som.pulo(); }
+      const esq = gata.x - 10, dir = gata.x + 10, naRua = gata.gy >= GY_RUA - 2;
+      if (!gata.carona) for (const c of carros) {
+        const ly = FY[c.f], perto = Math.abs(gata.gy - ly) < 6;
+        const sobre = dir > c.x + 2 && esq < c.x + c.w - 2;
+        if (!perto || !naRua) { if (c.sobrevoou && !sobre) c.sobrevoou = false; continue; }
+        if (sobre && gata.z >= 8) c.sobrevoou = true;
+        else if (sobre && invenc <= 0) { bater(c); return; }
+        if (c.sobrevoou && !sobre && !c.contou) { c.contou = true; c.sobrevoou = false; placar.pulos++; placar.pPulos += CONFIG.pontos.pulo; popup("PULOU! +" + CONFIG.pontos.pulo, gata.x, gata.gy - 52, "m g"); Som.pulou(); }
+      }
+      for (const o of objetosVisiveis(20)) {
+        const perto = Math.abs(gata.gy - o.gy) < 6;
+        if (!perto) continue;
+        if (o.t === "peixe") {
+          const w = 14; if (dir > o.x && esq < o.x + w && Math.abs(gata.z + 6 - (o.z + 4)) < 14) pegarPeixe(o);
         } else if (o.t === "cone") {
-          if (naFaixa && sobre && gata.z < 6 && !o.morto) {
-            o.morto = true; v *= 0.55; tremor = Math.max(tremor, 3); Som.cone(); vibrar(20);
-            const cx = sx + 4, cy = BASE[o.lane] - 6;
-            for (let i = 0; i < 10; i++) part(cx, cy, rnd(-60, 80), rnd(-90, -20), 0.5, pick([COR.s, COR.m]), pick([1, 2]), 260);
-            popup("OPA!", catX + 20, posCat() - 46, "m");
-          }
-        } else if (o.t === "rampa") {
-          if (naFaixa && !o.usada && gata.z <= 1 && dir >= sx + 26 && esq < sx + o.w) {
-            o.usada = true; v = Math.max(v, 98); gata.vz = 112 + 0.5 * (v - 45); gata.z = 0.5; gata.noAr = 0;
-            Som.rampa(); tremor = Math.max(tremor, 2); vibrar(15);
-            for (let i = 0; i < 10; i++) part(catX + rnd(8, 30), posCat() - 3, rnd(-90, -20), rnd(-50, 10), 0.4, pick([COR.s, COR.m]), 1, 160);
+          if (dir > o.x && esq < o.x + 8 && gata.z < 6 && !gata.carona) {
+            usados.add(o.id); gata.vx *= 0.45; tremor = Math.max(tremor, 3); Som.cone(); vibrar(20);
+            for (let i = 0; i < 10; i++) part(o.x + 4, o.gy - 6, rnd(-60, 80), rnd(-90, -20), 0.5, pick([COR.s, COR.m]), pick([1, 2]), 260);
+            popup("OPA!", gata.x, gata.gy - 46, "m");
+            if (pedido && pedido.fase === "entregar") pedido.amassou = Math.min(2, pedido.amassou + 1);
           }
         } else if (o.t === "lombada") {
-          if (naFaixa && !o.usada && gata.z <= 1 && dir >= sx + 12 && esq < sx + o.w) {
-            o.usada = true; gata.vz = 66 + v * 0.27; gata.z = 0.5; gata.noAr = 0; Som.lombada(); tremor = Math.max(tremor, 1.5);
+          if (dir > o.x + 6 && esq < o.x + 18 && gata.z <= 0 && Math.abs(gata.vx) > 40 && !o.quando) {
+            o.quando = tCena; setTimeout(() => { o.quando = 0; }, 600);
+            gata.vz = 66 + Math.abs(gata.vx) * 0.27; gata.z = 0.5; gata.noAr = 0; Som.lombada(); tremor = Math.max(tremor, 1.5);
           }
-        } else if (o.t === "peixe" && !o.pego) {
-          const zc = gata.z + 6;
-          if (naFaixa && sobre && Math.abs(zc - (o.z + 4)) < 14) pegarPeixe(o, sx);
+        } else if (o.t === "rampa") {
+          if (gata.vx > 60 && gata.z <= 1 && gata.x > o.x + 30 && gata.x < o.x + 46 && !o.quando) {
+            o.quando = tCena; setTimeout(() => { o.quando = 0; }, 800);
+            gata.vx = Math.max(gata.vx, 100); gata.vz = 112 + 0.5 * (gata.vx - 45); gata.z = 0.5; gata.noAr = 0;
+            Som.rampa(); tremor = Math.max(tremor, 2); vibrar(15);
+          }
         }
       }
     }
 
-    function pegarPeixe(o, sx) {
-      o.pego = true; o.morto = true;
+    function pegarPeixe(o) {
+      usados.add(o.id);
       combo = tCena - ultimoPeixe < 1.4 ? Math.min(combo + 1, 6) : 1; ultimoPeixe = tCena;
       const mult = Math.min(3, 1 + Math.floor((combo - 1) / 2)), pts = CONFIG.pontos.peixe * mult;
       placar.peixes++; placar.pPeixes += pts;
       Som.peixe(combo - 1);
-      popup("+" + pts + (mult > 1 ? " x" + mult : ""), sx + 7, BASE[o.lane] - 20 - o.z, mult > 1 ? "m" : "");
-      for (let i = 0; i < 7; i++) { const a = rnd(0, 6.283); part(sx + 7, BASE[o.lane] - 6 - o.z, Math.cos(a) * rnd(20, 70), Math.sin(a) * rnd(20, 70) - 20, rnd(0.25, 0.5), pick([COR.s, COR.m, COR.s]), 1, 100); }
+      popup("+" + pts + (mult > 1 ? " x" + mult : ""), o.x + 7, o.gy - 20 - o.z, mult > 1 ? "m" : "");
+      for (let i = 0; i < 7; i++) { const a = rnd(0, 6.283); part(o.x + 7, o.gy - 6 - o.z, Math.cos(a) * rnd(20, 70), Math.sin(a) * rnd(20, 70) - 20, rnd(0.25, 0.5), pick([COR.s, COR.m, COR.s]), 1, 100); }
       const el = $("pontos"); el.classList.remove("pula"); void el.offsetWidth; el.classList.add("pula");
-      if (turbo <= 0 && ++carga >= CONFIG.peixesParaTurbo) {
-        carga = 0; turbo = CONFIG.turboTempo; Som.turbo(); flash = 0.5; v = Math.min(CONFIG.vTurbo, v + 40); centro("TURBO!", 700, true); vibrar(30);
-        if (Math.random() < 0.5) falaGata(FALAS.gataTurbo);
-      }
+      if (turbo <= 0 && !turboPronto && ++carga >= CONFIG.peixesParaTurbo) { carga = 0; turboPronto = true; Som.turboPronto(); popup("TURBO PRONTO!", gata.x, gata.gy - 60, "m"); }
       atualizarHud(true);
     }
 
-    function bater(o) {
-      o.bateu = true; vidas--; carga = 0; turbo = 0; combo = 0; paraTudo = 0.1; tremor = 9; flash = 1; gata.manobra = 0;
-      { const sx = catX + (o.x - dist); dist -= Math.max(0, (catX + 32) - (sx + 2)) + 6; }
-      faiscas(catX + 30, posCat() - 12, 26, [COR.s, COR.m, COR.s, COR.p], 150);
+    function perderVida(motivo) {
+      vidas--; paraTudo = 0.1; tremor = 9; flash = 1; gata.manobra = 0; combo = 0; turbo = 0;
+      faiscas(gata.x, gata.gy - 12, 26, [COR.s, COR.m, COR.s, COR.p], 150);
       Som.bateu(); vibrar(vidas > 0 ? [60, 40, 60] : [150, 60, 200]);
       pintarVidas(); const h = $("vidas").children[vidas]; if (h) h.classList.add("perde");
+      if (gata.carona) gata.carona = null;
       if (vidas <= 0) {
-        estado = "ko"; koT = 0; ko = { x: catX }; acelerando = false; entradaAcel.clear(); Som.perdeu(); $("centro").hidden = true;
+        estado = "ko"; koT = 0; entrada.x = entrada.y = 0; Som.perdeu(); $("centro").hidden = true;
         fecharOferta(); falaGata(FALAS.gataBate, true); atualizarHud(true); return;
       }
-      invenc = CONFIG.invencivel; v = 30; popup("-1 VIDA", catX + 20, posCat() - 50, "m g"); falaGata(FALAS.gataBate, true);
+      invenc = CONFIG.invencivel + (motivo === "blitz" ? 0.6 : 0); popup("-1 VIDA", gata.x, gata.gy - 50, "m g"); falaGata(FALAS.gataBate, true);
       gata.vz = 60; gata.z = 0.5; atualizarHud(true);
+    }
+    function bater(c) {
+      gata.vx = -gata.face * 40 + c.v * 0.3;
+      if (pedido && pedido.fase === "entregar") pedido.amassou = Math.min(2, pedido.amassou + 1);
+      perderVida("carro");
+      setTimeout(() => Som.buzina(), 120);
+      if (!blitz && Math.random() < CONFIG.blitz.chanceAoBater) setTimeout(iniciarBlitz, 1200);
     }
 
     /* ---------- HUD ---------- */
     let hudAntes = {};
     function atualizarHud(forcar) {
       const pts = pontosTotal(); if (forcar || hudAntes.pts !== pts) { hudAntes.pts = pts; $("pontos").textContent = pts.toLocaleString("pt-BR"); }
-      const m = Math.round(dist / CONFIG.pxPorMetro) + " m"; if (hudAntes.m !== m) { hudAntes.m = m; $("metros").textContent = m; }
-      const e = "ENTREGAS " + placar.entregas; if (hudAntes.e !== e) { hudAntes.e = e; $("n-entregas").textContent = e; }
-      const cheio = turbo > 0, cargaTxt = cheio ? "t" : carga;
+      const din = reais(placar.reais + placar.gorjetas); if (hudAntes.din !== din) { hudAntes.din = din; $("dinheiro").textContent = din; }
+      const nota = placar.entregas ? (placar.estrelas / placar.entregas).toFixed(1).replace(".", ",") : "-";
+      const e = "ENTREGAS " + placar.entregas + "  ★ " + nota; if (hudAntes.e !== e) { hudAntes.e = e; $("n-entregas").textContent = e; }
+      const cheio = turbo > 0 || turboPronto, cargaTxt = turbo > 0 ? "t" : turboPronto ? "p" : carga;
       if (forcar || hudAntes.c !== cargaTxt) {
         hudAntes.c = cargaTxt; const pips = $("pips"); pips.replaceChildren();
         for (let i = 0; i < CONFIG.peixesParaTurbo; i++) { const el = document.createElement("i"); if (cheio || i < carga) el.className = "on"; pips.append(el); }
-        $("turbo").classList.toggle("cheio", cheio);
+        $("turbo").classList.toggle("cheio", cheio); $("b-turbo").classList.toggle("pronto", turboPronto);
       }
     }
     function montarVidas() {
@@ -1119,78 +1288,126 @@
       for (let i = 0; i < CONFIG.vidas; i++) { const im = new Image(); im.src = "img/coracao.png"; im.alt = ""; el.append(im); }
     }
     function pintarVidas() {
-      const el = $("vidas"); for (let i = 0; i < CONFIG.vidas; i++) { const im = el.children[i]; if (!im) continue; const alvo = i < vidas ? "img/coracao.png" : "img/coracao-vazio.png"; if (!im.src.endsWith(alvo)) { im.src = alvo; } im.classList.remove("perde"); }
+      const el = $("vidas"); for (let i = 0; i < CONFIG.vidas; i++) { const im = el.children[i]; if (!im) continue; const alvo = i < vidas ? "img/coracao.png" : "img/coracao-vazio.png"; if (!im.src.endsWith(alvo)) im.src = alvo; im.classList.remove("perde"); }
     }
 
     /* ============================================================
        DESENHO
        ============================================================ */
-    function faixaLoop(img, off) { const x = -Math.floor(off % 768); ctx.drawImage(img, x, 0); ctx.drawImage(img, x + 768, 0); }
+    function faixaLoop(img, off, x0, x1) {
+      const x = -modp(Math.floor(off), 768);
+      for (let k = x; k < x1; k += 768) if (k + 768 > x0) ctx.drawImage(img, k, 0);
+    }
     function desenhar() {
       ctx.save();
       if (tremor > 0.3) ctx.translate(Math.round(rnd(-tremor, tremor)), Math.round(rnd(-tremor, tremor) * 0.6));
       ctx.drawImage(IMG.ceu, 0, 0);
-      faixaLoop(IMG.longe, dist * 0.1);
-      faixaLoop(IMG.meio, dist * 0.35);
-      faixaLoop(IMG.rua, dist);
-      // lojas e casas do pedido, em pé na calçada
+      const cx = Math.round(camX), S = CONFIG.bairroACada;
+      // cada bairro desenhado só na sua parte da tela
+      for (let i = Math.floor(cx / S); i <= Math.floor((cx + L) / S); i++) {
+        const b = BAIRROS[modp(i, BAIRROS.length)], x0 = Math.max(0, i * S - cx), x1 = Math.min(L, (i + 1) * S - cx);
+        ctx.save(); ctx.beginPath(); ctx.rect(x0, 0, x1 - x0, A); ctx.clip();
+        faixaLoop(IMG["b-" + b + "-longe"], cx * 0.12, x0, x1);
+        faixaLoop(IMG["b-" + b + "-meio"], cx * 0.35, x0, x1);
+        ctx.restore();
+      }
+      // lojas e casas do pedido
       for (const b of predios) {
-        const sx = Math.round(catX + (b.x - dist)); if (sx > L + 4 || sx + b.w < -4) continue;
-        const im = IMG[b.tipo + "-" + b.nome + "-" + b.estado], y = CALCADA - im.height + 1;
+        const sx = Math.round(b.x - cx); if (sx > L + 4 || sx + b.w < -4) continue;
+        const im = IMG[b.tipo + "-" + b.nome + "-" + b.estado], y = CT - im.height + 1;
         ctx.drawImage(im, sx, y);
-        if (!b.feito && pedido && pedido.predio === b) {
-          const bob = Math.floor(tCena * 4) % 2;
+      }
+      for (let i = Math.floor(cx / S); i <= Math.floor((cx + L) / S); i++) {
+        const b = BAIRROS[modp(i, BAIRROS.length)], x0 = Math.max(0, i * S - cx), x1 = Math.min(L, (i + 1) * S - cx);
+        ctx.save(); ctx.beginPath(); ctx.rect(x0, 0, x1 - x0, A); ctx.clip();
+        faixaLoop(IMG["b-" + b + "-chao"], cx, x0, x1);
+        ctx.restore();
+        if (i * S - cx > 0 && i * S - cx < L) { ctx.fillStyle = COR.m; ctx.fillRect(i * S - cx, CT, 1, CB - CT); }
+      }
+      // marcador do pedido: pino e barrinha de preparo
+      if (pedido) {
+        const b = pedido.predio, sx = Math.round(b.x - cx), y = CT - b.h + 1, bob = Math.floor(tCena * 4) % 2;
+        if (sx > -80 && sx < L + 10) {
           ctx.drawImage(IMG.pino, sx + b.alvo - 3, y - 12 - bob);
-          if (b.x - dist < 260) { ctx.fillStyle = COR.s; for (let k = 0; k < 3; k++) if ((Math.floor(tCena * 6) + k) % 3 === 0) ctx.fillRect(sx + b.alvo - 6 + k * 5, BASE[0] - 2, 3, 1); }
+          ctx.fillStyle = COR.s; for (let k = 0; k < 3; k++) if ((Math.floor(tCena * 6) + k) % 3 === 0) ctx.fillRect(sx + b.alvo - 6 + k * 5, GY_CALCADA - 2, 3, 1);
+          if (b.tipo === "loja" && b.prep > 0 && pedido.fase === "retirar") {
+            const n = Math.floor(b.prep / CONFIG.pedidos.preparo * 5);
+            for (let k = 0; k < 5; k++) { ctx.fillStyle = k < n ? COR.s : COR.p; ctx.fillRect(sx + b.alvo - 12 + k * 5, y + b.jan - 25, 4, 2); }
+          }
+        } else {   // seta na borda indicando o lado
+          const lado = sx < 0 ? 0 : L - 8, yy = 120 + bob * 2; ctx.fillStyle = COR.s;
+          for (let k = 0; k < 5; k++) { const w = sx < 0 ? 5 - k : k + 1; ctx.fillRect(sx < 0 ? lado + k : lado + 7 - k, yy - w, 1, w * 2); }
         }
       }
       ctx.fillStyle = COR.m; for (const l of linhas) ctx.fillRect(Math.round(l.x), Math.round(l.y), Math.round(l.len), 1);
-      for (const o of objs) if (o.t === "rampa" || o.t === "lombada") desenharObj(o);
+      // chão: lombadas e rampas
+      const objs = objetosVisiveis(60);
+      for (const o of objs) if (o.t === "lombada" || o.t === "rampa") { const im = IMG[o.t]; ctx.drawImage(im, Math.round(o.x - cx), o.gy - im.height + (o.t === "lombada" ? 1 : 0)); }
+      // tudo que tem altura, do fundo para a frente
       const lista = [];
-      for (const o of objs) if (o.t !== "rampa" && o.t !== "lombada") lista.push({ k: o.lane + (o.t === "peixe" ? 0.4 : 0), o });
-      lista.push({ k: gata.lc + 0.2, gata: true });
-      lista.sort((a, b) => a.k - b.k);
-      for (const it of lista) { if (it.gata) desenharGata(); else desenharObj(it.o); }
-      // sacola voando
+      for (const o of objs) if (o.t === "peixe" || o.t === "cone") lista.push({ y: o.gy - 0.3, o });
+      for (const c of carros) lista.push({ y: FY[c.f], c });
+      if (blitz) lista.push({ y: blitz.gy + 0.1, guarda: true });
+      lista.push({ y: gata.gy + (gata.carona ? -0.5 : 0.2), gata: true });
+      lista.sort((a, b) => a.y - b.y);
+      for (const it of lista) {
+        if (it.gata) desenharGata(cx);
+        else if (it.guarda) desenharGuarda(cx);
+        else if (it.c) desenharCarro(it.c, cx);
+        else desenharObj(it.o, cx);
+      }
       for (const s of voos) {
-        const k = s.t / 0.4, bx = catX + (s.wx - dist), cx = catX + 14, cy = posCat() - 24 - gata.z;
-        const x0 = s.paraGata ? bx : cx, y0 = s.paraGata ? s.y : cy, x1 = s.paraGata ? cx : bx, y1 = s.paraGata ? cy : s.y;
+        const k = s.t / 0.4, bx = s.wx - cx, gx = gata.x - cx, gy = gata.gy - 24 - gata.z;
+        const x0 = s.paraGata ? bx : gx, y0 = s.paraGata ? s.y : gy, x1 = s.paraGata ? gx : bx, y1 = s.paraGata ? gy : s.y;
         ctx.drawImage(IMG.sacola, Math.round(x0 + (x1 - x0) * k - 3), Math.round(y0 + (y1 - y0) * k - Math.sin(k * Math.PI) * 18));
       }
-      for (const p of parts) { ctx.globalAlpha = p.vida < 0.12 ? 0.6 : 1; ctx.fillStyle = p.cor; ctx.fillRect(Math.round(p.x), Math.round(p.y), p.tam, p.tam); }
+      for (const p of parts) { ctx.globalAlpha = p.vida < 0.12 ? 0.6 : 1; ctx.fillStyle = p.cor; ctx.fillRect(Math.round(p.x - cx), Math.round(p.y), p.tam, p.tam); }
       ctx.globalAlpha = 1;
       if (estado === "menu") ctx.drawImage(VEU_MENU, 0, 0);
       if (estado === "fim") ctx.drawImage(VEU_FIM, 0, 0);
       ctx.restore();
       if (flash > 0) { ctx.globalAlpha = Math.min(0.5, flash * 0.5); ctx.fillStyle = COR.s; ctx.fillRect(0, 0, L, A); ctx.globalAlpha = 1; }
     }
-    function desenharObj(o) {
-      const sx = Math.round(catX + (o.x - dist));
-      if (sx > L + 4 || sx + o.w < -4) return;
-      let z = o.z; if (o.t === "peixe") z += Math.round(Math.sin(tCena * 4 + (o.fase || 0)) * 1.5);
-      const y = BASE[o.lane] - o.h - Math.round(z);
-      if (o.carro) { ctx.fillStyle = COR.k; ctx.fillRect(sx + 3, BASE[o.lane] - 1, o.w - 6, 2); }
-      if (o.t === "peixe" && o.ar) { ctx.fillStyle = COR.k; ctx.fillRect(sx + 3, BASE[o.lane] - 1, o.w - 6, 1); }
-      ctx.drawImage(IMG[o.t], sx, y + (o.t === "lombada" ? 1 : 0));
+    function desenharObj(o, cx) {
+      const sx = Math.round(o.x - cx); if (sx > L + 4 || sx < -20) return;
+      let z = o.z || 0; if (o.t === "peixe") z += Math.round(Math.sin(tCena * 4 + (o.fase || 0)) * 1.5);
+      const im = IMG[o.t];
+      if (o.t === "peixe" && o.ar) { ctx.fillStyle = COR.k; ctx.fillRect(sx + 3, o.gy - 1, 8, 1); }
+      ctx.drawImage(im, sx, o.gy - im.height - Math.round(z));
     }
-    function desenharGata() {
-      const cy = posCat(), alt = Math.round(gata.z);
-      if (estado === "ko" && ko) { desenharKO(); return; }
+    function desenharCarro(c, cx) {
+      const v = VEIC[c.tipo], d = c.v > 0, im = IMG["v-" + c.tipo + (d ? "-d" : "-e")];
+      const sx = Math.round(c.x - cx) - (d ? 0 : v.iw - v.w); if (sx > L + 4 || sx + v.iw < -4) return;
+      const ly = FY[c.f];
+      ctx.fillStyle = COR.k; ctx.fillRect(Math.round(c.x - cx) + 3, ly - 1, c.w - 6, 2);
+      ctx.drawImage(im, sx, ly - im.height + 1);
+    }
+    function desenharGuarda(cx) {
+      const g = blitz, d = g.face > 0, f = Math.floor(tCena * 6) % 2, im = IMG["guarda" + f + (d ? "-d" : "-e")];
+      const bx = Math.round(g.x - cx - GUARDA.w / 2), sx = bx - (d ? 0 : GUARDA.iw - GUARDA.w);
+      ctx.fillStyle = COR.k; ctx.fillRect(bx + 4, Math.round(g.gy) - 1, 32, 2);
+      ctx.drawImage(im, sx, Math.round(g.gy) - im.height + 1);
+    }
+    function desenharGata(cx) {
+      const cy = Math.round(gata.gy), alt = Math.round(gata.z), gx = Math.round(gata.x - cx);
+      if (estado === "ko") { desenharKO(gx, cy); return; }
       if (invenc > 0 && Math.floor(invenc * 14) % 2 === 0) return;
-      const w = Math.max(10, 24 - Math.round(gata.z / 5)); ctx.fillStyle = COR.k; ctx.fillRect(catX + 19 - (w >> 1), cy - 1, w, 2);
+      const w = Math.max(10, 24 - Math.round(gata.z / 5)); ctx.fillStyle = COR.k; ctx.fillRect(gx - (w >> 1), cy - 1, w, 2);
       let q;
       if (gata.manobra > 0) q = 2 + (Math.floor(gata.mT / 0.09) % 2);
-      else q = (gata.z > 0 || estado === "conta") ? 1 : (Math.floor(gata.anim) % 2);
+      else q = (gata.z > 0 || Math.abs(gata.vx) < 8 || gata.carona) ? 1 : (Math.floor(gata.anim) % 2);
       const s = SPR[veiculo], im = IMG[veiculo + "-" + ["andar0", "andar1", "manobra0", "manobra1"][q]];
-      const x = Math.round(catX + s.ox), y = cy - 1 - (s.chao - s.oy) - alt;
+      const x = gx - 20 + s.ox, y = cy - 1 - (s.chao - s.oy) - alt;
+      ctx.save();
+      if (gata.face < 0) { ctx.translate(gx * 2, 0); ctx.scale(-1, 1); }
       ctx.drawImage(im, x, y);
       if (pedido && pedido.fase === "entregar") ctx.drawImage(IMG.mochila, x + 5 - s.ox, y + 14 + s.mdy[q] - s.oy);
+      ctx.restore();
     }
-    function desenharKO() {
-      const t = koT, cy = posCat();
+    function desenharKO(gx, cy) {
+      const t = koT, f = gata.face || 1;
       const y = Math.min(0, -90 * t + 260 * t * t);
-      const bx = catX + 4 + Math.min(40, t * 80);
-      const vx = catX + 14 + Math.min(70, t * 140 * (t < 0.6 ? 1 : 0.5));
+      const bx = gx - 16 + f * Math.min(40, t * 80), vx = gx - 6 + f * Math.min(70, t * 140 * (t < 0.6 ? 1 : 0.5));
       const cap = IMG["capotado-" + veiculo];
       ctx.fillStyle = COR.k; ctx.fillRect(Math.round(bx + 4), cy - 1, 24, 2);
       ctx.drawImage(cap, Math.round(vx), cy - cap.height + 1 + Math.min(0, y * 0.4));
@@ -1203,8 +1420,8 @@
        ============================================================ */
     function mostrar(nome) {
       $("tela-inicio").hidden = nome !== "inicio"; $("tela-fim").hidden = nome !== "fim";
-      $("hud").hidden = nome !== "jogo"; $("dicas").hidden = nome !== "jogo" || toque; $("toque").hidden = nome !== "jogo" || !toque;
-      if (nome !== "jogo") { fecharOferta(true); $("mini").hidden = true; }
+      $("hud").hidden = nome !== "jogo"; $("dicas").hidden = nome !== "jogo" || toque; $("controles").hidden = nome !== "jogo" || !toque;
+      if (nome !== "jogo") { fecharOferta(true); $("mini").hidden = true; $("notif").hidden = true; }
     }
     function medir() {
       const vw = window.innerWidth, vh = window.innerHeight;
@@ -1213,44 +1430,51 @@
       const w = Math.min(vw, vh * 16 / 9), h = w * 9 / 16;
       palco.style.width = w + "px"; palco.style.height = h + "px";
       U = w / L; document.documentElement.style.setProperty("--u", U + "px");
+      joyPadrao();
     }
-
     function escolherVeiculo(vv) {
       veiculo = vv; try { localStorage.setItem("gatinete-veiculo", vv); } catch (e) { /* ignora */ }
       document.querySelectorAll("#veiculos button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === vv)));
     }
+    function lerCofre() { try { return Number(localStorage.getItem("gatinete-cofre") || 0) || 0; } catch (e) { return 0; } }
+    function gravarCofre(v) { try { localStorage.setItem("gatinete-cofre", String(v)); } catch (e) { /* ignora */ } }
+    function pintarCofre() { $("cofre").textContent = "COFRINHO " + reais(lerCofre()); }
 
     function comecar() {
       partida++; jaSalvou = false; botLigado = testeBot;
-      reiniciarMundo(false); estado = "conta"; contaT = 0.6 * 4; contaN = 99; relogioDica = 0; koT = 0; ko = null; hudAntes = {};
-      acelerando = false; entradaAcel.clear(); $("dicas").classList.remove("fora");
-      mostrar("jogo"); pintarVidas(); atualizarHud(true); Som.inicio(); catX = CATX_MENU; $("centro").hidden = true;
+      reiniciarMundo(false); estado = "conta"; contaT = 0.6 * 4; contaN = 99; koT = 0; hudAntes = {};
+      entrada.x = entrada.y = 0; teclas.clear(); $("dicas").classList.remove("fora");
+      mostrar("jogo"); pintarVidas(); atualizarHud(true); Som.inicio(); $("centro").hidden = true; joyPadrao();
       if (document.activeElement) document.activeElement.blur();
     }
     function voltarInicio() {
-      partida++; reiniciarMundo(true); estado = "menu"; catX = CATX_MENU; botLigado = false; acelerando = false; entradaAcel.clear(); ko = null; $("centro").hidden = true;
-      mostrar("inicio"); pintarRanking();
+      partida++; reiniciarMundo(true); estado = "menu"; botLigado = false; entrada.x = entrada.y = 0; $("centro").hidden = true;
+      mostrar("inicio"); pintarRanking(); pintarCofre();
     }
 
     /* ---------- fim de jogo ---------- */
     let finalPts = 0, contagem = null, recordeNovo = false;
     function terminar() {
       if (estado === "fim") return;
-      estado = "fim"; Som.motor(0, 0, 0, false); limparFalas();
+      estado = "fim"; Som.motor(0, 0, 0, false); limparFalas(); blitz = null;
       $("titulo-fim").textContent = pick(CONFIG.textos.fim);
       const total = pontosTotal(), p = placar, pr = CONFIG.pontos.porReal;
+      const ganho = p.reais + p.gorjetas, cofre = lerCofre() + ganho; gravarCofre(cofre);
+      const nota = p.entregas ? (p.estrelas / p.entregas).toFixed(1).replace(".", ",") : "-";
+      const min = Math.floor(tJogo / 60), seg = String(Math.floor(tJogo % 60)).padStart(2, "0");
       const rows = [
         ["Peixinhos", p.peixes, p.pPeixes], ["Entregas", p.entregas, p.reais * pr], ["Gorjetas", reais(p.gorjetas), p.gorjetas * pr],
-        ["Manobras", p.manobras, p.pManobras], ["Carros pulados", p.pulos, p.pPulos], ["Raspões", p.raspoes, p.pRaspoes],
-        ["Saltos", p.saltos, p.pSaltos], ["Distância", Math.round(dist / CONFIG.pxPorMetro) + " m", Math.round(scoreDist)],
+        ["Nota média", "★ " + nota, null], ["Manobras", p.manobras, p.pManobras], ["Carros pulados", p.pulos, p.pPulos],
+        ["Fugas da blitz", p.fugas, p.pFugas], ["Carona", Math.round(p.carona) + " s", p.carona * CONFIG.pontos.caronaPorSeg], ["Tempo de turno", min + ":" + seg, null],
       ];
       const det = $("detalhes"); det.replaceChildren();
       rows.forEach(([l, n, pt], i) => {
         const a = document.createElement("div"), b = document.createElement("div"), c = document.createElement("div");
-        a.className = "l"; a.textContent = l; b.className = "n"; b.textContent = n; c.className = "v"; c.textContent = "+" + Math.round(pt).toLocaleString("pt-BR");
-        [a, b, c].forEach((e) => { e.style.animation = "entra .25s steps(4) both"; e.style.animationDelay = 0.25 + i * 0.1 + "s"; });
+        a.className = "l"; a.textContent = l; b.className = "n"; b.textContent = n; c.className = "v"; c.textContent = pt == null ? "" : "+" + Math.round(pt).toLocaleString("pt-BR");
+        [a, b, c].forEach((e) => { e.style.animation = "entra .25s steps(4) both"; e.style.animationDelay = 0.25 + i * 0.09 + "s"; });
         det.append(a, b, c);
       });
+      $("cofre-fim").textContent = "+" + reais(ganho) + " no cofrinho. Total: " + reais(cofre);
       finalPts = total; contagem = { de: 0, t: 0 };
       $("pontos-fim").textContent = "0"; $("recorde-tag").hidden = true; $("status-ranking").textContent = ""; $("btn-salvar").hidden = true;
       mostrar("fim");
@@ -1335,10 +1559,10 @@
 
     // ---- gancho para testes ----
     window.__gatinete = {
-      get estado() { return estado; }, get pontos() { return pontosTotal(); }, get vidas() { return vidas; }, get dist() { return dist; },
-      get placar() { return placar; }, get v() { return v; }, get objs() { return objs; }, get gata() { return gata; }, get pedido() { return pedido; }, get oferta() { return oferta; },
-      mudar(d) { mudarFaixa(d); }, bot(b) { botLigado = b; }, acel(b) { acelerando = b; }, manobra() { tentarManobra(); }, aceitar() { aceitar(); }, ofertar() { ofertar(); },
-      veiculo(vv) { escolherVeiculo(vv); }, invencivel(s) { invenc = s; },
+      get estado() { return estado; }, get pontos() { return pontosTotal(); }, get vidas() { return vidas; }, get placar() { return placar; },
+      get gata() { return gata; }, get pedido() { return pedido; }, get oferta() { return oferta; }, get blitz() { return blitz; }, get carros() { return carros; },
+      bot(b) { botLigado = b; }, aceitar() { aceitar(); }, ofertar() { ofertar(); }, acao() { acao(); }, turbo() { turboPronto = true; usarTurbo(); }, chamarBlitz() { iniciarBlitz(); },
+      veiculo(vv) { escolherVeiculo(vv); }, invencivel(s) { invenc = s; }, entrada(x, y) { entrada.x = x; entrada.y = y; },
       simular(seg, passo = 1 / 60) { for (let t = 0; t < seg; t += passo) { atualizar(passo); if (estado === "fim") break; } },
       comecar() { campoNome.value = "TESTE"; guardarNome("TESTE"); comecar(); },
     };
@@ -1350,7 +1574,7 @@
       let vg = "patinete"; try { vg = localStorage.getItem("gatinete-veiculo") || vg; } catch (e) { /* ignora */ }
       escolherVeiculo(SPR[vg] ? vg : "patinete");
       campoNome.value = lerNomeGuardado(); testeBot = /[?&]bot=1/.test(location.search);
-      montarVidas(); reiniciarMundo(true); mostrar("inicio"); pintarRanking();
+      montarVidas(); reiniciarMundo(true); mostrar("inicio"); pintarRanking(); pintarCofre();
       requestAnimationFrame(loop);
     })();
   })();
