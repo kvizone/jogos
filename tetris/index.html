@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0134a7" />
+  <title>Tetris · PRISMO</title>
+  <link rel="preload" href="fonte/unbounded-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <style>
+    @font-face { font-family: "Unbounded"; font-weight: 600; font-display: swap; src: url(fonte/unbounded-latin-600-normal.woff2) format("woff2"); }
+    @font-face { font-family: "Unbounded"; font-weight: 800; font-display: swap; src: url(fonte/unbounded-latin-800-normal.woff2) format("woff2"); }
+
+    :root {
+      --azul: #0134a7; --noite: #0a1a52; --bege: #dfd5cd; --preto: #171614; --verde: #53d37e;
+      --amarelo: #ffb11f; --rosa: #f8135b; --laranja: #ff472f; --creme: #fff6e6;
+      --traco: 3.2px solid var(--preto);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      position: fixed; inset: 0; overflow: hidden; overscroll-behavior: none;
+      background: var(--azul); color: var(--preto);
+      font: 600 12px/1.35 "Unbounded", system-ui, sans-serif;
+      touch-action: none; user-select: none; -webkit-user-select: none;
+      -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+    }
+    [hidden] { display: none !important; }
+    #palco { position: relative; width: 100%; max-width: 480px; height: 100%; margin: 0 auto; overflow: hidden; background: var(--azul); }
+    #fx { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
+
+    button { font: inherit; font-weight: 800; color: var(--preto); cursor: pointer; touch-action: manipulation; }
+    .btn {
+      position: relative; width: 100%; min-height: 46px; font-size: 13px; letter-spacing: .02em;
+      background: var(--creme); border: var(--traco); border-radius: 13px 16px 12px 17px;
+      box-shadow: 0 5px 0 var(--preto); transition: transform .09s, box-shadow .09s;
+    }
+    .btn:active { transform: translateY(5px) scale(.985); box-shadow: 0 0 0 var(--preto); }
+    .btn.principal { background: var(--amarelo); min-height: 56px; font-size: 22px; }
+    #btn-jogar { animation: pulsa 1.7s ease-in-out infinite; }
+    #btn-jogar:active { animation: none; }
+    @keyframes pulsa { 0%, 70%, 100% { scale: 1; } 80% { scale: 1.035 .97; } 88% { scale: .985 1.03; } }
+    button:focus-visible, a:focus-visible { outline: 3px solid var(--rosa); outline-offset: 2px; }
+
+    #btn-mudo { width: 44px; height: 44px; border: 0; background: none; display: grid; place-items: center; flex: none; }
+    #btn-mudo svg { width: 38px; height: 38px; transition: scale .12s; }
+    #btn-mudo:active svg { scale: .86; }
+    #btn-mudo .mudo { display: none; }
+    #btn-mudo.off .mudo { display: block; }
+    #btn-mudo.off .onda { display: none; }
+
+    .tela { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; align-items: center; }
+
+    /* INÍCIO */
+    #tela-inicio {
+      z-index: 6; background: var(--creme); gap: 8px;
+      padding: calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 10px);
+      overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; touch-action: pan-y;
+    }
+    #tela-inicio > * { flex-shrink: 0; }
+    .capa { position: relative; width: 100%; height: 330px; border: 4px solid var(--preto); border-radius: 18px; background: var(--azul); overflow: hidden; }
+    .capa canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .capa .logo { position: absolute; left: 16px; top: 16px; width: 74px; z-index: 2; }
+    .capa h1 {
+      position: absolute; left: 0; right: 0; top: 58px; z-index: 2; text-align: center;
+      font-size: 64px; font-weight: 800; line-height: 1; letter-spacing: -1px; color: var(--amarelo);
+      -webkit-text-stroke: 7px var(--preto); paint-order: stroke fill; text-shadow: 4px 6px 0 var(--preto);
+      animation: balanca 4s ease-in-out infinite;
+    }
+    .capa h1 span { color: var(--creme); }
+    @keyframes balanca { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(-2deg) translateY(-3px); } }
+    #tela-inicio #btn-mudo-capa { position: absolute; right: 10px; top: 10px; z-index: 3; }
+
+    .nome { width: 100%; display: flex; flex-direction: column; gap: 5px; margin-top: 6px; }
+    label, .nome-aviso { font-size: 11px; text-align: center; }
+    label { font-weight: 800; letter-spacing: .03em; }
+    input {
+      width: 100%; height: 50px; padding: 0 10px; text-align: center; text-transform: uppercase;
+      font: 800 17px "Unbounded", system-ui, sans-serif; color: var(--preto);
+      background: #fff; border: var(--traco); border-radius: 14px 11px 15px 12px;
+      touch-action: auto; user-select: text; -webkit-user-select: text; outline: none;
+    }
+    input::placeholder { color: #7d766c; font-weight: 600; opacity: 1; }
+    input:focus { box-shadow: 0 0 0 3px var(--amarelo); }
+    .nome-aviso.erro { color: #c00540; font-weight: 800; }
+    #nome-jogador.treme { animation: treme .4s; border-color: var(--rosa); }
+    @keyframes treme { 15%, 55% { transform: translateX(-7px); } 35%, 75% { transform: translateX(7px); } }
+    #btn-jogar { margin-top: 4px; }
+
+    .ranking { width: 100%; margin-top: 10px; display: flex; flex-direction: column; background: var(--azul); border: var(--traco); border-radius: 15px 13px 16px 12px; overflow: hidden; }
+    .ranking header { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 14px 8px; color: var(--creme); }
+    .ranking h2 { font-size: 13px; font-weight: 800; }
+    .ranking header span { font-size: 9px; color: var(--amarelo); white-space: nowrap; font-weight: 800; }
+    .ranking ol { list-style: none; padding: 0 8px 9px; }
+    .ranking li { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 9px; align-items: center; min-height: 31px; padding: 0 10px 0 4px; border-radius: 10px; color: var(--creme); font-size: 12px; font-weight: 800; animation: entra .4s calc(var(--i) * 50ms) backwards; }
+    @keyframes entra { from { transform: translateX(-30px); opacity: 0; } }
+    .ranking li b { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font-size: 10px; }
+    .ranking li:nth-child(1) b { background: var(--amarelo); color: var(--preto); box-shadow: 0 0 0 2px var(--preto); }
+    .ranking li:nth-child(2) b { background: var(--bege); color: var(--preto); box-shadow: 0 0 0 2px var(--preto); }
+    .ranking li:nth-child(3) b { background: var(--laranja); color: var(--preto); box-shadow: 0 0 0 2px var(--preto); }
+    .ranking li em { font-style: normal; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ranking li.eu { background: var(--verde); color: var(--preto); }
+    .ranking .vazio { display: flex; flex-direction: column; align-items: center; gap: 9px; padding: 14px 24px 18px; text-align: center; color: var(--creme); font-size: 11px; font-weight: 800; }
+    .ranking .vazio button { border: 0; padding: 10px 16px; border-radius: 99px; background: var(--amarelo); font-size: 10px; }
+    .rodape { font-size: 10px; margin-top: 6px; }
+    .rodape a { color: inherit; display: inline-block; padding: 4px 0; font-weight: 800; }
+
+    /* JOGO */
+    #tela-jogo { z-index: 1; padding: calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 14px); gap: 12px; }
+    .hud { width: 100%; display: flex; gap: 8px; align-items: center; }
+    .caixa { flex: 1; background: var(--creme); border: var(--traco); border-radius: 12px 14px 11px 13px; padding: 5px 6px 4px; text-align: center; box-shadow: 0 4px 0 var(--preto); }
+    .caixa small { display: block; font-size: 8px; font-weight: 800; opacity: .65; letter-spacing: .04em; }
+    .caixa b { display: block; font-size: 17px; font-weight: 800; line-height: 1.25; }
+    .caixa.pula { animation: pula .3s; }
+    @keyframes pula { 35% { transform: scale(1.12) rotate(-2deg); } }
+    .meio { flex: 1; min-height: 0; width: 100%; display: flex; gap: 10px; }
+    #area { flex: 1; min-width: 0; position: relative; }
+    .lado { width: 82px; flex: none; display: flex; flex-direction: column; gap: 12px; }
+    .lado .caixa { flex: none; padding: 6px 4px; }
+    #proxima { display: block; width: 66px; height: 50px; margin: 4px auto 0; }
+    .lado .caixa b { font-size: 12px; }
+    .controles { width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .ctl { height: 64px; border: var(--traco); border-radius: 18px 16px 19px 15px; background: var(--creme); display: grid; place-items: center; box-shadow: 0 6px 0 var(--preto); transition: transform .07s, box-shadow .07s; }
+    .ctl.on { transform: translateY(6px); box-shadow: 0 0 0 var(--preto); }
+    .ctl svg { width: 30px; height: 30px; pointer-events: none; }
+    #c-girar { background: var(--amarelo); }
+    #c-cair { background: var(--rosa); }
+    #pausa { position: absolute; z-index: 4; inset: 0; display: grid; place-items: center; }
+    #pausa span { background: var(--amarelo); border: var(--traco); border-radius: 99px; padding: 12px 18px; font-size: 12px; font-weight: 800; box-shadow: 0 5px 0 var(--preto); }
+
+    /* FIM */
+    #tela-fim { z-index: 5; justify-content: center; background: rgba(10, 26, 82, .55); }
+    .cartao { width: min(330px, 86%); animation: cai .65s cubic-bezier(.22, 1.35, .4, 1) backwards; }
+    @keyframes cai { from { transform: translateY(-120vh) rotate(-6deg); } }
+    .tampa { position: relative; height: 66px; background: var(--rosa); border: var(--traco); border-radius: 22px 22px 8px 8px; box-shadow: inset 0 -8px 0 rgba(0, 0, 0, .15); }
+    .tampa i { position: absolute; left: 50%; top: -16px; transform: translateX(-50%); width: 62px; height: 20px; background: var(--amarelo); border: var(--traco); border-radius: 8px; }
+    .tampa p { position: absolute; inset: 0; display: grid; place-items: center; font-size: 22px; font-weight: 800; letter-spacing: 14px; padding-left: 14px; padding-bottom: 6px; }
+    .corpo { margin-top: -3px; background: var(--creme); border: var(--traco); border-radius: 8px 8px 22px 22px; padding: 18px 20px 22px; text-align: center; }
+    .corpo h2 { font-size: 17px; font-weight: 800; text-transform: uppercase; }
+    .placar { font-size: 56px; line-height: 1.15; font-weight: 800; color: var(--rosa); -webkit-text-stroke: 7px var(--preto); paint-order: stroke fill; filter: drop-shadow(2px 4px 0 var(--preto)); }
+    .placar.soco { animation: soco .35s; }
+    @keyframes soco { 40% { transform: scale(1.22) rotate(-3deg); } }
+    .numeros { display: flex; justify-content: center; gap: 18px; font-size: 12px; font-weight: 800; }
+    .numeros span { opacity: .55; }
+    .selo { display: inline-block; margin-top: 10px; padding: 5px 12px; font-size: 10px; font-weight: 800; border-radius: 99px; background: var(--verde); border: 2.6px solid var(--preto); animation: soco .5s .9s backwards; }
+    .status { min-height: 14px; margin-top: 8px; font-size: 10px; font-weight: 800; color: var(--azul); }
+    .status:empty { display: none; }
+    .botoes { margin-top: 14px; display: flex; flex-direction: column; gap: 11px; }
+    #btn-de-novo { font-size: 17px; min-height: 52px; }
+    #btn-salvar { min-height: 34px; margin-top: 8px; font-size: 10px; background: var(--verde); }
+
+    @media (max-height: 640px) {
+      .ctl { height: 52px; }
+      .capa { height: 270px; }
+      .capa h1 { font-size: 54px; top: 54px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; } }
+  </style>
+</head>
+<body>
+  <div id="palco">
+    <section id="tela-jogo" class="tela" aria-label="Tetris">
+      <div class="hud">
+        <div class="caixa" id="cx-pontos"><small>PONTOS</small><b id="pontos">0</b></div>
+        <div class="caixa" id="cx-linhas"><small>LINHAS</small><b id="linhas">0</b></div>
+        <div class="caixa" id="cx-nivel"><small>NÍVEL</small><b id="nivel">1</b></div>
+        <button id="btn-mudo" type="button" aria-label="Som">
+          <svg viewBox="0 0 38 38" aria-hidden="true"><circle cx="19" cy="19" r="17" fill="#fff6e6" stroke="#171614" stroke-width="3.2"/><path d="M10 15h4l6-5v18l-6-5h-4z" fill="#171614"/><path class="onda" d="M24 14q4 5 0 10" fill="none" stroke="#171614" stroke-width="2.8" stroke-linecap="round"/><path class="mudo" d="M23 15l6 8m0-8l-6 8" stroke="#f8135b" stroke-width="3" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="meio">
+        <div id="area"><div id="pausa" hidden><span>TOQUE PARA CONTINUAR</span></div></div>
+        <div class="lado">
+          <div class="caixa" id="cx-proxima"><small>PRÓXIMA</small><canvas id="proxima" width="132" height="100"></canvas></div>
+          <div class="caixa"><small>RECORDE</small><b id="recorde">0</b></div>
+        </div>
+      </div>
+      <div class="controles">
+        <button class="ctl" id="c-esq" type="button" aria-label="Esquerda"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" stroke="#171614" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button class="ctl" id="c-girar" type="button" aria-label="Girar"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.1-5" stroke="#171614" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M18 3v5h-5" stroke="#171614" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button class="ctl" id="c-dir" type="button" aria-label="Direita"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" stroke="#171614" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button class="ctl" id="c-cair" type="button" aria-label="Cair"><svg viewBox="0 0 24 24"><path d="M6 6l6 6 6-6M6 12l6 6 6-6" stroke="#171614" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
+    </section>
+
+    <canvas id="fx" aria-hidden="true"></canvas>
+
+    <section id="tela-inicio" class="tela">
+      <div class="capa">
+        <canvas id="capa" aria-hidden="true"></canvas>
+        <img class="logo" src="img/prismo.svg" alt="PRISMO" />
+        <h1>TET<span>RIS</span></h1>
+      </div>
+      <div class="nome">
+        <label for="nome-jogador">NOME</label>
+        <input id="nome-jogador" maxlength="12" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="DIGITE AQUI" enterkeyhint="go" />
+        <p id="nome-aviso" class="nome-aviso" hidden></p>
+      </div>
+      <button id="btn-jogar" type="button" class="btn principal">JOGAR</button>
+      <section class="ranking" aria-labelledby="titulo-ranking">
+        <header><h2 id="titulo-ranking">RANKING DO MÊS</h2><span id="reset-ranking"></span></header>
+        <div id="vazio-ranking" class="vazio"></div>
+        <ol id="lista-ranking"></ol>
+      </section>
+      <p class="rodape">Feito por <a href="https://prismo.space" target="_blank" rel="noopener">PRISMO</a> 💜 <a href="https://www.instagram.com/prismo_studio" target="_blank" rel="noopener">@prismo_studio</a></p>
+    </section>
+
+    <section id="tela-fim" class="tela" hidden>
+      <div class="cartao">
+        <div class="tampa"><i></i><p>××</p></div>
+        <div class="corpo">
+          <h2 id="titulo-fim">A pilha desabou!</h2>
+          <p id="pontos-fim" class="placar">0</p>
+          <div class="numeros"><p><span>LINHAS</span> <b id="linhas-fim">0</b></p><p><span>NÍVEL</span> <b id="nivel-fim">1</b></p></div>
+          <p id="selo-fim" class="selo" hidden>NOVO RECORDE!</p>
+          <p id="status-ranking" class="status" role="status"></p>
+          <button id="btn-salvar" type="button" class="btn" hidden>SALVAR DE NOVO</button>
+          <div class="botoes">
+            <button id="btn-de-novo" type="button" class="btn principal">JOGAR DE NOVO</button>
+            <button id="btn-inicio" type="button" class="btn">INÍCIO</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="/jogos/nomes.js"></script>
+  <script>
+    "use strict";
+    /* ============================================================
+       CONFIG
+       ============================================================ */
+    const CONFIG = {
+      colunas: 10, linhas: 20,
+      pontosLinha: [0, 100, 300, 500, 800],   // vezes o nível
+      combo: 50,                               // por combo, vezes o nível
+      linhasPorNivel: 10,
+      esperaTrava: 0.5, empurroesTrava: 15,
+      cores: { I: "#8fe3ff", O: "#ffb11f", T: "#b9a3ff", S: "#53d37e", Z: "#f8135b", J: "#3d7bff", L: "#ff8f3a" },
+      fim: [[0, "Nem empilhou"], [1, "A pilha desabou!"], [3000, "Boa pilha!"], [12000, "Pilha lendária!"]],
+      textos: {
+        vazio: "Ninguém empilhou esse mês. Seja o primeiro!",
+        carregando: "Carregando…",
+        erro: "Não deu para carregar o ranking",
+        tentar: "TENTAR DE NOVO",
+        semNome: "Escreva seu nome para entrar no ranking",
+        linhas: ["", "1 LINHA!", "2 LINHAS!", "3 LINHAS!", "TETRIS!"],
+      },
+    };
+
+    const FORMAS = {
+      I: [[[0, 1], [1, 1], [2, 1], [3, 1]], [[2, 0], [2, 1], [2, 2], [2, 3]], [[0, 2], [1, 2], [2, 2], [3, 2]], [[1, 0], [1, 1], [1, 2], [1, 3]]],
+      O: [[[1, 0], [2, 0], [1, 1], [2, 1]]],
+      T: [[[1, 0], [0, 1], [1, 1], [2, 1]], [[1, 0], [1, 1], [2, 1], [1, 2]], [[0, 1], [1, 1], [2, 1], [1, 2]], [[1, 0], [0, 1], [1, 1], [1, 2]]],
+      S: [[[1, 0], [2, 0], [0, 1], [1, 1]], [[1, 0], [1, 1], [2, 1], [2, 2]], [[1, 1], [2, 1], [0, 2], [1, 2]], [[0, 0], [0, 1], [1, 1], [1, 2]]],
+      Z: [[[0, 0], [1, 0], [1, 1], [2, 1]], [[2, 0], [1, 1], [2, 1], [1, 2]], [[0, 1], [1, 1], [1, 2], [2, 2]], [[1, 0], [0, 1], [1, 1], [0, 2]]],
+      J: [[[0, 0], [0, 1], [1, 1], [2, 1]], [[1, 0], [2, 0], [1, 1], [1, 2]], [[0, 1], [1, 1], [2, 1], [2, 2]], [[1, 0], [1, 1], [0, 2], [1, 2]]],
+      L: [[[2, 0], [0, 1], [1, 1], [2, 1]], [[1, 0], [1, 1], [1, 2], [2, 2]], [[0, 1], [1, 1], [2, 1], [0, 2]], [[0, 0], [1, 0], [1, 1], [1, 2]]],
+    };
+    const TIPOS = Object.keys(FORMAS);
+    const COLS = CONFIG.colunas, ROWS = CONFIG.linhas;
+    const P = { azul: "#0134a7", noite: "#0a1a52", preto: "#171614", creme: "#fff6e6", amarelo: "#ffb11f", rosa: "#f8135b", verde: "#53d37e" };
+
+    /* ============================================================
+       RANKING DO MÊS (Firebase, projeto prismo-jogos)
+         jogos/tetris-<ano>-<mês>/ranking/<NOME> { nome, pontos, semana, quando }
+       ============================================================ */
+    const ID_DO_JOGO = "tetris";
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyCWDUfZ_1tgsIdJMxrP-di5BKiy0IPPHO0",
+      authDomain: "prismo-jogos.firebaseapp.com",
+      projectId: "prismo-jogos",
+      storageBucket: "prismo-jogos.firebasestorage.app",
+      messagingSenderId: "490223082751",
+      appId: "1:490223082751:web:ece7be688abff928a840ca"
+    };
+    const CHAVE_RANKING = "tetris_prismo_ranking_mes";
+    const CHAVE_RECORDE = "tetris_prismo_recorde";
+    const CHAVE_MUDO = "tetris_prismo_mudo";
+
+    const banco = { fs: null, db: null, pronto: null };
+    function conectarBanco() {
+      if (banco.pronto) return banco.pronto;
+      banco.pronto = (async () => {
+        const v = "10.12.2";
+        const app = await import(`https://www.gstatic.com/firebasejs/${v}/firebase-app.js`);
+        const fs = await import(`https://www.gstatic.com/firebasejs/${v}/firebase-firestore.js`);
+        banco.fs = fs; banco.db = fs.getFirestore(app.initializeApp(FIREBASE_CONFIG));
+        return banco;
+      })().catch((e) => { console.error("Firebase indisponível:", e); banco.pronto = null; return null; });
+      return banco.pronto;
+    }
+    function chaveMes(d = new Date()) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-01"; }
+    function colecaoDoMes(b) { return b.fs.collection(b.db, "jogos", ID_DO_JOGO + "-" + chaveMes().slice(0, 7), "ranking"); }
+    function textoReset() {
+      const a = new Date(), ms = new Date(a.getFullYear(), a.getMonth() + 1, 1) - a;
+      const d = Math.floor(ms / 86400000), h = Math.floor((ms % 86400000) / 3600000);
+      return d > 0 ? "ZERA EM " + d + "D " + h + "H" : "ZERA EM " + h + "H";
+    }
+    function lerLocal() { try { return JSON.parse(localStorage.getItem(CHAVE_RANKING) || "[]"); } catch (e) { return []; } }
+    function melhorPorNome(lista) {
+      const ord = lista.slice().sort((a, b) => (b.pontos - a.pontos) || ((a.quando || 0) - (b.quando || 0)));
+      const mapa = new Map();
+      for (const i of ord) if (!mapa.has(i.nome)) mapa.set(i.nome, i);
+      return [...mapa.values()];
+    }
+    const RANKING_GUARDADO = new Map();
+    function rankingGuardado(chave) {
+      let c = RANKING_GUARDADO.get(chave);
+      if (!c) { try { c = JSON.parse(sessionStorage.getItem("rk:" + chave) || "null"); } catch (e) { c = null; } }
+      return c && Date.now() - c.t < 120000 ? c.lista : null;
+    }
+    function guardarRanking(chave, lista) {
+      const c = { t: Date.now(), lista }; RANKING_GUARDADO.set(chave, c);
+      try { sessionStorage.setItem("rk:" + chave, JSON.stringify(c)); } catch (e) { /* ignora */ }
+    }
+    function esquecerRankings() {
+      RANKING_GUARDADO.clear();
+      try { Object.keys(sessionStorage).filter((k) => k.startsWith("rk:")).forEach((k) => sessionStorage.removeItem(k)); } catch (e) { /* ignora */ }
+    }
+    function comMinha(lista, nome, pts) { return melhorPorNome(lista.concat([{ nome, pontos: Math.round(pts), quando: Date.now() }])).slice(0, 10); }
+    async function carregarRankingDoBanco() {
+      const semana = chaveMes(), b = await conectarBanco();
+      if (b) {
+        const { query, orderBy, limit, getDocs } = b.fs;
+        const snap = await getDocs(query(colecaoDoMes(b), orderBy("pontos", "desc"), limit(20)));
+        return melhorPorNome(snap.docs.map((d) => {
+          const x = d.data();
+          return { nome: String(x.nome || ""), pontos: Number(x.pontos) || 0, quando: x.quando && x.quando.toMillis ? x.quando.toMillis() : 0 };
+        })).slice(0, 10);
+      }
+      return melhorPorNome(lerLocal().filter((x) => x.semana === semana)).slice(0, 10);
+    }
+    async function carregarRanking() {
+      const chave = location.pathname, g = rankingGuardado(chave);
+      if (g) return g;
+      const lista = await carregarRankingDoBanco(); guardarRanking(chave, lista); return lista;
+    }
+    async function salvarPontuacao(nome, pts) {
+      if (window.PRISMO_NOMES && !(await window.PRISMO_NOMES.checar(nome)).livre) throw new Error("nomeReservado");
+      const semana = chaveMes(), b = await conectarBanco();
+      if (b) {
+        const { setDoc, doc, serverTimestamp, getDoc } = b.fs;
+        const ref = doc(colecaoDoMes(b), nome), antes = await getDoc(ref);
+        if (!antes.exists() || Number(antes.data().pontos) < Math.round(pts)) await setDoc(ref, { nome, pontos: Math.round(pts), semana, quando: serverTimestamp() });
+      } else {
+        const lista = lerLocal().filter((x) => x.semana === semana);
+        lista.push({ nome, pontos: pts, semana, quando: Date.now() });
+        try { localStorage.setItem(CHAVE_RANKING, JSON.stringify(lista.slice(-200))); } catch (e) { /* ignora */ }
+      }
+      const top = comMinha(await carregarRanking(), nome, pts); esquecerRankings();
+      const i = top.findIndex((x) => x.nome === nome);
+      return i >= 0 ? i + 1 : 0;
+    }
+    function lerNomeGuardado() { try { return localStorage.getItem("prismo-nome") || ""; } catch (e) { return ""; } }
+    function guardarNome(n) { try { localStorage.setItem("prismo-nome", n); } catch (e) { /* ignora */ } }
+    function limparNome(nome) { return String(nome || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().replace(/[^A-Z0-9 ]/g, "").replace(/\s+/g, " ").trim().slice(0, 12); }
+    function carregarRecorde() { try { const v = Number(localStorage.getItem(CHAVE_RECORDE) || 0); return Number.isFinite(v) ? v : 0; } catch (e) { return 0; } }
+    function salvarRecorde(v) { try { const m = Math.max(carregarRecorde(), v | 0); localStorage.setItem(CHAVE_RECORDE, String(m)); return m; } catch (e) { return v | 0; } }
+    function lerMudo() { try { return localStorage.getItem(CHAVE_MUDO) === "1"; } catch (e) { return false; } }
+    function gravarMudo(m) { try { localStorage.setItem(CHAVE_MUDO, m ? "1" : "0"); } catch (e) { /* ignora */ } }
+
+    /* ============================================================
+       SOM (tudo sintetizado)
+       ============================================================ */
+    const Som = (() => {
+      let ac = null, mestre = null, mudo = false;
+      function garantir() {
+        if (mudo) return null;
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          if (!ac) { ac = new AC(); mestre = ac.createGain(); mestre.gain.value = 0.26; mestre.connect(ac.destination); }
+          if (ac.state !== "running") ac.resume();
+          return ac;
+        } catch (e) { return null; }
+      }
+      function tom(freq, dur, tipo, vol, fim, atraso = 0) {
+        const c = garantir(); if (!c) return;
+        const t = c.currentTime + atraso, o = c.createOscillator(), g = c.createGain();
+        o.type = tipo; o.frequency.setValueAtTime(freq, t);
+        if (fim) o.frequency.exponentialRampToValueAtTime(Math.max(30, fim), t + dur);
+        g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.008);
+        g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        o.connect(g); g.connect(mestre); o.start(t); o.stop(t + dur + 0.02);
+      }
+      function ruido(dur, vol, freq, tipo = "bandpass", atraso = 0) {
+        const c = garantir(); if (!c) return;
+        const n = Math.max(1, Math.floor(c.sampleRate * dur)), buf = c.createBuffer(1, n, c.sampleRate), d = buf.getChannelData(0);
+        for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+        const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), t = c.currentTime + atraso;
+        s.buffer = buf; f.type = tipo; f.frequency.value = freq;
+        g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        s.connect(f); f.connect(g); g.connect(mestre); s.start(t);
+      }
+      const escala = [523, 587, 659, 784, 880, 1047, 1175, 1319, 1568];
+      return {
+        destravar() { garantir(); },
+        botao() { tom(420, 0.07, "triangle", 0.25, 620); },
+        mover() { tom(300, 0.035, "triangle", 0.12, 260); },
+        girar() { tom(520, 0.06, "triangle", 0.16, 780); },
+        bloqueado() { tom(140, 0.05, "square", 0.05); },
+        travar() { tom(160, 0.09, "sine", 0.35, 70); ruido(0.05, 0.18, 900); },
+        cair(n) { ruido(0.09 + n * 0.006, 0.22, 2400, "highpass"); tom(190, 0.16, "sine", 0.55, 50, 0.05); ruido(0.1, 0.32, 500, "bandpass", 0.05); },
+        linha(n, combo) {
+          const base = Math.min(combo, 4);
+          for (let i = 0; i < n; i++) tom(escala[base + i], 0.13, "triangle", 0.24, 0, i * 0.06);
+          ruido(0.22, 0.14, 3200, "highpass");
+        },
+        tetris() { [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => { tom(f, 0.2, "square", 0.07, 0, i * 0.055); tom(f, 0.24, "triangle", 0.18, 0, i * 0.055); }); },
+        nivel() { [784, 988, 1175, 1568].forEach((f, i) => tom(f, 0.14, "square", 0.08, 0, i * 0.09)); },
+        perigo() { tom(70, 0.13, "sine", 0.5, 45); tom(66, 0.13, "sine", 0.42, 42, 0.17); },
+        caindo(i) { tom(420 - i * 14, 0.05, "triangle", 0.09); },
+        fim() { [392, 330, 262, 196].forEach((f, i) => tom(f, 0.24, "triangle", 0.22, f * 0.94, i * 0.15)); },
+        tique(i) { tom(520 + i * 22, 0.04, "triangle", 0.12); },
+        recorde() { [523, 659, 784, 1047, 1319].forEach((f, i) => tom(f, 0.22, "triangle", 0.22, 0, i * 0.09)); },
+        definirMudo(v) { mudo = v; },
+        estaMudo() { return mudo; },
+      };
+    })();
+    const calmo = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    function vibrar(p) { if (!Som.estaMudo() && !calmo && navigator.vibrate) try { navigator.vibrate(p); } catch (e) { /* ignora */ } }
+
+    /* ============================================================
+       PALCO
+       ============================================================ */
+    const $ = (id) => document.getElementById(id);
+    const palco = $("palco"), fx = $("fx"), ctx = fx.getContext("2d");
+    const capa = $("capa"), cctx = capa.getContext("2d");
+    const prox = $("proxima"), pctx = prox.getContext("2d");
+    const area = $("area"), campoNome = $("nome-jogador"), btnMudo = $("btn-mudo"), btnSalvar = $("btn-salvar");
+    const rand = (a, b) => a + Math.random() * (b - a);
+    const limitar = (v, a, b) => Math.max(a, Math.min(b, v));
+    let DPR = 1, W = 0, H = 0, S = 20, BX = 0, BY = 0;
+
+    function medir() {
+      DPR = Math.min(window.devicePixelRatio || 1, 2.5);
+      const r = palco.getBoundingClientRect();
+      W = r.width; H = r.height;
+      fx.width = Math.round(W * DPR); fx.height = Math.round(H * DPR);
+      const a = area.getBoundingClientRect();
+      S = Math.floor(Math.min(a.width / COLS, a.height / ROWS));
+      BX = Math.round(a.left - r.left + (a.width - S * COLS) / 2);
+      BY = Math.round(a.top - r.top + (a.height - S * ROWS) / 2);
+      const c = capa.getBoundingClientRect();
+      capa.width = Math.round(c.width * DPR); capa.height = Math.round(c.height * DPR);
+    }
+
+    /* ============================================================
+       DESENHO DOS BLOCOS
+       ============================================================ */
+    function misturar(hex, alvo, t) {
+      const n = parseInt(hex.slice(1), 16), m = parseInt(alvo.slice(1), 16);
+      const k = (d) => Math.round(((n >> d) & 255) + (((m >> d) & 255) - ((n >> d) & 255)) * t);
+      return "rgb(" + k(16) + "," + k(8) + "," + k(0) + ")";
+    }
+    const TOM = {};
+    for (const t of TIPOS) { const c = CONFIG.cores[t]; TOM[t] = { base: c, luz: misturar(c, "#ffffff", 0.45), sombra: misturar(c, "#000000", 0.22) }; }
+    TOM.cinza = { base: "#5a6aa8", luz: "#8794c8", sombra: "#3d4a85" };
+
+    function rr(g, x, y, w, h, r) { g.beginPath(); g.roundRect ? g.roundRect(x, y, w, h, r) : g.rect(x, y, w, h); }
+    function bloco(g, x, y, s, tipo, brilho = 0, escala = 1) {
+      const tom = TOM[tipo] || TOM.cinza, p = Math.max(1, s * 0.04);
+      const w = s * escala, ox = x + (s - w) / 2, oy = y + (s - w) / 2;
+      rr(g, ox + p, oy + p, w - p * 2, w - p * 2, w * 0.2);
+      g.fillStyle = tom.base; g.fill();
+      g.save(); g.clip();
+      g.fillStyle = tom.sombra; g.fillRect(ox, oy + w * 0.74, w, w); g.fillRect(ox + w * 0.78, oy, w, w);
+      g.fillStyle = tom.luz; g.fillRect(ox + w * 0.2, oy + w * 0.17, w * 0.16, w * 0.16);
+      if (brilho > 0) { g.fillStyle = "rgba(255,246,230," + brilho + ")"; g.fillRect(ox, oy, w, w); }
+      g.restore();
+      g.lineWidth = Math.max(2, s * 0.1); g.strokeStyle = P.preto; g.lineJoin = "round";
+      rr(g, ox + p, oy + p, w - p * 2, w - p * 2, w * 0.2); g.stroke();
+    }
+
+    /* ============================================================
+       ESTADO
+       ============================================================ */
+    let estado = "inicio", mapa = [], peca = null, saco = [], fila = [];
+    let pontos = 0, linhas = 0, combo = -1, recorde = 0, partida = 0, jaSalvou = false;
+    let espera = 0, trava = 0, empurroes = 0, limpando = null, morte = null, quedaSuave = false;
+    let tempo = 0, tremor = 0, pulo = 0, giro = 0, nasce = 0, alerta = 0, batida = 0;
+    let particulas = [], textos = [], rastros = [], brilhos = [], descidas = null;
+    const nivel = () => 1 + Math.floor(linhas / CONFIG.linhasPorNivel);
+    const tempoQueda = () => Math.max(0.05, 0.8 * Math.pow(0.84, nivel() - 1));
+
+    function vazio() { return Array.from({ length: ROWS }, () => Array(COLS).fill(null)); }
+    function blocosDe(p) { const f = FORMAS[p.tipo]; return f[p.rot % f.length]; }
+    function colide(p, mx = 0, my = 0, rot = p.rot) {
+      const f = FORMAS[p.tipo][rot % FORMAS[p.tipo].length];
+      for (const [bx, by] of f) {
+        const x = p.x + bx + mx, y = p.y + by + my;
+        if (x < 0 || x >= COLS || y >= ROWS) return true;
+        if (y >= 0 && mapa[y][x]) return true;
+      }
+      return false;
+    }
+    function tirar() {
+      if (!saco.length) { saco = TIPOS.slice(); for (let i = saco.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [saco[i], saco[j]] = [saco[j], saco[i]]; } }
+      return saco.pop();
+    }
+    function novaPeca() {
+      const tipo = fila.shift(); fila.push(tirar());
+      peca = { tipo, rot: 0, x: tipo === "O" ? 3 : 3, y: tipo === "I" ? -1 : 0 };
+      espera = 0; trava = 0; empurroes = 0; nasce = 1; giro = 0;
+      pintarProxima(true);
+      if (colide(peca)) { peca.y -= 1; if (colide(peca)) comecarMorte(); }
+    }
+    function fantasmaY() { let d = 0; while (!colide(peca, 0, d + 1)) d++; return peca.y + d; }
+    function noChao() { return colide(peca, 0, 1); }
+    function empurrar() { if (noChao() && empurroes < CONFIG.empurroesTrava) { trava = 0; empurroes++; } }
+
+    function mover(dx) {
+      if (!peca || estado !== "jogando") return false;
+      if (colide(peca, dx, 0)) { Som.bloqueado(); return false; }
+      peca.x += dx; Som.mover(); empurrar(); return true;
+    }
+    function girar() {
+      if (!peca || estado !== "jogando" || peca.tipo === "O") { if (peca && peca.tipo === "O") { giro = 0.18; Som.girar(); } return; }
+      const nova = (peca.rot + 1) % FORMAS[peca.tipo].length;
+      for (const [dx, dy] of [[0, 0], [-1, 0], [1, 0], [-2, 0], [2, 0], [0, -1]]) {
+        if (!colide(peca, dx, dy, nova)) { peca.rot = nova; peca.x += dx; peca.y += dy; giro = -0.42; Som.girar(); empurrar(); return; }
+      }
+      Som.bloqueado(); giro = 0.12;
+    }
+    function descer(suave) {
+      if (!peca) return;
+      if (!colide(peca, 0, 1)) { peca.y++; if (suave) pontos += 1; return true; }
+      return false;
+    }
+    function cairDireto() {
+      if (!peca || estado !== "jogando") return;
+      const y0 = peca.y, y1 = fantasmaY(), n = y1 - y0;
+      for (const [bx, by] of blocosDe(peca)) rastros.push({ x: peca.x + bx, y0: Math.max(0, y0 + by - 2), y1: y1 + by, tipo: peca.tipo, t: 0 });
+      peca.y = y1; pontos += n * 2;
+      tremor = Math.max(tremor, 3 + n * 0.35); pulo = 4 + n * 0.5;
+      Som.cair(n); vibrar(18);
+      for (const [bx, by] of blocosDe(peca)) if (!blocosDe(peca).some(([cx, cy]) => cx === bx && cy === by + 1)) poeira(peca.x + bx + 0.5, peca.y + by + 1, 3);
+      travar(true);
+    }
+    function poeira(cx, cy, n) {
+      for (let i = 0; i < n; i++) particulas.push({ x: cx * S + rand(-S * 0.4, S * 0.4), y: cy * S, vx: rand(-60, 60), vy: rand(-90, -30), g: 300, r: rand(2, 4), cor: P.creme, vida: rand(0.25, 0.45), t: 0, tipo: "bola" });
+    }
+
+    function travar(duro) {
+      if (!peca) return;
+      for (const [bx, by] of blocosDe(peca)) {
+        const x = peca.x + bx, y = peca.y + by;
+        if (y < 0) { peca = null; comecarMorte(); return; }
+        mapa[y][x] = peca.tipo; brilhos.push({ x, y, t: 0 });
+      }
+      if (!duro) { Som.travar(); vibrar(8); pulo = Math.max(pulo, 1.5); }
+      peca = null;
+      const cheias = [];
+      for (let y = 0; y < ROWS; y++) if (mapa[y].every(Boolean)) cheias.push(y);
+      if (cheias.length) {
+        combo++;
+        const n = cheias.length, nv = nivel();
+        const ganho = CONFIG.pontosLinha[n] * nv + (combo > 0 ? CONFIG.combo * combo * nv : 0);
+        pontos += ganho;
+        limpando = { linhas: cheias, t: 0, dur: n === 4 ? 0.42 : 0.28 };
+        const ym = limitar((cheias[0] + cheias[n - 1]) / 2 + 0.5, 3, ROWS - 4);
+        textos.push({ txt: CONFIG.textos.linhas[n], x: COLS / 2, y: ym, cor: n === 4 ? P.rosa : P.amarelo, tam: n === 4 ? 1.9 : 1.25 + n * 0.08, vida: n === 4 ? 1.4 : 1.0, tempo: 0, rot: rand(-0.12, 0.12) });
+        textos.push({ txt: "+" + ganho, x: COLS / 2, y: ym + (n === 4 ? 2.2 : 1.6), cor: P.creme, tam: 0.75, vida: 0.9, tempo: 0, rot: 0, sobe: 1 });
+        if (combo > 0) textos.push({ txt: "COMBO x" + (combo + 1), x: COLS / 2, y: ym - 1.6, cor: P.verde, tam: 0.8, vida: 1.0, tempo: 0, rot: rand(-0.1, 0.1) });
+        if (n === 4) { Som.tetris(); tremor = 12; vibrar([30, 40, 60]); confete(60); } else { Som.linha(n, combo); tremor = Math.max(tremor, 2 + n * 2); vibrar(20 + n * 12); }
+        for (const y of cheias) for (let x = 0; x < COLS; x++) estourar(x, y, mapa[y][x]);
+      } else combo = -1;
+      atualizarHud();
+      if (!limpando) novaPeca();
+    }
+    function estourar(x, y, tipo) {
+      for (let i = 0; i < 3; i++) particulas.push({ x: (x + 0.5) * S, y: (y + 0.5) * S, vx: rand(-220, 220), vy: rand(-320, -60), g: 900, r: rand(S * 0.14, S * 0.26), rot: rand(0, 6), vr: rand(-10, 10), cor: CONFIG.cores[tipo] || P.creme, vida: rand(0.5, 0.9), t: 0, tipo: "quadrado" });
+    }
+    function confete(n) {
+      const cores = Object.values(CONFIG.cores);
+      for (let i = 0; i < n; i++) particulas.push({ x: rand(0, COLS * S), y: rand(-S * 2, S * 2), vx: rand(-80, 80), vy: rand(-200, 60), g: 420, r: rand(3, 6), rot: rand(0, 6), vr: rand(-14, 14), cor: cores[i % cores.length], vida: rand(1, 1.8), t: 0, tipo: "fita" });
+    }
+    function concluirLimpeza() {
+      const nvAntes = Math.floor((linhas) / CONFIG.linhasPorNivel);
+      const cheias = limpando.linhas, cair = Array(ROWS).fill(0);
+      // quanto cada linha que fica vai descer
+      for (let y = 0; y < ROWS; y++) cair[y] = cheias.filter((c) => c > y).length;
+      const novo = [], quedas = [];
+      for (let y = 0; y < ROWS; y++) if (!cheias.includes(y)) { novo.push(mapa[y]); quedas.push(cair[y]); }
+      while (novo.length < ROWS) { novo.unshift(Array(COLS).fill(null)); quedas.unshift(0); }
+      mapa = novo; descidas = { quedas, t: 0 };
+      linhas += cheias.length; limpando = null;
+      if (Math.floor(linhas / CONFIG.linhasPorNivel) > nvAntes) {
+        textos.push({ txt: "NÍVEL " + nivel() + "!", x: COLS / 2, y: 6, cor: P.verde, tam: 1.6, vida: 1.5, tempo: 0, rot: -0.08, banner: 1 });
+        setTimeout(() => Som.nivel(), 260); bump("cx-nivel");
+      }
+      atualizarHud(); novaPeca();
+    }
+    function comecarMorte() {
+      peca = null; estado = "morrendo"; morte = { t: 0, linha: ROWS }; combo = -1;
+      tremor = 10; Som.fim(); vibrar([60, 50, 120]);
+    }
+    function alturaPilha() { for (let y = 0; y < ROWS; y++) if (mapa[y].some(Boolean)) return ROWS - y; return 0; }
+
+    /* ============================================================
+       HUD
+       ============================================================ */
+    let hudPontos = 0;
+    const fmt = (n) => Math.round(n).toLocaleString("pt-BR");
+    function bump(id) { const el = $(id); el.classList.remove("pula"); void el.offsetWidth; el.classList.add("pula"); }
+    let ultLinhas = 0;
+    function atualizarHud() {
+      $("nivel").textContent = nivel();
+      if (linhas !== ultLinhas) { $("linhas").textContent = linhas; bump("cx-linhas"); ultLinhas = linhas; }
+    }
+    function pintarProxima(pop) {
+      const t = fila[0]; if (!t) return;
+      const w = prox.width, h = prox.height; pctx.clearRect(0, 0, w, h);
+      const f = FORMAS[t][0], xs = f.map((b) => b[0]), ys = f.map((b) => b[1]);
+      const s = 26, bw = (Math.max(...xs) - Math.min(...xs) + 1) * s, bh = (Math.max(...ys) - Math.min(...ys) + 1) * s;
+      const ox = (w - bw) / 2 - Math.min(...xs) * s, oy = (h - bh) / 2 - Math.min(...ys) * s;
+      for (const [x, y] of f) bloco(pctx, ox + x * s, oy + y * s, s, t);
+      if (pop) bump("cx-proxima");
+    }
+
+    /* ============================================================
+       PARTIDA
+       ============================================================ */
+    function iniciarPartida() {
+      Som.destravar(); Som.botao();
+      partida++; jaSalvou = false;
+      mapa = vazio(); saco = []; fila = [tirar(), tirar(), tirar()];
+      pontos = 0; hudPontos = 0; linhas = 0; ultLinhas = 0; combo = -1;
+      particulas = []; textos = []; rastros = []; brilhos = []; descidas = null; limpando = null; morte = null;
+      $("pontos").textContent = "0"; $("linhas").textContent = "0"; $("recorde").textContent = fmt(recorde);
+      mostrarTela("jogo"); estado = "jogando"; atualizarHud(); novaPeca();
+      textos.push({ txt: "VAI!", x: COLS / 2, y: 8, cor: P.amarelo, tam: 2, vida: 0.9, tempo: 0, rot: -0.06, banner: 1 });
+    }
+    function abrirFim() {
+      estado = "fim";
+      const novoRec = pontos > recorde && pontos > 0;
+      recorde = salvarRecorde(pontos);
+      const tiers = CONFIG.fim; let titulo = tiers[0][1];
+      for (const [min, t] of tiers) if (pontos >= min) titulo = t;
+      $("titulo-fim").textContent = titulo;
+      $("linhas-fim").textContent = linhas; $("nivel-fim").textContent = nivel();
+      $("selo-fim").hidden = !novoRec;
+      $("tela-fim").hidden = false;
+      contar(pontos, novoRec);
+      salvarAutomatico();
+    }
+    function contar(alvo, novoRec) {
+      const el = $("pontos-fim"), ini = performance.now(), dur = Math.min(1100, 300 + alvo / 12);
+      let ultimo = -1;
+      (function passo(t) {
+        const k = Math.min(1, (t - ini - 450) / dur);
+        if (k < 0) { el.textContent = "0"; requestAnimationFrame(passo); return; }
+        const v = Math.round(alvo * (1 - Math.pow(1 - k, 3)));
+        el.textContent = fmt(v);
+        const deg = Math.floor(k * 14); if (deg !== ultimo && k < 1) { ultimo = deg; Som.tique(deg); }
+        if (k < 1) requestAnimationFrame(passo);
+        else { el.classList.remove("soco"); void el.offsetWidth; el.classList.add("soco"); if (novoRec) { Som.recorde(); vibrar([20, 30, 20]); } }
+      })(ini);
+    }
+    function mostrarTela(nome) {
+      $("tela-inicio").hidden = nome !== "inicio";
+      $("tela-fim").hidden = nome !== "fim";
+      $("pausa").hidden = true;
+      requestAnimationFrame(medir);
+    }
+    function voltarInicio() { estado = "inicio"; mostrarTela("inicio"); pintarRanking(); Som.botao(); }
+    function pausar() { if (estado === "jogando") { estado = "pausa"; $("pausa").hidden = false; soltarTudo(); } }
+    function continuar() { if (estado === "pausa") { estado = "jogando"; $("pausa").hidden = true; Som.botao(); } }
+
+    /* ============================================================
+       ATUALIZAÇÃO
+       ============================================================ */
+    const seg = { esq: 0, dir: 0 }, tecla = { esq: false, dir: false };
+    function atualizar(dt) {
+      tempo += dt;
+      tremor = Math.max(0, tremor - dt * 40);
+      pulo += (0 - pulo) * (1 - Math.exp(-14 * dt));
+      giro += (0 - giro) * (1 - Math.exp(-18 * dt));
+      nasce = Math.max(0, nasce - dt * 7);
+      for (const l of [particulas, textos, rastros, brilhos]) for (let i = l.length - 1; i >= 0; i--) {
+        const o = l[i]; o.t = (o.t || 0) + dt; o.tempo = (o.tempo || 0) + dt;
+        if (o.vx !== undefined) { o.vy += o.g * dt; o.x += o.vx * dt; o.y += o.vy * dt; if (o.vr) o.rot += o.vr * dt; }
+        const vida = o.vida || (l === rastros ? 0.22 : 0.3);
+        if (o.t >= vida) l.splice(i, 1);
+      }
+      if (descidas) { descidas.t += dt; if (descidas.t > 0.14) descidas = null; }
+      // placar corre atrás dos pontos
+      if (hudPontos !== pontos) {
+        hudPontos += (pontos - hudPontos) * (1 - Math.exp(-12 * dt));
+        if (Math.abs(pontos - hudPontos) < 1) { hudPontos = pontos; bump("cx-pontos"); }
+        $("pontos").textContent = fmt(hudPontos);
+      }
+
+      if (estado === "morrendo") {
+        morte.t += dt;
+        const alvo = ROWS - Math.floor(morte.t / 0.035);
+        while (morte.linha > alvo && morte.linha > 0) { morte.linha--; for (let x = 0; x < COLS; x++) if (mapa[morte.linha][x]) mapa[morte.linha][x] = "cinza"; if (morte.linha % 2 === 0) Som.caindo((ROWS - morte.linha) / 2); }
+        if (morte.linha <= 0 && morte.t > ROWS * 0.035 + 0.45) abrirFim();
+        return;
+      }
+      if (estado !== "jogando") return;
+      if (limpando) { limpando.t += dt; if (limpando.t >= limpando.dur) concluirLimpeza(); return; }
+      if (!peca) return;
+
+      for (const k of ["esq", "dir"]) if (tecla[k]) { seg[k] -= dt; if (seg[k] <= 0) { seg[k] = 0.055; mover(k === "esq" ? -1 : 1); } }
+
+      // perigo: pilha alta
+      const alta = alturaPilha() >= ROWS - 4;
+      alerta += ((alta ? 1 : 0) - alerta) * (1 - Math.exp(-5 * dt));
+      if (alta) { batida -= dt; if (batida <= 0) { batida = 0.95; Som.perigo(); } } else batida = 0;
+
+      if (noChao()) {
+        trava += dt;
+        if (trava >= CONFIG.esperaTrava) travar(false);
+      } else {
+        espera += dt;
+        const passo = quedaSuave ? Math.min(0.035, tempoQueda()) : tempoQueda();
+        while (espera >= passo && peca && !noChao()) { espera -= passo; descer(quedaSuave); }
+        if (peca && noChao()) espera = 0;
+      }
+    }
+
+    /* ============================================================
+       DESENHO
+       ============================================================ */
+    function desenhar() {
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      if (estado === "inicio") return;
+      const sx = tremor ? rand(-tremor, tremor) * 0.5 : 0, sy = tremor ? rand(-tremor, tremor) * 0.5 : 0;
+      ctx.save(); ctx.translate(BX + sx, BY + sy + pulo);
+      const bw = COLS * S, bh = ROWS * S;
+
+      // tabuleiro
+      rr(ctx, -4, -4, bw + 8, bh + 8, 16); ctx.fillStyle = P.noite; ctx.fill();
+      ctx.save(); rr(ctx, 0, 0, bw, bh, 12); ctx.clip();
+      ctx.strokeStyle = "rgba(255,246,230,.07)"; ctx.lineWidth = 1; ctx.beginPath();
+      for (let x = 1; x < COLS; x++) { ctx.moveTo(x * S + 0.5, 0); ctx.lineTo(x * S + 0.5, bh); }
+      for (let y = 1; y < ROWS; y++) { ctx.moveTo(0, y * S + 0.5); ctx.lineTo(bw, y * S + 0.5); }
+      ctx.stroke();
+      if (alerta > 0.02) { const a = alerta * (0.18 + 0.12 * Math.sin(tempo * 7)); const g = ctx.createLinearGradient(0, 0, 0, S * 5); g.addColorStop(0, "rgba(248,19,91," + a + ")"); g.addColorStop(1, "rgba(248,19,91,0)"); ctx.fillStyle = g; ctx.fillRect(0, 0, bw, S * 5); }
+
+      // rastros da queda
+      for (const r of rastros) {
+        const k = 1 - r.t / 0.22, g = ctx.createLinearGradient(0, r.y0 * S, 0, (r.y1 + 1) * S);
+        g.addColorStop(0, "rgba(255,246,230,0)"); g.addColorStop(1, "rgba(255,246,230," + 0.45 * k + ")");
+        ctx.fillStyle = g; ctx.fillRect(r.x * S + S * 0.15, r.y0 * S, S * 0.7, (r.y1 - r.y0 + 1) * S);
+      }
+
+      // pilha
+      const limpa = limpando ? limpando.linhas : [];
+      for (let y = 0; y < ROWS; y++) {
+        const off = descidas ? -descidas.quedas[y] * S * (1 - Math.min(1, descidas.t / 0.14)) : 0;
+        const sumindo = limpa.includes(y);
+        for (let x = 0; x < COLS; x++) {
+          const t = mapa[y][x]; if (!t) continue;
+          if (sumindo) {
+            const k = limpando.t / limpando.dur;
+            const atraso = Math.abs(x - 4.5) / 4.5 * 0.35, kk = limitar((k - atraso) / (1 - atraso), 0, 1);
+            if (kk >= 1) continue;
+            bloco(ctx, x * S, y * S, S, t, 0.85, 1 - kk);
+            continue;
+          }
+          const b = brilhos.find((o) => o.x === x && o.y === y);
+          bloco(ctx, x * S, y * S + off, S, t, b ? 0.6 * (1 - b.t / 0.3) : 0, b ? 1 + 0.08 * Math.sin(b.t / 0.3 * Math.PI) : 1);
+        }
+      }
+      if (limpando) { const k = limpando.t / limpando.dur; ctx.fillStyle = "rgba(255,246,230," + 0.5 * (1 - k) + ")"; for (const y of limpa) ctx.fillRect(0, y * S, bw, S); }
+
+      // fantasma + peça
+      if (peca && (estado === "jogando" || estado === "pausa")) {
+        const gy = fantasmaY();
+        ctx.setLineDash([S * 0.18, S * 0.14]); ctx.lineWidth = Math.max(1.6, S * 0.08); ctx.strokeStyle = "rgba(255,246,230,.55)";
+        for (const [bx, by] of blocosDe(peca)) { if (gy + by < 0) continue; rr(ctx, (peca.x + bx) * S + S * 0.12, (gy + by) * S + S * 0.12, S * 0.76, S * 0.76, S * 0.16); ctx.stroke(); }
+        ctx.setLineDash([]);
+        const f = blocosDe(peca), cx = f.reduce((a, b) => a + b[0], 0) / 4 + 0.5, cy = f.reduce((a, b) => a + b[1], 0) / 4 + 0.5;
+        ctx.save(); ctx.translate((peca.x + cx) * S, (peca.y + cy) * S); ctx.rotate(giro); const e = 1 - nasce * 0.35; ctx.scale(e, e);
+        const pisca = trava > 0 ? 0.25 * (trava / CONFIG.esperaTrava) * (0.5 + 0.5 * Math.sin(tempo * 30)) : 0;
+        for (const [bx, by] of f) bloco(ctx, (bx - cx + 0.5) * S - S / 2, (by - cy + 0.5) * S - S / 2, S, peca.tipo, pisca);
+        ctx.restore();
+      }
+      ctx.restore(); // clip
+
+      // borda
+      rr(ctx, -2, -2, bw + 4, bh + 4, 14); ctx.lineWidth = 3.4;
+      ctx.strokeStyle = alerta > 0.05 ? misturarRgb(P.preto, P.rosa, alerta * (0.5 + 0.5 * Math.sin(tempo * 7))) : P.preto; ctx.stroke();
+
+      // partículas
+      for (const p of particulas) {
+        const k = 1 - p.t / p.vida; ctx.globalAlpha = Math.min(1, k * 1.6);
+        if (p.tipo === "bola") { ctx.fillStyle = p.cor; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * k + 0.5, 0, 7); ctx.fill(); }
+        else { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.fillStyle = p.cor; ctx.strokeStyle = P.preto; ctx.lineWidth = 1.6;
+          const w = p.tipo === "fita" ? p.r * 2.2 : p.r * 2, h = p.tipo === "fita" ? p.r : p.r * 2; rr(ctx, -w / 2, -h / 2, w, h, 2); ctx.fill(); ctx.stroke(); ctx.restore(); }
+      }
+      ctx.globalAlpha = 1;
+      // textos
+      for (const o of textos) {
+        const k = o.tempo / o.vida, ent = Math.min(1, o.tempo / 0.16);
+        const esc = (o.banner ? 0.4 + 0.6 * easeBack(ent) : 0.6 + 0.4 * easeBack(ent)) * (1 + (k > 0.8 ? (k - 0.8) * 0.6 : 0));
+        ctx.globalAlpha = k > 0.75 ? 1 - (k - 0.75) / 0.25 : 1;
+        texto(o.txt, o.x * S, (o.y - (o.sobe ? k * 1.2 : k * 0.4)) * S, S * o.tam * esc, o.cor, o.rot);
+      }
+      ctx.globalAlpha = 1;
+      ctx.restore();
+    }
+    function easeBack(t) { const c = 1.9; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); }
+    function misturarRgb(a, b, t) { return misturar(a, b, limitar(t, 0, 1)); }
+    function texto(t, x, y, tam, cor, rot = 0) {
+      ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
+      ctx.font = "800 " + tam + "px Unbounded, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.lineJoin = "round"; ctx.lineWidth = Math.max(4, tam * 0.2); ctx.strokeStyle = P.preto;
+      ctx.fillStyle = P.preto; ctx.fillText(t, tam * 0.06, tam * 0.1); ctx.strokeText(t, tam * 0.06, tam * 0.1);
+      ctx.strokeText(t, 0, 0); ctx.fillStyle = cor; ctx.fillText(t, 0, 0);
+      ctx.restore();
+    }
+
+    /* capa animada: peças caindo e empilhando */
+    const PILHA_CAPA = [[0, 0, "Z"], [1, 0, "Z"], [1, 1, "Z"], [2, 1, "Z"], [3, 0, "O"], [4, 0, "O"], [3, 1, "O"], [4, 1, "O"], [5, 0, "L"], [6, 0, "L"], [7, 0, "L"], [7, 1, "L"], [8, 0, "I"], [8, 1, "I"], [8, 2, "I"], [8, 3, "I"], [0, 1, "J"], [0, 2, "J"], [0, 3, "J"], [1, 3, "J"], [5, 1, "S"], [6, 1, "S"], [6, 2, "S"], [7, 2, "S"]];
+    const CAIDA = [[0, 0], [1, 0], [2, 0], [1, 1]];
+    function desenharCapa() {
+      const w = capa.width / DPR, h = capa.height / DPR;
+      cctx.setTransform(DPR, 0, 0, DPR, 0, 0); cctx.clearRect(0, 0, w, h);
+      const s = Math.min(36, w / 10.2), ox = (w - s * 9) / 2, base = h - s;
+      const ciclo = (tempo % 3.2) / 3.2, k = Math.min(1, ciclo / 0.55);
+      const queda = k < 1 ? k * k : 1, bate = k >= 1 ? Math.max(0, 1 - (ciclo - 0.55) / 0.12) : 0;
+      const ty = -s * 3 + (base - s * 3 - -s * 3) * queda;
+      for (const [x, y, t] of PILHA_CAPA) bloco(cctx, ox + x * s, base - y * s + bate * 4, s, t);
+      if (ciclo < 0.9) for (const [x, y] of CAIDA) bloco(cctx, ox + (2 + x) * s, ty + y * s + bate * 4, s, "T", bate * 0.5);
+    }
+
+    /* ============================================================
+       RANKING E NOME
+       ============================================================ */
+    let pedidoRanking = 0;
+    async function pintarRanking() {
+      const id = ++pedidoRanking, vazioEl = $("vazio-ranking"), lista = $("lista-ranking"), t = CONFIG.textos;
+      $("reset-ranking").textContent = textoReset();
+      const mensagem = (m) => { vazioEl.hidden = false; lista.hidden = true; vazioEl.textContent = m; };
+      if (!lista.children.length) mensagem(t.carregando);
+      let r;
+      try { r = await comPrazo(carregarRanking(), 9000); }
+      catch (e) {
+        if (id !== pedidoRanking) return;
+        console.error(e); mensagem(t.erro);
+        const b = document.createElement("button"); b.type = "button"; b.textContent = t.tentar; b.onclick = () => { lista.replaceChildren(); pintarRanking(); }; vazioEl.append(b); return;
+      }
+      if (id !== pedidoRanking) return;
+      lista.replaceChildren();
+      if (!r.length) { mensagem(t.vazio); return; }
+      vazioEl.hidden = true; lista.hidden = false;
+      const eu = lerNomeGuardado();
+      r.forEach((item, i) => {
+        const li = document.createElement("li"), b = document.createElement("b"), em = document.createElement("em"), p = document.createElement("span");
+        li.style.setProperty("--i", i); if (item.nome === eu) li.className = "eu";
+        b.textContent = i + 1; em.textContent = item.nome; p.textContent = fmt(item.pontos); li.append(b, em, p); lista.append(li);
+      });
+    }
+    function comPrazo(p, ms) { return Promise.race([p, new Promise((_, nao) => setTimeout(() => nao(new Error("tempo esgotado")), ms))]); }
+    function avisoNome(t) { const el = $("nome-aviso"); el.hidden = !t; el.textContent = t || ""; el.classList.toggle("erro", !!t); }
+    function exigirNome() {
+      const nome = limparNome(campoNome.value);
+      if (!nome) { avisoNome(CONFIG.textos.semNome); campoNome.classList.remove("treme"); void campoNome.offsetWidth; campoNome.classList.add("treme"); vibrar(40); campoNome.focus(); return false; }
+      campoNome.value = nome; guardarNome(nome); avisoNome(""); return true;
+    }
+    async function salvarAutomatico() {
+      const status = $("status-ranking"), id = partida, pts = pontos, nome = lerNomeGuardado(), naTela = () => id === partida;
+      btnSalvar.hidden = true; status.textContent = "";
+      if (jaSalvou || !nome || pts <= 0) return;
+      status.textContent = "Salvando no ranking…";
+      try {
+        const pos = await comPrazo(salvarPontuacao(nome, pts), 12000);
+        if (!naTela()) return;
+        jaSalvou = true; status.textContent = pos ? nome + " em " + pos + "º no ranking" : "Salvo no ranking!";
+      } catch (e) {
+        console.error(e);
+        if (naTela()) { status.textContent = (e && e.message === "nomeReservado") ? "Esse nome já é de outra pessoa. Troque o nome para entrar no ranking." : "Não deu para salvar agora"; btnSalvar.hidden = !(e && e.message !== "nomeReservado"); }
+      }
+    }
+
+    /* ============================================================
+       CONTROLES
+       ============================================================ */
+    function soltarTudo() { tecla.esq = tecla.dir = false; quedaSuave = false; document.querySelectorAll(".ctl.on").forEach((b) => b.classList.remove("on")); }
+    function apertar(acao) {
+      Som.destravar();
+      if (estado === "pausa") { continuar(); return; }
+      if (estado !== "jogando") return;
+      if (acao === "esq" || acao === "dir") { if (!tecla[acao]) { tecla[acao] = true; seg[acao] = 0.17; mover(acao === "esq" ? -1 : 1); } }
+      else if (acao === "girar") girar();
+      else if (acao === "cair") cairDireto();
+      else if (acao === "suave") quedaSuave = true;
+    }
+    function largar(acao) { if (acao === "esq" || acao === "dir") tecla[acao] = false; if (acao === "suave") quedaSuave = false; }
+    for (const [id, acao] of [["c-esq", "esq"], ["c-dir", "dir"], ["c-girar", "girar"], ["c-cair", "cair"]]) {
+      const b = $(id);
+      b.addEventListener("pointerdown", (e) => { e.preventDefault(); b.classList.add("on"); try { b.setPointerCapture(e.pointerId); } catch (x) { /* ignora */ } apertar(acao); });
+      const fim = () => { b.classList.remove("on"); largar(acao); };
+      b.addEventListener("pointerup", fim); b.addEventListener("pointercancel", fim); b.addEventListener("lostpointercapture", fim);
+      b.addEventListener("contextmenu", (e) => e.preventDefault());
+    }
+    // gestos no tabuleiro: arrastar para os lados move, arrastar para baixo desce, puxar rápido para baixo derruba, toque gira
+    let gesto = null;
+    area.addEventListener("pointerdown", (e) => {
+      if (estado === "pausa") { continuar(); return; }
+      if (estado !== "jogando") return;
+      e.preventDefault(); Som.destravar();
+      gesto = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, t0: performance.now(), passos: 0, desceu: 0, largou: false };
+      try { area.setPointerCapture(e.pointerId); } catch (x) { /* ignora */ }
+    });
+    area.addEventListener("pointermove", (e) => {
+      if (!gesto || e.pointerId !== gesto.id || estado !== "jogando") return;
+      const dx = e.clientX - gesto.x0, alvo = Math.round(dx / (S * 0.9));
+      while (gesto.passos < alvo) { if (!mover(1)) break; gesto.passos++; }
+      while (gesto.passos > alvo) { if (!mover(-1)) break; gesto.passos--; }
+      const dy = e.clientY - gesto.y0, vel = (e.clientY - gesto.y) / Math.max(1, e.timeStamp - (gesto.ts || e.timeStamp - 16));
+      gesto.y = e.clientY; gesto.ts = e.timeStamp;
+      if (!gesto.largou && dy > S * 1.4 && vel > 1.1 && Math.abs(dx) < S * 1.2) { gesto.largou = true; cairDireto(); return; }
+      if (!gesto.largou && dy > S * 0.9) { const n = Math.floor(dy / S); while (gesto.desceu < n && peca && descer(true)) gesto.desceu++; }
+    });
+    const fimGesto = (e) => {
+      if (!gesto || e.pointerId !== gesto.id) return;
+      const g = gesto; gesto = null;
+      if (estado === "jogando" && !g.largou && g.passos === 0 && g.desceu === 0 && Math.hypot(e.clientX - g.x0, e.clientY - g.y0) < 12 && performance.now() - g.t0 < 350) girar();
+    };
+    area.addEventListener("pointerup", fimGesto); area.addEventListener("pointercancel", () => { gesto = null; });
+
+    const TECLAS = { ArrowLeft: "esq", KeyA: "esq", ArrowRight: "dir", KeyD: "dir", ArrowUp: "girar", KeyW: "girar", KeyX: "girar", Space: "cair", ArrowDown: "suave", KeyS: "suave" };
+    window.addEventListener("keydown", (e) => {
+      if (e.target.closest && e.target.closest("input")) return;
+      if (e.code === "KeyP" || e.code === "Escape") { estado === "pausa" ? continuar() : pausar(); return; }
+      const a = TECLAS[e.code]; if (!a || estado === "inicio" || estado === "fim") return;
+      e.preventDefault(); if (e.repeat && a !== "suave") return; apertar(a);
+    });
+    window.addEventListener("keyup", (e) => { const a = TECLAS[e.code]; if (a) largar(a); });
+    document.addEventListener("visibilitychange", () => { if (document.hidden) pausar(); });
+    window.addEventListener("blur", pausar);
+    palco.addEventListener("contextmenu", (e) => e.preventDefault());
+    window.addEventListener("resize", medir);
+
+    $("btn-jogar").addEventListener("click", () => { if (exigirNome()) iniciarPartida(); });
+    $("btn-de-novo").addEventListener("click", iniciarPartida);
+    $("btn-inicio").addEventListener("click", voltarInicio);
+    btnSalvar.addEventListener("click", salvarAutomatico);
+    campoNome.addEventListener("input", () => { campoNome.classList.remove("treme"); avisoNome(""); });
+    campoNome.addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Enter") { e.preventDefault(); campoNome.blur(); $("btn-jogar").click(); } });
+    campoNome.addEventListener("blur", () => setTimeout(() => { window.scrollTo(0, 0); medir(); }, 120));
+    function pintarSom() { btnMudo.classList.toggle("off", Som.estaMudo()); btnMudo.setAttribute("aria-label", Som.estaMudo() ? "Ligar som" : "Desligar som"); }
+    btnMudo.addEventListener("click", () => { const v = !Som.estaMudo(); Som.definirMudo(v); gravarMudo(v); pintarSom(); if (!v) Som.botao(); btnMudo.blur(); });
+
+    let ultimoQuadro = 0;
+    function loop(agora) {
+      const dt = limitar((agora - (ultimoQuadro || agora)) / 1000, 0, 0.034); ultimoQuadro = agora;
+      atualizar(dt);
+      if (estado === "inicio") desenharCapa(); else desenhar();
+      requestAnimationFrame(loop);
+    }
+
+    recorde = carregarRecorde(); Som.definirMudo(lerMudo()); pintarSom();
+    campoNome.value = lerNomeGuardado();
+    mostrarTela("inicio"); medir(); pintarRanking();
+    if (document.fonts) document.fonts.load('800 20px "Unbounded"');
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
