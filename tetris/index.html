@@ -78,18 +78,15 @@
 
     /* JOGO */
     #tela-jogo { z-index: 1; justify-content: center; padding: calc(env(safe-area-inset-top) + 18px) 21px calc(env(safe-area-inset-bottom) + 22px); gap: 16px; }
-    .hud { display: flex; justify-content: space-between; align-items: baseline; padding: 0 2px; }
-    .valor { font-weight: 400; font-size: var(--t2); color: var(--creme); }
-    .valor.pula { animation: pula .24s steps(3); }
-    .caixa { text-align: center; padding: 6px 4px 7px; }
+        .caixa { text-align: center; padding: 6px 4px 7px; }
     .caixa small { display: block; font-size: var(--t4); opacity: .6; margin-bottom: 2px; }
     .caixa b { display: block; font-size: var(--t3); font-weight: 400; }
     .caixa.pula { animation: pula .24s steps(3); }
     @keyframes pula { 50% { transform: translateY(-4px); } }
     .meio { flex: 1; min-height: 0; display: flex; gap: 16px; }
-    .hud, .controles { flex: none; }
+    .controles { flex: none; }
     #area { flex: 1; min-width: 0; position: relative; }
-    .lado { width: 76px; flex: none; display: flex; flex-direction: column; gap: 18px; }
+    .lado { width: 76px; flex: 1 1 76px; min-width: 70px; display: flex; flex-direction: column; gap: 18px; }
     #proxima { width: 54px; height: 36px; margin: 6px auto 0; }
     #cx-sobe { --c: var(--rosa); color: var(--creme); }
     #cx-sobe small { opacity: .9; }
@@ -136,15 +133,11 @@
 <body>
   <div id="palco">
     <section id="tela-jogo" class="tela" aria-label="Tetris">
-      <div class="hud">
-        <b class="valor" id="cx-pontos" aria-label="Pontos"><span id="pontos">0</span></b>
-        <b class="valor" id="cx-linhas" aria-label="Linhas"><span id="linhas">0</span></b>
-      </div>
       <div class="meio">
         <div id="area"><div id="pausa" hidden><span class="px">TOQUE PARA CONTINUAR</span></div></div>
         <div class="lado">
           <div class="caixa px" id="cx-proxima"><small>PRÓXIMA</small><canvas id="proxima" width="36" height="24"></canvas></div>
-          <div class="caixa px"><small>RECORDE</small><b id="recorde">0</b></div>
+          <div class="caixa px" id="cx-pontos"><small>PONTOS</small><b id="pontos">0</b></div>
           <div class="caixa px" id="cx-sobe"><small>SOBE EM</small><b id="sobe">30s</b><div class="barra" id="barra"></div></div>
         </div>
       </div>
@@ -183,7 +176,7 @@
         <div class="topo px raso">FIM DE JOGO</div>
         <h2 id="titulo-fim">A pilha desabou!</h2>
         <p id="pontos-fim" class="placar contorno">0</p>
-        <div class="numeros"><p><span>LINHAS</span> <b id="linhas-fim">0</b></p><p><span>NÍVEL</span> <b id="nivel-fim">1</b></p></div>
+        <div class="numeros"><p><span>LINHAS</span> <b id="linhas-fim">0</b></p></div>
         <p id="selo-fim" class="selo px raso" hidden>NOVO RECORDE!</p>
         <p id="status-ranking" class="status" role="status"></p>
         <button id="btn-salvar" type="button" class="btn px" hidden>SALVAR DE NOVO</button>
@@ -414,13 +407,14 @@
       const r = palco.getBoundingClientRect();
       W = r.width; H = r.height;
       fx.width = Math.round(W * DPR); fx.height = Math.round(H * DPR);
-      const meio = area.parentElement; meio.style.flex = ""; meio.style.height = "";
-      const a0 = area.getBoundingClientRect();
-      S = Math.floor(Math.min(a0.width / COLS, a0.height / ROWS));
+      const meio = area.parentElement; meio.style.flex = ""; meio.style.height = ""; area.style.flex = ""; area.style.width = "";
+      const m0 = meio.getBoundingClientRect();
+      S = Math.floor(Math.min((m0.width - 76 - 16) / COLS, m0.height / ROWS));
       meio.style.flex = "none"; meio.style.height = (S * ROWS) + "px";   // tabuleiro do tamanho certo, sem sobra
+      area.style.flex = "none"; area.style.width = (S * COLS) + "px"; // coluna da direita ocupa o resto até a borda
       const a = area.getBoundingClientRect();
-      BX = Math.round(a.left - r.left + (a.width - S * COLS) / 2);
-      BY = Math.round(a.top - r.top + (a.height - S * ROWS) / 2);
+      BX = Math.round(a.left - r.left);
+      BY = Math.round(a.top - r.top);
       const c = capa.getBoundingClientRect();
       capa.width = Math.max(1, Math.round(c.width / 3)); capa.height = Math.max(1, Math.round(c.height / 3));
     }
@@ -566,8 +560,7 @@
       mapa = novo; descidas = { quedas, t: 0 };
       linhas += cheias.length; limpando = null;
       if (Math.floor(linhas / CONFIG.linhasPorNivel) > nvAntes) {
-        textos.push({ txt: "NÍVEL " + nivel() + "!", x: COLS / 2, y: 6, cor: P.verde, tam: 1.6, vida: 1.5, tempo: 0, rot: -0.08, banner: 1 });
-        setTimeout(() => Som.nivel(), 260);
+
       }
       atualizarHud(); novaPeca();
     }
@@ -595,7 +588,6 @@
     function bump(id) { const el = $(id); el.classList.remove("pula"); void el.offsetWidth; el.classList.add("pula"); }
     let ultLinhas = 0;
     function atualizarHud() {
-      if (linhas !== ultLinhas) { $("linhas").textContent = linhas; bump("cx-linhas"); ultLinhas = linhas; }
     }
     function pintarProxima(pop) {
       const t = fila[0]; if (!t) return;
@@ -617,7 +609,7 @@
       pontos = 0; hudPontos = 0; linhas = 0; ultLinhas = 0; combo = -1;
       particulas = []; textos = []; rastros = []; brilhos = []; descidas = null; limpando = null; morte = null; subida = null;
       relogio = 0; ultimoSeg = -1; morreuSubindo = false; pintarRelogio(CONFIG.sobeACada);
-      $("pontos").textContent = "0"; $("linhas").textContent = "0"; $("recorde").textContent = fmt(recorde);
+      $("pontos").textContent = "0";
       mostrarTela("jogo"); estado = "jogando"; atualizarHud(); novaPeca();
       textos.push({ txt: "VAI!", x: COLS / 2, y: 8, cor: P.amarelo, tam: 2, vida: 0.9, tempo: 0, rot: -0.06, banner: 1 });
     }
@@ -629,7 +621,7 @@
       for (const [min, t] of tiers) if (pontos >= min) titulo = t;
       if (morreuSubindo) titulo = CONFIG.fimSubiu;
       $("titulo-fim").textContent = titulo;
-      $("linhas-fim").textContent = linhas; $("nivel-fim").textContent = nivel();
+      $("linhas-fim").textContent = linhas;
       $("selo-fim").hidden = !novoRec;
       $("tela-fim").hidden = false;
       contar(pontos, novoRec);
@@ -875,7 +867,7 @@
       try {
         const pos = await comPrazo(salvarPontuacao(nome, pts), 12000);
         if (!naTela()) return;
-        jaSalvou = true; status.textContent = pos ? nome + " em " + pos + "º no ranking" : "Salvo no ranking!";
+        jaSalvou = true; status.textContent = pos ? nome + " na posição " + pos + " do ranking" : "Salvo no ranking!";
       } catch (e) {
         console.error(e);
         if (naTela()) { status.textContent = (e && e.message === "nomeReservado") ? "Esse nome já é de outra pessoa. Troque o nome para entrar no ranking." : "Não deu para salvar agora"; btnSalvar.hidden = !(e && e.message !== "nomeReservado"); }
