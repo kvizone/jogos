@@ -120,6 +120,7 @@
     .barra { height: calc(var(--u) * 3); background: var(--p); }
     .barra i { display: block; height: 100%; width: 100%; background: var(--s); }
 
+    #guia { position: absolute; z-index: 5; transform: translate(-50%, -100%); font-size: calc(var(--u) * 7); font-weight: 700; white-space: nowrap; pointer-events: none; color: var(--s); }
     .pop { position: absolute; font-size: calc(var(--u) * 8); font-weight: 700; white-space: nowrap; transform: translateX(-50%); animation: sobe .8s steps(8) forwards; z-index: 4; pointer-events: none; }
     .pop.m { color: var(--m); text-shadow: calc(var(--u) * 1) calc(var(--u) * 1) 0 var(--s), calc(var(--u) * -1) calc(var(--u) * 1) 0 var(--s), calc(var(--u) * 1) calc(var(--u) * -1) 0 var(--s), calc(var(--u) * -1) calc(var(--u) * -1) 0 var(--s); }
     .pop.g { font-size: calc(var(--u) * 11); }
@@ -175,17 +176,18 @@
 
     /* ---------- controles de toque: direcional à esquerda, ação e turbo à direita ---------- */
     #controles { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
-    #joy { position: absolute; width: calc(var(--u) * 40); height: calc(var(--u) * 40); border-radius: 50%; background: rgba(75, 36, 129, .45); transform: translate(-50%, -50%); }
+    #joy { position: absolute; width: calc(var(--u) * 46); height: calc(var(--u) * 46); border-radius: 50%; background: rgba(75, 36, 129, .7); transform: translate(-50%, -50%); }
     #joy.on { background: rgba(75, 36, 129, .65); }
-    #joy b { position: absolute; width: calc(var(--u) * 3); height: calc(var(--u) * 3); background: var(--s); opacity: .55; }
+    #joy b { position: absolute; width: calc(var(--u) * 3); height: calc(var(--u) * 3); background: var(--s); opacity: .9; }
     #joy-k { position: absolute; left: 50%; top: 50%; width: calc(var(--u) * 16); height: calc(var(--u) * 16); border-radius: 50%; background: var(--m); box-shadow: 0 calc(var(--u) * 2) 0 var(--p); transform: translate(-50%, -50%); }
-    .bt { position: absolute; border-radius: 50%; background: rgba(75, 36, 129, .5); display: grid; place-items: center; font-size: calc(var(--u) * 6.5); font-weight: 700; color: var(--s); letter-spacing: .04em; }
+    .bt { position: absolute; border-radius: 50%; background: rgba(75, 36, 129, .78); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--u) * 2); font-size: calc(var(--u) * 5); font-weight: 700; color: var(--s); letter-spacing: .06em; box-shadow: 0 calc(var(--u) * 2) 0 rgba(5, 31, 56, .8); }
+    .bt img { width: calc(var(--u) * 13); height: auto; }
     .bt.on { background: rgba(197, 58, 157, .6); }
-    #b-acao { right: calc(var(--u) * 10); bottom: calc(var(--u) * 10); width: calc(var(--u) * 38); height: calc(var(--u) * 38); }
-    #b-turbo { right: calc(var(--u) * 12); bottom: calc(var(--u) * 54); width: calc(var(--u) * 28); height: calc(var(--u) * 28); opacity: .55; }
+    #b-acao { right: calc(var(--u) * 10); bottom: calc(var(--u) * 10); width: calc(var(--u) * 44); height: calc(var(--u) * 44); }
+    #b-turbo { right: calc(var(--u) * 12); bottom: calc(var(--u) * 60); width: calc(var(--u) * 32); height: calc(var(--u) * 32); opacity: .5; }
     #b-turbo.pronto { opacity: 1; animation: pronto .5s steps(2) infinite; }
     @keyframes pronto { 50% { background: rgba(197, 58, 157, .7); } }
-    #b-turbo img { width: calc(var(--u) * 9); height: auto; }
+    #b-turbo img { width: calc(var(--u) * 8); height: auto; }
 
     /* ---------- notificação de entrega (celular) ---------- */
     #notif { position: absolute; z-index: 7; left: calc(var(--u) * 10); top: calc(var(--u) * 28); width: calc(var(--u) * 86); background: var(--k); border-radius: calc(var(--u) * 7); padding: calc(var(--u) * 8) calc(var(--u) * 6) calc(var(--u) * 7);
@@ -256,15 +258,16 @@
       </div>
     </div>
     <div id="dicas" hidden>
-      <div class="zona e sombra"><span>SETAS: ANDAR PARA<br>QUALQUER LADO<br><br>A CALÇADA É SEGURA</span></div>
-      <div class="zona d sombra"><span>ESPAÇO: PULAR, MANOBRA<br>E CARONA (ATRÁS DO<br>ÔNIBUS OU CAMINHÃO)<br><br>SHIFT: TURBO</span></div>
+      <div class="zona e sombra"><span>SETAS: ANDAR PARA<br>QUALQUER LADO<br><br>NA CALÇADA NINGUÉM<br>TE ATROPELA</span></div>
+      <div class="zona d sombra"><span>ESPAÇO: PULAR<br>NO AR: MANOBRA<br>ATRÁS DO ÔNIBUS: CARONA<br>PULE NO CORRIMÃO!<br><br>SHIFT: TURBO</span></div>
     </div>
     <div id="controles" hidden>
       <div id="joy"><b style="left:50%;top:calc(var(--u)*3);margin-left:calc(var(--u)*-1.5)"></b><b style="left:50%;bottom:calc(var(--u)*3);margin-left:calc(var(--u)*-1.5)"></b><b style="left:calc(var(--u)*3);top:50%;margin-top:calc(var(--u)*-1.5)"></b><b style="right:calc(var(--u)*3);top:50%;margin-top:calc(var(--u)*-1.5)"></b><i id="joy-k"></i></div>
-      <div class="bt" id="b-turbo"><img src="img/raio.png" alt="Turbo" /></div>
-      <div class="bt" id="b-acao">AÇÃO</div>
+      <div class="bt" id="b-turbo"><img src="img/raio.png" alt="" /><span>TURBO</span></div>
+      <div class="bt" id="b-acao"><img id="b-acao-ic" src="img/bt-pulo.png" alt="" /><span id="b-acao-tx">PULAR</span></div>
     </div>
     <div id="camada-falas"></div>
+    <div id="guia" class="sombra" hidden></div>
     <div id="centro" class="sombra" hidden></div>
 
     <div id="cel" hidden role="dialog" aria-label="Novo pedido">
@@ -343,21 +346,21 @@
        ============================================================ */
     const CONFIG = {
       vidas: 3,
-      vRua: 150, vCalcada: 100, turboX: 1.35,  // velocidade máxima (pixels por segundo)
+      vRua: 150, vCalcada: 115, turboX: 1.35,  // velocidade máxima (pixels por segundo)
       acelera: 210, freia: 420, solta: 170,    // aceleração, freada (virando) e quando solta o direcional
       vLado: 75,                               // subir e descer (calçada e faixas)
       invencivel: 1.6,
       pxPorMetro: 12,
-      pontos: { peixe: 10, pulo: 25, salto: 5, manobra: 40, porReal: 10, fuga: 60, caronaPorSeg: 4 },
+      pontos: { peixe: 10, pulo: 25, salto: 5, manobra: 40, porReal: 10, fuga: 60, caronaPorSeg: 4, grindPorSeg: 30 },
       peixesParaTurbo: 5, turboTempo: 3,
       bairroACada: 1536,                       // pixels de rua até mudar de bairro
-      faixas: { y: [177, 191, 205], v: [-90, 110, 70], quantos: [1.6, 2.2, 1.6] },
+      faixas: { y: [177, 191, 205], v: [-90, 110, 70], quantos: [1.1, 1.5, 1.1] },
       pedidos: {
-        primeiro: 5, intervalo: [3, 6], aceitarEm: 6, camera: 0.35,
-        valor: [8, 18], ateLoja: [450, 850], ateCasa: [450, 900],
+        primeiro: 4, intervalo: [3, 6], aceitarEm: 7,
+        valor: [8, 18], ateLoja: [260, 520], ateCasa: [280, 600],
         preparo: 2.6, campainha: 0.8, cancelaDepois: 18,
       },
-      blitz: { primeira: [35, 55], depois: [40, 70], chanceAoBater: 0.4, vRua: 135, vCalcada: 92, desiste: 25 },
+      blitz: { primeira: [50, 80], depois: [40, 70], chanceAoBater: 0.4, vRua: 135, vCalcada: 92, desiste: 25 },
       textos: {
         vazio: "Ninguém correu esse mês. Seja o primeiro!",
         carregando: "Carregando…",
@@ -613,7 +616,7 @@
     /* ============================================================
        IMAGENS
        ============================================================ */
-    const NOMES_IMG = ["ceu", "gata-ko", "peixe", "cone", "rampa", "lombada", "mochila", "sacola", "pino", "guarda0-d", "guarda0-e", "guarda1-d", "guarda1-e"];
+    const NOMES_IMG = ["corrimao", "caixote", "bt-pulo", "bt-manobra", "bt-carona", "ceu", "gata-ko", "peixe", "cone", "rampa", "lombada", "mochila", "sacola", "pino", "guarda0-d", "guarda0-e", "guarda1-d", "guarda1-e"];
     for (const v of ["patinete", "patins", "skate"]) { for (const f of ["andar0", "andar1", "manobra0", "manobra1"]) NOMES_IMG.push(v + "-" + f); NOMES_IMG.push("capotado-" + v); }
     for (const l of Object.keys(LOJAS)) for (let e = 0; e < 3; e++) NOMES_IMG.push("loja-" + l + "-" + e);
     for (const c of Object.keys(CASAS)) for (let e = 0; e < 3; e++) NOMES_IMG.push("casa-" + c + "-" + e);
@@ -670,17 +673,17 @@
     let ultimo = 0, contaT = 0, contaN = 99, koT = 0;
     let entrada = { x: 0, y: 0 }, teclas = new Set(), joy = { id: null, ox: 0, oy: 0, x: 0, y: 0 };
 
-    function novaGata() { return { x: 0, gy: 194, z: 0, vz: 0, vx: 0, face: 1, anim: 0, poeira: 0, manobra: 0, mT: 0, noAr: 0, manobrasNoAr: 0, carona: null, caronaT: 0 }; }
+    function novaGata() { return { grind: null, grindT: 0, x: 0, gy: 150, z: 0, vz: 0, vx: 0, face: 1, anim: 0, poeira: 0, manobra: 0, mT: 0, noAr: 0, manobrasNoAr: 0, carona: null, caronaT: 0 }; }
     function zerarPlacar() { return { peixes: 0, pulos: 0, saltos: 0, manobras: 0, entregas: 0, reais: 0, gorjetas: 0, estrelas: 0, fugas: 0, carona: 0, pPeixes: 0, pPulos: 0, pSaltos: 0, pManobras: 0, pFugas: 0 }; }
     function pontosTotal() {
       const p = placar;
-      return Math.min(99999, Math.round(p.pPeixes + p.pPulos + p.pSaltos + p.pManobras + p.pFugas + p.carona * CONFIG.pontos.caronaPorSeg + (p.reais + p.gorjetas) * CONFIG.pontos.porReal));
+      return Math.min(99999, Math.round((p.pGrind || 0) + p.pPeixes + p.pPulos + p.pSaltos + p.pManobras + p.pFugas + p.carona * CONFIG.pontos.caronaPorSeg + (p.reais + p.gorjetas) * CONFIG.pontos.porReal));
     }
 
     function reiniciarMundo(menu) {
-      gata = novaGata(); gata.vx = menu ? 80 : 0; camX = gata.x - 120;
+      gata = novaGata(); if (menu) gata.gy = 194; gata.vx = menu ? 80 : 0; camX = gata.x - 120;
       carros = []; parts = []; linhas = []; predios = []; voos = []; chunks = new Map(); usados = new Set();
-      placar = zerarPlacar(); vidas = CONFIG.vidas; invenc = 0; carga = 0; turbo = 0; turboPronto = false; combo = 0;
+      placar = zerarPlacar(); placar.grind = 0; placar.pGrind = 0; vidas = CONFIG.vidas; invenc = 0; carga = 0; turbo = 0; turboPronto = false; combo = 0;
       tremor = 0; paraTudo = 0; flash = 0; tJogo = 0; bairroAtual = bairroDe(0);
       pedido = null; fecharOferta(true); proximoPedido = CONFIG.pedidos.primeiro; notifT = 0; $("notif").hidden = true;
       blitz = null; proximaBlitz = rnd(CONFIG.blitz.primeira[0], CONFIG.blitz.primeira[1]);
@@ -715,6 +718,15 @@
           for (let j = 0; j < 5; j++) lista.push({ t: "peixe", x: x + j * 22, gy: 146 + (j % 2) * 8, z: 3, fase: j, id: id(j) });
         }
       }
+      // calçada: corrimão, caixote com rampa e outro corrimão (dá para fazer indo para os dois lados)
+      if (r() < 0.75) {
+        const x = x0 + 40 + r() * (CH - 260), gy = 152;
+        lista.push({ t: "corrimao", x, gy, id: i + ":c1" });
+        lista.push({ t: "caixote", x: x + 92, gy, id: i + ":cx" });
+        lista.push({ t: "corrimao", x: x + 160, gy, id: i + ":c2" });
+        for (let j = 0; j < 3; j++) lista.push({ t: "peixe", x: x + 10 + j * 20, gy, z: 16, fase: j, ar: true, id: i + ":pc" + j });
+        for (let j = 0; j < 3; j++) lista.push({ t: "peixe", x: x + 98 + j * 12, gy, z: 30 + (j === 1 ? 8 : 0), fase: 0, ar: true, id: i + ":px" + j });
+      }
       chunks.set(i, lista); return lista;
     }
     function objetosVisiveis(margem = 60) {
@@ -731,7 +743,29 @@
     }
     function transito(dt) {
       const ja = estado === "jogo" || estado === "menu" || estado === "conta" || estado === "ko";
-      for (const c of carros) c.x += c.v * dt;
+      // cada carro segue a velocidade da faixa, mas freia (e buzina) se tiver a gata ou outro carro na frente
+      const naRuaG = gata.gy >= GY_RUA - 4 && estado !== "ko";
+      for (const c of carros) {
+        if (c.va == null) c.va = c.v;
+        const dir = Math.sign(c.v), frente = dir > 0 ? c.x + c.w : c.x;
+        let alvo = Math.abs(c.v);
+        if (naRuaG && Math.abs(gata.gy - FY[c.f]) < 9 && !gata.carona) {
+          const borda = dir > 0 ? gata.x - 12 : gata.x + 12, gap = dir * (borda - frente);
+          if (gap > -14 && gap < 70) {
+            alvo = Math.min(alvo, Math.max(0, dir * gata.vx) - (gap < 24 ? 40 : 0));
+            if (gap < 50 && (!c.buzinou || tCena - c.buzinou > 2.5) && (estado === "jogo")) { c.buzinou = tCena; Som.buzina(); }
+          }
+        }
+        for (const o of carros) {
+          if (o === c || o.f !== c.f) continue;
+          const tras = dir > 0 ? o.x : o.x + o.w, gap = dir * (tras - frente);
+          if (gap > -6 && gap < 34) alvo = Math.min(alvo, Math.max(0, Math.abs(o.va == null ? o.v : o.va)) - (gap < 12 ? 30 : 0));
+        }
+        alvo = Math.max(0, alvo);
+        const atual = Math.abs(c.va), dv = alvo - atual;
+        const nova = atual + Math.sign(dv) * Math.min(Math.abs(dv), (dv < 0 ? 320 : 120) * dt);
+        c.va = dir * nova; c.x += c.va * dt;
+      }
       const a = camX - 420, b = camX + L + 420;
       carros = carros.filter((c) => (c.x + c.w > a && c.x < b) || (gata.carona === c));
       if (!ja) return;
@@ -739,14 +773,14 @@
       for (let f = 0; f < 3; f++) {
         const naFaixa = carros.filter((c) => c.f === f);
         if (naFaixa.length >= Math.round(CONFIG.faixas.quantos[f] * fator + 0.3)) continue;
-        if (Math.random() > dt * 1.5) continue;
+        if (Math.random() > dt * 1.2) continue;
         const tipo = pick(tiposDaFaixa(f)), w = VEIC[tipo].w;
-        // nasce fora da tela, do lado que estiver livre
-        const lado = Math.random() < 0.5 ? -1 : 1;
-        const x = lado < 0 ? camX - 60 - w - rnd(0, 140) : camX + L + 60 + rnd(0, 140);
-        if (naFaixa.some((c) => Math.abs(c.x - x) < Math.max(c.w, w) + 70)) continue;
-        if (Math.abs(x - gata.x) < 220) continue;
-        carros.push({ tipo, f, x, w, v: FV[f], h: VEIC[tipo].h, id: Math.random() });
+        // nasce fora da tela, do lado de onde a faixa vem (assim dá tempo de ver o farol)
+        const lado = FV[f] > 0 ? -1 : 1;
+        const x = lado < 0 ? camX - 80 - w - rnd(0, 160) : camX + L + 80 + rnd(0, 160);
+        if (naFaixa.some((c) => Math.abs(c.x - x) < Math.max(c.w, w) + 90)) continue;
+        if (Math.abs(x - gata.x) < 240) continue;
+        carros.push({ tipo, f, x, w, v: FV[f], va: FV[f], h: VEIC[tipo].h, id: Math.random() });
       }
     }
 
@@ -811,8 +845,8 @@
     function aceitar() {
       if (!oferta || estado !== "jogo") return;
       const P = CONFIG.pedidos, o = oferta;
-      const dir1 = Math.random() < 0.65 ? gata.face : -gata.face, d1 = rnd(P.ateLoja[0], P.ateLoja[1]), d2 = rnd(P.ateCasa[0], P.ateCasa[1]);
-      const tempo = (d1 + d2) / 80 + 9;
+      const dir1 = Math.random() < 0.8 ? gata.face : -gata.face, d1 = rnd(P.ateLoja[0], P.ateLoja[1]), d2 = rnd(P.ateCasa[0], P.ateCasa[1]);
+      const tempo = (d1 + d2) / 70 + 16;   // dá para fazer só pela calçada, sem turbo
       pedido = Object.assign({}, o, { fase: "retirar", tempo, resta: tempo, d2, amassou: 0 });
       pedido.predio = criarPredio("loja", o.loja, gata.x + dir1 * d1);
       fecharOferta(); Som.aceitar(); atualizarMini(true);
@@ -866,7 +900,7 @@
             setTimeout(() => falaGata(FALAS.gataRetira, true), 500);
             Som.pronto(); Som.retirar(); vibrar(20);
             pedido.fase = "entregar";
-            const dir = Math.random() < 0.5 ? 1 : -1;
+            const dir = Math.random() < 0.75 ? gata.face : -gata.face;
             pedido.predio = criarPredio("casa", pedido.casa, gata.x + dir * pedido.d2);
             atualizarMini(true);
           }
@@ -899,7 +933,7 @@
     let miniAntes = "";
     function atualizarMini(forcar) {
       const el = $("mini");
-      if (!pedido) { el.hidden = true; miniAntes = ""; return; }
+      if (!pedido) { el.hidden = true; miniAntes = ""; $("guia").hidden = true; return; }
       el.hidden = false;
       const b = pedido.predio, dx = b.x + b.alvo - gata.x, m = Math.round(Math.abs(dx) / CONFIG.pxPorMetro);
       const txt = pedido.fase === "retirar" ? LOJAS[pedido.loja].nome : CASAS[pedido.casa].curto;
@@ -909,7 +943,19 @@
         $("mini-txt").innerHTML = "<b>" + (pedido.fase === "retirar" ? "RETIRE" : "ENTREGUE") + "</b> " + txt;
       }
       const aqui = Math.abs(dx) < 24;
-      $("mini-m").textContent = aqui ? "PARE AQUI" : (dx < 0 ? "← " : "") + m + " m" + (dx > 0 ? " →" : "");
+      const seg = Math.max(0, Math.ceil(pedido.resta));
+      $("mini-m").textContent = pedido.resta > 0 ? m + " m  ·  " + Math.floor(seg / 60) + ":" + String(seg % 60).padStart(2, "0") : "ATRASADO";
+      // guia em cima da gata
+      const g = $("guia"), noLugar = Math.abs(dx) < 16;
+      let guiaTxt;
+      if (noLugar && !naCalcada(gata.gy)) guiaTxt = "SUBA NA CALÇADA ↑";
+      else if (noLugar) guiaTxt = pedido.fase === "retirar" ? (Math.abs(gata.vx) > 28 ? "PARE AQUI" : "ESPERE O PEDIDO") : (Math.abs(gata.vx) > 28 ? "PARE AQUI" : "ENTREGANDO…");
+      else if (Math.abs(dx) < 150 && !naCalcada(gata.gy)) guiaTxt = "SUBA NA CALÇADA ↑";
+      else guiaTxt = (pedido.fase === "retirar" ? LOJAS[pedido.loja].nome : CASAS[pedido.casa].curto) + " " + m + " m";
+      if (g.textContent !== guiaTxt) g.textContent = guiaTxt;
+      g.hidden = estado !== "jogo";
+      const gx = limitar(gata.x - camX + (noLugar ? 0 : Math.sign(dx) * 26), 40, L - 40), gy = noLugar ? gata.gy + 21 : gata.gy - gata.z - 54;
+      g.style.left = gx * U + "px"; g.style.top = gy * U + "px";
       $("mini-barra").style.width = (limitar(pedido.resta / pedido.tempo, 0, 1) * 100).toFixed(1) + "%";
       el.classList.toggle("atrasado", pedido.resta <= 0);
     }
@@ -960,27 +1006,38 @@
        ============================================================ */
     const emJogo = () => estado === "jogo" || estado === "conta";
     const toque = window.matchMedia && matchMedia("(pointer: coarse)").matches;
+    function caronaPerto() {
+      if (gata.z > 0 || gata.carona || gata.grind) return null;
+      for (const c of carros) {
+        if (!VEIC[c.tipo].carona || Math.abs(gata.gy - FY[c.f]) > 8) continue;
+        const tras = c.v > 0 ? c.x : c.x + c.w;
+        if (c.v > 0 ? gata.x > tras - 26 && gata.x < tras + 4 : gata.x < tras + 26 && gata.x > tras - 4) return c;
+      }
+      return null;
+    }
     function acao() {
       if (estado !== "jogo") return;
       Som.destravar();
       if (gata.carona) { soltarCarona(); return; }
+      if (gata.grind) { sairGrind(true); return; }
       if (gata.z > 2) { tentarManobra(); return; }
       if (gata.z <= 0) {
-        // carona: encostada na traseira de ônibus ou caminhão
-        for (const c of carros) {
-          if (!VEIC[c.tipo].carona || Math.abs(gata.gy - FY[c.f]) > 8) continue;
-          const tras = c.v > 0 ? c.x : c.x + c.w;
-          const ok = c.v > 0 ? gata.x > tras - 26 && gata.x < tras + 4 : gata.x < tras + 26 && gata.x > tras - 4;
-          if (ok) { pegarCarona(c); return; }
-        }
+        const c = caronaPerto(); if (c) { pegarCarona(c); return; }
         gata.vz = 112; gata.z = 0.5; gata.noAr = 0; Som.pulo();
       }
+    }
+    function sairGrind(pulando) {
+      const g = gata.grind; if (!g) return;
+      const pts = Math.round(gata.grindT * CONFIG.pontos.grindPorSeg);
+      if (pts > 0 && estado === "jogo") { placar.pGrind += pts; placar.grind += gata.grindT; popup("GRIND! +" + pts, gata.x, gata.gy - 60, "m g"); Som.manobraOk(); }
+      gata.grind = null; gata.grindT = 0; gata.vz = pulando ? 100 : 0; gata.z = Math.max(gata.z, 8); gata.noAr = 0;
+      if (pulando) Som.pulo();
     }
     function pegarCarona(c) {
       gata.carona = c; gata.caronaT = 0; gata.gy = FY[c.f]; Som.carona(); falaGata(FALAS.gataCarona, true); vibrar(20);
       popup("CARONA!", gata.x, gata.gy - 52, "m g");
     }
-    function soltarCarona() { if (!gata.carona) return; gata.vx = gata.carona.v * 0.9; gata.carona = null; Som.pulo(); }
+    function soltarCarona() { if (!gata.carona) return; gata.vx = gata.carona.va * 0.9; gata.carona = null; Som.pulo(); }
     function usarTurbo() {
       if (estado !== "jogo" || !turboPronto) return;
       turboPronto = false; turbo = CONFIG.turboTempo; Som.turbo(); flash = 0.5; centro("TURBO!", 700, true); vibrar(30);
@@ -991,7 +1048,7 @@
       gata.manobra = 0.45; gata.mT = 0; Som.manobra();
     }
     function lerTeclas() {
-      if (joy.id !== null) return;
+      if (joy.id !== null || entradaFixa) return;
       const t = (k) => teclas.has(k);
       entrada.x = (t("ArrowRight") || t("d") || t("D") ? 1 : 0) - (t("ArrowLeft") || t("a") || t("A") ? 1 : 0);
       entrada.y = (t("ArrowDown") || t("s") || t("S") ? 1 : 0) - (t("ArrowUp") || t("w") || t("W") ? 1 : 0);
@@ -1012,7 +1069,7 @@
         joy.id = e.pointerId; joy.ox = limitar(p.x, 22, L * 0.45 - 20); joy.oy = limitar(p.y, 40, A - 22); joy.x = 0; joy.y = 0; posJoy(); $("joy").classList.add("on");
         try { palco.setPointerCapture(e.pointerId); } catch (er) { /* ignora */ }
       } else {
-        const dT = Math.hypot(p.x - (L - 26), p.y - (A - 84));
+        const dT = Math.hypot(p.x - (L - 28), p.y - (A - 76));
         if (dT < 22) { usarTurbo(); marcar("b-turbo"); } else { acao(); marcar("b-acao"); }
       }
     });
@@ -1098,7 +1155,7 @@
       if (estado === "pausa") return;
       if (estado === "fim") { atualizarFimEfeitos(dtReal); return; }
       if (paraTudo > 0) { paraTudo -= dtReal; return; }
-      const dt = oferta && estado === "jogo" ? dtReal * CONFIG.pedidos.camera : dtReal;
+      const dt = dtReal;
       const menu = estado === "menu", jogando = estado === "jogo";
       if (menu || botLigado) pensar(); else lerTeclas();
       if (jogando) tJogo += dt;
@@ -1107,9 +1164,15 @@
       if (gata.carona && !carros.includes(gata.carona)) soltarCarona();
 
       // movimento
-      if (gata.carona) {
+      if (gata.grind) {
+        const g = gata.grind;
+        gata.vx = gata.face * Math.max(70, Math.abs(gata.vx)); gata.x += gata.vx * dt; gata.z = 8; gata.vz = 0; gata.gy = g.gy;
+        gata.grindT += dt;
+        if (Math.random() < dt * 40) part(gata.x - gata.face * 4, g.gy - 9, -gata.face * rnd(20, 80), rnd(-50, -10), 0.3, pick([COR.s, COR.s, COR.m]), 1, 200);
+        if (gata.x < g.x - 2 || gata.x > g.x + 66) sairGrind(false);
+      } else if (gata.carona) {
         const c = gata.carona, tras = c.v > 0 ? c.x : c.x + c.w;
-        gata.x = tras + (c.v > 0 ? -12 : 12); gata.gy = FY[c.f]; gata.vx = c.v; gata.face = Math.sign(c.v); gata.z = 0;
+        gata.x = tras + (c.v > 0 ? -12 : 12); gata.gy = FY[c.f]; gata.vx = c.va; gata.face = Math.sign(c.v); gata.z = 0;
         gata.caronaT += dt; if (jogando) placar.carona += dt;
         if ((entrada.y !== 0 && Math.abs(entrada.y) > 0.6) || (entrada.x !== 0 && Math.sign(entrada.x) !== Math.sign(c.v))) soltarCarona();
       } else if (jogando || menu) {
@@ -1132,7 +1195,7 @@
       camX += (alvoCam - camX) * Math.min(1, dt * 3.5);
 
       // ar
-      if (gata.z > 0 || gata.vz > 0) {
+      if (!gata.grind && (gata.z > 0 || gata.vz > 0)) {
         gata.vz -= 280 * dt; gata.z += gata.vz * dt; gata.noAr += dt;
         if (gata.manobra > 0) {
           gata.manobra -= dt; gata.mT += dt;
@@ -1195,6 +1258,10 @@
       parts = parts.filter((p) => p.vida > 0);
       tremor = Math.max(0, tremor - dt * 18); flash = Math.max(0, flash - dt * 6);
       atualizarFalas(dt);
+      if (jogando) {
+        const modo = gata.carona ? ["carona", "SOLTAR"] : gata.grind ? ["pulo", "PULAR"] : gata.z > 2 ? ["manobra", "MANOBRA"] : caronaPerto() ? ["carona", "CARONA"] : ["pulo", "PULAR"];
+        if (modoAcao !== modo[1]) { modoAcao = modo[1]; $("b-acao-ic").src = "img/bt-" + modo[0] + ".png"; $("b-acao-tx").textContent = modo[1]; }
+      }
       if (jogando || estado === "ko") atualizarHud();
     }
 
@@ -1224,6 +1291,16 @@
           if (dir > o.x + 6 && esq < o.x + 18 && gata.z <= 0 && Math.abs(gata.vx) > 40 && !o.quando) {
             o.quando = tCena; setTimeout(() => { o.quando = 0; }, 600);
             gata.vz = 66 + Math.abs(gata.vx) * 0.27; gata.z = 0.5; gata.noAr = 0; Som.lombada(); tremor = Math.max(tremor, 1.5);
+          }
+        } else if (o.t === "corrimao") {
+          if (!gata.grind && gata.vz < 0 && gata.z > 4 && gata.z < 14 && gata.x > o.x + 2 && gata.x < o.x + 62) {
+            gata.grind = o; gata.grindT = 0; gata.z = 8; gata.vz = 0; gata.manobra = 0; gata.manobrasNoAr = 0; Som.lombada(); tremor = Math.max(tremor, 1.5);
+            if (Math.random() < 0.5) falaGata(FALAS.gataManobra);
+          }
+        } else if (o.t === "caixote") {
+          if (gata.z <= 0 && Math.abs(gata.vx) > 45 && gata.x > o.x + 10 && gata.x < o.x + 34 && !o.quando) {
+            o.quando = tCena; setTimeout(() => { o.quando = 0; }, 700);
+            gata.vz = 100 + Math.abs(gata.vx) * 0.35; gata.z = 0.5; gata.noAr = 0; Som.rampa(); tremor = Math.max(tremor, 2); vibrar(15);
           }
         } else if (o.t === "rampa") {
           if (gata.vx > 60 && gata.z <= 1 && gata.x > o.x + 30 && gata.x < o.x + 46 && !o.quando) {
@@ -1324,19 +1401,24 @@
         ctx.restore();
         if (i * S - cx > 0 && i * S - cx < L) { ctx.fillStyle = COR.m; ctx.fillRect(i * S - cx, CT, 1, CB - CT); }
       }
-      // marcador do pedido: pino e barrinha de preparo
+      // marcador do pedido: pino grande, faixa de luz e o lugar exato para parar na calçada
       if (pedido) {
-        const b = pedido.predio, sx = Math.round(b.x - cx), y = CT - b.h + 1, bob = Math.floor(tCena * 4) % 2;
-        if (sx > -80 && sx < L + 10) {
-          ctx.drawImage(IMG.pino, sx + b.alvo - 3, y - 12 - bob);
-          ctx.fillStyle = COR.s; for (let k = 0; k < 3; k++) if ((Math.floor(tCena * 6) + k) % 3 === 0) ctx.fillRect(sx + b.alvo - 6 + k * 5, GY_CALCADA - 2, 3, 1);
+        const b = pedido.predio, sx = Math.round(b.x - cx), y = CT - b.h + 1, bob = Math.floor(tCena * 4) % 2, ax = sx + b.alvo;
+        if (ax > -30 && ax < L + 30) {
+          for (let yy = 0; yy < y - 4; yy++) for (let xx = ax - 5; xx <= ax + 5; xx++) {     // feixe de luz do céu até o prédio
+            const B = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+            if (B[(yy % 4) * 4 + (xx % 4 + 4) % 4] < 2 + (5 - Math.abs(xx - ax)) * 0.6) { ctx.fillStyle = COR.m; ctx.fillRect(xx, yy, 1, 1); }
+          }
+          ctx.drawImage(IMG.pino, ax - 7, y - 26 - bob * 2, 14, 16);
+          // lugar de parar: retângulo tracejado na calçada (fica cheio quando ela está no lugar certo)
+          const dentro = Math.abs(gata.x - (b.x + b.alvo)) < 16 && naCalcada(gata.gy);
+          ctx.fillStyle = dentro ? COR.s : (Math.floor(tCena * 4) % 2 ? COR.s : COR.m);
+          for (let xx = ax - 16; xx <= ax + 16; xx += 3) { ctx.fillRect(xx, GY_MIN - 2, 2, 1); ctx.fillRect(xx, GY_CALCADA + 1, 2, 1); }
+          for (let yy = GY_MIN - 2; yy <= GY_CALCADA + 1; yy += 3) { ctx.fillRect(ax - 16, yy, 1, 2); ctx.fillRect(ax + 16, yy, 1, 2); }
           if (b.tipo === "loja" && b.prep > 0 && pedido.fase === "retirar") {
             const n = Math.floor(b.prep / CONFIG.pedidos.preparo * 5);
-            for (let k = 0; k < 5; k++) { ctx.fillStyle = k < n ? COR.s : COR.p; ctx.fillRect(sx + b.alvo - 12 + k * 5, y + b.jan - 25, 4, 2); }
+            for (let k = 0; k < 5; k++) { ctx.fillStyle = k < n ? COR.s : COR.p; ctx.fillRect(ax - 12 + k * 5, y + b.jan - 25, 4, 2); }
           }
-        } else {   // seta na borda indicando o lado
-          const lado = sx < 0 ? 0 : L - 8, yy = 120 + bob * 2; ctx.fillStyle = COR.s;
-          for (let k = 0; k < 5; k++) { const w = sx < 0 ? 5 - k : k + 1; ctx.fillRect(sx < 0 ? lado + k : lado + 7 - k, yy - w, 1, w * 2); }
         }
       }
       ctx.fillStyle = COR.m; for (const l of linhas) ctx.fillRect(Math.round(l.x), Math.round(l.y), Math.round(l.len), 1);
@@ -1346,6 +1428,7 @@
       // tudo que tem altura, do fundo para a frente
       const lista = [];
       for (const o of objs) if (o.t === "peixe" || o.t === "cone") lista.push({ y: o.gy - 0.3, o });
+      for (const o of objs) if (o.t === "corrimao" || o.t === "caixote") lista.push({ y: o.gy - 0.5, o });
       for (const c of carros) lista.push({ y: FY[c.f], c });
       if (blitz) lista.push({ y: blitz.gy + 0.1, guarda: true });
       lista.push({ y: gata.gy + (gata.carona ? -0.5 : 0.2), gata: true });
@@ -1355,6 +1438,18 @@
         else if (it.guarda) desenharGuarda(cx);
         else if (it.c) desenharCarro(it.c, cx);
         else desenharObj(it.o, cx);
+      }
+      if (pedido && estado === "jogo") {
+        const dx = pedido.predio.x + pedido.predio.alvo - gata.x;
+        if (Math.abs(dx) > 18) {
+          const d = Math.sign(dx), bob = Math.floor(tCena * 5) % 2, ax = Math.round(gata.x - cx + d * (26 + bob)), ay = Math.round(gata.gy - gata.z - 46);
+          // seta pixel de 11x9 com contorno escuro
+          for (let pass = 0; pass < 2; pass++) {
+            ctx.fillStyle = pass ? COR.s : COR.k; const o = pass ? 0 : 1;
+            for (let k = 0; k < 5; k++) ctx.fillRect(ax + d * k - (d < 0 ? 0 : 0) - o, ay - (4 - k) - o, 1 + o * 2, (4 - k) * 2 + 1 + o * 2);
+            ctx.fillRect(d > 0 ? ax - 6 - o : ax + 1 - o, ay - 1 - o, 6 + o * 2, 3 + o * 2);
+          }
+        }
       }
       for (const s of voos) {
         const k = s.t / 0.4, bx = s.wx - cx, gx = gata.x - cx, gy = gata.gy - 24 - gata.z;
@@ -1369,7 +1464,7 @@
       if (flash > 0) { ctx.globalAlpha = Math.min(0.5, flash * 0.5); ctx.fillStyle = COR.s; ctx.fillRect(0, 0, L, A); ctx.globalAlpha = 1; }
     }
     function desenharObj(o, cx) {
-      const sx = Math.round(o.x - cx); if (sx > L + 4 || sx < -20) return;
+      const sx = Math.round(o.x - cx); if (sx > L + 4 || sx + IMG[o.t].width < -4) return;
       let z = o.z || 0; if (o.t === "peixe") z += Math.round(Math.sin(tCena * 4 + (o.fase || 0)) * 1.5);
       const im = IMG[o.t];
       if (o.t === "peixe" && o.ar) { ctx.fillStyle = COR.k; ctx.fillRect(sx + 3, o.gy - 1, 8, 1); }
@@ -1421,7 +1516,7 @@
     function mostrar(nome) {
       $("tela-inicio").hidden = nome !== "inicio"; $("tela-fim").hidden = nome !== "fim";
       $("hud").hidden = nome !== "jogo"; $("dicas").hidden = nome !== "jogo" || toque; $("controles").hidden = nome !== "jogo" || !toque;
-      if (nome !== "jogo") { fecharOferta(true); $("mini").hidden = true; $("notif").hidden = true; }
+      if (nome !== "jogo") { fecharOferta(true); $("mini").hidden = true; $("notif").hidden = true; $("guia").hidden = true; }
     }
     function medir() {
       const vw = window.innerWidth, vh = window.innerHeight;
@@ -1453,7 +1548,7 @@
     }
 
     /* ---------- fim de jogo ---------- */
-    let finalPts = 0, contagem = null, recordeNovo = false;
+    let finalPts = 0, contagem = null, recordeNovo = false, modoAcao = "", entradaFixa = false;
     function terminar() {
       if (estado === "fim") return;
       estado = "fim"; Som.motor(0, 0, 0, false); limparFalas(); blitz = null;
@@ -1561,7 +1656,7 @@
     window.__gatinete = {
       get estado() { return estado; }, get pontos() { return pontosTotal(); }, get vidas() { return vidas; }, get placar() { return placar; },
       get gata() { return gata; }, get pedido() { return pedido; }, get oferta() { return oferta; }, get blitz() { return blitz; }, get carros() { return carros; },
-      bot(b) { botLigado = b; }, aceitar() { aceitar(); }, ofertar() { ofertar(); }, acao() { acao(); }, turbo() { turboPronto = true; usarTurbo(); }, chamarBlitz() { iniciarBlitz(); },
+      bot(b) { botLigado = b; }, fixar(b) { entradaFixa = b; }, aceitar() { aceitar(); }, ofertar() { ofertar(); }, acao() { acao(); }, turbo() { turboPronto = true; usarTurbo(); }, chamarBlitz() { iniciarBlitz(); },
       veiculo(vv) { escolherVeiculo(vv); }, invencivel(s) { invenc = s; }, entrada(x, y) { entrada.x = x; entrada.y = y; },
       simular(seg, passo = 1 / 60) { for (let t = 0; t < seg; t += passo) { atualizar(passo); if (estado === "fim") break; } },
       comecar() { campoNome.value = "TESTE"; guardarNome("TESTE"); comecar(); },
