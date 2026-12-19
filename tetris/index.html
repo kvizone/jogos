@@ -7,150 +7,126 @@
   <title>Tetris · PRISMO</title>
   <link rel="preload" href="fonte/unbounded-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin />
   <style>
-    @font-face { font-family: "Unbounded"; font-weight: 600; font-display: swap; src: url(fonte/unbounded-latin-600-normal.woff2) format("woff2"); }
-    @font-face { font-family: "Unbounded"; font-weight: 800; font-display: swap; src: url(fonte/unbounded-latin-800-normal.woff2) format("woff2"); }
+    @font-face { font-family: "Jersey"; font-display: block; src: url(fonte/jersey-10.woff2) format("woff2"); }
 
     :root {
-      --azul: #0134a7; --noite: #0a1a52; --bege: #dfd5cd; --preto: #171614; --verde: #53d37e;
-      --amarelo: #ffb11f; --rosa: #f8135b; --laranja: #ff472f; --creme: #fff6e6;
-      --traco: 3.2px solid var(--preto);
+      --azul: #0134a7; --noite: #0a1a52; --fundo: #050e33; --preto: #171614; --verde: #53d37e;
+      --amarelo: #ffb11f; --rosa: #f8135b; --laranja: #ff472f; --creme: #fff6e6; --bege: #dfd5cd;
+      --p: 3px; --t1: 80px; --t2: 40px; --t3: 30px; --t4: 20px;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
       position: fixed; inset: 0; overflow: hidden; overscroll-behavior: none;
-      background: var(--azul); color: var(--preto);
-      font: 600 12px/1.35 "Unbounded", system-ui, sans-serif;
+      background: var(--noite); color: var(--preto);
+      font: 400 var(--t4)/1 "Jersey", monospace;
       touch-action: none; user-select: none; -webkit-user-select: none;
       -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
     }
     [hidden] { display: none !important; }
-    #palco { position: relative; width: 100%; max-width: 480px; height: 100%; margin: 0 auto; overflow: hidden; background: var(--azul); }
-    #fx { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
+    canvas { image-rendering: pixelated; display: block; }
+    #palco { position: relative; width: 100%; max-width: 480px; height: 100%; margin: 0 auto; overflow: hidden; background: var(--noite); }
+    #fx { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; image-rendering: auto; }
 
-    button { font: inherit; font-weight: 800; color: var(--preto); cursor: pointer; touch-action: manipulation; }
-    .btn {
-      position: relative; width: 100%; min-height: 46px; font-size: 13px; letter-spacing: .02em;
-      background: var(--creme); border: var(--traco); border-radius: 13px 16px 12px 17px;
-      box-shadow: 0 5px 0 var(--preto); transition: transform .09s, box-shadow .09s;
-    }
-    .btn:active { transform: translateY(5px) scale(.985); box-shadow: 0 0 0 var(--preto); }
-    .btn.principal { background: var(--amarelo); min-height: 56px; font-size: 22px; }
-    #btn-jogar { animation: pulsa 1.7s ease-in-out infinite; }
-    #btn-jogar:active { animation: none; }
-    @keyframes pulsa { 0%, 70%, 100% { scale: 1; } 80% { scale: 1.035 .97; } 88% { scale: .985 1.03; } }
-    button:focus-visible, a:focus-visible { outline: 3px solid var(--rosa); outline-offset: 2px; }
+    /* moldura pixel: cantos recortados e sombra dura */
+    .px { position: relative; background: var(--c, var(--creme));
+      box-shadow: 0 calc(var(--p) * -1) 0 0 var(--preto), 0 var(--p) 0 0 var(--preto), calc(var(--p) * -1) 0 0 0 var(--preto), var(--p) 0 0 0 var(--preto),
+        var(--p) calc(var(--p) * 2) 0 0 var(--preto), 0 calc(var(--p) * 3) 0 0 var(--preto), calc(var(--p) * 2) var(--p) 0 0 var(--preto); }
+    .px.raso { box-shadow: 0 calc(var(--p) * -1) 0 0 var(--preto), 0 var(--p) 0 0 var(--preto), calc(var(--p) * -1) 0 0 0 var(--preto), var(--p) 0 0 0 var(--preto); }
+    .contorno { text-shadow: 3px 0 var(--preto), -3px 0 var(--preto), 0 3px var(--preto), 0 -3px var(--preto), 3px 3px var(--preto), -3px 3px var(--preto), 3px -3px var(--preto), -3px -3px var(--preto), 6px 6px var(--preto); }
 
-    #btn-mudo { width: 44px; height: 44px; border: 0; background: none; display: grid; place-items: center; flex: none; }
-    #btn-mudo svg { width: 38px; height: 38px; transition: scale .12s; }
-    #btn-mudo:active svg { scale: .86; }
-    #btn-mudo .mudo { display: none; }
-    #btn-mudo.off .mudo { display: block; }
-    #btn-mudo.off .onda { display: none; }
+    button { font: inherit; color: var(--preto); cursor: pointer; touch-action: manipulation; border: 0; }
+    .btn { display: grid; place-items: center; width: 100%; height: 60px; font-size: var(--t2); letter-spacing: 1px; --c: var(--amarelo); transition: transform .06s; }
+    .btn:active { transform: translate(var(--p), calc(var(--p) * 2)); box-shadow: 0 calc(var(--p) * -1) 0 0 var(--preto), 0 var(--p) 0 0 var(--preto), calc(var(--p) * -1) 0 0 0 var(--preto), var(--p) 0 0 0 var(--preto); }
+    .btn.sec { --c: #fff; height: 46px; font-size: var(--t3); }
+    #btn-jogar { animation: pulsa 1.4s steps(2, jump-none) infinite; }
+    @keyframes pulsa { 0%, 60% { translate: 0 0; } 61%, 100% { translate: 0 -3px; } }
+    button:focus-visible { outline: 3px dashed var(--rosa); outline-offset: 6px; }
 
-    .tela { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; align-items: center; }
+    .tela { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; align-items: stretch; }
 
     /* INÍCIO */
-    #tela-inicio {
-      z-index: 6; background: var(--creme); gap: 8px;
-      padding: calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 10px);
-      overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; touch-action: pan-y;
-    }
+    #tela-inicio { z-index: 6; background: var(--creme); gap: 14px; padding: calc(env(safe-area-inset-top) + 18px) 21px calc(env(safe-area-inset-bottom) + 16px);
+      overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; touch-action: pan-y; }
     #tela-inicio > * { flex-shrink: 0; }
-    .capa { position: relative; width: 100%; height: 330px; border: 4px solid var(--preto); border-radius: 18px; background: var(--azul); overflow: hidden; }
+    .capa { height: 330px; --c: var(--azul); overflow: hidden; margin: 0 -3px; }
     .capa canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-    .capa .logo { position: absolute; left: 16px; top: 16px; width: 74px; z-index: 2; }
-    .capa h1 {
-      position: absolute; left: 0; right: 0; top: 58px; z-index: 2; text-align: center;
-      font-size: 64px; font-weight: 800; line-height: 1; letter-spacing: -1px; color: var(--amarelo);
-      -webkit-text-stroke: 7px var(--preto); paint-order: stroke fill; text-shadow: 4px 6px 0 var(--preto);
-      animation: balanca 4s ease-in-out infinite;
-    }
-    .capa h1 span { color: var(--creme); }
-    @keyframes balanca { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(-2deg) translateY(-3px); } }
-    #tela-inicio #btn-mudo-capa { position: absolute; right: 10px; top: 10px; z-index: 3; }
-
-    .nome { width: 100%; display: flex; flex-direction: column; gap: 5px; margin-top: 6px; }
-    label, .nome-aviso { font-size: 11px; text-align: center; }
-    label { font-weight: 800; letter-spacing: .03em; }
-    input {
-      width: 100%; height: 50px; padding: 0 10px; text-align: center; text-transform: uppercase;
-      font: 800 17px "Unbounded", system-ui, sans-serif; color: var(--preto);
-      background: #fff; border: var(--traco); border-radius: 14px 11px 15px 12px;
-      touch-action: auto; user-select: text; -webkit-user-select: text; outline: none;
-    }
-    input::placeholder { color: #7d766c; font-weight: 600; opacity: 1; }
-    input:focus { box-shadow: 0 0 0 3px var(--amarelo); }
-    .nome-aviso.erro { color: #c00540; font-weight: 800; }
-    #nome-jogador.treme { animation: treme .4s; border-color: var(--rosa); }
-    @keyframes treme { 15%, 55% { transform: translateX(-7px); } 35%, 75% { transform: translateX(7px); } }
-    #btn-jogar { margin-top: 4px; }
-
-    .ranking { width: 100%; margin-top: 10px; display: flex; flex-direction: column; background: var(--azul); border: var(--traco); border-radius: 15px 13px 16px 12px; overflow: hidden; }
-    .ranking header { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 14px 8px; color: var(--creme); }
-    .ranking h2 { font-size: 13px; font-weight: 800; }
-    .ranking header span { font-size: 9px; color: var(--amarelo); white-space: nowrap; font-weight: 800; }
-    .ranking ol { list-style: none; padding: 0 8px 9px; }
-    .ranking li { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 9px; align-items: center; min-height: 31px; padding: 0 10px 0 4px; border-radius: 10px; color: var(--creme); font-size: 12px; font-weight: 800; animation: entra .4s calc(var(--i) * 50ms) backwards; }
-    @keyframes entra { from { transform: translateX(-30px); opacity: 0; } }
-    .ranking li b { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font-size: 10px; }
-    .ranking li:nth-child(1) b { background: var(--amarelo); color: var(--preto); box-shadow: 0 0 0 2px var(--preto); }
-    .ranking li:nth-child(2) b { background: var(--bege); color: var(--preto); box-shadow: 0 0 0 2px var(--preto); }
-    .ranking li:nth-child(3) b { background: var(--laranja); color: var(--preto); box-shadow: 0 0 0 2px var(--preto); }
+    .capa .logo { position: absolute; left: 14px; top: 14px; width: 66px; z-index: 2; }
+    .capa h1 { position: absolute; left: 0; right: 0; top: 56px; z-index: 2; text-align: center; font-weight: 400; font-size: var(--t1); letter-spacing: 2px; color: var(--creme); }
+    .nome { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
+    label, .nome-aviso { font-size: var(--t4); text-align: center; }
+    .nome-aviso.erro { color: #c00540; }
+    input { width: 100%; height: 48px; padding: 0 10px; text-align: center; text-transform: uppercase; border: 0; outline: none; --c: #fff;
+      font: 400 var(--t3) "Jersey", monospace; color: var(--preto); touch-action: auto; user-select: text; -webkit-user-select: text; }
+    input::placeholder { color: #7d766c; opacity: 1; }
+    input:focus { --c: #fff8d6; }
+    #nome-jogador.treme { animation: treme .3s steps(4); }
+    @keyframes treme { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+    .ranking { --c: var(--azul); color: var(--creme); padding: 12px 14px; margin-top: 6px; }
+    .ranking header { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+    .ranking h2 { font-size: var(--t3); font-weight: 400; }
+    .ranking header span { font-size: var(--t4); color: var(--amarelo); white-space: nowrap; }
+    .ranking ol { list-style: none; }
+    .ranking li { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 6px; align-items: center; font-size: var(--t4); padding: 8px 6px 0; }
+    .ranking li b { font-weight: 400; color: var(--amarelo); }
     .ranking li em { font-style: normal; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .ranking li.eu { background: var(--verde); color: var(--preto); }
-    .ranking .vazio { display: flex; flex-direction: column; align-items: center; gap: 9px; padding: 14px 24px 18px; text-align: center; color: var(--creme); font-size: 11px; font-weight: 800; }
-    .ranking .vazio button { border: 0; padding: 10px 16px; border-radius: 99px; background: var(--amarelo); font-size: 10px; }
-    .rodape { font-size: 10px; margin-top: 6px; }
-    .rodape a { color: inherit; display: inline-block; padding: 4px 0; font-weight: 800; }
+    .ranking li.eu { background: var(--verde); color: var(--preto); padding-bottom: 4px; margin-top: 4px; }
+    .ranking li.eu b { color: var(--preto); }
+    .ranking .vazio { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 12px 6px 4px; text-align: center; font-size: var(--t4); line-height: 1.2; }
+    .ranking .vazio button { --c: var(--amarelo); padding: 8px 14px; font-size: var(--t4); }
+    .rodape { font-size: var(--t4); text-align: center; margin-top: 4px; }
+    .rodape a { color: inherit; }
 
     /* JOGO */
-    #tela-jogo { z-index: 1; padding: calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 14px); gap: 12px; }
-    .hud { width: 100%; display: flex; gap: 8px; align-items: center; }
-    .caixa { flex: 1; background: var(--creme); border: var(--traco); border-radius: 12px 14px 11px 13px; padding: 5px 6px 4px; text-align: center; box-shadow: 0 4px 0 var(--preto); }
-    .caixa small { display: block; font-size: 8px; font-weight: 800; opacity: .65; letter-spacing: .04em; }
-    .caixa b { display: block; font-size: 17px; font-weight: 800; line-height: 1.25; }
-    .caixa.pula { animation: pula .3s; }
-    @keyframes pula { 35% { transform: scale(1.12) rotate(-2deg); } }
-    .meio { flex: 1; min-height: 0; width: 100%; display: flex; gap: 10px; }
+    #tela-jogo { z-index: 1; justify-content: center; padding: calc(env(safe-area-inset-top) + 18px) 21px calc(env(safe-area-inset-bottom) + 22px); gap: 16px; }
+    .hud { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .caixa { text-align: center; padding: 6px 4px 7px; }
+    .caixa small { display: block; font-size: var(--t4); opacity: .6; margin-bottom: 2px; }
+    .caixa b { display: block; font-size: var(--t3); font-weight: 400; }
+    .caixa.pula { animation: pula .24s steps(3); }
+    @keyframes pula { 50% { transform: translateY(-4px); } }
+    .meio { flex: 1; min-height: 0; display: flex; gap: 16px; }
+    .hud, .controles { flex: none; }
     #area { flex: 1; min-width: 0; position: relative; }
-    .lado { width: 82px; flex: none; display: flex; flex-direction: column; gap: 12px; }
-    .lado .caixa { flex: none; padding: 6px 4px; }
-    #proxima { display: block; width: 66px; height: 50px; margin: 4px auto 0; }
-    .lado .caixa b { font-size: 12px; }
-    .controles { width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
-    .ctl { height: 64px; border: var(--traco); border-radius: 18px 16px 19px 15px; background: var(--creme); display: grid; place-items: center; box-shadow: 0 6px 0 var(--preto); transition: transform .07s, box-shadow .07s; }
-    .ctl.on { transform: translateY(6px); box-shadow: 0 0 0 var(--preto); }
-    .ctl svg { width: 30px; height: 30px; pointer-events: none; }
-    #c-girar { background: var(--amarelo); }
-    #c-cair { background: var(--rosa); }
+    .lado { width: 76px; flex: none; display: flex; flex-direction: column; gap: 18px; }
+    #proxima { width: 54px; height: 36px; margin: 6px auto 0; }
+    #cx-sobe { --c: var(--rosa); color: var(--creme); }
+    #cx-sobe small { opacity: .9; }
+    #cx-sobe b { font-size: var(--t2); margin-bottom: 4px; }
+    #cx-sobe.urgente { animation: urge .5s steps(2, jump-none) infinite; }
+    @keyframes urge { 50% { --c: var(--preto); } }
+    .barra { display: flex; gap: 2px; justify-content: center; }
+    .barra i { width: 5px; height: 9px; background: var(--creme); }
+    .barra i.v { background: rgba(255, 255, 255, .25); }
+    .controles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+    .ctl { height: 60px; display: grid; place-items: center; --c: var(--creme); }
+    .ctl canvas { width: 36px; height: 36px; pointer-events: none; }
+    .ctl.on { transform: translate(var(--p), calc(var(--p) * 2)); box-shadow: 0 calc(var(--p) * -1) 0 0 var(--preto), 0 var(--p) 0 0 var(--preto), calc(var(--p) * -1) 0 0 0 var(--preto), var(--p) 0 0 0 var(--preto); }
+    #c-girar { --c: var(--amarelo); }
+    #c-cair { --c: var(--rosa); }
     #pausa { position: absolute; z-index: 4; inset: 0; display: grid; place-items: center; }
-    #pausa span { background: var(--amarelo); border: var(--traco); border-radius: 99px; padding: 12px 18px; font-size: 12px; font-weight: 800; box-shadow: 0 5px 0 var(--preto); }
+    #pausa span { --c: var(--amarelo); padding: 10px 16px; font-size: var(--t4); }
 
     /* FIM */
-    #tela-fim { z-index: 5; justify-content: center; background: rgba(10, 26, 82, .55); }
-    .cartao { width: min(330px, 86%); animation: cai .65s cubic-bezier(.22, 1.35, .4, 1) backwards; }
-    @keyframes cai { from { transform: translateY(-120vh) rotate(-6deg); } }
-    .tampa { position: relative; height: 66px; background: var(--rosa); border: var(--traco); border-radius: 22px 22px 8px 8px; box-shadow: inset 0 -8px 0 rgba(0, 0, 0, .15); }
-    .tampa i { position: absolute; left: 50%; top: -16px; transform: translateX(-50%); width: 62px; height: 20px; background: var(--amarelo); border: var(--traco); border-radius: 8px; }
-    .tampa p { position: absolute; inset: 0; display: grid; place-items: center; font-size: 22px; font-weight: 800; letter-spacing: 14px; padding-left: 14px; padding-bottom: 6px; }
-    .corpo { margin-top: -3px; background: var(--creme); border: var(--traco); border-radius: 8px 8px 22px 22px; padding: 18px 20px 22px; text-align: center; }
-    .corpo h2 { font-size: 17px; font-weight: 800; text-transform: uppercase; }
-    .placar { font-size: 56px; line-height: 1.15; font-weight: 800; color: var(--rosa); -webkit-text-stroke: 7px var(--preto); paint-order: stroke fill; filter: drop-shadow(2px 4px 0 var(--preto)); }
-    .placar.soco { animation: soco .35s; }
-    @keyframes soco { 40% { transform: scale(1.22) rotate(-3deg); } }
-    .numeros { display: flex; justify-content: center; gap: 18px; font-size: 12px; font-weight: 800; }
+    #tela-fim { z-index: 5; justify-content: center; align-items: center; background: repeating-conic-gradient(rgba(5, 14, 51, .82) 0 25%, rgba(5, 14, 51, .5) 0 50%) 0 0 / 6px 6px; }
+    .cartao { width: min(318px, 84%); text-align: center; padding-bottom: 22px; animation: cai .5s steps(6) backwards; }
+    @keyframes cai { from { transform: translateY(-110vh); } }
+    .cartao .topo { --c: var(--rosa); height: 56px; display: grid; place-items: center; color: var(--creme); font-size: var(--t2); letter-spacing: 1px; margin-bottom: 16px; }
+    .cartao h2 { font-size: var(--t3); font-weight: 400; padding: 0 12px; }
+    .placar { font-size: var(--t1); color: var(--rosa); margin: 8px 0 6px; }
+    .placar.soco { animation: soco .3s steps(3); }
+    @keyframes soco { 50% { transform: scale(1.15); } }
+    .numeros { display: flex; justify-content: center; gap: 18px; font-size: var(--t4); }
     .numeros span { opacity: .55; }
-    .selo { display: inline-block; margin-top: 10px; padding: 5px 12px; font-size: 10px; font-weight: 800; border-radius: 99px; background: var(--verde); border: 2.6px solid var(--preto); animation: soco .5s .9s backwards; }
-    .status { min-height: 14px; margin-top: 8px; font-size: 10px; font-weight: 800; color: var(--azul); }
+    .selo { display: inline-block; margin-top: 14px; --c: var(--verde); font-size: var(--t4); padding: 5px 12px; }
+    .status { margin-top: 10px; font-size: var(--t4); color: var(--azul); padding: 0 14px; line-height: 1.15; }
     .status:empty { display: none; }
-    .botoes { margin-top: 14px; display: flex; flex-direction: column; gap: 11px; }
-    #btn-de-novo { font-size: 17px; min-height: 52px; }
-    #btn-salvar { min-height: 34px; margin-top: 8px; font-size: 10px; background: var(--verde); }
+    .botoes { margin: 20px 22px 0; display: flex; flex-direction: column; gap: 18px; }
+    #btn-salvar { margin: 12px auto 0; width: auto; height: auto; padding: 6px 12px; font-size: var(--t4); --c: var(--verde); }
 
-    @media (max-height: 640px) {
-      .ctl { height: 52px; }
+    @media (max-height: 680px) {
       .capa { height: 270px; }
-      .capa h1 { font-size: 54px; top: 54px; }
+      .ctl, .btn { height: 52px; }
+      #tela-jogo { gap: 12px; }
     }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; } }
   </style>
@@ -159,64 +135,59 @@
   <div id="palco">
     <section id="tela-jogo" class="tela" aria-label="Tetris">
       <div class="hud">
-        <div class="caixa" id="cx-pontos"><small>PONTOS</small><b id="pontos">0</b></div>
-        <div class="caixa" id="cx-linhas"><small>LINHAS</small><b id="linhas">0</b></div>
-        <div class="caixa" id="cx-nivel"><small>NÍVEL</small><b id="nivel">1</b></div>
-        <button id="btn-mudo" type="button" aria-label="Som">
-          <svg viewBox="0 0 38 38" aria-hidden="true"><circle cx="19" cy="19" r="17" fill="#fff6e6" stroke="#171614" stroke-width="3.2"/><path d="M10 15h4l6-5v18l-6-5h-4z" fill="#171614"/><path class="onda" d="M24 14q4 5 0 10" fill="none" stroke="#171614" stroke-width="2.8" stroke-linecap="round"/><path class="mudo" d="M23 15l6 8m0-8l-6 8" stroke="#f8135b" stroke-width="3" stroke-linecap="round"/></svg>
-        </button>
+        <div class="caixa px" id="cx-pontos"><small>PONTOS</small><b id="pontos">0</b></div>
+        <div class="caixa px" id="cx-linhas"><small>LINHAS</small><b id="linhas">0</b></div>
       </div>
       <div class="meio">
-        <div id="area"><div id="pausa" hidden><span>TOQUE PARA CONTINUAR</span></div></div>
+        <div id="area"><div id="pausa" hidden><span class="px">TOQUE PARA CONTINUAR</span></div></div>
         <div class="lado">
-          <div class="caixa" id="cx-proxima"><small>PRÓXIMA</small><canvas id="proxima" width="132" height="100"></canvas></div>
-          <div class="caixa"><small>RECORDE</small><b id="recorde">0</b></div>
+          <div class="caixa px" id="cx-proxima"><small>PRÓXIMA</small><canvas id="proxima" width="36" height="24"></canvas></div>
+          <div class="caixa px"><small>RECORDE</small><b id="recorde">0</b></div>
+          <div class="caixa px" id="cx-sobe"><small>SOBE EM</small><b id="sobe">30s</b><div class="barra" id="barra"></div></div>
         </div>
       </div>
       <div class="controles">
-        <button class="ctl" id="c-esq" type="button" aria-label="Esquerda"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" stroke="#171614" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-        <button class="ctl" id="c-girar" type="button" aria-label="Girar"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.1-5" stroke="#171614" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M18 3v5h-5" stroke="#171614" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-        <button class="ctl" id="c-dir" type="button" aria-label="Direita"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" stroke="#171614" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-        <button class="ctl" id="c-cair" type="button" aria-label="Cair"><svg viewBox="0 0 24 24"><path d="M6 6l6 6 6-6M6 12l6 6 6-6" stroke="#171614" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button class="ctl px" id="c-esq" type="button" aria-label="Esquerda"><canvas data-icone="esq" width="12" height="12"></canvas></button>
+        <button class="ctl px" id="c-girar" type="button" aria-label="Girar"><canvas data-icone="gira" width="12" height="12"></canvas></button>
+        <button class="ctl px" id="c-dir" type="button" aria-label="Direita"><canvas data-icone="dir" width="12" height="12"></canvas></button>
+        <button class="ctl px" id="c-cair" type="button" aria-label="Cair"><canvas data-icone="cai" width="12" height="12"></canvas></button>
       </div>
     </section>
 
     <canvas id="fx" aria-hidden="true"></canvas>
 
     <section id="tela-inicio" class="tela">
-      <div class="capa">
+      <div class="capa px">
         <canvas id="capa" aria-hidden="true"></canvas>
         <img class="logo" src="img/prismo.svg" alt="PRISMO" />
-        <h1>TET<span>RIS</span></h1>
+        <h1 class="contorno">TETRIS</h1>
       </div>
       <div class="nome">
         <label for="nome-jogador">NOME</label>
-        <input id="nome-jogador" maxlength="12" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="DIGITE AQUI" enterkeyhint="go" />
+        <input class="px raso" id="nome-jogador" maxlength="12" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="DIGITE AQUI" enterkeyhint="go" />
         <p id="nome-aviso" class="nome-aviso" hidden></p>
       </div>
-      <button id="btn-jogar" type="button" class="btn principal">JOGAR</button>
-      <section class="ranking" aria-labelledby="titulo-ranking">
+      <button id="btn-jogar" type="button" class="btn px">JOGAR</button>
+      <section class="ranking px raso" aria-labelledby="titulo-ranking">
         <header><h2 id="titulo-ranking">RANKING DO MÊS</h2><span id="reset-ranking"></span></header>
         <div id="vazio-ranking" class="vazio"></div>
         <ol id="lista-ranking"></ol>
       </section>
-      <p class="rodape">Feito por <a href="https://prismo.space" target="_blank" rel="noopener">PRISMO</a> 💜 <a href="https://www.instagram.com/prismo_studio" target="_blank" rel="noopener">@prismo_studio</a></p>
+      <p class="rodape">FEITO POR <a href="https://prismo.space" target="_blank" rel="noopener">PRISMO</a> ♥ <a href="https://www.instagram.com/prismo_studio" target="_blank" rel="noopener">@PRISMO_STUDIO</a></p>
     </section>
 
     <section id="tela-fim" class="tela" hidden>
-      <div class="cartao">
-        <div class="tampa"><i></i><p>××</p></div>
-        <div class="corpo">
-          <h2 id="titulo-fim">A pilha desabou!</h2>
-          <p id="pontos-fim" class="placar">0</p>
-          <div class="numeros"><p><span>LINHAS</span> <b id="linhas-fim">0</b></p><p><span>NÍVEL</span> <b id="nivel-fim">1</b></p></div>
-          <p id="selo-fim" class="selo" hidden>NOVO RECORDE!</p>
-          <p id="status-ranking" class="status" role="status"></p>
-          <button id="btn-salvar" type="button" class="btn" hidden>SALVAR DE NOVO</button>
-          <div class="botoes">
-            <button id="btn-de-novo" type="button" class="btn principal">JOGAR DE NOVO</button>
-            <button id="btn-inicio" type="button" class="btn">INÍCIO</button>
-          </div>
+      <div class="cartao px">
+        <div class="topo px raso">FIM DE JOGO</div>
+        <h2 id="titulo-fim">A pilha desabou!</h2>
+        <p id="pontos-fim" class="placar contorno">0</p>
+        <div class="numeros"><p><span>LINHAS</span> <b id="linhas-fim">0</b></p><p><span>NÍVEL</span> <b id="nivel-fim">1</b></p></div>
+        <p id="selo-fim" class="selo px raso" hidden>NOVO RECORDE!</p>
+        <p id="status-ranking" class="status" role="status"></p>
+        <button id="btn-salvar" type="button" class="btn px" hidden>SALVAR DE NOVO</button>
+        <div class="botoes">
+          <button id="btn-de-novo" type="button" class="btn px">JOGAR DE NOVO</button>
+          <button id="btn-inicio" type="button" class="btn sec px">INÍCIO</button>
         </div>
       </div>
     </section>
@@ -233,9 +204,11 @@
       pontosLinha: [0, 100, 300, 500, 800],   // vezes o nível
       combo: 50,                               // por combo, vezes o nível
       linhasPorNivel: 10,
+      sobeACada: 30,                           // segundos sem limpar linha até subir uma linha de baixo
       esperaTrava: 0.5, empurroesTrava: 15,
       cores: { I: "#8fe3ff", O: "#ffb11f", T: "#b9a3ff", S: "#53d37e", Z: "#f8135b", J: "#3d7bff", L: "#ff8f3a" },
       fim: [[0, "Nem empilhou"], [1, "A pilha desabou!"], [3000, "Boa pilha!"], [12000, "Pilha lendária!"]],
+      fimSubiu: "A pilha subiu demais!",
       textos: {
         vazio: "Ninguém empilhou esse mês. Seja o primeiro!",
         carregando: "Carregando…",
@@ -257,7 +230,7 @@
     };
     const TIPOS = Object.keys(FORMAS);
     const COLS = CONFIG.colunas, ROWS = CONFIG.linhas;
-    const P = { azul: "#0134a7", noite: "#0a1a52", preto: "#171614", creme: "#fff6e6", amarelo: "#ffb11f", rosa: "#f8135b", verde: "#53d37e" };
+    const P = { fundo: "#050e33", azul: "#0134a7", noite: "#0a1a52", preto: "#171614", creme: "#fff6e6", amarelo: "#ffb11f", rosa: "#f8135b", verde: "#53d37e" };
 
     /* ============================================================
        RANKING DO MÊS (Firebase, projeto prismo-jogos)
@@ -407,6 +380,8 @@
         },
         tetris() { [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => { tom(f, 0.2, "square", 0.07, 0, i * 0.055); tom(f, 0.24, "triangle", 0.18, 0, i * 0.055); }); },
         nivel() { [784, 988, 1175, 1568].forEach((f, i) => tom(f, 0.14, "square", 0.08, 0, i * 0.09)); },
+        subiu() { tom(90, 0.22, "square", 0.08, 150); ruido(0.18, 0.2, 300); },
+        aviso() { tom(880, 0.05, "square", 0.05); },
         perigo() { tom(70, 0.13, "sine", 0.5, 45); tom(66, 0.13, "sine", 0.42, 42, 0.17); },
         caindo(i) { tom(420 - i * 14, 0.05, "triangle", 0.09); },
         fim() { [392, 330, 262, 196].forEach((f, i) => tom(f, 0.24, "triangle", 0.22, f * 0.94, i * 0.15)); },
@@ -426,7 +401,8 @@
     const palco = $("palco"), fx = $("fx"), ctx = fx.getContext("2d");
     const capa = $("capa"), cctx = capa.getContext("2d");
     const prox = $("proxima"), pctx = prox.getContext("2d");
-    const area = $("area"), campoNome = $("nome-jogador"), btnMudo = $("btn-mudo"), btnSalvar = $("btn-salvar");
+    const barra = $("barra"); for (let i = 0; i < 10; i++) barra.append(document.createElement("i"));
+    const area = $("area"), campoNome = $("nome-jogador"), btnSalvar = $("btn-salvar");
     const rand = (a, b) => a + Math.random() * (b - a);
     const limitar = (v, a, b) => Math.max(a, Math.min(b, v));
     let DPR = 1, W = 0, H = 0, S = 20, BX = 0, BY = 0;
@@ -436,12 +412,15 @@
       const r = palco.getBoundingClientRect();
       W = r.width; H = r.height;
       fx.width = Math.round(W * DPR); fx.height = Math.round(H * DPR);
+      const meio = area.parentElement; meio.style.flex = ""; meio.style.height = "";
+      const a0 = area.getBoundingClientRect();
+      S = Math.floor(Math.min(a0.width / COLS, a0.height / ROWS));
+      meio.style.flex = "none"; meio.style.height = (S * ROWS) + "px";   // tabuleiro do tamanho certo, sem sobra
       const a = area.getBoundingClientRect();
-      S = Math.floor(Math.min(a.width / COLS, a.height / ROWS));
       BX = Math.round(a.left - r.left + (a.width - S * COLS) / 2);
       BY = Math.round(a.top - r.top + (a.height - S * ROWS) / 2);
       const c = capa.getBoundingClientRect();
-      capa.width = Math.round(c.width * DPR); capa.height = Math.round(c.height * DPR);
+      capa.width = Math.max(1, Math.round(c.width / 3)); capa.height = Math.max(1, Math.round(c.height / 3));
     }
 
     /* ============================================================
@@ -453,22 +432,20 @@
       return "rgb(" + k(16) + "," + k(8) + "," + k(0) + ")";
     }
     const TOM = {};
-    for (const t of TIPOS) { const c = CONFIG.cores[t]; TOM[t] = { base: c, luz: misturar(c, "#ffffff", 0.45), sombra: misturar(c, "#000000", 0.22) }; }
-    TOM.cinza = { base: "#5a6aa8", luz: "#8794c8", sombra: "#3d4a85" };
+    for (const t of TIPOS) { const c = CONFIG.cores[t]; TOM[t] = { base: c, luz: misturar(c, "#ffffff", 0.5), sombra: misturar(c, "#000000", 0.3) }; }
+    TOM.cinza = { base: "#2a3a78", luz: "#3d4f94", sombra: "#1c2a5e" };
 
-    function rr(g, x, y, w, h, r) { g.beginPath(); g.roundRect ? g.roundRect(x, y, w, h, r) : g.rect(x, y, w, h); }
+    TOM.lixo = { base: "#6b78b0", luz: "#97a2d0", sombra: "#4a5690", ponto: "#55619a" };
+    // bloco em pixel art: 9x9 "pixels", contorno preto, luz em cima/esquerda, sombra embaixo/direita
     function bloco(g, x, y, s, tipo, brilho = 0, escala = 1) {
-      const tom = TOM[tipo] || TOM.cinza, p = Math.max(1, s * 0.04);
-      const w = s * escala, ox = x + (s - w) / 2, oy = y + (s - w) / 2;
-      rr(g, ox + p, oy + p, w - p * 2, w - p * 2, w * 0.2);
-      g.fillStyle = tom.base; g.fill();
-      g.save(); g.clip();
-      g.fillStyle = tom.sombra; g.fillRect(ox, oy + w * 0.74, w, w); g.fillRect(ox + w * 0.78, oy, w, w);
-      g.fillStyle = tom.luz; g.fillRect(ox + w * 0.2, oy + w * 0.17, w * 0.16, w * 0.16);
-      if (brilho > 0) { g.fillStyle = "rgba(255,246,230," + brilho + ")"; g.fillRect(ox, oy, w, w); }
-      g.restore();
-      g.lineWidth = Math.max(2, s * 0.1); g.strokeStyle = P.preto; g.lineJoin = "round";
-      rr(g, ox + p, oy + p, w - p * 2, w - p * 2, w * 0.2); g.stroke();
+      const tom = TOM[tipo] || TOM.cinza, w = s * escala, u = w / 9;
+      const X = x + (s - w) / 2, Y = y + (s - w) / 2;
+      const r = (a, b, c, d, cor) => { g.fillStyle = cor; g.fillRect(Math.round(X + a * u), Math.round(Y + b * u), Math.round(X + (a + c) * u) - Math.round(X + a * u), Math.round(Y + (b + d) * u) - Math.round(Y + b * u)); };
+      r(0, 0, 9, 9, P.preto); r(1, 1, 7, 7, tom.base);
+      if (tom.ponto) for (let i = 1; i < 6; i++) for (let j = 1; j < 6; j++) if ((i + j) % 2 === 0) r(1 + i, 1 + j, 1, 1, tom.ponto);
+      r(1, 1, 7, 1, tom.luz); r(1, 1, 1, 7, tom.luz); r(1, 7, 7, 1, tom.sombra); r(7, 1, 1, 7, tom.sombra);
+      r(2, 2, 2, 2, "#ffffff");
+      if (brilho > 0) r(1, 1, 7, 7, "rgba(255,246,230," + brilho + ")");
     }
 
     /* ============================================================
@@ -478,6 +455,7 @@
     let pontos = 0, linhas = 0, combo = -1, recorde = 0, partida = 0, jaSalvou = false;
     let espera = 0, trava = 0, empurroes = 0, limpando = null, morte = null, quedaSuave = false;
     let deslize = 0, tempo = 0, tremor = 0, pulo = 0, giro = 0, nasce = 0, alerta = 0, batida = 0;
+    let relogio = 0, subida = null, morreuSubindo = false;
     let particulas = [], textos = [], rastros = [], brilhos = [], descidas = null;
     const nivel = () => 1 + Math.floor(linhas / CONFIG.linhasPorNivel);
     const tempoQueda = () => Math.max(0.05, 0.8 * Math.pow(0.84, nivel() - 1));
@@ -553,7 +531,7 @@
       const cheias = [];
       for (let y = 0; y < ROWS; y++) if (mapa[y].every(Boolean)) cheias.push(y);
       if (cheias.length) {
-        combo++;
+        combo++; relogio = 0;
         const n = cheias.length, nv = nivel();
         const ganho = CONFIG.pontosLinha[n] * nv + (combo > 0 ? CONFIG.combo * combo * nv : 0);
         pontos += ganho;
@@ -587,9 +565,19 @@
       linhas += cheias.length; limpando = null;
       if (Math.floor(linhas / CONFIG.linhasPorNivel) > nvAntes) {
         textos.push({ txt: "NÍVEL " + nivel() + "!", x: COLS / 2, y: 6, cor: P.verde, tam: 1.6, vida: 1.5, tempo: 0, rot: -0.08, banner: 1 });
-        setTimeout(() => Som.nivel(), 260); bump("cx-nivel");
+        setTimeout(() => Som.nivel(), 260);
       }
       atualizarHud(); novaPeca();
+    }
+    function subirLinha() {
+      relogio = 0;
+      if (mapa[0].some(Boolean)) { morreuSubindo = true; comecarMorte(); return; }
+      const buraco = Math.floor(Math.random() * COLS), nova = Array.from({ length: COLS }, (_, x) => x === buraco ? null : "lixo");
+      mapa.shift(); mapa.push(nova);
+      if (peca && colide(peca)) { peca.y--; if (colide(peca)) { morreuSubindo = true; comecarMorte(); return; } }
+      subida = { t: 0 }; tremor = Math.max(tremor, 1.4); pulo = -2;
+      textos.push({ txt: "SUBIU!", x: COLS / 2, y: ROWS - 2.2, cor: P.rosa, tam: 1.5, vida: 0.9, tempo: 0, rot: 0, sobe: 1 });
+      Som.subiu(); vibrar([15, 30, 15]);
     }
     function comecarMorte() {
       peca = null; estado = "morrendo"; morte = { t: 0, linha: ROWS }; combo = -1;
@@ -605,14 +593,13 @@
     function bump(id) { const el = $(id); el.classList.remove("pula"); void el.offsetWidth; el.classList.add("pula"); }
     let ultLinhas = 0;
     function atualizarHud() {
-      $("nivel").textContent = nivel();
       if (linhas !== ultLinhas) { $("linhas").textContent = linhas; bump("cx-linhas"); ultLinhas = linhas; }
     }
     function pintarProxima(pop) {
       const t = fila[0]; if (!t) return;
       const w = prox.width, h = prox.height; pctx.clearRect(0, 0, w, h);
       const f = FORMAS[t][0], xs = f.map((b) => b[0]), ys = f.map((b) => b[1]);
-      const s = 26, bw = (Math.max(...xs) - Math.min(...xs) + 1) * s, bh = (Math.max(...ys) - Math.min(...ys) + 1) * s;
+      const s = 9, bw = (Math.max(...xs) - Math.min(...xs) + 1) * s, bh = (Math.max(...ys) - Math.min(...ys) + 1) * s;
       const ox = (w - bw) / 2 - Math.min(...xs) * s, oy = (h - bh) / 2 - Math.min(...ys) * s;
       for (const [x, y] of f) bloco(pctx, ox + x * s, oy + y * s, s, t);
       if (pop) bump("cx-proxima");
@@ -626,7 +613,8 @@
       partida++; jaSalvou = false;
       mapa = vazio(); saco = []; fila = [tirar(), tirar(), tirar()];
       pontos = 0; hudPontos = 0; linhas = 0; ultLinhas = 0; combo = -1;
-      particulas = []; textos = []; rastros = []; brilhos = []; descidas = null; limpando = null; morte = null;
+      particulas = []; textos = []; rastros = []; brilhos = []; descidas = null; limpando = null; morte = null; subida = null;
+      relogio = 0; ultimoSeg = -1; morreuSubindo = false; pintarRelogio(CONFIG.sobeACada);
       $("pontos").textContent = "0"; $("linhas").textContent = "0"; $("recorde").textContent = fmt(recorde);
       mostrarTela("jogo"); estado = "jogando"; atualizarHud(); novaPeca();
       textos.push({ txt: "VAI!", x: COLS / 2, y: 8, cor: P.amarelo, tam: 2, vida: 0.9, tempo: 0, rot: -0.06, banner: 1 });
@@ -637,6 +625,7 @@
       recorde = salvarRecorde(pontos);
       const tiers = CONFIG.fim; let titulo = tiers[0][1];
       for (const [min, t] of tiers) if (pontos >= min) titulo = t;
+      if (morreuSubindo) titulo = CONFIG.fimSubiu;
       $("titulo-fim").textContent = titulo;
       $("linhas-fim").textContent = linhas; $("nivel-fim").textContent = nivel();
       $("selo-fim").hidden = !novoRec;
@@ -670,6 +659,13 @@
     /* ============================================================
        ATUALIZAÇÃO
        ============================================================ */
+    let ultimoSeg = -1;
+    function pintarRelogio(resta) {
+      const seg = Math.ceil(resta), cheios = Math.ceil(resta / CONFIG.sobeACada * 10);
+      $("sobe").textContent = String(seg).padStart(2, "0") + "s";
+      [...barra.children].forEach((i, n) => i.classList.toggle("v", n >= cheios));
+      $("cx-sobe").classList.toggle("urgente", seg <= 5);
+    }
     const seg = { esq: 0, dir: 0 }, tecla = { esq: false, dir: false };
     function atualizar(dt) {
       tempo += dt;
@@ -684,6 +680,7 @@
         if (o.t >= vida) l.splice(i, 1);
       }
       if (descidas) { descidas.t += dt; if (descidas.t > 0.14) descidas = null; }
+      if (subida) { subida.t += dt; if (subida.t > 0.16) subida = null; }
       // placar corre atrás dos pontos
       if (hudPontos !== pontos) {
         hudPontos += (pontos - hudPontos) * (1 - Math.exp(-12 * dt));
@@ -702,6 +699,10 @@
       if (limpando) { limpando.t += dt; if (limpando.t >= limpando.dur) concluirLimpeza(); return; }
       if (!peca) return;
 
+      relogio += dt;
+      const resta = Math.max(0, CONFIG.sobeACada - relogio), sg = Math.ceil(resta);
+      if (sg !== ultimoSeg) { ultimoSeg = sg; pintarRelogio(resta); if (sg <= 5 && sg > 0) Som.aviso(); }
+      if (relogio >= CONFIG.sobeACada) { subirLinha(); if (estado !== "jogando") return; }
       for (const k of ["esq", "dir"]) if (tecla[k]) { seg[k] -= dt; if (seg[k] <= 0) { seg[k] = 0.055; mover(k === "esq" ? -1 : 1); } }
 
       // perigo: pilha alta
@@ -732,12 +733,10 @@
       const bw = COLS * S, bh = ROWS * S;
 
       // tabuleiro
-      rr(ctx, -4, -4, bw + 8, bh + 8, 16); ctx.fillStyle = P.noite; ctx.fill();
-      ctx.save(); rr(ctx, 0, 0, bw, bh, 12); ctx.clip();
-      ctx.strokeStyle = "rgba(255,246,230,.07)"; ctx.lineWidth = 1; ctx.beginPath();
-      for (let x = 1; x < COLS; x++) { ctx.moveTo(x * S + 0.5, 0); ctx.lineTo(x * S + 0.5, bh); }
-      for (let y = 1; y < ROWS; y++) { ctx.moveTo(0, y * S + 0.5); ctx.lineTo(bw, y * S + 0.5); }
-      ctx.stroke();
+      ctx.fillStyle = P.fundo; ctx.fillRect(0, 0, bw, bh);
+      ctx.save(); ctx.beginPath(); ctx.rect(0, 0, bw, bh); ctx.clip();
+      ctx.fillStyle = "rgba(255,246,230,.12)"; const d = Math.max(1, Math.round(S / 9));
+      for (let x = 0; x < COLS; x++) for (let y = 0; y < ROWS; y++) ctx.fillRect(Math.round(x * S + S / 2), Math.round(y * S + S / 2), d, d);
       if (alerta > 0.02) { const a = alerta * (0.18 + 0.12 * Math.sin(tempo * 7)); const g = ctx.createLinearGradient(0, 0, 0, S * 5); g.addColorStop(0, "rgba(248,19,91," + a + ")"); g.addColorStop(1, "rgba(248,19,91,0)"); ctx.fillStyle = g; ctx.fillRect(0, 0, bw, S * 5); }
 
       // rastros da queda
@@ -750,7 +749,7 @@
       // pilha
       const limpa = limpando ? limpando.linhas : [];
       for (let y = 0; y < ROWS; y++) {
-        const off = descidas ? -descidas.quedas[y] * S * (1 - Math.min(1, descidas.t / 0.14)) : 0;
+        const off = (descidas ? -descidas.quedas[y] * S * (1 - Math.min(1, descidas.t / 0.14)) : 0) + (subida ? S * (1 - Math.min(1, subida.t / 0.16)) : 0);
         const sumindo = limpa.includes(y);
         for (let x = 0; x < COLS; x++) {
           const t = mapa[y][x]; if (!t) continue;
@@ -779,15 +778,15 @@
       ctx.restore(); // clip
 
       // borda
-      rr(ctx, -2, -2, bw + 4, bh + 4, 14); ctx.lineWidth = 3.4;
-      ctx.strokeStyle = alerta > 0.05 ? misturarRgb(P.preto, P.rosa, alerta * (0.5 + 0.5 * Math.sin(tempo * 7))) : P.preto; ctx.stroke();
+      ctx.fillStyle = alerta > 0.05 ? misturarRgb(P.preto, P.rosa, alerta * (Math.sin(tempo * 7) > 0 ? 1 : 0)) : P.preto;
+      ctx.fillRect(-3, -3, bw + 6, 3); ctx.fillRect(-3, bh, bw + 6, 3); ctx.fillRect(-3, 0, 3, bh); ctx.fillRect(bw, 0, 3, bh);
 
       // partículas
       for (const p of particulas) {
         const k = 1 - p.t / p.vida; ctx.globalAlpha = Math.min(1, k * 1.6);
-        if (p.tipo === "bola") { ctx.fillStyle = p.cor; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * k + 0.5, 0, 7); ctx.fill(); }
-        else { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.fillStyle = p.cor; ctx.strokeStyle = P.preto; ctx.lineWidth = 1.6;
-          const w = p.tipo === "fita" ? p.r * 2.2 : p.r * 2, h = p.tipo === "fita" ? p.r : p.r * 2; rr(ctx, -w / 2, -h / 2, w, h, 2); ctx.fill(); ctx.stroke(); ctx.restore(); }
+        const t = Math.max(2, Math.round((p.tipo === "bola" ? p.r * k : p.r * 1.6) / 3) * 3);
+        ctx.fillStyle = P.preto; ctx.fillRect(Math.round(p.x - t / 2) - 2, Math.round(p.y - t / 2) - 2, t + 4, t + 4);
+        ctx.fillStyle = p.cor; ctx.fillRect(Math.round(p.x - t / 2), Math.round(p.y - t / 2), t, t);
       }
       ctx.globalAlpha = 1;
       // textos
@@ -803,27 +802,35 @@
     function easeBack(t) { const c = 1.9; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); }
     function misturarRgb(a, b, t) { return misturar(a, b, limitar(t, 0, 1)); }
     function texto(t, x, y, tam, cor, rot = 0) {
-      ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
-      ctx.font = "800 " + tam + "px Unbounded, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.lineJoin = "round"; ctx.lineWidth = Math.max(4, tam * 0.2); ctx.strokeStyle = P.preto;
-      ctx.fillStyle = P.preto; ctx.fillText(t, tam * 0.06, tam * 0.1); ctx.strokeText(t, tam * 0.06, tam * 0.1);
-      ctx.strokeText(t, 0, 0); ctx.fillStyle = cor; ctx.fillText(t, 0, 0);
+      ctx.save(); ctx.translate(Math.round(x), Math.round(y)); ctx.rotate(rot);
+      ctx.font = Math.round(tam / 10) * 10 + "px Jersey, monospace"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillStyle = P.preto;
+      for (const [dx, dy] of [[3, 0], [-3, 0], [0, 3], [0, -3], [3, 3], [-3, 3], [3, -3], [-3, -3], [6, 6]]) ctx.fillText(t, dx, dy);
+      ctx.fillStyle = cor; ctx.fillText(t, 0, 0);
       ctx.restore();
     }
 
-    /* capa animada: peças caindo e empilhando */
-    const PILHA_CAPA = [[0, 0, "Z"], [1, 0, "Z"], [1, 1, "Z"], [2, 1, "Z"], [3, 0, "O"], [4, 0, "O"], [3, 1, "O"], [4, 1, "O"], [5, 0, "L"], [6, 0, "L"], [7, 0, "L"], [7, 1, "L"], [8, 0, "I"], [8, 1, "I"], [8, 2, "I"], [8, 3, "I"], [0, 1, "J"], [0, 2, "J"], [0, 3, "J"], [1, 3, "J"], [5, 1, "S"], [6, 1, "S"], [6, 2, "S"], [7, 2, "S"]];
-    const CAIDA = [[0, 0], [1, 0], [2, 0], [1, 1]];
+    /* capa animada em pixel art: desenha em baixa resolução e o navegador amplia sem borrar */
+    const PILHA_CAPA = [[0, 0, "Z"], [1, 0, "Z"], [1, 1, "Z"], [2, 1, "Z"], [3, 0, "O"], [4, 0, "O"], [3, 1, "O"], [4, 1, "O"], [5, 0, "L"], [6, 0, "L"], [7, 0, "L"], [7, 1, "L"], [11, 0, "I"], [11, 1, "I"], [11, 2, "I"], [11, 3, "I"], [0, 1, "J"], [0, 2, "J"], [0, 3, "J"], [1, 3, "J"], [5, 1, "S"], [6, 1, "S"], [6, 2, "S"], [7, 2, "S"], [8, 0, "lixo"], [9, 0, "lixo"], [10, 0, "lixo"]];
+    const ESTRELAS = [[8, 30, 1], [30, 50, 0], [100, 40, 1], [60, 20, 0], [110, 70, 1], [20, 78, 0], [90, 18, 0], [75, 55, 0]];
     function desenharCapa() {
-      const w = capa.width / DPR, h = capa.height / DPR;
-      cctx.setTransform(DPR, 0, 0, DPR, 0, 0); cctx.clearRect(0, 0, w, h);
-      const s = Math.min(36, w / 10.2), ox = (w - s * 9) / 2, base = h - s;
-      const ciclo = (tempo % 3.2) / 3.2, k = Math.min(1, ciclo / 0.55);
-      const queda = k < 1 ? k * k : 1, bate = k >= 1 ? Math.max(0, 1 - (ciclo - 0.55) / 0.12) : 0;
-      const ty = -s * 3 + (base - s * 3 - -s * 3) * queda;
-      for (const [x, y, t] of PILHA_CAPA) bloco(cctx, ox + x * s, base - y * s + bate * 4, s, t);
-      if (ciclo < 0.9) for (const [x, y] of CAIDA) bloco(cctx, ox + (2 + x) * s, ty + y * s + bate * 4, s, "T", bate * 0.5);
+      const w = capa.width, h = capa.height, g = cctx;
+      g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h);
+      for (const [x, y, big] of ESTRELAS) { const pisca = Math.floor(tempo * 2 + x) % 4 === 0; g.fillStyle = P.creme; if (!pisca) { g.fillRect(x, y, 1, 1); if (big) { g.fillRect(x - 1, y, 3, 1); g.fillRect(x, y - 1, 1, 3); } } }
+      const ox = Math.round((w - 108) / 2), base = h - 9;
+      const ciclo = (tempo % 3.2) / 3.2, k = Math.min(1, ciclo / 0.5), bate = k >= 1 && ciclo < 0.56 ? 1 : 0;
+      const ty = Math.round(-20 + (base - 9 - -20) * k * k);
+      for (const [x, y, t] of PILHA_CAPA) bloco(g, ox + x * 9, base - y * 9 + bate, 9, t);
+      if (ciclo < 0.9) for (const [x, y] of [[0, 0], [1, 0], [2, 0], [1, 1]]) bloco(g, ox + 8 * 9 + x * 9, ty - 9 + y * 9 + bate, 9, "T");
     }
+    /* ícones dos botões, em pixel */
+    const ICONES = {
+      esq: ["..........", ".....##...", "....##....", "...##.....", "..##......", ".##.......", ".##.......", "..##......", "...##.....", "....##....", ".....##..."],
+      gira: ["....####....", "...#....#...", "..#......##.", ".#......###.", ".#.......#..", ".#..........", ".#..........", ".#........#.", "..#......#..", "...#....#...", "....####...."],
+      cai: [".#........#.", "..#......#..", "...#....#...", "....#..#....", ".....##.....", "............", ".#........#.", "..#......#..", "...#....#...", "....#..#....", ".....##....."],
+    };
+    ICONES.esq = ICONES.esq.map((l) => ".." + l); ICONES.dir = ICONES.esq.map((l) => [...l.padEnd(12, ".")].reverse().join(""));
+    document.querySelectorAll("[data-icone]").forEach((c) => { const g = c.getContext("2d"); g.fillStyle = P.preto; ICONES[c.dataset.icone].forEach((l, y) => [...l].forEach((ch, x) => { if (ch === "#") g.fillRect(x, y + 1, 1, 1); })); });
 
     /* ============================================================
        RANKING E NOME
@@ -941,8 +948,6 @@
     campoNome.addEventListener("input", () => { campoNome.classList.remove("treme"); avisoNome(""); });
     campoNome.addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Enter") { e.preventDefault(); campoNome.blur(); $("btn-jogar").click(); } });
     campoNome.addEventListener("blur", () => setTimeout(() => { window.scrollTo(0, 0); medir(); }, 120));
-    function pintarSom() { btnMudo.classList.toggle("off", Som.estaMudo()); btnMudo.setAttribute("aria-label", Som.estaMudo() ? "Ligar som" : "Desligar som"); }
-    btnMudo.addEventListener("click", () => { const v = !Som.estaMudo(); Som.definirMudo(v); gravarMudo(v); pintarSom(); if (!v) Som.botao(); btnMudo.blur(); });
 
     let ultimoQuadro = 0;
     function loop(agora) {
@@ -952,10 +957,10 @@
       requestAnimationFrame(loop);
     }
 
-    recorde = carregarRecorde(); Som.definirMudo(lerMudo()); pintarSom();
+    recorde = carregarRecorde();
     campoNome.value = lerNomeGuardado();
     mostrarTela("inicio"); medir(); pintarRanking();
-    if (document.fonts) document.fonts.load('800 20px "Unbounded"');
+    if (document.fonts) document.fonts.load('40px "Jersey"');
     requestAnimationFrame(loop);
   </script>
 </body>
