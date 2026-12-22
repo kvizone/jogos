@@ -14,7 +14,7 @@ Cada jogo fica numa pasta própria, com um `index.html` que roda sozinho no nave
 | Campo Minado (com a Pitú) | `campo-minado/` | https://www.prismo.space/jogos/campo-minado/ |
 | Campo Miado (campo minado na caixa de areia da gata) | `campo-miado/` | https://www.prismo.space/jogos/campo-miado/ |
 | Wobble Pad (paint com traço que treme, salva GIF e tem galeria pública) | `wobble-pad/` | https://www.prismo.space/jogos/wobble-pad/ |
-| Gatinete (fuga sem fim: a gata foge da blitz numa rua de mão dupla, com manobras, rampas, corrimão, caronas, 4 bairros e cofrinho) | `gatinete/` | https://www.prismo.space/jogos/gatinete/ |
+| Gatinete (fuga sem fim: a gata foge da blitz numa rua de mão dupla, com manobras, rampas, corrimão, caronas, 7 bairros e dois modos: de lado e de costas com retrovisor, no mesmo ranking) | `gatinete/` | https://www.prismo.space/jogos/gatinete/ |
 | Máquina PRISMO (máquina de bichinhos em 3D, igual para todo mundo, com conta e coleção) | `maquina/` | https://www.prismo.space/jogos/maquina/ |
 
 ## Banco de dados

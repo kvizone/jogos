@@ -49,8 +49,9 @@
     button:focus-visible { outline: calc(var(--u) * 1) solid var(--s); outline-offset: calc(var(--u) * 1); }
 
     /* ---------- início ---------- */
-    #logo { position: absolute; left: calc(var(--u) * 12 + var(--sl)); top: calc(var(--u) * 10); width: calc(var(--u) * 134); height: calc(var(--u) * 31); }
-    #frase { position: absolute; left: calc(var(--u) * 14 + var(--sl)); top: calc(var(--u) * 45); width: calc(var(--u) * 136); font-size: calc(var(--u) * 9.5); line-height: 1.25; font-weight: 400; }
+    #tela-inicio { background: rgba(5, 31, 56, .74); }
+    #logo { position: absolute; left: calc(var(--u) * 12 + var(--sl)); top: calc(var(--u) * 9); width: calc(var(--u) * 121); height: calc(var(--u) * 28); }
+    #frase { position: absolute; left: calc(var(--u) * 14 + var(--sl)); top: calc(var(--u) * 41); width: calc(var(--u) * 116); font-size: calc(var(--u) * 9.5); line-height: 1.15; font-weight: 400; }
     .rotulo { display: block; font-size: calc(var(--u) * 8.5); letter-spacing: .12em; color: var(--m); margin-bottom: calc(var(--u) * 2); font-weight: 700; }
     #bloco-nome { position: absolute; left: calc(var(--u) * 14 + var(--sl)); top: calc(var(--u) * 78); width: calc(var(--u) * 112); }
     #nome-jogador {
@@ -74,11 +75,19 @@
     #rodape { position: absolute; left: calc(var(--u) * 14 + var(--sl)); bottom: calc(var(--u) * 3); font-size: calc(var(--u) * 8.5); color: var(--s); font-weight: 600; }
 
     .painel { position: absolute; background: rgba(5, 31, 56, .9); padding: calc(var(--u) * 6); }
-    #painel-ranking { right: calc(var(--u) * 10 + var(--sr)); top: calc(var(--u) * 10); width: calc(var(--u) * 116); }
+    #direita { position: absolute; left: calc(var(--u) * 146 + var(--sl)); right: calc(var(--u) * 12 + var(--sr)); top: calc(var(--u) * 10); bottom: calc(var(--u) * 8); display: flex; flex-direction: column; gap: calc(var(--u) * 5); }
+    .titulo { font-size: calc(var(--u) * 12); line-height: 1; letter-spacing: .06em; font-weight: 700; color: var(--m); }
+    #modos { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 5); }
+    #modos button { background: var(--p); padding: calc(var(--u) * 3); }
+    #modos button[aria-pressed="true"] { background: var(--s); }
+    #modos img { width: 100%; aspect-ratio: 2 / 1; object-fit: cover; }
+    #modos button[aria-pressed="false"] img { opacity: .6; }
+    #painel-ranking { position: relative; background: rgba(5, 31, 56, .9); }
+    #topo-ranking { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: calc(var(--u) * 3); }
     .painel h2 { font-size: calc(var(--u) * 10); letter-spacing: .1em; color: var(--m); font-weight: 700; }
-    #reset-ranking { font-size: calc(var(--u) * 8.5); color: var(--s); opacity: .8; margin-bottom: calc(var(--u) * 3); font-weight: 600; }
-    #lista-ranking { list-style: none; }
-    #lista-ranking li { display: grid; grid-template-columns: calc(var(--u) * 12) 1fr auto; align-items: baseline; height: calc(var(--u) * 9.4); font-size: calc(var(--u) * 9.5); animation: entra .3s steps(4) both; animation-delay: calc(var(--i) * 30ms); }
+    #reset-ranking { font-size: calc(var(--u) * 8.5); color: var(--s); opacity: .8; font-weight: 600; }
+    #lista-ranking { list-style: none; display: grid; grid-template-rows: repeat(5, auto); grid-auto-flow: column; grid-auto-columns: 1fr; column-gap: calc(var(--u) * 6); }
+    #lista-ranking li { display: grid; grid-template-columns: calc(var(--u) * 12) 1fr auto; align-items: center; height: calc(var(--u) * 11); font-size: calc(var(--u) * 9.5); line-height: 1; animation: entra .3s steps(4) both; animation-delay: calc(var(--i) * 30ms); }
     #lista-ranking li:nth-child(odd) { background: rgba(75, 36, 129, .45); }
     #lista-ranking b { color: var(--m); font-weight: 700; padding-left: calc(var(--u) * 2); }
     #lista-ranking em { font-style: normal; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -137,6 +146,7 @@
       content: ""; position: absolute; left: calc(50% - var(--u) * 2); bottom: calc(var(--u) * -5); width: calc(var(--u) * 6); height: calc(var(--u) * 5);
       background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 6 5' shape-rendering='crispEdges'%3E%3Cpath fill='%23000' d='M0 0h1v1H0zM5 0h1v1H5zM1 1h1v1H1zM4 1h1v1H4zM1 2h1v1H1zM3 2h1v1H3zM0 3h1v1H0zM2 3h1v1H2zM0 4h2v1H0z'/%3E%3Cpath fill='%23fff' d='M1 0h4v1H1zM2 1h2v1H2zM2 2h1v1H2zM1 3h1v1H1z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
     }
+    .fala.sembico::after { display: none; }
     .fala.sai { animation: fala-sai .2s steps(2) forwards; }
     @keyframes fala-entra { from { transform: translate(-50%, -100%) scale(.3); } 60% { transform: translate(-50%, -100%) scale(1.15); } }
     @keyframes fala-sai { to { opacity: 0; transform: translate(-50%, -115%); } }
@@ -157,8 +167,6 @@
     @keyframes pronto { 50% { background: rgba(197, 58, 157, .7); } }
     #b-turbo img { width: calc(var(--u) * 8); height: auto; }
 
-    #cofre { position: absolute; left: calc(var(--u) * 14 + var(--sl)); top: calc(var(--u) * 170); font-size: calc(var(--u) * 8.5); color: var(--m); font-weight: 700; letter-spacing: .06em; }
-    #cofre-fim { font-size: calc(var(--u) * 8.5); color: var(--s); margin-top: calc(var(--u) * 3); font-weight: 600; }
 
     /* dicas de teclado */
     #dicas .zona { position: absolute; display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 3); font-size: calc(var(--u) * 9); font-weight: 700; letter-spacing: .06em; transition: opacity .4s; text-align: center; background: rgba(5, 31, 56, .8); padding: calc(var(--u) * 4) calc(var(--u) * 6); }
@@ -166,6 +174,10 @@
     #dicas .d { right: calc(var(--u) * 10 + var(--sr)); top: calc(var(--u) * 178); }
     #dicas img { width: calc(var(--u) * 13); height: calc(var(--u) * 8); }
     #dicas.fora .zona { opacity: 0; }
+
+    #palco.m2 #b-turbo { right: calc(var(--u) * 15 + var(--sr)); bottom: calc(var(--u) * 51); }
+    #palco.m2 #pontos { left: calc(50% - var(--u) * 78); }
+    #palco.m2 .j1, #palco:not(.m2) .j2 { display: none; }
 
     /* ---------- fim ---------- */
     #painel-fim { right: calc(var(--u) * 10 + var(--sr)); top: calc(var(--u) * 8); width: calc(var(--u) * 178); padding: calc(var(--u) * 8); }
@@ -207,11 +219,11 @@
       <div class="canto sombra" id="guarda-box" hidden><span id="guarda-m"></span><div class="barra"><i id="guarda-barra"></i></div></div>
     </div>
     <div id="dicas" hidden>
-      <div class="zona e sombra"><span>SETAS PARA CIMA<br>E PARA BAIXO: DESVIAR</span></div>
+      <div class="zona e sombra"><span class="j1">SETAS PARA CIMA<br>E PARA BAIXO: DESVIAR</span><span class="j2">SETAS PARA OS LADOS:<br>DESVIAR</span></div>
       <div class="zona d sombra"><span>ESPAÇO: PULAR<br>NO AR: MANOBRA<br>SHIFT: TURBO</span></div>
     </div>
     <div id="controles" hidden>
-      <div id="joy"><b style="left:50%;top:calc(var(--u)*3);margin-left:calc(var(--u)*-1.5)"></b><b style="left:50%;bottom:calc(var(--u)*3);margin-left:calc(var(--u)*-1.5)"></b><i id="joy-k"></i></div>
+      <div id="joy"><b class="j1" style="left:50%;top:calc(var(--u)*3);margin-left:calc(var(--u)*-1.5)"></b><b class="j1" style="left:50%;bottom:calc(var(--u)*3);margin-left:calc(var(--u)*-1.5)"></b><b class="j2" style="left:calc(var(--u)*3);top:50%;margin-top:calc(var(--u)*-1.5)"></b><b class="j2" style="right:calc(var(--u)*3);top:50%;margin-top:calc(var(--u)*-1.5)"></b><i id="joy-k"></i></div>
       <div class="bt" id="b-turbo"><img src="img/raio.png" alt="" /><span>TURBO</span></div>
       <div class="bt" id="b-acao"><img id="b-acao-ic" src="img/bt-pulo.png" alt="" /><span id="b-acao-tx">PULAR</span></div>
     </div>
@@ -221,7 +233,7 @@
     <!-- ===== INÍCIO ===== -->
     <section id="tela-inicio" class="tela">
       <img id="logo" src="img/logo.png" alt="Gatinete" />
-      <p id="frase" class="sombra">Ela não tem carteira, não tem habilidade, mas é uma fofinha.</p>
+      <p id="frase" class="sombra">Ela não tem carteira, ela não tem habilidade e precisa fugir dos guardinhas.</p>
       <div id="bloco-nome">
         <label class="rotulo" for="nome-jogador">SEU NOME</label>
         <input id="nome-jogador" maxlength="12" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="DIGITE AQUI" enterkeyhint="go" aria-describedby="nome-aviso" />
@@ -236,14 +248,19 @@
         </div>
       </div>
       <button id="btn-jogar" class="btn" type="button">Jogar</button>
-      <p id="cofre" class="sombra"></p>
       <p id="rodape" class="sombra">Feito por PRISMO 💜 @prismo_studio</p>
+      <div id="direita">
+      <h2 class="titulo">ESCOLHA O MODO</h2>
+      <div id="modos" role="group" aria-label="Escolha o modo de jogo">
+        <button type="button" data-m="1" aria-label="De lado: desvie para cima e para baixo"><img src="img/modo-1.png" alt="" /></button>
+        <button type="button" data-m="2" aria-label="De costas: desvie para os lados"><img src="img/modo-2.png" alt="" /></button>
+      </div>
       <aside id="painel-ranking" class="painel" aria-live="polite">
-        <h2>RANKING DO MÊS</h2>
-        <p id="reset-ranking"></p>
+        <div id="topo-ranking"><h2>RANKING DO MÊS</h2><p id="reset-ranking"></p></div>
         <ol id="lista-ranking" hidden></ol>
         <p id="vazio-ranking"></p>
       </aside>
+      </div>
     </section>
 
     <!-- ===== FIM ===== -->
@@ -252,7 +269,6 @@
         <div id="titulo-fim" class="sombra">Ops, bateu!</div>
         <div id="linha-pontos"><span id="pontos-fim">0</span><span id="recorde-tag" hidden>NOVO RECORDE!</span></div>
         <div id="detalhes"></div>
-        <p id="cofre-fim"></p>
         <p id="status-ranking"></p>
         <button id="btn-salvar" class="btn sec" type="button" hidden>Salvar de novo</button>
         <div id="botoes-fim">
@@ -532,7 +548,7 @@
     /* ============================================================
        IMAGENS
        ============================================================ */
-    const NOMES_IMG = ["corrimao", "caixote", "bt-pulo", "bt-manobra", "bt-carona", "ceu-limpo", "sol", "lua", "h-meio", "h-mato", "cenario", "gata-ko", "peixe", "cone", "rampa", "lombada", "guarda0-d", "guarda0-e", "guarda1-d", "guarda1-e"];
+    const NOMES_IMG = ["corrimao", "caixote", "bt-pulo", "bt-manobra", "bt-carona", "ceu-limpo", "sol", "lua", "h-meio", "h-mato", "cenario", "modo2", "gata-ko", "peixe", "cone", "rampa", "lombada", "guarda0-d", "guarda0-e", "guarda1-d", "guarda1-e"];
     for (const v of ["patinete", "patins", "skate"]) { for (const f of ["andar0", "andar1", "manobra0", "manobra1"]) NOMES_IMG.push(v + "-" + f); NOMES_IMG.push("capotado-" + v); }
     for (const v of Object.keys(VEIC)) NOMES_IMG.push("v-" + v + "-d", "v-" + v + "-e");
     for (const b of BAIRROS) NOMES_IMG.push("h-" + b, "c-" + b);
@@ -578,6 +594,7 @@
        ESTADO
        ============================================================ */
     let estado = "menu";           // menu | conta | jogo | ko | fim | pausa
+    let modo = 1;                   // 1 = de lado, 2 = de costas (retrovisor)
     let antesDaPausa = "jogo", veiculo = "patinete", partida = 0, jaSalvou = false;
     let camX = 0, tCena = 0, tJogo = 0;
     let gata = null, vidas = 3, invenc = 0, carga = 0, turbo = 0, turboPronto = false, combo = 0, ultimoPeixe = -9;
@@ -588,7 +605,7 @@
     let ultimo = 0, contaT = 0, contaN = 99, koT = 0;
     let entrada = { x: 0, y: 0 }, teclas = new Set(), joy = { id: null, ox: 0, oy: 0, x: 0, y: 0 };
 
-    function novaGata() { return { grind: null, grindT: 0, x: 0, gy: 150, z: 0, vz: 0, vx: 0, face: 1, anim: 0, poeira: 0, manobra: 0, mT: 0, noAr: 0, manobrasNoAr: 0, carona: null, caronaT: 0, rampa: null, buffer: 0 }; }
+    function novaGata() { return { grind: null, grindT: 0, x: 0, gy: 150, z: 0, vz: 0, vx: 0, face: 1, anim: 0, poeira: 0, manobra: 0, mT: 0, noAr: 0, manobrasNoAr: 0, carona: null, caronaT: 0, rampa: null, buffer: 0, lx: 0, incl: 0 }; }
     function zerarPlacar() { return { peixes: 0, pulos: 0, saltos: 0, manobras: 0, metros: 0, fugas: 0, carona: 0, pPeixes: 0, pPulos: 0, pSaltos: 0, pManobras: 0, pFugas: 0 }; }
     function pontosTotal() {
       const p = placar;
@@ -600,7 +617,7 @@
       carros = []; parts = []; linhas = []; chunks = new Map(); usados = new Set();
       placar = zerarPlacar(); placar.grind = 0; placar.pGrind = 0; vidas = CONFIG.vidas; invenc = 0; carga = 0; turbo = 0; turboPronto = false; combo = 0;
       tremor = 0; paraTudo = 0; flash = 0; tJogo = 0; bairroAtual = bairroDe(0);
-      blitz = null; nivel = 0; motivoFim = ""; proximaBlitz = CONFIG.fuga.primeira;
+      iniciarModo2(); blitz = null; nivel = 0; motivoFim = ""; proximaBlitz = CONFIG.fuga.primeira;
       limparFalas();
     }
 
@@ -703,7 +720,7 @@
     function faiscas(x, y, n, cores, vel = 90) { for (let i = 0; i < n; i++) { const a = rnd(0, 6.283), s = rnd(vel * 0.3, vel); part(x, y, Math.cos(a) * s, Math.sin(a) * s - 20, rnd(0.25, 0.6), pick(cores), pick([1, 1, 2]), 220); } }
     function popup(texto, wx, y, cls = "") {
       const d = document.createElement("div"); d.className = "pop sombra " + cls; d.textContent = texto;
-      d.style.left = limitar(wx - camX, 30, L - 30) * U + "px"; d.style.top = (y + DY) * U + "px"; palco.appendChild(d); d.addEventListener("animationend", () => d.remove()); setTimeout(() => d.remove(), 1200);
+      d.style.left = limitar(modo === 2 && estado !== "menu" ? gataTelaX() : wx - camX, 30, L - 30) * U + "px"; d.style.top = (y + DY - (modo === 2 && estado !== "menu" ? 26 : 0)) * U + "px"; palco.appendChild(d); d.addEventListener("animationend", () => d.remove()); setTimeout(() => d.remove(), 1200);
     }
     function centro(txt, ms, pequeno) {
       const c = $("centro"); c.hidden = false; c.className = "sombra" + (pequeno ? " pequeno" : ""); c.textContent = txt;
@@ -724,9 +741,12 @@
     }
     function posicionarFala(f) {
       let sx, sy;
-      if (f.gata) { sx = gata.x - camX + (f.dx || 0); sy = gata.gy - Math.round(gata.z) + f.y; }
+      if (modo === 2 && f.gata) { sx = gataTelaX(); sy = 116 - DY - Math.round(gata.z); }
+      else if (modo === 2 && f.guarda) { sx = L / 2 + 74; sy = 40 - DY; }
+      else if (f.gata) { sx = gata.x - camX + (f.dx || 0); sy = gata.gy - Math.round(gata.z) + f.y; }
       else if (f.guarda) { if (!blitz) return; sx = blitz.x - camX; sy = blitz.gy - 38; }
       else { sx = f.wx - camX; sy = f.y; }
+      if (modo === 2 && f.guarda) f.el.classList.add("sembico");
       f.el.style.left = Math.round(limitar(sx, 30, L - 30)) * U + "px"; f.el.style.top = Math.round(sy + DY) * U + "px";
     }
     function atualizarFalas(dt) {
@@ -830,7 +850,7 @@
         return;
       }
       if (gata.z <= 0) {
-        const c = caronaPerto(); if (c) { pegarCarona(c); return; }
+        const c = modo === 1 && caronaPerto(); if (c) { pegarCarona(c); return; }
         gata.vz = 112; gata.z = 0.5; gata.noAr = 0; Som.pulo();
       }
     }
@@ -858,12 +878,13 @@
     function lerTeclas() {
       if (joy.id !== null || entradaFixa) return;
       const t = (k) => teclas.has(k);
+      if (modo === 2) { entrada.x = (t("ArrowRight") || t("d") || t("D") ? 1 : 0) - (t("ArrowLeft") || t("a") || t("A") ? 1 : 0); return; }
       entrada.y = (t("ArrowDown") || t("s") || t("S") ? 1 : 0) - (t("ArrowUp") || t("w") || t("W") ? 1 : 0);
     }
     function posJoy() {
       const el = $("joy"), k = $("joy-k");
       el.style.left = joy.ox * U + "px"; el.style.top = joy.oy * U + "px";
-      k.style.transform = `translate(-50%, calc(-50% + ${joy.y * 11 * U}px))`;
+      k.style.transform = `translate(calc(-50% + ${joy.x * 11 * U}px), calc(-50% + ${joy.y * 11 * U}px))`;
     }
     function joyPadrao() { joy.ox = 34 + SL; joy.oy = A - 24; joy.x = 0; joy.y = 0; posJoy(); }
     function pontoPalco(e) { const r = palco.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * L, y: (e.clientY - r.top) / r.height * A }; }
@@ -873,18 +894,19 @@
       e.preventDefault(); Som.destravar();
       const p = pontoPalco(e);
       if (p.x < L * 0.45) {
-        joy.id = e.pointerId; joy.y0 = p.y; joy.x = 0; joy.y = 0; posJoy();   // a bolinha não sai do lugar: vale o quanto o dedo sobe ou desce $("joy").classList.add("on");
+        joy.id = e.pointerId; joy.p0 = modo === 2 ? p.x : p.y; joy.x = 0; joy.y = 0; posJoy();   // a bolinha não sai do lugar: vale o quanto o dedo sobe ou desce $("joy").classList.add("on");
         try { palco.setPointerCapture(e.pointerId); } catch (er) { /* ignora */ }
       } else {
-        const dT = Math.hypot(p.x - (L - 73 - SR), p.y - (A - 23));
+        const dT = modo === 2 ? Math.hypot(p.x - (L - 31 - SR), p.y - (A - 67)) : Math.hypot(p.x - (L - 73 - SR), p.y - (A - 23));
         if (dT < 19) { usarTurbo(); marcar("b-turbo"); } else { acao(); marcar("b-acao"); }
       }
     });
     palco.addEventListener("pointermove", (e) => {
       if (e.pointerId !== joy.id) return;
-      const dy = (pontoPalco(e).y - joy.y0) / 11;
-      if (Math.abs(dy) > 1) joy.y0 += (Math.abs(dy) - 1) * Math.sign(dy) * 11;   // trocar de direção responde na hora
-      joy.y = limitar(dy, -1, 1); posJoy(); entrada.x = 0; entrada.y = Math.abs(joy.y) < 0.35 ? 0 : Math.sign(joy.y);
+      const p = pontoPalco(e), v = ((modo === 2 ? p.x : p.y) - joy.p0) / 11, k = limitar(v, -1, 1), d = Math.abs(k) < 0.35 ? 0 : Math.sign(k);
+      if (Math.abs(v) > 1) joy.p0 += (Math.abs(v) - 1) * Math.sign(v) * 11;   // trocar de direção responde na hora
+      if (modo === 2) { joy.x = k; entrada.x = d; entrada.y = 0; } else { joy.y = k; entrada.y = d; entrada.x = 0; }
+      posJoy();
     });
     const soltouJoy = (e) => { if (e.pointerId !== joy.id) return; joy.id = null; entrada.x = 0; entrada.y = 0; joyPadrao(); $("joy").classList.remove("on"); };
     palco.addEventListener("pointerup", soltouJoy); palco.addEventListener("pointercancel", soltouJoy); palco.addEventListener("lostpointercapture", soltouJoy);
@@ -909,6 +931,7 @@
 
     /* ---------- piloto automático (tela inicial e testes) ---------- */
     function pensar() {
+      if (modo === 2 && estado !== "menu") { pensar2(); return; }
       // segundos até bater em cada faixa. A calçada é a faixa -1
       const seg = [0, 1, 2].map((f) => {
         let m = 9;
@@ -942,7 +965,7 @@
       if (menu || botLigado) pensar(); else lerTeclas();
       if (jogando) tJogo += dt;
 
-      transito(dt);
+      if (modo === 2 && !menu) transito2(dt); else transito(dt);
       if (gata.carona && !carros.includes(gata.carona)) soltarCarona();
 
       // movimento
@@ -963,7 +986,8 @@
         gata.vx += Math.sign(alvo - gata.vx) * Math.min(Math.abs(alvo - gata.vx), (alvo > gata.vx ? CONFIG.acelera : CONFIG.freia) * dt);
         gata.face = 1; gata.x += gata.vx * dt;
         if (jogando) placar.metros += gata.vx * dt / CONFIG.pxPorMetro;
-        const ey = Math.abs(entrada.y) > 0.3 ? Math.sign(entrada.y) : 0;
+        if (modo === 2) moverDeLado(dt);
+        const ey = modo === 2 ? 0 : Math.abs(entrada.y) > 0.3 ? Math.sign(entrada.y) : 0;
         if (!gata.rampa) gata.gy = limitar(gata.gy + ey * CONFIG.vLado * (gata.z > 0 ? 0.6 : 1) * dt, GY_MIN, GY_MAX);
       } else if (estado === "ko") gata.vx *= 0.9;
 
@@ -1012,11 +1036,11 @@
       gata.anim += dt * (2 + Math.abs(gata.vx) / 14);
 
       gata.poeira -= dt;
-      if (Math.abs(gata.vx) > 30 && gata.z <= 0 && gata.poeira <= 0) {
+      if (modo === 1 && Math.abs(gata.vx) > 30 && gata.z <= 0 && gata.poeira <= 0) {
         gata.poeira = turbo > 0 ? 0.025 : 0.07;
         part(gata.x - gata.face * 12, gata.gy - 1, -gata.face * rnd(30, 70) - gata.vx * 0.3, rnd(-14, -2), rnd(0.2, 0.4), turbo > 0 ? pick([COR.s, COR.m]) : pick([COR.m, COR.p]), turbo > 0 ? 2 : 1);
       }
-      if ((Math.abs(gata.vx) > 120 || turbo > 0) && Math.random() < dt * (turbo > 0 ? 40 : 14)) linhas.push({ x: gata.face > 0 ? L + 4 : -30, y: rnd(30, 205), len: rnd(10, 26), vel: -gata.face * (Math.abs(gata.vx) * 2 + 120) });
+      if (modo === 1 && (Math.abs(gata.vx) > 120 || turbo > 0) && Math.random() < dt * (turbo > 0 ? 40 : 14)) linhas.push({ x: gata.face > 0 ? L + 4 : -30, y: rnd(30, 205), len: rnd(10, 26), vel: -gata.face * (Math.abs(gata.vx) * 2 + 120) });
       for (const l of linhas) l.x += l.vel * dt; linhas = linhas.filter((l) => l.x > -40 && l.x < L + 40);
 
       if (jogando) {
@@ -1044,13 +1068,14 @@
       tremor = Math.max(0, tremor - dt * 18); flash = Math.max(0, flash - dt * 6);
       atualizarFalas(dt);
       if (jogando) {
-        const modo = gata.carona ? ["carona", "SOLTAR"] : gata.grind ? ["pulo", "PULAR"] : gata.z > 0 && !gata.rampa ? ["manobra", "MANOBRA"] : caronaPerto() ? ["carona", "CARONA"] : ["pulo", "PULAR"];
-        if (modoAcao !== modo[1]) { modoAcao = modo[1]; $("b-acao-ic").src = "img/bt-" + modo[0] + ".png"; $("b-acao-tx").textContent = modo[1]; }
+        const rot = gata.carona ? ["carona", "SOLTAR"] : gata.grind ? ["pulo", "PULAR"] : gata.z > 0 && !gata.rampa ? ["manobra", "MANOBRA"] : modo === 1 && caronaPerto() ? ["carona", "CARONA"] : ["pulo", "PULAR"];
+        if (modoAcao !== rot[1]) { modoAcao = rot[1]; $("b-acao-ic").src = "img/bt-" + rot[0] + ".png"; $("b-acao-tx").textContent = rot[1]; }
       }
       if (jogando || estado === "ko") atualizarHud();
     }
 
     function colisoes() {
+      if (modo === 2) { colisoes2(); return; }
       const esq = gata.x - 10, dir = gata.x + 10, naRua = gata.gy >= GY_RUA - 2;
       if (!gata.carona) for (const c of carros) {
         const ly = FY[c.f], perto = Math.abs(gata.gy - ly) < 6;
@@ -1160,9 +1185,9 @@
     }
     // sorteia as peças de um bairro (sempre as mesmas para a mesma rua)
     const cenas = new Map();
-    function cenaDo(i) {
-      if (cenas.has(i)) return cenas.get(i);
-      const S = CONFIG.bairroACada, b = BAIRROS[modp(i, BAIRROS.length)], C = CENARIO[b], r = semente(i * 31 + 5), x0 = i * S, fim = x0 + S - 6;
+    function cenaDo(i, sal = 0) {
+      const ch = i + ":" + sal; if (cenas.has(ch)) return cenas.get(ch);
+      const S = CONFIG.bairroACada, b = BAIRROS[modp(i, BAIRROS.length)], C = CENARIO[b], r = semente(i * 31 + 5 + sal * 977), x0 = i * S, fim = x0 + S - 6;
       const sorteio = (lista) => { let saco = [], ult = []; return () => {
         if (!saco.length) { saco = lista.slice(); for (let k = saco.length - 1; k > 0; k--) { const j = Math.floor(r() * (k + 1)); [saco[k], saco[j]] = [saco[j], saco[k]]; } }
         let k = saco.findIndex((n) => !ult.includes(n)); if (k < 0) k = 0;
@@ -1172,11 +1197,12 @@
       for (let x = x0 + 8; x < fim;) { const n = a(), w = ATLAS[n][2]; if (x + w > fim) break; cena.fundo.push({ n, x: Math.round(x), y: CT + 1 }); x += w + C.vao[0] + r() * (C.vao[1] - C.vao[0]); }
       for (let x = x0 + 60 + r() * 40; x < fim - 100; x += 80 + r() * 90) { const n = f(); cena.frente.push({ n, x: Math.round(x), y: n === "bandeiras" ? CT - 44 : CT + 4 }); }
       cena.frente.push({ n: "placa-" + b, x: x0 + 10, y: CT + 5 });
-      if (cenas.size > 8) cenas.clear();
-      cenas.set(i, cena); return cena;
+      if (cenas.size > 12) cenas.clear();
+      cenas.set(ch, cena); return cena;
     }
     function peca(p, cx) { const q = ATLAS[p.n], sx = p.x - cx; if (sx < L && sx + q[2] > 0) ctx.drawImage(IMG.cenario, q[0], q[1], q[2], q[3], sx, p.y - q[3], q[2], q[3]); }
     function desenhar() {
+      if (modo === 2 && estado !== "menu") { desenhar2(); return; }
       ctx.save();
       if (tremor > 0.3) ctx.translate(Math.round(rnd(-tremor, tremor)), Math.round(rnd(-tremor, tremor) * 0.6));
       const extra = L - 384;   // o céu é liso à esquerda: o que sobra da largura repete esse pedaço
@@ -1279,6 +1305,264 @@
     }
 
     /* ============================================================
+       MODO 2: DE COSTAS, COM RETROVISOR
+       A mesma fuga (velocidade, guardas, pontos) vista por trás da gata.
+       x continua sendo a distância na rua. lx é a posição de um lado a outro (-134, 0 e 134 são as faixas).
+       ============================================================ */
+    const ATLAS2 = {"guarda-12-0":[0,0,83,99],"guarda-12-1":[84,0,83,99],"guarda-11-0":[168,0,76,91],"guarda-11-1":[245,0,76,91],"patinete-reta":[322,0,76,84],"patinete-esq":[0,100,76,84],"patinete-dir":[77,100,76,84],"patinete-giro":[154,100,76,84],"patins-reta":[231,100,76,84],"patins-esq":[308,100,76,84],"patins-dir":[0,185,76,84],"patins-giro":[77,185,76,84],"skate-reta":[154,185,76,84],"skate-esq":[231,185,76,84],"skate-dir":[308,185,76,84],"skate-giro":[0,270,76,84],"guarda-10-0":[77,270,70,83],"guarda-10-1":[148,270,70,83],"guarda-9-0":[219,270,64,75],"guarda-9-1":[284,270,64,75],"guarda-8-0":[0,355,57,67],"guarda-8-1":[58,355,57,67],"guarda-7-0":[116,355,51,60],"guarda-7-1":[168,355,51,60],"guarda-6-0":[220,355,44,52],"guarda-6-1":[265,355,44,52],"guarda-5-0":[310,355,38,44],"guarda-5-1":[349,355,38,44],"guarda-4-0":[0,423,32,36],"guarda-4-1":[33,423,32,36],"guarda-3-0":[66,423,25,28],"guarda-3-1":[92,423,25,28],"cavalete":[118,423,38,20]};   // img/modo2.png
+    const M2 = {
+      hy: 78, chao: 138, zg: 1.13, k: 0.016,     // horizonte, altura da câmera, onde a gata fica e o quanto a distância encolhe
+      faixa: 134, lateral: 460, parede: 330, rua: 205, longe: 560,
+      intervalo: [0.98, 0.62], emSeg: 75,        // segundos entre um obstáculo e outro: do começo até ficar difícil
+    };
+    let obs = [], proxFila = null, ultimoEncontro = 0, faixaLivre2 = 1;
+    const zDe = (x) => M2.zg + (x - gata.x) * M2.k;
+    const larg = () => Math.min(1, L / 490);
+    const telaDe = (lx, z, h = 0) => [L / 2 + lx * larg() / z, M2.hy + (M2.chao - h) / z];
+    const gataTelaX = () => telaDe(gata.lx, M2.zg)[0];
+    function iniciarModo2() { obs = []; proxFila = null; ultimoEncontro = 2.2; faixaLivre2 = 1; if (modo === 2 && estado !== "menu") gata.gy = 190; }
+
+    // cada fila é marcada pela hora em que a gata chega nela, e sempre deixa uma saída
+    function sortearFila() {
+      const q = Math.random(), t = tJogo, dif = Math.min(1, t / M2.emSeg);
+      if (t > 14 && q < 0.13) return { tipo: "cavalete", v: 0 };
+      if (q < 0.30) return { tipo: "rampa", v: 0 };
+      if (q < 0.48) return { tipo: "cone", v: 0, n: Math.random() < 0.3 + dif * 0.4 ? 2 : 1 };
+      if (q < 0.66) return { tipo: "contramao", v: -70, n: 1 };
+      return { tipo: "carro", v: 62, n: Math.random() < 0.25 + dif * 0.45 ? 2 : 1 };
+    }
+    function transito2(dt) {
+      for (const o of obs) o.x += (o.v || 0) * dt;
+      obs = obs.filter((o) => o.x > gata.x - 70 && !o.pego);
+      if (estado !== "jogo" && estado !== "conta") return;
+      const vel = CONFIG.vRua * ritmo(), dif = Math.min(1, tJogo / M2.emSeg);
+      if (!proxFila) proxFila = sortearFila();
+      const f = proxFila, chega = M2.longe / (vel - f.v), hora = tJogo + (estado === "conta" ? -Math.max(0, contaT) : 0) + chega;
+      const espera = M2.intervalo[0] + (M2.intervalo[1] - M2.intervalo[0]) * dif;
+      if (hora < ultimoEncontro + espera) return;
+      ultimoEncontro = hora; proxFila = null;
+      const x = gata.x + M2.longe, F = M2.faixa, base = { x, v: f.v };
+      // a saída muda no máximo uma faixa por vez, para sempre dar tempo
+      let livre = faixaLivre2 + pick([-1, 0, 1]); livre = limitar(livre, 0, 2);
+      if (f.tipo === "cavalete") { for (let i = 0; i < 3; i++) obs.push({ ...base, t: "cavalete", lx: (i - 1) * F }); }
+      else if (f.tipo === "rampa") {
+        obs.push({ ...base, t: "rampa", lx: (livre - 1) * F });
+        for (let j = 0; j < 3; j++) obs.push({ t: "peixe", x: x + 74 + j * 42, lx: (livre - 1) * F, z: j === 1 ? 40 : 34, v: 0, fase: j });
+        if (Math.random() < 0.3 + dif * 0.4) obs.push({ ...base, t: "cone", lx: (pick([0, 1, 2].filter((i) => i !== livre)) - 1) * F });
+      } else {
+        if (f.tipo === "contramao" && livre === 0) livre = 1;
+        let presas = f.tipo === "contramao" ? [0] : [0, 1, 2].filter((i) => i !== livre).sort(() => Math.random() - 0.5).slice(0, f.n);
+        const tipo = f.tipo === "cone" ? "cone" : "carro";
+        for (const i of presas) obs.push({ ...base, t: tipo, lx: (i - 1) * F, frente: f.v < 0, modelo: pick(["hatch", "sedan", "van", "hatch", f.v < 0 ? "sedan" : "onibus"]) });
+        if (f.v === 0 || Math.random() < 0.55) { for (let j = 0; j < 3; j++) obs.push({ t: "peixe", x: x - 40 + j * 48, lx: (livre - 1) * F, z: 3, v: f.v === 0 ? 0 : f.v > 0 ? f.v : 0, fase: j }); }
+      }
+      faixaLivre2 = livre;
+    }
+    function moverDeLado(dt) {
+      const alvo = entrada.x * (gata.z > 0 ? 0.7 : 1);
+      if (!gata.rampa) gata.lx = limitar(gata.lx + alvo * M2.lateral * dt, -160, 160);
+      // soltou o dedo: ela se ajeita no meio da faixa mais perto
+      if (!entrada.x && !gata.rampa) { const m = Math.round(gata.lx / M2.faixa) * M2.faixa; gata.lx += (m - gata.lx) * Math.min(1, dt * 7); }
+      gata.incl += (entrada.x - gata.incl) * Math.min(1, dt * 14);
+    }
+    function colisoes2() {
+      for (const o of obs) {
+        const d = o.x - gata.x, l = Math.abs(o.lx - gata.lx);
+        if (o.t === "peixe") { if (d < 12 && d > -10 && l < 58 && Math.abs(gata.z + 6 - (o.z + 4)) < 15) { o.pego = true; pegarPeixe({ id: "m2", x: gata.x, gy: gata.gy, z: gata.z }); } }
+        else if (o.t === "rampa") { if (!gata.rampa && d <= 0 && d > -30 && l < 62 && gata.z <= 3 && gata.vz <= 0) { gata.rampa = o; gata.lx = o.lx; gata.manobra = 0; gata.vz = 0; } }
+        else if (o.t === "carro") {
+          const comp = o.modelo === "onibus" ? 62 : 36;
+          if (d > 6 || d < -comp) { if (o.sobre && d < -comp && !o.contou) { o.contou = true; placar.pulos++; placar.pPulos += CONFIG.pontos.pulo; despistar(CONFIG.fuga.premio.carro); popup("PULOU! +" + CONFIG.pontos.pulo, gata.x, gata.gy - 60, "m g"); Som.pulou(); } continue; }
+          if (l > 66) continue;
+          if (gata.z >= 10) { o.sobre = true; continue; }
+          if (d < -8 && !o.sobre) { gata.lx = o.lx + (gata.lx < o.lx ? -67 : 67); if (Math.abs(gata.lx) > 160) gata.lx = o.lx + (gata.lx < o.lx ? 67 : -67); if (!o.raspou) { o.raspou = true; tropecou(16); Som.cone(); vibrar(15); popup("OPA!", gata.x, gata.gy - 50, "m"); } continue; }   // encostou de lado: só empurra
+          if (invenc <= 0) { o.x = gata.x - 200; bater({ v: 0 }); return; }
+        } else if (d < 8 && d > -10 && l < (o.t === "cone" ? 46 : 70) && gata.z < (o.t === "cone" ? 6 : 8) && !o.caiu) {
+          o.caiu = true; if (invenc > 0) continue;
+          gata.vx *= 0.45; tropecou(); tremor = Math.max(tremor, 3); Som.cone(); vibrar(20); popup("OPA!", gata.x, gata.gy - 50, "m");
+          if (o.t === "cavalete") for (const p of obs) if (p.t === "cavalete" && p.x === o.x) p.caiu = true;
+        }
+      }
+    }
+    function pensar2() {
+      const perigo = [9, 9, 9], bom = [0, 0, 0]; let pular = false;
+      for (const o of obs) {
+        const d = o.x - gata.x, seg = d / Math.max(30, gata.vx - (o.v || 0)), i = Math.round(o.lx / M2.faixa) + 1;
+        if (o.t === "peixe") { if (d > 0 && seg < 1.2) bom[i] += 1; continue; }
+        if (o.t === "rampa") { if (d > 0 && seg < 1.2) bom[i] += 3; continue; }
+        if (o.t === "cavalete") { if (seg > 0.05 && seg < 0.24) pular = true; continue; }
+        if (d > -66) perigo[i] = Math.min(perigo[i], Math.max(0, seg));
+      }
+      const f = limitar(Math.round(gata.lx / M2.faixa) + 1, 0, 2); let alvo = f, nota = -99;
+      for (let i = 0; i < 3; i++) { const n = Math.min(1.3, perigo[i]) * 10 + bom[i] - Math.abs(i - f) * 1.5 - (Math.abs(i - f) === 2 && perigo[1] < 0.5 ? 20 : 0); if (n > nota) { nota = n; alvo = i; } }
+      const dx = (alvo - 1) * M2.faixa - gata.lx; entrada.x = Math.abs(dx) > 14 ? Math.sign(dx) : 0;
+      if (estado !== "jogo") return;
+      if (pular && gata.z <= 0) acao(); else if (gata.z > 14 && gata.vz > 0 && !gata.rampa && Math.random() < 0.3) tentarManobra();
+      if (turboPronto && blitz && blitz.d < 80) usarTurbo();
+    }
+
+    // ---- desenho ----
+    const desenhos = new Map();
+    // desenha num quadro à parte e deixa só as 4 cores, sem borda borrada
+    function quadro(ch, w, h, f) {
+      if (desenhos.has(ch)) return desenhos.get(ch);
+      const c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d", { willReadFrequently: true }); f(g);
+      const im = g.getImageData(0, 0, w, h), d = im.data, cs = [[5, 31, 56], [75, 36, 129], [197, 58, 157], [255, 142, 128]];
+      for (let i = 0; i < d.length; i += 4) {
+        if (d[i + 3] < 128) { d[i + 3] = 0; continue; }
+        let m = 1e9, q = 0; for (let k = 0; k < 4; k++) { const e = (d[i] - cs[k][0]) ** 2 + (d[i + 1] - cs[k][1]) ** 2 + (d[i + 2] - cs[k][2]) ** 2; if (e < m) { m = e; q = k; } }
+        d[i] = cs[q][0]; d[i + 1] = cs[q][1]; d[i + 2] = cs[q][2]; d[i + 3] = 255;
+      }
+      g.putImageData(im, 0, 0); if (desenhos.size > 500) desenhos.clear(); desenhos.set(ch, c); return c;
+    }
+    const ALT = { hatch: 0.76, sedan: 0.66, van: 1.02, onibus: 1.32 };
+    function carro2(modelo, frente, w) {
+      const h = Math.round(w * ALT[modelo]);
+      return quadro("c" + modelo + frente + w, w, h + 1, (g) => {
+        const R = (a, b, c, e, cor) => { g.fillStyle = cor; g.fillRect(Math.round(a * w), Math.round(b * h), Math.max(1, Math.round((c - a) * w)), Math.max(1, Math.round((e - b) * h))); };
+        const T = (y0, y1, a, b, cor) => { g.fillStyle = cor; g.beginPath(); g.moveTo(a * w, y0 * h); g.lineTo((1 - a) * w, y0 * h); g.lineTo((1 - b) * w, y1 * h); g.lineTo(b * w, y1 * h); g.fill(); };
+        const um = 1 / h, luz = frente ? COR.s : COR.s;
+        g.fillStyle = COR.k; g.fillRect(2, h - 1, w - 4, 2);
+        R(0.06, 0.8, 0.24, 1, COR.k); R(0.76, 0.8, 0.94, 1, COR.k);
+        if (modelo === "onibus") {
+          R(0, 0.02, 1, 0.92, COR.k); R(0.03, 0, 0.97, 0.03, COR.s); R(0, 0.04, um * 1.4, 0.9, COR.m); R(1 - um * 1.4, 0.04, 1, 0.9, COR.m);
+          R(0.08, 0.16, 0.92, 0.46, COR.p); R(0.08, 0.16, 0.92, 0.18, COR.m); R(0.22, 0.06, 0.78, 0.13, COR.m); R(0, 0.58, 1, 0.64, COR.m); R(0.36, 0.68, 0.64, 0.8, COR.p);
+          R(0.05, 0.7, 0.2, 0.8, luz); R(0.8, 0.7, 0.95, 0.8, luz); R(0, 0.88, 1, 0.92, COR.m);
+        } else if (modelo === "van") {
+          R(0.05, 0, 0.95, 0.9, COR.m); R(0.05, 0, 0.95, 0.03, COR.s); R(0.14, 0.09, 0.86, 0.42, COR.k);
+          if (frente) R(0.16, 0.36, 0.84, 0.39, COR.p); else { R(0.49, 0.05, 0.51, 0.86, COR.k); R(0.4, 0.55, 0.46, 0.6, COR.s); }
+          R(0.08, 0.6, 0.2, 0.74, luz); R(0.8, 0.6, 0.92, 0.74, luz); R(0.36, 0.68, 0.64, 0.79, frente ? COR.k : COR.s); R(0.02, 0.84, 0.98, 0.92, COR.k);
+        } else {
+          const y = modelo === "sedan" ? 0.44 : 0.42;
+          T(0, y, 0.17, 0.06, COR.s); T(um * 2, y, 0.2, 0.1, COR.k);
+          if (!frente) { R(0.3, 0.22, 0.34, y, COR.p); R(0.66, 0.22, 0.7, y, COR.p); }
+          R(0, y, 1, 0.86, COR.m); R(0, y, 1, y + 0.04, COR.s); R(0.04, y + 0.12, 0.2, y + 0.26, luz); R(0.8, y + 0.12, 0.96, y + 0.26, luz);
+          R(0.36, 0.66, 0.64, 0.78, frente ? COR.k : COR.s); R(0, 0.82, 1, 0.87, COR.k);
+        }
+      });
+    }
+    // as fachadas do bairro viram a parede da rua, coluna por coluna
+    const PH = 118;
+    function parede(i, lado) {
+      return (desenhos.get("p" + i + lado) || (() => {
+        const S = CONFIG.bairroACada, c = document.createElement("canvas"); c.width = S; c.height = PH; const g = c.getContext("2d");
+        const cena = cenaDo(i, lado > 0 ? 1 : 0), x0 = i * S;
+        for (const p of cena.fundo) { const q = ATLAS[p.n], x = p.x - x0; g.drawImage(IMG.cenario, q[0], q[1], q[2], q[3], lado > 0 ? S - x - q[2] : x, PH - q[3], q[2], q[3]); }
+        desenhos.set("p" + i + lado, c); return c;
+      })());
+    }
+    function faixaDeLuz(cx, y0, y1, w0, w1, dens) {
+      const B = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]; ctx.fillStyle = COR.s;
+      for (let y = Math.round(y0); y < Math.min(A, y1); y++) { const t = (y - y0) / (y1 - y0), w = w0 + (w1 - w0) * t; for (let x = Math.round(cx - w); x < cx + w; x++) if (B[(y & 3) * 4 + (x & 3)] < dens * (1 - t * 0.6)) ctx.fillRect(x, y, 1, 1); }
+    }
+    function desenhar2() {
+      const S = CONFIG.bairroACada, HY = M2.hy, k = larg(), VX = Math.round(L / 2), CH = M2.chao, dD = (z) => gata.x + (z - M2.zg) / M2.k;
+      const bi = (x) => Math.floor(x / S), bairro = BAIRROS[modp(bi(gata.x + 200), BAIRROS.length)];
+      ctx.save(); if (tremor > 0.3) ctx.translate(Math.round(rnd(-tremor, tremor)), Math.round(rnd(-tremor, tremor) * 0.6));
+      // céu, sol, lua e horizonte
+      const extra = L - 384; if (extra > 0) ctx.drawImage(IMG["ceu-limpo"], 0, 0, extra, A, 0, 0, extra, A); ctx.drawImage(IMG["ceu-limpo"], extra, 0);
+      const solY = Math.floor(Math.min(84, tJogo * 1.1) / 4) * 4 - 4, luaY = 72 - Math.floor(limitar((tJogo - 70) * 1.2, 0, 84) / 4) * 4;
+      if (solY < 78) ctx.drawImage(IMG.sol, Math.round((VX - 48) / 4) * 4, solY); if (tJogo > 70) ctx.drawImage(IMG.lua, Math.round((VX - 40) / 4) * 4, luaY);
+      ctx.fillStyle = COR.k; ctx.fillRect(-8, HY, L + 16, A);
+      const hx = -modp(Math.floor(gata.x * 0.01 + gata.lx * 0.06), 384); for (let x = hx; x < L; x += 384) ctx.drawImage(IMG["h-" + bairro], x, HY - 65, 384, 66);
+      // chão, linha por linha: calçada, rua, faixas
+      for (let y = HY + 2; y < A; y++) {
+        const z = CH / (y - HY), D = dD(z), D2 = dD(CH / (y - HY + 1)), meia = M2.rua * k / z, fora = M2.parede * k / z, f = (w) => Math.max(1, Math.round(w * k / z));
+        const perto = z < 9;
+        // calçada com ladrilhos
+        ctx.fillStyle = COR.p;
+        if (perto && Math.floor(D / 22) !== Math.floor(D2 / 22)) { ctx.fillRect(Math.round(VX - fora), y, Math.round(fora - meia), 1); ctx.fillRect(Math.round(VX + meia), y, Math.round(fora - meia), 1); }
+        else for (const X of [246, 288, 330]) { ctx.fillRect(Math.round(VX - X * k / z), y, 1, 1); ctx.fillRect(Math.round(VX + X * k / z), y, 1, 1); }
+        // rua
+        ctx.fillRect(Math.round(VX - meia), y, Math.round(meia * 2), 1);
+        const noBairro = modp(D, S); ctx.fillStyle = COR.m;
+        if (noBairro > 330 && noBairro < 356 && z < 12) for (let q = -4; q <= 4; q++) ctx.fillRect(Math.round(VX + (q * 42 - 12) * k / z), y, f(24), 1);
+        ctx.fillRect(Math.round(VX - meia), y, f(7), 1); ctx.fillRect(Math.round(VX + meia) - f(7), y, f(7), 1);
+        if (modp(D, 34) < 17) { ctx.fillStyle = COR.s; ctx.fillRect(Math.round(VX - 67 * k / z), y, f(6), 1); ctx.fillStyle = COR.m; ctx.fillRect(Math.round(VX + 67 * k / z), y, f(6), 1); }
+      }
+      // pedrinhas no asfalto, que dão a velocidade
+      const n0 = Math.floor((gata.x - 20) / 6); for (let n = n0; n < n0 + 90; n++) { const h = (n * 7919) % 1000 / 1000, z = zDe(n * 6); if (z < 0.8) continue; const [sx, sy] = telaDe((h * 2 - 1) * 192, z); ctx.fillStyle = n % 3 ? COR.k : COR.m; ctx.fillRect(Math.round(sx), Math.round(sy), z < 2 ? 3 : z < 4 ? 2 : 1, 1); }
+      // paredes: cada coluna da tela mostra um pedacinho da fachada
+      const esc = 2.55, min = M2.parede * k / 11;
+      for (const lado of [-1, 1]) for (let q = Math.ceil(min); q < VX + 2; q++) {
+        const z = M2.parede * k / q, D = dD(z), i = bi(D), u = Math.floor(D - i * S), alt = PH * esc / z, yb = HY + CH / z;
+        const sx = lado > 0 ? VX + q : VX - q - 1; if (sx < 0 || sx >= L) continue;
+        ctx.drawImage(parede(i, lado), lado > 0 ? S - 1 - u : u, 0, 1, PH, sx, Math.round(yb - alt), 1, Math.round(alt));
+      }
+      // tudo que tem altura, do fundo para a frente
+      const lista = [];
+      for (let i = bi(gata.x - 40); i <= bi(gata.x + 700); i++) for (const [sal, lado] of [[0, -1], [1, 1]]) for (const p of cenaDo(i, sal).frente) { const z = zDe(p.x); if (z > 0.75 && z < 11 && p.n !== "bandeiras") lista.push({ z, prop: p, lado }); }
+      for (const o of obs) { const z = zDe(o.x); if (z > 0.62) lista.push({ z: o.t === "peixe" ? z - 0.02 : z, o }); }
+      lista.push({ z: M2.zg - (gata.z > 0 ? 0.35 : 0), gata: true });
+      lista.sort((a, b) => b.z - a.z);
+      for (const it of lista) {
+        if (it.gata) { desenharGata2(); continue; }
+        if (it.prop) { const q = ATLAS[it.prop.n], e = 2.3 * k / it.z, [sx, sy] = telaDe(it.lado * 236, it.z); ctx.drawImage(IMG.cenario, q[0], q[1], q[2], q[3], Math.round(sx - q[2] * e / 2), Math.round(sy - q[3] * e), Math.max(1, Math.round(q[2] * e)), Math.max(1, Math.round(q[3] * e))); continue; }
+        desenharObs(it.o, zDe(it.o.x), k);
+      }
+      if (blitz && !blitz.saindo && blitz.d < 75 && estado === "jogo") faixaDeLuz(gataTelaX(), 168, A, 70, 40, 5 * (1 - blitz.d / 90));   // o farol do guarda bate no chão quando ele está perto
+      for (const p of parts) { const [sx] = telaDe(gata.lx, M2.zg); ctx.fillStyle = p.cor; ctx.fillRect(Math.round(sx + (p.x - gata.x) * 1.4), Math.round(p.y + 6), p.tam, p.tam); }
+      retrovisor(VX);
+      if (estado === "fim") ctx.drawImage(VEU_FIM, 0, 0);
+      ctx.restore();
+      if (flash > 0) { ctx.globalAlpha = Math.min(0.5, flash * 0.5); ctx.fillStyle = COR.s; ctx.fillRect(0, 0, L, A); ctx.globalAlpha = 1; }
+    }
+    function desenharObs(o, z, k) {
+      const [sx, sy] = telaDe(o.lx, z, (o.z || 0) * 3.1);
+      if (o.t === "peixe") { if (z > 5.6) return; const e = 2.7 * k / z, w = Math.round(14 * e);   // de longe não aparece, para não virar um bolinho de peixes
+        const b = Math.round(Math.sin(tCena * 4 + o.fase) * 3 / z); if (o.z > 10) { const [, c] = telaDe(o.lx, z); ctx.fillStyle = COR.k; ctx.fillRect(Math.round(sx - w / 3), Math.round(c), Math.round(w * 0.66), Math.max(1, Math.round(2 / z))); } ctx.drawImage(IMG.peixe, Math.round(sx - w / 2), Math.round(sy - 8 * e) - b, w, Math.max(2, Math.round(8 * e))); return; }
+      if (o.t === "carro") {
+        const w = Math.round(limitar((o.modelo === "onibus" ? 118 : 104) * k / z, 5, 170)), im = carro2(o.modelo, !!o.frente, w);
+        if (o.frente && z < 6) faixaDeLuz(sx, sy, sy + 40 / z * 1.6, w * 0.42, w * 0.7, 4);
+        ctx.drawImage(im, Math.round(sx - w / 2), Math.round(sy) - im.height + 1); return;
+      }
+      if (o.t === "cone" || o.t === "cavalete") {
+        const cone = o.t === "cone", q = cone ? [0, 0, 8, 10] : ATLAS2.cavalete, e = (cone ? 5 : 3.1) * k / z, w = Math.max(2, Math.round(q[2] * e)), h = Math.max(2, Math.round(q[3] * e));
+        const y = Math.round(sy) - (o.caiu ? Math.round(h * 0.4) : h); ctx.drawImage(cone ? IMG.cone : IMG.modo2, q[0], q[1], q[2], q[3], Math.round(sx - w / 2), y, w, o.caiu ? Math.round(h * 0.4) : h); return;
+      }
+      if (o.t === "rampa") {
+        const z1 = zDe(o.x + 40), [, yb] = telaDe(0, Math.max(0.7, z)), [, yt] = telaDe(0, Math.max(0.75, z1), 50), n = Math.round(yb - yt); if (n < 2) return;
+        for (let j = 0; j <= n; j++) {
+          const t = j / n, zz = 1 / (1 / Math.max(0.7, z) * (1 - t) + 1 / Math.max(0.75, z1) * t), [cx] = telaDe(o.lx, zz), w = 58 * k / zz, y = Math.round(yb - j), a = Math.round(cx - w), b = Math.round(cx + w);
+          ctx.fillStyle = j === 0 || j === n ? COR.s : COR.k; ctx.fillRect(a, y, b - a, 1); ctx.fillStyle = COR.s; ctx.fillRect(a, y, 1, 1); ctx.fillRect(b - 1, y, 1, 1);
+          const g = (t * 3) % 1; if (g < 0.62 && j > 1 && j < n - 1) { const m = w * 0.5 * (1 - g / 0.62), e = Math.max(1, Math.round(w * 0.12)); ctx.fillStyle = COR.m; ctx.fillRect(Math.round(cx - m) - e, y, e, 1); ctx.fillRect(Math.round(cx + m), y, e, 1); }
+        }
+      }
+    }
+    function desenharGata2() {
+      const [sx, sy] = telaDe(gata.lx, M2.zg), alt = Math.round(gata.z * 1.7);
+      if (estado === "ko") {
+        const t = koT, y = Math.min(0, -90 * t + 260 * t * t), g = IMG["gata-ko"], cap = IMG["capotado-" + veiculo];
+        ctx.fillStyle = COR.k; ctx.fillRect(Math.round(sx - 26), Math.round(sy) - 1, 52, 3);
+        ctx.drawImage(cap, Math.round(sx + 10 + Math.min(50, t * 90)), Math.round(sy - cap.height * 2), cap.width * 2, cap.height * 2); ctx.drawImage(g, Math.round(sx - 24 - Math.min(20, t * 40)), Math.round(sy - g.height * 2 + y * 0.8), g.width * 2, g.height * 2); return;
+      }
+      const w = Math.max(18, 40 - Math.round(gata.z * 0.5)); if (!gata.rampa) { ctx.fillStyle = COR.k; ctx.fillRect(Math.round(sx - w / 2), Math.round(sy) - 1, w, 3); }
+      if (invenc > 0 && Math.floor(invenc * 14) % 2 === 0) return;
+      let q = gata.incl < -0.4 ? "esq" : gata.incl > 0.4 ? "dir" : "reta", sc = 1;
+      if (gata.manobra > 0) { const t = gata.mT / CONFIG_MANOBRA; q = t > 0.25 && t < 0.75 ? "giro" : "reta"; sc = Math.max(0.25, Math.abs(Math.cos(t * Math.PI * 2))); }
+      const a = ATLAS2[veiculo + "-" + q], bob = gata.z <= 0 && Math.floor(gata.anim) % 2 ? 1 : 0, lw = Math.round(a[2] * sc);
+      if (turbo > 0 || gata.vx > 170) for (let i = 0; i < 3; i++) { ctx.fillStyle = pick([COR.s, COR.m]); ctx.fillRect(Math.round(sx + rnd(-12, 12)), Math.round(sy - alt - rnd(0, 6)), 2, Math.round(rnd(3, turbo > 0 ? 16 : 8))); }
+      ctx.drawImage(IMG.modo2, a[0], a[1], a[2], a[3], Math.round(sx - lw / 2), Math.round(sy - alt) - a[3] + 3 - bob, lw, a[3]);
+    }
+    function retrovisor(VX) {
+      const w = 92, h = 40, x0 = VX - w / 2, y0 = 4, perto = blitz && !blitz.saindo && blitz.d < CONFIG.fuga.perto, pisca = perto && Math.floor(tCena * 8) % 2;
+      ctx.fillStyle = pisca ? COR.s : COR.m; ctx.fillRect(x0 - 2, y0 - 1, w + 4, h + 2); ctx.fillRect(x0 - 1, y0 - 2, w + 2, h + 4);
+      ctx.save(); ctx.beginPath(); ctx.rect(x0, y0, w, h); ctx.clip(); ctx.fillStyle = COR.k; ctx.fillRect(x0, y0, w, h);
+      const hy = y0 + 13;
+      ctx.fillStyle = COR.p; for (let i = 0; i < 12; i++) { const a = (i * 37) % 9 + 3; if (i !== 5 && i !== 6) ctx.fillRect(x0 + i * 8, hy - a, 7, a); }
+      for (let y = hy; y < y0 + h; y++) { const m = 4 + (y - hy) * 1.55, D = modp(gata.x + 700 / (y - hy + 2), 40); ctx.fillStyle = COR.p; ctx.fillRect(Math.round(VX - m), y, Math.round(m * 2), 1); ctx.fillStyle = COR.m; ctx.fillRect(Math.round(VX - m), y, 1, 1); ctx.fillRect(Math.round(VX + m), y, 1, 1); if (D < 20) { ctx.fillStyle = COR.s; ctx.fillRect(Math.round(VX - m * 0.33), y, 1, 1); ctx.fillStyle = COR.m; ctx.fillRect(Math.round(VX + m * 0.33), y, 1, 1); } }
+      if (blitz) {
+        const n = quantosGuardas(), al = Math.floor(tCena * 6) % 2;
+        for (let i = n - 1; i >= 0; i--) {
+          const d = blitz.d + i * 16, e = limitar(34 / (d + 38), 0.22, 0.5), t = limitar(Math.round(e * 10), 3, 12), a = ATLAS2["guarda-" + t + "-" + ((al + i) % 2)];
+          const cx = VX - gata.lx * 0.09 * e + (n === 1 ? 0 : [0, -30, 30][i] * (0.4 + e * 1.1)), cy = hy + 10 + (e - 0.22) * 62;
+          ctx.drawImage(IMG.modo2, a[0], a[1], a[2], a[3], Math.round(cx - a[2] / 2), Math.round(cy - a[3] + 3), a[2], a[3]);
+        }
+      }
+      ctx.restore();
+    }
+
+    /* ============================================================
        TELAS
        ============================================================ */
     function mostrar(nome) {
@@ -1297,13 +1581,17 @@
       const cs = getComputedStyle($("medidor")); SL = (parseFloat(cs.paddingLeft) || 0) / U; SR = (parseFloat(cs.paddingRight) || 0) / U;
       joyPadrao();
     }
+    function escolherModo(m) {
+      modo = m === 2 ? 2 : 1; try { localStorage.setItem("gatinete-modo", String(modo)); } catch (e) { /* ignora */ }
+      palco.classList.toggle("m2", modo === 2);
+      document.querySelectorAll("#modos button").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.m) === modo)));
+    }
     function escolherVeiculo(vv) {
       veiculo = vv; try { localStorage.setItem("gatinete-veiculo", vv); } catch (e) { /* ignora */ }
       document.querySelectorAll("#veiculos button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === vv)));
     }
     function lerCofre() { try { return Number(localStorage.getItem("gatinete-cofre") || 0) || 0; } catch (e) { return 0; } }
     function gravarCofre(v) { try { localStorage.setItem("gatinete-cofre", String(v)); } catch (e) { /* ignora */ } }
-    function pintarCofre() { $("cofre").textContent = "COFRINHO " + reais(lerCofre()); }
 
     function comecar() {
       partida++; jaSalvou = false; botLigado = testeBot;
@@ -1314,7 +1602,7 @@
     }
     function voltarInicio() {
       partida++; reiniciarMundo(true); estado = "menu"; botLigado = false; entrada.x = entrada.y = 0; $("centro").hidden = true;
-      mostrar("inicio"); pintarRanking(); pintarCofre();
+      mostrar("inicio"); pintarRanking();
     }
 
     /* ---------- fim de jogo ---------- */
@@ -1324,7 +1612,7 @@
       estado = "fim"; Som.motor(0, 0, 0, false); limparFalas(); blitz = null;
       $("titulo-fim").textContent = pick(motivoFim === "blitz" ? CONFIG.textos.pegaram : CONFIG.textos.fim);
       const total = pontosTotal(), p = placar;
-      const ganho = p.peixes, cofre = lerCofre() + ganho; gravarCofre(cofre);
+      gravarCofre(lerCofre() + p.peixes);   // guardado para a lojinha, que ainda não existe
       const min = Math.floor(tJogo / 60), seg = String(Math.floor(tJogo % 60)).padStart(2, "0");
       const rows = [
         ["Distância", Math.floor(p.metros) + " m", Math.floor(p.metros) * CONFIG.pontos.metro], ["Guardas despistados", p.fugas, p.pFugas],
@@ -1332,13 +1620,12 @@
         ["Carros pulados", p.pulos, p.pPulos], ["Carona", Math.round(p.carona) + " s", p.carona * CONFIG.pontos.caronaPorSeg], ["Tempo de fuga", min + ":" + seg, null],
       ];
       const det = $("detalhes"); det.replaceChildren();
-      rows.forEach(([l, n, pt], i) => {
+      rows.filter((x) => x[2] == null || x[2] > 0 || x[0] === "Distância").forEach(([l, n, pt], i) => {
         const a = document.createElement("div"), b = document.createElement("div"), c = document.createElement("div");
         a.className = "l"; a.textContent = l; b.className = "n"; b.textContent = n; c.className = "v"; c.textContent = pt == null ? "" : "+" + Math.round(pt).toLocaleString("pt-BR");
         [a, b, c].forEach((e) => { e.style.animation = "entra .25s steps(4) both"; e.style.animationDelay = 0.25 + i * 0.09 + "s"; });
         det.append(a, b, c);
       });
-      $("cofre-fim").textContent = "+" + reais(ganho) + " no cofrinho. Total: " + reais(cofre);
       finalPts = total; contagem = { de: 0, t: 0 };
       $("pontos-fim").textContent = "0"; $("recorde-tag").hidden = true; $("status-ranking").textContent = ""; $("btn-salvar").hidden = true;
       mostrar("fim");
@@ -1378,7 +1665,7 @@
       r.forEach((item, i) => {
         const li = document.createElement("li"), b = document.createElement("b"), em = document.createElement("em"), p = document.createElement("span");
         li.style.setProperty("--i", i); if (item.nome === eu) li.className = "eu";
-        b.textContent = i + 1; em.textContent = item.nome; p.textContent = item.pontos; li.append(b, em, p); lista.append(li);
+        b.textContent = i + 1; em.textContent = item.nome; p.textContent = Number(item.pontos).toLocaleString("pt-BR"); li.append(b, em, p); lista.append(li);
       });
       lista.scrollTop = 0;
     }
@@ -1416,6 +1703,7 @@
     $("btn-inicio").addEventListener("click", voltarInicio);
     $("btn-salvar").addEventListener("click", salvarAutomatico);
     document.querySelectorAll("#veiculos button").forEach((b) => b.addEventListener("click", () => escolherVeiculo(b.dataset.v)));
+    document.querySelectorAll("#modos button").forEach((b) => b.addEventListener("click", () => escolherModo(Number(b.dataset.m))));
     const campoNome = $("nome-jogador");
     campoNome.addEventListener("input", () => { campoNome.classList.remove("treme"); avisoNome(""); });
     campoNome.addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Enter") { e.preventDefault(); campoNome.blur(); $("btn-jogar").click(); } });
@@ -1426,7 +1714,7 @@
       get estado() { return estado; }, get pontos() { return pontosTotal(); }, get vidas() { return vidas; }, get placar() { return placar; },
       get gata() { return gata; }, get nivel() { return nivel; }, get largura() { return L; }, pedaco(i) { return pedaco(i); }, get blitz() { return blitz; }, get carros() { return carros; },
       bot(b) { botLigado = b; }, fixar(b) { entradaFixa = b; }, acao() { acao(); }, turbo() { turboPronto = true; usarTurbo(); }, chamarBlitz() { iniciarBlitz(); },
-      veiculo(vv) { escolherVeiculo(vv); }, invencivel(s) { invenc = s; }, entrada(x, y) { entrada.x = x; entrada.y = y; },
+      veiculo(vv) { escolherVeiculo(vv); }, modo(m) { escolherModo(m); }, get obs() { return obs; }, invencivel(s) { invenc = s; }, entrada(x, y) { entrada.x = x; entrada.y = y; },
       simular(seg, passo = 1 / 60) { for (let t = 0; t < seg; t += passo) { atualizar(passo); if (estado === "fim") break; } },
       comecar() { campoNome.value = "TESTE"; guardarNome("TESTE"); comecar(); },
     };
@@ -1435,9 +1723,10 @@
       medir();
       try { await carregarImagens(); } catch (e) { console.error(e); }
       let vg = "patinete"; try { vg = localStorage.getItem("gatinete-veiculo") || vg; } catch (e) { /* ignora */ }
-      escolherVeiculo(SPR[vg] ? vg : "patinete");
+      let mg = 1; try { mg = Number(localStorage.getItem("gatinete-modo")) || 1; } catch (e) { /* ignora */ }
+      escolherModo(mg); escolherVeiculo(SPR[vg] ? vg : "patinete");
       campoNome.value = lerNomeGuardado(); testeBot = /[?&]bot=1/.test(location.search);
-      montarVidas(); reiniciarMundo(true); mostrar("inicio"); pintarRanking(); pintarCofre();
+      montarVidas(); reiniciarMundo(true); mostrar("inicio"); pintarRanking();
       requestAnimationFrame(loop);
     })();
   })();
