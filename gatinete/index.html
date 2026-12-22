@@ -305,17 +305,17 @@
        ============================================================ */
     const CONFIG = {
       vidas: 3,
-      vRua: 210, vCalcada: 176, turboX: 1.35,  // ela acelera sozinha até aqui (pixels por segundo)
-      acelera: 300, freia: 360,
+      vRua: 252, vCalcada: 211, turboX: 1.35,  // ela acelera sozinha até aqui (pixels por segundo)
+      acelera: 360, freia: 430,
       ritmo: { max: 0.3, em: 130 },            // o jogo inteiro acelera até +30% em 130 segundos
-      vLado: 118,                              // subir e descer (calçada e faixas)
+      vLado: 134,                              // subir e descer (calçada e faixas)
       invencivel: 1.6,
-      pxPorMetro: 16,
+      pxPorMetro: 19,
       pontos: { peixe: 10, pulo: 25, salto: 5, limpo: 10, manobra: 40, manobraChao: 20, metro: 1, fuga: 100, triz: 15, caronaPorSeg: 4, grindPorSeg: 30 },
-      peixesParaTurbo: 5, turboTempo: 3,
-      bairroACada: 2000,                       // pixels de rua até mudar de bairro
+      peixesParaTurbo: 10, turboTempo: 8, turboPeixe: [0.2, 0.25],   // peixes para encher, segundos que dura e quanto cada peixe devolve com ele ligado
+      bairroACada: 2400,                       // pixels de rua até mudar de bairro
       faixas: { y: [177, 191, 205], v: [-1, 1, 1] },
-      lado: { carro: 0.5, contramao: -0.32, respiro: [210, 130], ate: 18000 },   // velocidade dos carros em relação à gata e a folga entre um trecho e outro
+      lado: { carro: 0.5, contramao: -0.32, respiro: [250, 156], ate: 21600 },   // velocidade dos carros em relação à gata e a folga entre um trecho e outro
       fuga: {
         primeira: 4, respiro: 5,               // segundos sem guarda no começo e depois de cada despiste
         chega: 112, piso: [60, 52, 44],        // onde aparecem e até onde chegam sozinhos com 1, 2 e 3 guardas (pixels)
@@ -582,10 +582,10 @@
             o.connect(f); o2.connect(g2); g2.connect(f); f.connect(g); g.connect(mestre); n.connect(fr); fr.connect(gr); gr.connect(mestre); o.start(); o2.start(); n.start();
             motor = { o, o2, f, g, n, fr, gr };
           }
-          const t = c.currentTime, sk = tipo === "skate", f0 = 118 + v * 0.27 + (turbo ? 26 : 0), alvo = (p, x, k) => p.setTargetAtTime(x, t, k);
-          alvo(motor.o.frequency, f0, 0.16); alvo(motor.o2.frequency, f0 * 2.01, 0.16); alvo(motor.f.frequency, 520 + v * 1.4, 0.2); alvo(motor.fr.frequency, (sk ? 650 : 420) + v * 1.9, 0.2);
-          alvo(motor.g.gain, sk ? 0 : v < 5 ? 0.035 : ar ? 0.05 : 0.085, 0.1);
-          alvo(motor.gr.gain, v < 5 || ar ? 0 : sk ? 0.2 : 0.035, 0.05);
+          const t = c.currentTime, sk = tipo === "skate", f0 = (sk ? 0.9 : 1) * ( 118 + v * 0.225 + (turbo ? 26 : 0)), alvo = (p, x, k) => p.setTargetAtTime(x, t, k);
+          alvo(motor.o.frequency, f0, 0.16); alvo(motor.o2.frequency, f0 * 2.01, 0.16); alvo(motor.f.frequency, 520 + v * 1.4, 0.2); alvo(motor.fr.frequency, 420 + v * 1.5, 0.2);
+          alvo(motor.g.gain, v < 5 ? 0.035 : ar ? 0.05 : 0.085, 0.1);
+          alvo(motor.gr.gain, v < 5 || ar ? 0 : 0.035, 0.05);
         },
       };
     })();
@@ -680,39 +680,45 @@
     const GC = 150;   // linha das coisas da calçada
     const OBST = { cone: [8, 6], lata: [26, 9], sacos: [24, 9], caixas: [24, 11], pneus: [22, 10], mala: [20, 9], hidrante: [9, 9], cavalete: [30, 9] };   // largura e altura que precisa pular
     function iniciarModo1() { obs1 = []; carros = []; proxS1 = gata.x + 330; saco1 = []; ultimos1 = []; }
+    const ESTICA = 1.2; let base1 = 0;
+    const estica = (S) => base1 + (S - base1) * ESTICA;
     const faixaY = (f) => f < 0 ? GC : FY[f];
-    function poe1(t, S, f, mais) { const o = Object.assign({ t, S, x: S, faixa: f, gy: faixaY(f), z: 0 }, mais); obs1.push(o); return o; }
+    function poe1(t, S, f, mais) { S = estica(S); if (mais && mais.w) mais.w = Math.round(mais.w * ESTICA); const o = Object.assign({ t, S, x: S, faixa: f, gy: faixaY(f), z: 0 }, mais);
+      if (t === "peixe" && obs1.some((p) => p.t === "peixe" && Math.abs(p.S - S) < 20 && Math.abs((p.gy - p.z) - (o.gy - o.z)) < 13)) return o;   // já tem um peixe nesse lugar
+      obs1.push(o); return o; }
     function peixes1(S, f, zs, passo = 26) { zs.forEach((z, j) => poe1("peixe", S + j * passo, f, { z, fase: j * 0.8, ar: z > 8 })); }
     function carro1(S, f, tipo) {
+      S = estica(S);
       const fr = f === 0 ? CONFIG.lado.contramao : CONFIG.lado.carro; tipo = tipo || pick(f === 0 ? ["hatch1", "hatch2", "sedan1", "sedan2"] : ["hatch1", "hatch2", "sedan1", "sedan2", "van", "onibus", "caminhao"]);
       const w = VEIC[tipo].w;
       // atravessaria alguma coisa da mesma faixa enquanto está na tela?
-      if (obs1.some((o) => o.faixa === f && (fr > 0 ? S - o.S > -w - 40 && S - o.S < 400 : o.S - S > -60 && o.S - S < 130))) return false;
+      if (obs1.some((o) => o.faixa === f && o.t !== "peixe" && (fr > 0 ? S - o.S > -w - 40 && S - o.S < 440 : o.S - S > -60 && o.S - S < 130))) return false;
       if (carros.some((c) => c.f === f && Math.abs(c.S - S) < 260)) return false;
       carros.push({ tipo, f, S, fr, w, h: VEIC[tipo].h, x: S, v: fr, va: 0, id: Math.random() }); return true;
     }
     const TRECHOS = {
       // corrimão, caixote e corrimão: a linha de skate da calçada
-      linha(S) { poe1("corrimao", S, -1, { w: 118 }); poe1("caixote", S + 196, -1); poe1("corrimao", S + 342, -1, { w: 118 }); peixes1(S + 14, -1, [16, 16, 16], 34); peixes1(S + 252, -1, [30, 32], 34); if (Math.random() < 0.6) carro1(S + 230, pick([0, 1, 2])); return 460; },
+      linha(S) { poe1("corrimao", S, -1, { w: 118 }); poe1("caixote", S + 196, -1); poe1("corrimao", S + 342, -1, { w: 118 }); peixes1(S + 10, -1, [16, 16, 16, 16], 29); peixes1(S + 246, -1, [30, 34, 28], 32); peixes1(S + 352, -1, [16, 16, 16, 16], 28); if (Math.random() < 0.6) carro1(S + 230, pick([0, 1, 2])); return 460; },
       rampa(S) { const f = pick([1, 2]); poe1("rampa", S, f); peixes1(S + 84, f, [36, 42, 33], 46); if (Math.random() < 0.6) poe1(pick(["pneus", "caixas", "cone"]), S + 118, f); return 280; },
       // a rampa joga a gata em cima de um corrimão no meio da rua
-      rampaCorrimao(S) { const f = pick([1, 2]); poe1("rampa", S, f); poe1("corrimao", S + 196, f, { w: 170 }); peixes1(S + 92, f, [38, 40], 46); peixes1(S + 232, f, [16, 16, 16], 40); return 400; },
-      bloqueio(S) { for (let f = 0; f < 3; f++) poe1("cavalete", S + f * 5, f); peixes1(S - 24, pick([0, 1, 2]), [20, 26, 20], 28); if (Math.random() < 0.5) poe1(pick(["lata", "sacos"]), S + 190, -1); return 230; },
-      calcada(S) { poe1(pick(["lata", "sacos"]), S, -1); peixes1(S - 22, -1, [20, 26, 20], 26); poe1(pick(["caixas", "hidrante", "mala", "lata"]), S + 240, -1); if (Math.random() < 0.7) carro1(S + 120, pick([0, 1, 2])); return 290; },
-      calcadaCorrimao(S) { poe1(pick(["lata", "caixas"]), S, -1); poe1("corrimao", S + 150, -1, { w: 180 }); peixes1(S + 176, -1, [16, 16, 16, 16], 38); if (Math.random() < 0.6) carro1(S + 150, pick([1, 2])); return 360; },
-      cano(S) { const f = pick([0, 1, 2]); poe1("cone", S - 26, f); poe1("corrimao", S + 40, f, { w: 160 }); peixes1(S + 66, f, [16, 16, 16], 42); return 230; },
-      transito(S) { const f = pick([1, 2]); carro1(S + 60, f); if (Math.random() < 0.45) carro1(S + 210, 0); peixes1(S, f === 1 ? 2 : 1, [3, 3, 3, 3], 28); return 250; },
+      rampaCorrimao(S) { const f = pick([1, 2]); poe1("rampa", S, f); poe1("corrimao", S + 196, f, { w: 170 }); peixes1(S + 92, f, [38, 40], 46); peixes1(S + 222, f, [16, 16, 16, 16, 16], 30); return 400; },
+      bloqueio(S) { for (let f = 0; f < 3; f++) poe1("cavalete", S + f * 5, f); for (const f of [0, 2]) peixes1(S - 24 + f * 5, f, [20, 26, 20], 28); if (Math.random() < 0.5) poe1(pick(["lata", "sacos"]), S + 190, -1); return 230; },
+      calcada(S) { poe1(pick(["lata", "sacos"]), S, -1); peixes1(S - 22, -1, [20, 26, 20], 26); peixes1(S + 90, -1, [3, 3, 3, 3], 27); poe1(pick(["caixas", "hidrante", "mala", "lata"]), S + 240, -1); if (Math.random() < 0.7) carro1(S + 120, pick([0, 1, 2])); return 290; },
+      calcadaCorrimao(S) { poe1(pick(["lata", "caixas"]), S, -1); poe1("corrimao", S + 150, -1, { w: 180 }); peixes1(S - 20, -1, [20, 26, 20], 26); peixes1(S + 168, -1, [16, 16, 16, 16, 16], 30); if (Math.random() < 0.6) carro1(S + 150, pick([1, 2])); return 360; },
+      cano(S) { const f = pick([0, 1, 2]); poe1("cone", S - 26, f); poe1("corrimao", S + 40, f, { w: 160 }); peixes1(S + 58, f, [16, 16, 16, 16], 32); return 230; },
+      transito(S) { const f = pick([1, 2]); carro1(S + 60, f); if (Math.random() < 0.45) carro1(S + 210, 0); peixes1(S, f === 1 ? 2 : 1, [3, 3, 3, 3, 3, 3], 28); return 250; },
       lombadas(S) { const f = pick([0, 1, 2]); poe1("lombada", S, f); poe1("lombada", S + 176, f); peixes1(S + 44, f, [14, 17, 13], 30); peixes1(S + 220, f, [14, 17, 13], 30); return 320; },
-      entulho(S) { const a = pick([0, 1, 2]), b = (a + pick([1, 2])) % 3; poe1(pick(["pneus", "caixas", "mala"]), S, a); poe1(pick(["pneus", "sacos", "cone"]), S + 190, b); peixes1(S + 168, b, [20, 25, 20], 26); return 230; },
-      peixes(S) { peixes1(S, pick([-1, 0, 1, 2]), [3, 3, 3, 3, 3], 28); return 150; },
+      entulho(S) { const a = pick([0, 1, 2]), b = (a + pick([1, 2])) % 3; poe1(pick(["pneus", "caixas", "mala"]), S, a); poe1(pick(["pneus", "sacos", "cone"]), S + 190, b); peixes1(S - 22, a, [20, 25, 20], 26); peixes1(S + 168, b, [20, 25, 20], 26); return 230; },
+      peixes(S) { peixes1(S, pick([-1, 0, 1, 2]), [3, 3, 3, 3, 3, 3, 3], 27); return 190; },
     };
     function transito1(dt) {
       const limite = gata.x + 1100;
       while (proxS1 < limite) {
-        if (!saco1.length) { saco1 = ["linha", "linha", "rampa", "rampa", "rampaCorrimao", "bloqueio", "calcada", "calcada", "calcadaCorrimao", "cano", "transito", "transito", "lombadas", "entulho", "entulho", "peixes"].sort(() => Math.random() - 0.5); }
+        if (!saco1.length) { saco1 = ["linha", "linha", "rampa", "rampa", "rampaCorrimao", "bloqueio", "calcada", "calcada", "calcadaCorrimao", "cano", "transito", "transito", "lombadas", "entulho", "entulho", "peixes", "peixes"].sort(() => Math.random() - 0.5); }
         let k = saco1.findIndex((t) => !ultimos1.includes(t)); if (k < 0) k = 0;
         const t = saco1.splice(k, 1)[0]; ultimos1.push(t); if (ultimos1.length > 2) ultimos1.shift();
-        const R = CONFIG.lado.respiro; proxS1 += TRECHOS[t](proxS1) + R[0] + (R[1] - R[0]) * Math.min(1, proxS1 / CONFIG.lado.ate);
+        const R = CONFIG.lado.respiro; base1 = proxS1; const fimT = proxS1 + TRECHOS[t](proxS1) * ESTICA; base1 = fimT; if (Math.random() < 0.75) peixes1(fimT + 34, pick([-1, 0, 1, 2]), Math.random() < 0.5 ? [3, 3, 3, 3] : [3, 3, 3], 27);   // peixe também no respiro, mostrando o caminho
+        proxS1 = fimT + R[0] + (R[1] - R[0]) * Math.min(1, proxS1 / CONFIG.lado.ate);
       }
       for (const c of carros) {
         if (c.livre) c.x += c.va * dt;
@@ -800,7 +806,7 @@
     function aproximacao() {
       const F = CONFIG.fuga, k = quantosGuardas() - 1, base = F.rapidez[k] + Math.max(0, nivel - 3) * F.maisRapido;
       if (gata.carona) return -28;
-      if (turbo > 0) return -70;
+      if (turbo > 0) return -20;   // dura mais, então afasta mais devagar
       if (gata.grind) return -20;
       if (gata.vx < CONFIG.vRua * ritmo() * 0.5) return 30;   // recuperando de uma batida
       return noPasseio() ? base * (modo === 2 ? 1.4 : 1.2) + 1 : base;       // na calçada eles chegam só um pouco mais rápido
@@ -1136,12 +1142,13 @@
     function pegarPeixe(o) {
       usados.add(o.id);
       combo = tCena - ultimoPeixe < 1.4 ? Math.min(combo + 1, 6) : 1; ultimoPeixe = tCena;
-      const mult = Math.min(3, 1 + Math.floor((combo - 1) / 2)), pts = CONFIG.pontos.peixe * mult;
+      const mult = Math.min(modo === 1 ? 2 : 3, 1 + Math.floor((combo - 1) / 2)), pts = CONFIG.pontos.peixe * mult;
       placar.peixes++; placar.pPeixes += pts; despistar(CONFIG.fuga.premio.peixe * mult);
       Som.peixe(combo - 1);
       popup("+" + pts + (mult > 1 ? " x" + mult : ""), o.x + 7, o.gy - 20 - o.z, mult > 1 ? "m" : "");
       for (let i = 0; i < 7; i++) { const a = rnd(0, 6.283); part(o.x + 7, o.gy - 6 - o.z, Math.cos(a) * rnd(20, 70), Math.sin(a) * rnd(20, 70) - 20, rnd(0.25, 0.5), pick([COR.s, COR.m, COR.s]), 1, 100); }
       const el = $("pontos"); el.classList.remove("pula"); void el.offsetWidth; el.classList.add("pula");
+      if (turbo > 0) turbo = Math.min(CONFIG.turboTempo, turbo + CONFIG.turboPeixe[modo === 2 ? 1 : 0]);
       if (turbo <= 0 && !turboPronto && ++carga >= peixesTurbo()) { carga = 0; turboPronto = true; Som.turboPronto(); popup("TURBO PRONTO!", gata.x, gata.gy - 60, "m"); }
       atualizarHud(true);
     }
@@ -1290,7 +1297,8 @@
     }
     function desenharObj(o, cx) {
       const sx = Math.round(o.x - cx), y = o.gy;
-      if (o.t === "peixe") { const z = o.z + Math.round(Math.sin(tCena * 4 + o.fase) * 1.5); ctx.fillStyle = COR.k; ctx.fillRect(sx + 3, y - 1, 8, 1); ctx.drawImage(IMG.peixe, sx, y - 8 - Math.round(z)); return; }
+      if (o.t === "peixe") { if (o.z < 9 && carros.some((c) => c.f === o.faixa && o.x + 14 > c.x && o.x < c.x + c.w)) return;   // tem carro em cima
+        const z = o.z + Math.round(Math.sin(tCena * 4 + o.fase) * 1.5); ctx.fillStyle = COR.k; ctx.fillRect(sx + 3, y - 1, 8, 1); ctx.drawImage(IMG.peixe, sx, y - 8 - Math.round(z)); return; }
       if (o.t === "corrimao") {   // corrimão de qualquer tamanho, com brilho correndo no metal
         ctx.fillStyle = COR.k; ctx.fillRect(sx, y, o.w, 1); ctx.fillStyle = o.faixa < 0 ? COR.p : COR.k; for (let x = 2; x < o.w; x += 28) { ctx.fillRect(sx + x, y - 8, 2, 8); ctx.fillRect(sx + x - 1, y - 1, 4, 1); }
         ctx.fillStyle = COR.m; ctx.fillRect(sx - 2, y - 8, o.w + 4, 1); ctx.fillStyle = COR.s; ctx.fillRect(sx - 2, y - 10, o.w + 4, 2); ctx.fillRect(sx - 4, y - 10, 2, 4); ctx.fillRect(sx + o.w + 2, y - 10, 2, 4);
@@ -1354,10 +1362,10 @@
     const ATLAS4 = {"moto-f12-1":[0,0,42,85,-21,-81],"moto-f12-0":[43,0,42,84,-21,-80],"moto-f11-1":[86,0,40,78,-20,-74],"moto-f11-0":[127,0,40,77,-20,-73],"moto-f10-0":[168,0,36,71,-18,-67],"moto-f10-1":[205,0,36,71,-18,-67],"moto-f9-1":[242,0,32,65,-16,-61],"moto-f9-0":[275,0,32,64,-16,-60],"moto-f8-0":[308,0,30,57,-15,-54],"moto-f8-1":[339,0,30,57,-15,-54],"moto-f7-0":[370,0,26,50,-13,-47],"moto-f7-1":[397,0,26,50,-13,-47],"moto-l1":[424,0,34,48,-17,-46],"patinete-lg3":[459,0,36,47,-19,-45],"patinete-lg4":[496,0,35,47,-17,-45],"patinete-lg6":[532,0,38,47,-18,-45],"patinete-lg7":[571,0,41,47,-18,-45],"patinete-lg11":[613,0,35,47,-17,-45],"patinete-lg12":[649,0,35,47,-18,-45],"patinete-lg14":[0,86,38,47,-20,-45],"patinete-lg15":[39,86,41,47,-23,-45],"patinete-lsobe":[81,86,38,47,-23,-45],"patinete-lcai":[120,86,39,47,-23,-45],"skate-lg0":[160,86,36,47,-22,-45],"skate-lg3":[197,86,32,47,-19,-45],"skate-lg4":[230,86,33,47,-17,-45],"skate-lg6":[264,86,35,47,-15,-45],"skate-lg7":[300,86,37,47,-14,-45],"skate-lg8":[338,86,37,47,-14,-45],"skate-lg11":[376,86,31,47,-13,-45],"skate-lg12":[408,86,33,47,-16,-45],"skate-lg14":[442,86,36,47,-20,-45],"skate-lg15":[479,86,37,47,-23,-45],"skate-lsobe":[517,86,37,47,-23,-45],"skate-lcai":[555,86,37,47,-23,-45],"moto-l0":[593,86,34,47,-17,-45],"patinete-l0":[628,86,38,46,-23,-44],"patinete-l1":[0,134,37,46,-22,-44],"patinete-lg0":[38,134,38,46,-22,-45],"patinete-lg1":[77,134,33,46,-19,-45],"patinete-lg2":[111,134,32,46,-18,-45],"patinete-lg5":[144,134,33,46,-16,-44],"patinete-lg8":[178,134,38,46,-15,-45],"patinete-lg9":[217,134,33,46,-14,-45],"patinete-lg10":[251,134,31,46,-14,-45],"patinete-lg13":[283,134,33,46,-17,-44],"skate-l0":[317,134,37,46,-23,-44],"skate-l1":[355,134,36,46,-22,-44],"skate-lg1":[392,134,33,46,-19,-45],"skate-lg2":[426,134,32,46,-18,-45],"skate-lg5":[459,134,34,46,-17,-44],"skate-lg9":[494,134,33,46,-14,-45],"skate-lg10":[528,134,31,46,-14,-45],"skate-lg13":[560,134,34,46,-17,-44],"patins-l5":[595,134,35,45,-23,-43],"patins-l6":[631,134,34,45,-22,-43],"patins-lcai":[0,181,35,45,-23,-45],"patins-l0":[36,181,34,44,-22,-43],"patins-l3":[71,181,35,44,-22,-43],"patins-l4":[107,181,34,44,-22,-43],"patins-l7":[142,181,35,44,-23,-43],"patins-lg0":[178,181,34,44,-22,-45],"patins-lg1":[213,181,29,44,-19,-45],"patins-lg2":[243,181,29,44,-18,-45],"patins-lg3":[273,181,32,44,-19,-45],"patins-lg4":[306,181,32,44,-17,-45],"patins-lg14":[339,181,36,44,-20,-45],"patins-lg15":[376,181,37,44,-23,-45],"tomba0":[414,181,34,44,-22,-45],"tomba4":[449,181,34,44,-22,-37],"moto-f6-0":[484,181,22,44,-11,-41],"moto-f6-1":[507,181,22,44,-11,-41],"patinete-lgrind1":[530,181,41,43,-24,-41],"patins-l1":[572,181,35,43,-22,-43],"patins-l2":[608,181,37,43,-22,-43],"patins-lg5":[646,181,34,43,-17,-44],"patins-lg6":[0,227,36,43,-16,-45],"patins-lg7":[37,227,37,43,-14,-45],"patins-lg8":[75,227,35,43,-12,-45],"patins-lg9":[111,227,29,43,-10,-45],"patins-lg10":[141,227,28,43,-11,-45],"patins-lg11":[170,227,31,43,-13,-45],"patins-lg12":[202,227,32,43,-15,-45],"patins-lg13":[235,227,34,43,-17,-44],"patins-lsobe":[270,227,35,43,-23,-45],"patins-lgrind1":[306,227,36,43,-24,-41],"skate-lgrind1":[343,227,36,43,-24,-41],"patinete-lpousa":[380,227,38,42,-22,-40],"patinete-lgrind0":[419,227,40,42,-21,-40],"patins-lpousa":[460,227,34,42,-22,-40],"skate-lpousa":[495,227,36,42,-22,-40],"skate-lgrind0":[532,227,36,42,-21,-40],"tomba1":[569,227,35,42,-23,-44],"tomba5":[605,227,34,42,-22,-37],"patins-lgrind0":[640,227,36,41,-21,-40],"tomba2":[0,271,35,37,-23,-36],"tomba3":[36,271,34,36,-22,-35],"tomba6":[71,271,34,36,-22,-39],"tomba7":[106,271,35,36,-23,-40],"moto-f5-0":[142,271,18,36,-9,-34],"moto-f5-1":[161,271,18,36,-9,-34],"moto-f4-1":[180,271,16,30,-8,-28],"moto-f4-0":[197,271,16,29,-8,-27],"moto-f3-0":[214,271,12,23,-6,-21],"moto-f3-1":[227,271,12,23,-6,-21]};   // img/lado3d.png: a gata e os guardas vistos de lado, e a moto de frente
     const M2 = {
       hy: 78, chao: 138, zg: 1.13, k: 0.016,     // horizonte, altura da câmera, onde a gata fica e o quanto a distância encolhe
-      faixa: 134, parede: 330, rua: 205, longe: 1100,   // tudo nasce lá no fim da rua, do tamanho de um pontinho
-      lateral: 390, resposta: 10, calcada: 205, limite: 290,                // velocidade máxima para os lados e o quanto ela demora para embalar
+      faixa: 134, parede: 330, rua: 205, longe: 1250,   // tudo nasce lá no fim da rua, do tamanho de um pontinho
+      lateral: 425, resposta: 10, calcada: 205, limite: 290,                // velocidade máxima para os lados e o quanto ela demora para embalar
       ima: 46, amortece: 13,                     // força que ajeita a gata no meio da faixa quando você solta
-      espaco: [270, 188], ate: 22000,            // distância entre um obstáculo e outro: do começo até ficar difícil (pixels de rua)
+      espaco: [324, 226], ate: 26400,            // distância entre um obstáculo e outro: do começo até ficar difícil (pixels de rua)
       carro: 0.42, contramao: -0.47,             // velocidade dos carros em relação à gata. Assim nada se cruza fora de hora, nem no turbo
     };
     let obs = [], proxS = 0, proxC = [0, 0], faixaLivre2 = 2, fx2 = [], riscos = [], rastro = [];
@@ -1367,10 +1375,10 @@
     const larg = () => Math.min(1, L / 490);
     const telaDe = (lx, z, h = 0) => [L / 2 + (lx - cam2.lx) * larg() / z, M2.hy + cam2.dy + (M2.chao - h) / z];
     const gataTelaX = () => telaDe(gata.lx, M2.zg)[0];
-    const peixesTurbo = () => modo === 2 ? 7 : CONFIG.peixesParaTurbo;   // de costas tem mais peixe no caminho
+    const peixesTurbo = () => modo === 2 ? 8 : CONFIG.peixesParaTurbo;   // de lado tem mais peixe no caminho
     const durManobra = () => 0.5;
     function iniciarModo2() {
-      obs = []; fx2 = []; riscos = []; rastro = []; faixaLivre2 = 2; proxS = gata.x + 600; proxC = [gata.x + 500, gata.x + 780]; cam2 = { lx: 0, dy: 0, vy: 0 }; passada = 0;
+      obs = []; fx2 = []; riscos = []; rastro = []; faixaLivre2 = 2; proxS = gata.x + 720; proxC = [gata.x + 600, gata.x + 930]; cam2 = { lx: 0, dy: 0, vy: 0 }; passada = 0;
       hzt = { de: bairroDe(gata.x + 200), para: bairroDe(gata.x + 200), t: 1 };
       if (modo === 2 && estado !== "menu") gata.gy = 190;
     }
@@ -1387,7 +1395,7 @@
         const b = 1 - o.f, dS = S - o.S;
         if (Math.abs(a - b) < 0.01) { if (Math.abs(dS) * a < (LONGO[o.modelo] ? 150 : 115) && o.t !== "peixe") return true; continue; }
         const [antes, depois, d] = dS > 0 ? [b, a, dS] : [a, b, -dS];
-        if (depois < antes && antes * depois * d / (antes - depois) < (o.t === "peixe" ? 240 : 400)) return true;
+        if (depois < antes && antes * depois * d / (antes - depois) < (o.t === "peixe" ? 270 : 470)) return true;
         if (d < 60 && o.t !== "peixe") return true;
       }
       return false;
@@ -1403,29 +1411,29 @@
         // a faixa da esquerda é a contramão: carro ali vem de frente. Nas outras duas, vai no mesmo sentido
         const carro = (i) => poe("carro", i, i === 1 ? M2.contramao : M2.carro, { frente: i === 1, modelo: pick(i === 1 ? ["hatch", "sedan", "van", "taxi", "onibus"] : ["hatch", "sedan", "van", "taxi", "onibus", "caminhao"]) });
         const treco = (i) => poe(pick(["cone", "cone", "pneus", "caixas"]), i, 0);
-        if (S > 3000 && q < 0.08) for (let i = 1; i < 4; i++) poe("cavalete", i, 0);
+        if (S > 3600 && q < 0.08) for (let i = 1; i < 4; i++) poe("cavalete", i, 0);
         else if (q < 0.19) { poe("rampa", livre, 0); if (dois) treco(outras[0]); }
         else if (q < 0.27) { treco(outras[0]); if (dois) treco(outras[1]); }
         else { carro(outras[0]); if (dois) { if (Math.random() < 0.85) carro(outras[1]); else treco(outras[1]); } }
         if (por.some((o) => atravessa(o.faixa, S, o.f))) continue;
         obs.push(...por); faixaLivre2 = livre;
-        if (por[0].t === "rampa") peixes2(S + 88, livre, [36, 42, 33], 52);
-        else if (por[0].t !== "cavalete" && Math.random() < 0.45 && !atravessa(livre, S, 0)) peixes2(S - 40, livre, [3, 3, 3], 60);
+        if (por[0].t === "rampa") peixes2(S + 96, livre, [36, 42, 33], 62);
+        else if (por[0].t !== "cavalete" && Math.random() < 0.6 && !atravessa(livre, S, 0)) peixes2(S - 48, livre, [3, 3, 3], 70);
         return;
       }
     }
     // a calçada tem o próprio ritmo: coisa para pular, corrimão ou peixe, sempre com folga
     function novaCalcada(S, i) {
       const q = Math.random(), poe = (t, d, mais) => obs.push(Object.assign({ t, faixa: i, lx: lxDe(i), S: S + d, f: 0 }, mais));
-      if (q < 0.4) { poe("corrimao", 0, { w: 210 }); peixes2(S + 40, i, [15, 15, 15], 60); return 210; }
-      if (q < 0.8) { poe(pick(["lata", "sacos", "caixas", "mala"]), 0); peixes2(S - 34, i, [19, 25, 19], 38); return 60; }
-      peixes2(S, i, [3, 3, 3, 3], 56); return 170;
+      if (q < 0.4) { poe("corrimao", 0, { w: 250 }); peixes2(S + 40, i, [15, 15, 15, 15], 62); return 250; }
+      if (q < 0.8) { poe(pick(["lata", "sacos", "caixas", "mala"]), 0); peixes2(S - 40, i, [19, 25, 19], 46); return 70; }
+      peixes2(S, i, [3, 3, 3, 3], 66); return 200;
     }
     function transito2(dt) {
       if (estado === "jogo" || estado === "conta") while (proxS < gata.x + M2.longe / (1 - M2.carro) + 200) {
         novaFila(proxS); proxS += M2.espaco[0] + (M2.espaco[1] - M2.espaco[0]) * Math.min(1, proxS / M2.ate);
       }
-      if (estado === "jogo" || estado === "conta") for (const l of [0, 1]) while (proxC[l] < gata.x + 1300) proxC[l] += novaCalcada(proxC[l], l * 4) + rnd(300, 520);
+      if (estado === "jogo" || estado === "conta") for (const l of [0, 1]) while (proxC[l] < gata.x + 1450) proxC[l] += novaCalcada(proxC[l], l * 4) + rnd(350, 610);
       for (const o of obs) {
         if (o.batido) { o.extra = (o.extra || 0) + 110 * dt; o.lx += o.batido * 300 * dt; }
         if (o.voa) { const q = o.voa; q.vh -= 620 * dt; q.h = Math.max(0, q.h + q.vh * dt); o.lx += q.vl * dt; o.extra = (o.extra || 0) + q.vx * dt; q.g += dt * 14; if (q.h <= 0) { q.vh = Math.abs(q.vh) * 0.4; q.vl *= 0.6; q.vx *= 0.5; } }
@@ -1453,7 +1461,7 @@
       const h = bairroDe(gata.x + 200); if (h !== hzt.para) { hzt = { de: hzt.para, para: h, t: 0 }; } hzt.t = Math.min(1, hzt.t + dt / 1.4);
       for (const p of fx2) { p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vida -= dt; if (p.alvo) { const k = Math.min(1, dt * 9); p.x += (p.alvo[0] - p.x) * k; p.y += (p.alvo[1] - p.y) * k; } }
       fx2 = fx2.filter((p) => p.vida > 0);
-      const rapido = limitar((gata.vx - 225) / 120, 0, 1); if (estado === "jogo" && Math.random() < dt * (turbo > 0 ? 70 : rapido * 34)) riscos.push({ a: rnd(0, 6.283), r: rnd(46, 80), v: rnd(260, 420), c: turbo > 0 ? pick([COR.v, COR.v, COR.b]) : pick([COR.m, COR.s]) });
+      const rapido = limitar((gata.vx - 270) / 140, 0, 1); if (estado === "jogo" && Math.random() < dt * (turbo > 0 ? 70 : rapido * 34)) riscos.push({ a: rnd(0, 6.283), r: rnd(46, 80), v: rnd(260, 420), c: turbo > 0 ? pick([COR.v, COR.v, COR.b]) : pick([COR.m, COR.s]) });
       for (const q of riscos) q.r += q.v * dt * (0.6 + q.r / 120); riscos = riscos.filter((q) => q.r < L * 0.75);
     }
     function atualizarGrind2(dt) {
@@ -1965,8 +1973,8 @@
     window.__gatinete = {
       get estado() { return estado; }, get pontos() { return pontosTotal(); }, get vidas() { return vidas; }, get placar() { return placar; },
       get gata() { return gata; }, get nivel() { return nivel; }, get largura() { return L; }, leve(v) { leve = v; },get blitz() { return blitz; }, get carros() { return carros; },
-      bot(b) { botLigado = b; }, desenha() { desenhar(); }, fixar(b) { entradaFixa = b; }, acao() { acao(); }, turbo() { turboPronto = true; usarTurbo(); }, chamarBlitz() { iniciarBlitz(); },
-      veiculo(vv) { escolherVeiculo(vv); }, modo(m) { escolherModo(m); }, get obs() { return obs; }, get obs1() { return obs1; }, trecho(t) { obs1 = []; carros = []; proxS1 = gata.x + 260; proxS1 += TRECHOS[t](proxS1) + 700; }, som: Som, get trechos() { return Object.keys(TRECHOS); }, invencivel(s) { invenc = s; }, entrada(x, y) { entrada.x = x; entrada.y = y; },
+      bot(b) { botLigado = b; }, get turboResta() { return turbo; }, desenha() { desenhar(); }, fixar(b) { entradaFixa = b; }, acao() { acao(); }, turbo() { turboPronto = true; usarTurbo(); }, chamarBlitz() { iniciarBlitz(); },
+      veiculo(vv) { escolherVeiculo(vv); }, modo(m) { escolherModo(m); }, get obs() { return obs; }, get obs1() { return obs1; }, trecho(t) { obs1 = []; carros = []; proxS1 = gata.x + 260; base1 = proxS1; proxS1 += TRECHOS[t](proxS1) * ESTICA + 700; }, som: Som, get trechos() { return Object.keys(TRECHOS); }, invencivel(s) { invenc = s; }, entrada(x, y) { entrada.x = x; entrada.y = y; },
       simular(seg, passo = 1 / 60) { for (let t = 0; t < seg; t += passo) { atualizar(passo); if (estado === "fim") break; } },
       comecar() { campoNome.value = "TESTE"; guardarNome("TESTE"); comecar(); },
     };
