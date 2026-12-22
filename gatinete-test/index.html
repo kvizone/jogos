@@ -185,7 +185,7 @@
     #veiculos.foco button[aria-pressed="true"] { background: var(--s); color: var(--k); }
     #btn-config { position: absolute; left: calc(var(--u) * 14 + var(--sl)); top: calc(var(--u) * 142); width: calc(var(--u) * 112); min-height: calc(var(--u) * 17); font-size: calc(var(--u) * 10.5); padding: 0; }
     #direita { gap: calc(var(--u) * 5); justify-content: center; align-items: center; padding: calc(var(--u) * 7) calc(var(--u) * 8); }
-    #status-controle { font-size: calc(var(--u) * 11); font-weight: 700; letter-spacing: .06em; text-align: center; color: var(--s); }
+    #status-controle { font-size: calc(var(--u) * 11); font-weight: 700; letter-spacing: .06em; text-align: center; line-height: 1.15; color: var(--s); }
     #status-controle.ok { color: #5ce896; }
     .snes { width: min(100%, calc(var(--u) * 200)); height: auto; display: block; }
     .snes path { transition: none; }
@@ -199,6 +199,8 @@
     #comandos { list-style: none; display: grid; grid-template-columns: auto auto; column-gap: calc(var(--u) * 10); row-gap: calc(var(--u) * 3); font-size: min(calc(var(--u) * 10), 2.3vw); line-height: 1.1; font-weight: 400; }
     #comandos li { white-space: nowrap; }
     #comandos b { color: #fff; margin-right: calc(var(--u) * 4); }
+    #btn-usb { min-height: calc(var(--u) * 17); font-size: calc(var(--u) * 10.5); }
+    #dica-usb { font-size: calc(var(--u) * 9.5); text-align: center; color: #fff; }
     #bruto { font-size: calc(var(--u) * 8.5); min-height: calc(var(--u) * 9); font-weight: 400; opacity: .8; }
     #aviso-som { font-size: calc(var(--u) * 9.5); color: #fff; }
 
@@ -274,6 +276,8 @@
           <li><b>A duas vezes</b>Manobra</li><li><b>SELECT</b>Pausar</li>
         </ul>
         <p id="bruto"></p>
+        <p id="dica-usb" hidden>No Chrome, abra chrome://flags/#web-hid-on-android, escolha Enabled e reinicie.</p>
+        <button id="btn-usb" class="btn" type="button" hidden>Ler o controle pelo USB</button>
         <p id="aviso-som" hidden>Para ter som, clique na tela uma vez.</p>
       </aside>
     </section>
@@ -893,7 +897,58 @@
     function lerMapa(id) { try { return JSON.parse(localStorage.getItem(CHAVE + id) || "null"); } catch (e) { return null; } }
     function gravarMapa(id, m) { try { localStorage.setItem(CHAVE + id, JSON.stringify(m)); } catch (e) { /* ignora */ } }
     function acharMapa(p) { const c = CONHECIDOS.find(([r]) => r.test(p.id)); return lerMapa(p.id) || (p.mapping === "standard" ? PADRAO : c ? c[1] : COMUM); }
-    function controles() { return navigator.getGamepads ? [...navigator.getGamepads()].filter((p) => p && p.connected) : []; }
+    function controles() { return (navigator.getGamepads ? [...navigator.getGamepads()].filter((p) => p && p.connected) : []).concat(usb ? [usb] : []); }
+
+    /* Leitura direta pelo USB (WebHID). O Chrome do Android joga fora os botões dos controles genéricos, que o sistema
+       chama só de "botão 1, 2, 3...". Aqui o jogo lê o que o controle manda e monta um controle igual aos outros. */
+    let usb = null, viuBotao = false, toquesDirecao = 0;
+    const ANDROID = /Android/i.test(navigator.userAgent), TEM_USB = !!navigator.hid;
+    function campos(ap) {   // onde está cada botão e cada eixo dentro do que o controle envia
+      const m = {};
+      const anda = (c) => {
+        for (const r of c.inputReports || []) {
+          if (m[r.reportId]) continue; const l = m[r.reportId] = []; let pos = 0;
+          for (const it of r.items || []) for (let i = 0; i < it.reportCount; i++, pos += it.reportSize) {
+            if (it.isConstant) continue;
+            const us = it.isRange ? it.usageMinimum + i : it.usages && it.usages.length ? it.usages[Math.min(i, it.usages.length - 1)] : 0, pg = us >>> 16, u = us & 0xffff;
+            if (pg === 9 && u) l.push({ tipo: "b", n: u - 1, pos, tam: it.reportSize });
+            else if (pg === 1 && (u === 0x30 || u === 0x31)) l.push({ tipo: "e", n: u - 0x30, pos, tam: it.reportSize, min: it.logicalMinimum, max: it.logicalMaximum });
+            else if (pg === 1 && u === 0x39) l.push({ tipo: "h", pos, tam: it.reportSize, min: it.logicalMinimum });
+          }
+        }
+        (c.children || []).forEach(anda);
+      };
+      (ap.collections || []).forEach(anda); return m;
+    }
+    async function abrirUsb(ap) {
+      if (!ap.opened) await ap.open();
+      const mapaUsb = campos(ap), v = { id: "usb-direto " + (ap.productName || "controle").trim() + " " + ap.vendorId + ":" + ap.productId, index: "usb", connected: true, mapping: "", buttons: [], axes: [0, 0, 1.2857], aparelho: ap };
+      Object.values(mapaUsb).flat().forEach((c) => { if (c.tipo === "b") v.buttons[c.n] = { pressed: false, value: 0 }; });
+      for (let i = 0; i < v.buttons.length; i++) v.buttons[i] = v.buttons[i] || { pressed: false, value: 0 };
+      ap.addEventListener("inputreport", (e) => {
+        const d = e.data, l = mapaUsb[e.reportId] || [], eixos = [0, 0];
+        for (const c of l) {
+          let val = 0; for (let k = 0; k < c.tam; k++) { const q = c.pos + k; if ((q >> 3) < d.byteLength && d.getUint8(q >> 3) >> (q & 7) & 1) val += 2 ** k; }
+          if (c.min < 0 && val >= 2 ** (c.tam - 1)) val -= 2 ** c.tam;
+          if (c.tipo === "b") v.buttons[c.n] = { pressed: !!val, value: val ? 1 : 0 };
+          else if (c.tipo === "e") { const max = c.max > c.min ? c.max : 2 ** c.tam - 1, q = (val - c.min) / (max - c.min) * 2 - 1; if (Math.abs(q) > Math.abs(eixos[c.n])) eixos[c.n] = q; }   // alguns repetem o mesmo eixo: vale o que se mexeu
+          else { const h = val - c.min; v.axes[2] = h >= 0 && h <= 7 ? h * 2 / 7 - 1 : 1.2857; }
+        }
+        v.axes[0] = eixos[0]; v.axes[1] = eixos[1];
+      });
+      usb = v; avisoControle = ""; pintarControle();
+    }
+    async function ligarUsb() {
+      try {
+        const l = await navigator.hid.requestDevice({ filters: [{ usagePage: 1, usage: 4 }, { usagePage: 1, usage: 5 }] });
+        if (l && l[0]) await abrirUsb(l[0]);
+      } catch (e) { console.warn("USB direto:", e); avisoControle = "NÃO DEU PARA LER O CONTROLE PELO USB"; pintarControle(); }
+    }
+    if (TEM_USB) {
+      navigator.hid.getDevices().then((l) => l[0] && abrirUsb(l[0])).catch(() => { /* ignora */ });
+      navigator.hid.addEventListener("disconnect", (e) => { if (usb && usb.aparelho === e.device) usb = null; });
+    }
+    function semBotoes() { avisoControle = ANDROID ? "O NAVEGADOR DO ANDROID NÃO ENTREGA OS BOTÕES DESTE CONTROLE" : "NENHUM BOTÃO CHEGOU AO NAVEGADOR"; pintarControle(); }
     function dono(p) {
       const ch = p.index + "|" + p.id; let d = donos.get(ch);
       if (!d) { d = { mapa: acharMapa(p), repouso: [], chapeu: [], antes: new Set(p.buttons.map((b, i) => b.pressed ? i : -1)) }; donos.set(ch, d); pintarControle(); }
@@ -923,7 +978,9 @@
     function pintarControle() {
       const l = controles(), st = $("status-controle"), ok = l.length > 0 || Object.keys(mapaTeclas).length > 0;
       st.textContent = avisoControle || (ok ? "CONTROLE CONECTADO" : "LIGUE O CONTROLE E APERTE UM BOTÃO"); st.classList.toggle("ok", ok && !avisoControle);
-      $("bruto").textContent = (l[0] ? l[0].id.replace(/\s*\(.*$/, "").slice(0, 34) : "") + (ultimoBruto ? (l[0] ? " · " : "") + ultimoBruto : "");
+      $("dica-usb").hidden = !(ANDROID && avisoControle && !TEM_USB);
+      $("btn-usb").hidden = !TEM_USB || !!usb || !avisoControle;
+      $("bruto").textContent = (l[0] ? l[l.length - 1].id.replace(/\s*\(.*$/, "").slice(0, 40) : "") + (ultimoBruto ? (l[0] ? " · " : "") + ultimoBruto : "");
     }
     function acender() { document.querySelectorAll("#direita .tc").forEach((g) => g.classList.toggle("on", !!agoraC[g.dataset.b])); }
 
@@ -996,8 +1053,7 @@
         if (id === "teclas") mapaTeclas = m; else l.filter((p) => p.id === id).forEach((p) => { dono(p).mapa = m; });
         gravarMapa(id, m);
       });
-      avisoControle = ids.size ? "" : "NENHUM BOTÃO CHEGOU AO NAVEGADOR";
-      fecharConfig(); focar(1);
+      fecharConfig(); if (!ids.size) semBotoes(); focar(1);
     }
 
     /* ---------- a cada quadro ---------- */
@@ -1013,7 +1069,7 @@
         const d = dono(p); lerControle(p, d, agoraC);
         const agora = new Set(); p.buttons.forEach((b, i) => { if (botao(b)) agora.add(i); });
         if (d.antes) for (const i of agora) if (!d.antes.has(i)) {
-          ultimoBruto = "Botão número " + i; avisoControle = ""; pintarControle();
+          viuBotao = true; ultimoBruto = "Botão número " + i; avisoControle = ""; pintarControle();
           if (!Object.values(d.mapa).some((c) => c && c.b === i)) solto = true;
         }
         d.antes = agora;
@@ -1022,6 +1078,7 @@
       if (solto && estado === "menu") { abrirConfig(); return; }   // botão que o jogo não conhece: pede para configurar
       const novo = (n) => agoraC[n] && !antesC[n], algum = BOTOES.some(novo);
       if (algum) { usarControle(true); Som.destravar(); }
+      if (!viuBotao && estado === "menu" && DIRECOES.some(novo) && ++toquesDirecao === 8) semBotoes();   // só o direcional chega
       acender();
       const semSom = comControle && !Som.ligado; if ($("aviso-som").hidden === semSom) $("aviso-som").hidden = !semSom;
       if (emJogo()) {
@@ -1986,6 +2043,7 @@
     $("btn-de-novo").addEventListener("click", comecar);
     $("btn-continuar").addEventListener("click", retomar);
     $("btn-pausa-inicio").addEventListener("click", voltarInicio);
+    $("btn-usb").addEventListener("click", ligarUsb);
     $("btn-config").addEventListener("click", () => abrirConfig());
     $("btn-inicio").addEventListener("click", voltarInicio);
     document.querySelectorAll("#veiculos button").forEach((b) => b.addEventListener("click", () => escolherVeiculo(b.dataset.v)));
