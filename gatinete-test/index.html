@@ -199,6 +199,7 @@
     #comandos { list-style: none; display: grid; grid-template-columns: auto auto; column-gap: calc(var(--u) * 10); row-gap: calc(var(--u) * 3); font-size: min(calc(var(--u) * 10), 2.3vw); line-height: 1.1; font-weight: 400; }
     #comandos li { white-space: nowrap; }
     #comandos b { color: #fff; margin-right: calc(var(--u) * 4); }
+    #bruto { font-size: calc(var(--u) * 8.5); min-height: calc(var(--u) * 9); font-weight: 400; opacity: .8; }
     #aviso-som { font-size: calc(var(--u) * 9.5); color: #fff; }
 
     /* ---------- pausa e celular em pé ---------- */
@@ -272,6 +273,7 @@
           <li><b>A ou R</b>Pular</li><li><b>Y ou L</b>Turbo</li>
           <li><b>A duas vezes</b>Manobra</li><li><b>SELECT</b>Pausar</li>
         </ul>
+        <p id="bruto"></p>
         <p id="aviso-som" hidden>Para ter som, clique na tela uma vez.</p>
       </aside>
     </section>
@@ -845,9 +847,12 @@
     function marcar(id) { const el = $(id); el.classList.add("on"); setTimeout(() => el.classList.remove("on"), 140); }
     palco.addEventListener("contextmenu", (e) => e.preventDefault());
     window.addEventListener("keydown", (e) => {
-      const k = e.key;
-      if (configurando) { if (k === "Escape") { e.preventDefault(); fecharConfig(); } return; }
-      if (!["Control", "Alt", "Meta", "Tab"].includes(k)) usarControle(false);
+      const k = e.key, cod = e.code || (k && k !== "Unidentified" ? k : "tecla" + (e.keyCode || e.which));
+      if (configurando) { if (k === "Escape") fecharConfig(); else if (k.startsWith("Arrow") && !DIRECOES.includes(configurando.pede[configurando.i])) viuDirecao = true; else if (!e.repeat) configurando.tecla = cod; e.preventDefault(); return; }
+      if (Object.values(mapaTeclas).some((c) => c.k === cod)) { e.preventDefault(); teclasC.add(cod); return; }
+      if (k.startsWith("Arrow")) viuDirecao = true;   // há controles que mandam o direcional como setas: isso não troca para o modo teclado
+      else if (["Enter", " ", "Shift", "Escape"].includes(k) || "wasdWASD".includes(k)) usarControle(false);
+      else if (estado === "menu" && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && !/^(F\d+|Tab|Control|Alt|Meta|CapsLock|AltGraph|Dead|Audio.*|Media.*|Launch.*|Power|.*Lock|ContextMenu|PrintScreen)$/.test(k)) { ultimoBruto = "Tecla " + cod; abrirConfig(); return; }   // botão que chegou como tecla
       if (!emJogo()) {
         const d = { ArrowUp: "cima", ArrowDown: "baixo", ArrowLeft: "esq", ArrowRight: "dir" }[k];
         if (d) { e.preventDefault(); navegar(d); }
@@ -860,8 +865,8 @@
       else if (k === "Shift" || k === "x" || k === "X") { e.preventDefault(); usarTurbo(); }
       else if (k === "Escape" || k === "p" || k === "P") pausar();
     });
-    window.addEventListener("keyup", (e) => teclas.delete(e.key));
-    function pausar() { if (!emJogo()) return; antesDaPausa = estado; estado = "pausa"; $("pausa").hidden = false; $("pausa-aviso").hidden = true; focar(0); Som.motor(0, 0, 0, false); teclas.clear(); }
+    window.addEventListener("keyup", (e) => { const cod = e.code || (e.key && e.key !== "Unidentified" ? e.key : "tecla" + (e.keyCode || e.which)); teclas.delete(e.key); teclasC.delete(cod); if (configurando && configurando.tecla === cod) configurando.tecla = null; });
+    function pausar() { if (!emJogo()) return; antesDaPausa = estado; estado = "pausa"; $("pausa").hidden = false; $("pausa-aviso").hidden = true; focar(0); Som.motor(0, 0, 0, false); teclas.clear(); teclasC.clear(); }
     function retomar() { if (estado !== "pausa") return; estado = antesDaPausa; $("pausa").hidden = true; ultimo = 0; }
     document.addEventListener("visibilitychange", () => { if (document.hidden) pausar(); });
     window.addEventListener("blur", () => pausar());
@@ -876,37 +881,39 @@
     // numerações conhecidas: padrão do navegador, controles USB genéricos e o iBuffalo
     const bt = (B, A, Y, X, L, R, SELECT, START) => ({ B: { b: B }, A: { b: A }, Y: { b: Y }, X: { b: X }, L: { b: L }, R: { b: R }, SELECT: { b: SELECT }, START: { b: START } });
     const PADRAO = Object.assign(bt(0, 1, 2, 3, 4, 5, 8, 9), { cima: { b: 12 }, baixo: { b: 13 }, esq: { b: 14 }, dir: { b: 15 } });
-    const CONHECIDOS = [[/(081f|0810).*e[45]01/i, bt(2, 1, 3, 0, 4, 5, 8, 9)], [/0583.*2060/i, bt(1, 0, 3, 2, 4, 5, 6, 7)]];
-    let mapa = null, idControle = "", repouso = [], comControle = false, configurando = null, foco = 1, repete = 0, configPedida = "";
+    const COMUM = bt(2, 1, 3, 0, 4, 5, 8, 9);   // a numeração mais comum nos controles USB de Super Nintendo
+    const CONHECIDOS = [[/(081f|0810).*e[45]01/i, COMUM], [/0583.*2060/i, bt(1, 0, 3, 2, 4, 5, 6, 7)]];
+    const DIRECOES = ["cima", "baixo", "esq", "dir"];
+    let mapaTeclas = {}, comControle = false, configurando = null, foco = 1, repete = 0, viuDirecao = false, avisoControle = "", ultimoBruto = "";
     let agoraC = {}, antesC = {};
+    const donos = new Map();        // cada controle ligado: { mapa, repouso, chapeu, antes }
+    const teclasC = new Set();      // alguns controles mandam os botões como teclas
     const acelerando = () => !comControle || botLigado || !!agoraC.B;   // no teclado e no toque ela continua acelerando sozinha
-    const chaveMapa = (id) => "gatinete-test-controle:" + id;
-    function acharMapa(p) {
-      try { const g = JSON.parse(localStorage.getItem(chaveMapa(p.id)) || "null"); if (g && g.B) return g; } catch (e) { /* ignora */ }
-      if (p.mapping === "standard") return PADRAO;
-      const c = CONHECIDOS.find(([r]) => r.test(p.id)); return c ? c[1] : null;
+    const CHAVE = "gatinete-test-controle-2:";
+    function lerMapa(id) { try { return JSON.parse(localStorage.getItem(CHAVE + id) || "null"); } catch (e) { return null; } }
+    function gravarMapa(id, m) { try { localStorage.setItem(CHAVE + id, JSON.stringify(m)); } catch (e) { /* ignora */ } }
+    function acharMapa(p) { const c = CONHECIDOS.find(([r]) => r.test(p.id)); return lerMapa(p.id) || (p.mapping === "standard" ? PADRAO : c ? c[1] : COMUM); }
+    function controles() { return navigator.getGamepads ? [...navigator.getGamepads()].filter((p) => p && p.connected) : []; }
+    function dono(p) {
+      const ch = p.index + "|" + p.id; let d = donos.get(ch);
+      if (!d) { d = { mapa: acharMapa(p), repouso: [], chapeu: [], antes: new Set(p.buttons.map((b, i) => b.pressed ? i : -1)) }; donos.set(ch, d); pintarControle(); }
+      p.axes.forEach((v, i) => { if (Math.abs(v) > 1.05) d.chapeu[i] = true; });   // direcional que vem inteiro num número só: parado, ele fica fora de -1 a 1
+      return d;
     }
-    function pegarControle() {
-      const l = navigator.getGamepads ? [...navigator.getGamepads()].filter((p) => p && p.connected) : [];
-      return l.find((p) => p.id === idControle) || l[0] || null;
-    }
-    const ehChapeu = (i) => Math.abs(repouso[i] || 0) > 1.05;   // alguns controles mandam o direcional inteiro num número só, que parado fica fora de -1 a 1
     function direcaoChapeu(v) {
       if (Math.abs(v) > 1.05) return [0, 0];
       const a = Math.round((v + 1) * 3.5) * Math.PI / 4; return [Math.round(Math.sin(a)), Math.round(-Math.cos(a))];
     }
-    function apertado(p, c) {
-      if (!c) return false;
-      if (c.b != null) { const b = p.buttons[c.b]; return !!b && (b.pressed || b.value > 0.5); }
-      return (p.axes[c.a] - (Math.abs(repouso[c.a] || 0) > 0.6 ? repouso[c.a] : 0)) * c.s > 0.5;
-    }
-    function lerControle(p) {
-      const r = {}; BOTOES.forEach((n) => { r[n] = apertado(p, mapa && mapa[n]); });
-      let x = 0, y = 0;
-      if (!mapa || !mapa.dir || !("a" in mapa.dir)) { x = p.axes[0] || 0; y = p.axes[1] || 0; if (Math.abs(repouso[0] || 0) > 0.6) x = 0; if (Math.abs(repouso[1] || 0) > 0.6) y = 0; }
-      p.axes.forEach((v, i) => { if (ehChapeu(i)) { const [a, b] = direcaoChapeu(v); x = a || x; y = b || y; } });
+    const eixo = (p, d, i) => d.chapeu[i] ? 0 : (p.axes[i] || 0) - (d.repouso[i] || 0);
+    const botao = (b) => !!b && (b.pressed || b.value > 0.5);
+    function apertado(p, d, c) { return !!c && (c.b != null ? botao(p.buttons[c.b]) : c.a != null && eixo(p, d, c.a) * c.s > 0.5); }
+    function lerControle(p, d, r) {
+      BOTOES.forEach((n) => { if (apertado(p, d, d.mapa[n])) r[n] = true; });
+      const usados = Object.values(d.mapa).filter((c) => c && c.a != null).map((c) => c.a);
+      let x = usados.includes(0) ? 0 : eixo(p, d, 0), y = usados.includes(1) ? 0 : eixo(p, d, 1);
+      d.chapeu.forEach((h, i) => { if (h) { const [a, b] = direcaoChapeu(p.axes[i]); x = a || x; y = b || y; } });
       if (x > 0.5) r.dir = true; if (x < -0.5) r.esq = true; if (y > 0.5) r.baixo = true; if (y < -0.5) r.cima = true;
-      return r;
+      if (DIRECOES.some((n) => r[n])) viuDirecao = true;
     }
     function usarControle(v) {
       if (comControle === v) return;
@@ -914,8 +921,9 @@
       $("turbo").hidden = toque && !v; if (toque) $("dicas").hidden = !v || !(estado === "jogo" || estado === "conta");
     }
     function pintarControle() {
-      const p = pegarControle(), st = $("status-controle");
-      st.textContent = !navigator.getGamepads ? "ESTE NAVEGADOR NÃO LÊ CONTROLES" : p ? "CONTROLE CONECTADO" : "LIGUE O CONTROLE E APERTE UM BOTÃO"; st.classList.toggle("ok", !!p);
+      const l = controles(), st = $("status-controle"), ok = l.length > 0 || Object.keys(mapaTeclas).length > 0;
+      st.textContent = avisoControle || (ok ? "CONTROLE CONECTADO" : "LIGUE O CONTROLE E APERTE UM BOTÃO"); st.classList.toggle("ok", ok && !avisoControle);
+      $("bruto").textContent = (l[0] ? l[0].id.replace(/\s*\(.*$/, "").slice(0, 34) : "") + (ultimoBruto ? (l[0] ? " · " : "") + ultimoBruto : "");
     }
     function acender() { document.querySelectorAll("#direita .tc").forEach((g) => g.classList.toggle("on", !!agoraC[g.dataset.b])); }
 
@@ -943,50 +951,75 @@
 
     /* ---------- configurar: aperte um botão por vez ---------- */
     function abrirConfig() {
-      const p = pegarControle();
-      if (!p) { $("status-controle").textContent = "LIGUE O CONTROLE E APERTE UM BOTÃO"; return; }
-      configurando = { i: 0, novo: {}, t: 8, solta: true, id: p.id }; $("config").hidden = false; pedirBotao();
+      avisoControle = "";
+      configurando = { i: 0, pede: BOTOES.slice(4).concat(viuDirecao ? [] : DIRECOES), novo: {}, t: 10, solta: true, preso: 0, tecla: null };
+      $("config").hidden = false; pedirBotao();
     }
-    function fecharConfig() { configurando = null; $("config").hidden = true; antesC = Object.assign({}, agoraC); BOTOES.forEach((n) => { antesC[n] = true; }); }
+    function fecharConfig() { configurando = null; $("config").hidden = true; teclasC.clear(); BOTOES.forEach((n) => { antesC[n] = true; }); donos.forEach((d) => { d.antes = null; }); pintarControle(); }
     function pedirBotao() {
-      const n = BOTOES[configurando.i];
+      const c = configurando, n = c.pede[c.i];
       $("config-pede").textContent = PEDIDO[n] ? "APERTE O DIRECIONAL " + PEDIDO[n] : "APERTE O BOTÃO " + n;
-      $("config-nota").textContent = "Botão " + (configurando.i + 1) + " de " + BOTOES.length + ". Se o seu controle não tiver esse botão, é só esperar.";
-      document.querySelectorAll("#config .tc").forEach((g) => { g.classList.toggle("pede", g.dataset.b === n); g.classList.toggle("on", !!configurando.novo[g.dataset.b]); });
+      $("config-nota").textContent = "Botão " + (c.i + 1) + " de " + c.pede.length + ". Se o seu controle não tiver esse botão, é só esperar.";
+      document.querySelectorAll("#config .tc").forEach((g) => { g.classList.toggle("pede", g.dataset.b === n); g.classList.toggle("on", !!c.novo[g.dataset.b]); });
     }
-    function lerConfig(p, dt) {
-      const c = configurando; if (!p) { fecharConfig(); return; }
-      let achou = null; p.buttons.forEach((b, i) => { if (!achou && (b.pressed || b.value > 0.5)) achou = { b: i }; });
-      if (!achou) p.axes.forEach((v, i) => {
-        if (achou) return;
-        if (ehChapeu(i)) { const [x, y] = direcaoChapeu(v); if (x || y) achou = { h: i }; return; }
-        const d = v - (Math.abs(repouso[i] || 0) > 0.6 ? repouso[i] : 0); if (Math.abs(d) > 0.6) achou = { a: i, s: Math.sign(d) };
-      });
-      if (c.solta) { if (!achou) c.solta = false; return; }   // espera soltar antes de pedir o próximo
-      c.t -= dt; $("config-tempo").firstElementChild.style.transform = "scaleX(" + limitar(c.t / 8, 0, 1) + ")";
-      const usado = achou && Object.values(c.novo).some((x) => x.b === achou.b && x.a === achou.a && x.s === achou.s && !("h" in achou));
+    const mesmo = (a, b) => a.id === b.id && a.b === b.b && a.a === b.a && a.s === b.s && a.k === b.k;
+    function lerConfig(l, dt) {
+      const c = configurando, dirigindo = DIRECOES.includes(c.pede[c.i]); let achou = null, eixoPreso = null;
+      for (const p of l) {
+        const d = dono(p);
+        p.buttons.forEach((b, i) => { if (!achou && botao(b)) achou = { id: p.id, b: i }; });
+        if (!achou) p.axes.forEach((v, i) => {
+          if (achou) return;
+          if (d.chapeu[i]) { const [x, y] = direcaoChapeu(v); if (x || y) { viuDirecao = true; if (dirigindo) achou = { id: p.id, h: i }; } return; }
+          const q = eixo(p, d, i);
+          if (Math.abs(q) > 0.6 && (dirigindo || i > 1)) { achou = { id: p.id, a: i, s: Math.sign(q) }; eixoPreso = [d, i, v]; }
+        });
+      }
+      if (!achou && c.tecla) achou = { id: "teclas", k: c.tecla };
+      if (c.solta) {   // espera soltar antes de pedir o próximo
+        if (!achou) { c.solta = false; c.preso = 0; }
+        else if ((c.preso += dt) > 1.5 && eixoPreso) { eixoPreso[0].repouso[eixoPreso[1]] = eixoPreso[2]; c.preso = 0; }   // eixo que nunca volta: aquele é o repouso dele
+        return;
+      }
+      c.t -= dt; $("config-tempo").firstElementChild.style.transform = "scaleX(" + limitar(c.t / 10, 0, 1) + ")";
+      const usado = achou && !("h" in achou) && Object.values(c.novo).some((x) => mesmo(x, achou));
       if ((!achou || usado) && c.t > 0) return;
-      if (achou && !usado) { if (!("h" in achou)) c.novo[BOTOES[c.i]] = achou; Som.destravar(); Som.botao(); }
-      c.i++; c.t = 8; c.solta = true;
-      if (c.i < BOTOES.length) { pedirBotao(); return; }
-      if (c.novo.B || c.novo.A) { mapa = c.novo; try { localStorage.setItem(chaveMapa(p.id), JSON.stringify(mapa)); } catch (e) { /* ignora */ } }
+      if (achou && !usado) { if (!("h" in achou)) c.novo[c.pede[c.i]] = achou; Som.destravar(); Som.botao(); }
+      c.i++; c.t = 10; c.solta = true; c.preso = 0;
+      if (c.i < c.pede.length) { pedirBotao(); return; }
+      salvarConfig(l);
+    }
+    function salvarConfig(l) {
+      const novo = configurando.novo, ids = new Set(Object.values(novo).map((x) => x.id));
+      ids.forEach((id) => {
+        const m = {}; Object.keys(novo).forEach((n) => { if (novo[n].id === id) m[n] = novo[n]; });
+        if (id === "teclas") mapaTeclas = m; else l.filter((p) => p.id === id).forEach((p) => { dono(p).mapa = m; });
+        gravarMapa(id, m);
+      });
+      avisoControle = ids.size ? "" : "NENHUM BOTÃO CHEGOU AO NAVEGADOR";
       fecharConfig(); focar(1);
     }
 
     /* ---------- a cada quadro ---------- */
     function atualizarControle(dt) {
-      const p = pegarControle();
-      if (!p) {
-        if (idControle) { idControle = ""; mapa = null; agoraC = {}; antesC = {}; acender(); pintarControle(); if (configurando) fecharConfig(); if (emJogo() && comControle) { pausar(); $("pausa-aviso").hidden = false; } }
-        return;
+      const l = controles();
+      for (const ch of [...donos.keys()]) if (!l.some((p) => p.index + "|" + p.id === ch)) {
+        donos.delete(ch); pintarControle();
+        if (emJogo() && comControle && !l.length) { pausar(); $("pausa-aviso").hidden = false; }
       }
-      if (p.id !== idControle) {
-        idControle = p.id; repouso = p.axes.map((v, i) => i < 2 ? 0 : Math.abs(v) > 1.05 ? v : Math.abs(v) > 0.6 && p.axes.length > 2 && p.mapping !== "standard" ? v : 0);
-        mapa = acharMapa(p); pintarControle(); antesC = {}; BOTOES.forEach((n) => { antesC[n] = true; });
-        if (!mapa && estado === "menu" && configPedida !== p.id) { configPedida = p.id; abrirConfig(); }   // controle que o jogo não conhece: já pede os botões
+      if (configurando) { lerConfig(l, dt); return; }
+      agoraC = {}; let solto = false;
+      for (const p of l) {
+        const d = dono(p); lerControle(p, d, agoraC);
+        const agora = new Set(); p.buttons.forEach((b, i) => { if (botao(b)) agora.add(i); });
+        if (d.antes) for (const i of agora) if (!d.antes.has(i)) {
+          ultimoBruto = "Botão número " + i; avisoControle = ""; pintarControle();
+          if (!Object.values(d.mapa).some((c) => c && c.b === i)) solto = true;
+        }
+        d.antes = agora;
       }
-      if (configurando) { lerConfig(p, dt); return; }
-      agoraC = lerControle(p);
+      Object.keys(mapaTeclas).forEach((n) => { if (teclasC.has(mapaTeclas[n].k)) agoraC[n] = true; });
+      if (solto && estado === "menu") { abrirConfig(); return; }   // botão que o jogo não conhece: pede para configurar
       const novo = (n) => agoraC[n] && !antesC[n], algum = BOTOES.some(novo);
       if (algum) { usarControle(true); Som.destravar(); }
       acender();
@@ -998,10 +1031,11 @@
         if (estado === "pausa" && novo("SELECT")) retomar();
         else if (novo("START") || novo("A") || novo("B")) confirmar();
         else {
-          const d = ["cima", "baixo", "esq", "dir"].find((n) => agoraC[n]);
+          const d = DIRECOES.find((n) => agoraC[n]);
           if (!d) repete = 0; else if (novo(d)) { navegar(d); repete = 0.42; } else if (repete > 0 && (repete -= dt) <= 0) { navegar(d); repete = 0.16; }
         }
       }
+      if (configurando) return;
       antesC = agoraC;
     }
     window.addEventListener("gamepadconnected", pintarControle);
@@ -1964,7 +1998,7 @@
       bot(b) { botLigado = b; }, get turboResta() { return turbo; }, desenha() { desenhar(); }, fixar(b) { entradaFixa = b; }, acao() { acao(); }, turbo() { turboPronto = true; usarTurbo(); }, chamarBlitz() { iniciarBlitz(); },
       veiculo(vv) { escolherVeiculo(vv); }, get obs() { return obs; }, get obs1() { return obs1; }, trecho(t) { obs1 = []; carros = []; proxS1 = gata.x + 260; base1 = proxS1; proxS1 += TRECHOS[t](proxS1) * ESTICA + 700; }, som: Som, get trechos() { return Object.keys(TRECHOS); }, invencivel(s) { invenc = s; }, entrada(x, y) { entrada.x = x; entrada.y = y; },
       simular(seg, passo = 1 / 60) { for (let t = 0; t < seg; t += passo) { atualizar(passo); if (estado === "fim") break; } },
-      comecar() { comecar(); }, get mapa() { return mapa; }, get acelerando() { return acelerando(); }, get L() { return L; },
+      comecar() { comecar(); }, get mapa() { return { teclas: mapaTeclas, controles: [...donos.values()].map((d) => d.mapa) }; }, get acelerando() { return acelerando(); }, get L() { return L; },
     };
 
     (async () => {
@@ -1972,7 +2006,7 @@
       try { await carregarImagens(); } catch (e) { console.error(e); }
       let vg = "patinete"; try { vg = localStorage.getItem("gatinete-test-veiculo") || vg; } catch (e) { /* ignora */ }
       palco.classList.add("m2"); escolherVeiculo(SPR[vg] ? vg : "patinete"); testeBot = /[?&]bot=1/.test(location.search);
-      montarVidas(); reiniciarMundo(true); mostrar("inicio"); focar(1); pintarControle();
+      montarVidas(); reiniciarMundo(true); mostrar("inicio"); mapaTeclas = lerMapa("teclas") || {}; focar(1); pintarControle();
       requestAnimationFrame(loop);
     })();
   })();
