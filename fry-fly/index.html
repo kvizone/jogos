@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#0134a7" />
   <title>Fry Fly</title>
-  <meta name="description" content="Puxe, solte e suba a cozinha antes que o óleo alcance a batata." />
+  <meta name="description" content="Toque para pular, deslize para os lados e suba a cozinha antes que o óleo alcance a batata." />
   <link rel="preload" href="fonte/unbounded-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="icon" href="img/icone.png" />
   <style>
@@ -102,7 +102,7 @@
 </head>
 <body>
   <div id="palco">
-    <canvas id="tela" aria-label="Fry Fly: puxe e solte para a batata pular"></canvas>
+    <canvas id="tela" aria-label="Fry Fly: toque para a batata pular e deslize para os lados"></canvas>
 
     <section id="inicio" class="tela" hidden>
       <img id="marca" src="img/prismo.svg" alt="PRISMO" />
@@ -155,6 +155,7 @@ const J = {
   cenario: 120,         // troca de cenário a cada tantos metros
   oleoIni: 20, oleoCresce: 0.25, oleoMax: 88, oleoLonge: 430,
   brotosFoguete: 10,
+  vChao: 250, vAr: 300,  // velocidade para os lados, no chão e no ar
 };
 const PREPAROS = {
   pure: { nome: "PURÊ", texto: ["gruda na parede", "gruda por mais tempo", "gruda sem escorregar"], cor: "#7c2ebf", max: 3 },
@@ -293,6 +294,7 @@ let estado = "inicio", tempo = 0, P = null, plats = [], itens = [], parts = [], 
 let camY = 0, oleo = 0, oleoLigado = false, oleoEspera = 0, topoGer = 0, proxVaso = 0, minY = 0, recorde = 0, bateuRecorde = false;
 let brotos = 0, sacode = 0, congela = 0, corte = null, proxCorte = 0, vasoAtual = null, animVaso = null, morte = null, ultimoTipo = "", semInimigo = 0, partida = 0, semNome = false, ultimaMarca = 0;
 let puxando = null, comControle = false, mira = { ang: 0, carga: 0, segura: false }, ensinou = false;
+const ctrl = { dir: 0, dirToque: 0, dirControle: 0, id: null, x0: 0, y0: 0, x: 0, y: 0 };   // dir: -1 esquerda, 1 direita
 const nivel = (m) => mods[m] || 0, escala = () => nivel("palha") ? 0.35 : 0.5, metrosDe = (y) => Math.max(0, Math.floor(-y / J.metro));
 const cenaEm = (y) => Math.floor(Math.max(0, -y) / J.metro / J.cenario) % CENAS.length;
 
@@ -351,6 +353,16 @@ function vetor() {   // para onde vai o pulo agora, em velocidade
   return { vx: dx / n * v, vy: dy / n * v, k };
 }
 const podePular = () => estado === "jogo" && P.tonto <= 0 && P.foguete <= 0 && (P.chao || P.gruda || P.ar < nivel("doce"));
+function vetorPulo() {
+  const gel = P.chao && P.chao.t === "gela" ? 1.17 : 1, V = J.forca * (1 + 0.12 * nivel("quente")) * gel;
+  if (P.gruda) return { vx: -P.gruda * 360, vy: -V * 0.92, k: 1 };
+  const vx = ctrl.dir ? ctrl.dir * J.vAr : P.vx;
+  return { vx, vy: -V, k: 1 };
+}
+function pedirPulo() {
+  if (estado !== "jogo") return;
+  if (podePular()) pular(vetorPulo()); else P.fila = { t: 0.16 };   // apertou um tiquinho antes de pousar: pula assim que encostar
+}
 function soltar() {
   const v = vetor(); puxando = null; mira.segura = false; mira.carga = 0;
   if (!v || estado !== "jogo") return;
@@ -394,7 +406,9 @@ function passo(dt) {
     if (P.foguete <= 0) P.vy = Math.max(P.vy, -480);
   } else if (P.chao) {
     const p = P.chao;
-    if (p.t === "mant") { P.vx *= 1 - 0.9 * dt; P.x += P.vx * dt; } else { P.vx *= Math.max(0, 1 - 16 * dt); P.x += P.vx * dt; }
+    if (ctrl.dir && P.tonto <= 0) { P.vx += (ctrl.dir * J.vChao - P.vx) * Math.min(1, (p.t === "mant" ? 3 : 14) * dt); P.lado = ctrl.dir; }
+    else if (p.t === "mant") P.vx *= 1 - 0.9 * dt; else P.vx *= Math.max(0, 1 - 16 * dt);
+    P.x += P.vx * dt;
     P.x = lim(P.x, larguraP(), FW - larguraP()); P.y = p.y;
     if (P.x < p.x - 4 || P.x > p.x + p.w + 4 || p.caindo) { P.chao = null; P.vy = 30; }
     P.parado += dt;
@@ -408,6 +422,7 @@ function passo(dt) {
     if (n < 3 && P.grudaT > 0.7) P.y += 26 / n * dt * 1.6;
     if (P.grudaT > [0, 2.2, 3.6, 6][n]) { P.gruda = 0; P.semGruda = 0.5; P.vx = 0; }
   } else {
+    if (ctrl.dir && P.tonto <= 0) { P.vx += (ctrl.dir * J.vAr - P.vx) * Math.min(1, 6 * dt); P.lado = ctrl.dir; }
     const yAnt = P.y; mexe(P, dt); P.arT += dt;
     P.plana = nivel("chips") && P.vy > 60 && P.tonto <= 0 ? Math.min(1, P.plana + dt * 6) : Math.max(0, P.plana - dt * 8);
     if (P.bateu) {
@@ -420,7 +435,7 @@ function passo(dt) {
     }
     if (P.tonto > 0) P.giro += dt * 11 * Math.sign(P.vx || 1); else P.giro = mix(P.giro, lim(P.vx / 1900, -0.3, 0.3) * (P.vy < 0 ? 1 : -0.5), Math.min(1, dt * 12));
   }
-  if (P.chao || P.gruda) { P.giro *= Math.max(0, 1 - 18 * dt); P.plana = Math.max(0, P.plana - dt * 8); if (P.fila && podePular()) pular(P.fila.v); }
+  if (P.chao || P.gruda) { P.giro *= Math.max(0, 1 - 18 * dt); P.plana = Math.max(0, P.plana - dt * 8); if (P.fila && podePular()) pular(P.fila.v || vetorPulo()); }
   if (estado !== "jogo") return;
 
   // brotinhos
@@ -626,7 +641,6 @@ function desenhaMundo(g) {
   if (some > 0) for (const i of itens) { if (!vis(i.y, 60)) continue; g.save(); g.globalAlpha = some; let x = i.x, y = i.y + Math.sin(tempo * 3 + i.f) * 4, s = 0.52; if (i.pego) { s *= 1 + i.t; g.globalAlpha = some * (1 - i.t); y -= i.t * 26; } g.translate(x, y); g.rotate(Math.sin(tempo * 2.4 + i.f) * 0.16); g.scale(s, s); peca(g, "broto"); g.restore(); }
   if (estado !== "morte" || morte.t < 0.02) {
     const v = estado === "jogo" && podePular() ? vetor() : null;
-    if (v && (puxando || comControle)) linhaMira(g, v);
     if (!(P.inv > 0 && P.foguete <= 0 && P.tonto <= 0 && Math.floor(tempo * 16) % 2)) { const j = jeitoP(); batata(g, P.x - P.gruda * (ordem.some((k) => k === "pure" || k === "doce") ? 30 : 20) * escala(), P.y + 2, escala(), j); if (j.rosto === "medo" && P.chao) gotas(g); }
   }
   if (P.noVaso) frenteVaso(g, vasoAtual);
@@ -637,6 +651,13 @@ function desenhaMundo(g) {
   desenhaOleo(g, oleo, -FX, FW + FX, camY + VH + 20);
   for (const t of textos) { g.globalAlpha = Math.min(1, t.v * 3); escrever(g, t.t, t.x, t.y, t.z, t.c, "center", 6); } g.globalAlpha = 1;
   g.restore();
+  if (ctrl.id !== null && estado === "jogo") {   // onde o dedo está: um trilho para os lados com a bolinha
+    const cx = ctrl.x0, cy = ctrl.y0 + 6, k = ctrl.dirToque;
+    g.globalAlpha = 0.35; g.fillStyle = COR.creme; g.beginPath(); g.roundRect ? g.roundRect(cx - 52, cy - 14, 104, 28, 14) : g.rect(cx - 52, cy - 14, 104, 28); g.fill();
+    g.globalAlpha = 0.85; g.fillStyle = COR.k;
+    for (const s of [-1, 1]) { g.beginPath(); g.moveTo(cx + s * 46, cy); g.lineTo(cx + s * 38, cy - 7); g.lineTo(cx + s * 38, cy + 7); g.closePath(); g.fill(); }
+    g.globalAlpha = 1; bola(g, cx + k * 28, cy, 13, COR.k); bola(g, cx + k * 28, cy, 10, COR.creme);
+  }
   if (puxando && estado === "jogo") {   // o dedo e o elástico
     const d = Math.hypot(puxando.x - puxando.x0, puxando.y - puxando.y0), k = Math.min(1, J.puxada / (d || 1)), x = puxando.x0 + (puxando.x - puxando.x0) * k, y = puxando.y0 + (puxando.y - puxando.y0) * k;
     g.strokeStyle = COR.creme; g.lineWidth = 5; g.lineCap = "round"; g.setLineDash([1, 12]); g.beginPath(); g.moveTo(puxando.x0, puxando.y0); g.lineTo(x, y); g.stroke(); g.setLineDash([]);
@@ -650,9 +671,11 @@ function linhaMira(g, v) {
   for (let i = 0; i < n; i++) { for (let q = 0; q < 5; q++) { mexe(o, 0.011); t += 0.011; if (o.bateu) { if (nivel("pure")) { i = n; break; } o.vx *= -0.55; } } if (i >= n) break; const r = 5.4 - i * 0.33; bola(g, o.x, o.y - alt, r + 2, COR.k); bola(g, o.x, o.y - alt, r, COR.creme); }
 }
 function ensinar(g) {
-  const c = (tempo % 2.2) / 2.2, k = c < 0.25 ? 0 : c < 0.65 ? (c - 0.25) / 0.4 : 1, a = c > 0.88 ? 0 : 1, x0 = P.x, y0 = P.y + 52, x = x0 - 40 * k, y = y0 + 58 * k;
-  if (!puxando && !comControle) { g.globalAlpha = a; g.strokeStyle = COR.creme; g.lineWidth = 5; g.lineCap = "round"; g.setLineDash([1, 12]); g.beginPath(); g.moveTo(x0, y0); g.lineTo(x, y); g.stroke(); g.setLineDash([]); g.globalAlpha = 0.4 * a; bola(g, x, y, 20, COR.creme); g.globalAlpha = a; g.lineWidth = 4; g.beginPath(); g.arc(x, y, 20, 0, 7); g.stroke(); g.globalAlpha = 1; }
-  const l = comControle ? ["DIRECIONAL MIRA", "SEGURE B E SOLTE"] : ["PUXE PARA TRÁS", "E SOLTE"]; if (!puxando) { escrever(g, l[0], FW / 2, P.y - 168, 18, COR.creme, "center", 7); escrever(g, l[1], FW / 2, P.y - 142, 18, COR.creme, "center", 7); }
+  const c = (tempo % 1.6) / 1.6, s = 1 + Math.sin(c * Math.PI * 2) * 0.12, y0 = P.y + 70;
+  if (!comControle) { g.globalAlpha = 0.45; bola(g, P.x, y0, 18 * s, COR.creme); g.globalAlpha = 1; g.strokeStyle = COR.creme; g.lineWidth = 4; g.beginPath(); g.arc(P.x, y0, 22 * s, 0, 7); g.stroke();
+    g.fillStyle = COR.creme; for (const q of [-1, 1]) { const x = P.x + q * (44 + Math.sin(tempo * 4) * 4); g.beginPath(); g.moveTo(x + q * 10, y0); g.lineTo(x, y0 - 9); g.lineTo(x, y0 + 9); g.closePath(); g.fill(); } }
+  const l = comControle ? ["B PULA", "SETAS ANDAM PARA OS LADOS"] : ["TOQUE PARA PULAR", "SEGURE E DESLIZE PARA OS LADOS"];
+  escrever(g, l[0], FW / 2, P.y - 168, 18, COR.creme, "center", 7); escrever(g, l[1], FW / 2, P.y - 142, 14, COR.creme, "center", 7);
 }
 function desenhaCorte(g) {
   const c = corte, borda = c.l < 0 ? -FX : FW + FX, x = pontaCorte(c), esp = c.l < 0 ? 1 : -1, fora = c.l < 0 ? 0 : FW;
@@ -720,16 +743,14 @@ function itensMenu() {
 }
 function focar(i) { document.querySelectorAll(".foco").forEach((e) => e.classList.remove("foco")); const l = itensMenu(); if (!l.length) return; foco = (i + l.length) % l.length; l[foco].classList.add("foco"); }
 function controle(dt) {
-  agora = lerBotoes(); const novo = (n) => agora[n] && !antes[n];
+  agora = lerBotoes(); if (!comControle) ctrl.dirControle = 0; ctrl.dir = ctrl.id !== null ? ctrl.dirToque : ctrl.dirControle; const novo = (n) => agora[n] && !antes[n];
   if (NOMES.some(novo)) { if (!comControle) { comControle = true; if (estado !== "jogo") focar(0); } Som.destravar(); }
   if (comControle && NOMES.some((n) => agora[n] || antes[n])) {
     if (estado === "jogo") {
       if (novo("SELECT") || novo("START")) pausar();
       else {
-        if (agora.esq) mira.ang = Math.max(-78, mira.ang - 135 * dt); if (agora.dir) mira.ang = Math.min(78, mira.ang + 135 * dt); if (agora.cima && !agora.esq && !agora.dir) mira.ang *= Math.max(0, 1 - 9 * dt);
-        if (novo("B")) { mira.segura = true; mira.carga = 0.12; }
-        if (mira.segura && agora.B) { const c = mira.carga; mira.carga = Math.min(1, mira.carga + dt * 1.35); if (Math.floor(c * 9) !== Math.floor(mira.carga * 9)) Som.puxa(mira.carga); }
-        if (mira.segura && !agora.B) soltar();
+        ctrl.dirControle = (agora.dir ? 1 : 0) - (agora.esq ? 1 : 0);
+        if (novo("B") || novo("A") || novo("cima")) pedirPulo();
       }
     } else if (estado !== "morte" && estado !== "vaso") {
       const digita = document.activeElement === $("campo-nome");
@@ -745,10 +766,23 @@ addEventListener("keyup", (e) => { const n = TECLAS[e.code]; if (n) tecla.delete
 
 /* ---------- toque ---------- */
 const ponto = (e) => { const r = tela.getBoundingClientRect(); return [(e.clientX - r.left) / U, (e.clientY - r.top) / U]; };
-tela.addEventListener("pointerdown", (e) => { Som.destravar(); comControle = false; document.querySelectorAll(".foco").forEach((x) => x.classList.remove("foco")); if (estado !== "jogo" || puxando) return; const [x, y] = ponto(e); puxando = { id: e.pointerId, x0: x, y0: y, x, y, k: 0 }; mira.segura = false; try { tela.setPointerCapture(e.pointerId); } catch (er) { /* ignora */ } });
-tela.addEventListener("pointermove", (e) => { if (!puxando || e.pointerId !== puxando.id) return; [puxando.x, puxando.y] = ponto(e); const k = Math.floor(lim(Math.hypot(puxando.x - puxando.x0, puxando.y - puxando.y0) / J.puxada, 0, 1) * 9); if (k !== puxando.k) { puxando.k = k; Som.puxa(k / 9); } });
-tela.addEventListener("pointerup", (e) => { if (puxando && e.pointerId === puxando.id) { [puxando.x, puxando.y] = ponto(e); soltar(); } });
-tela.addEventListener("pointercancel", () => { puxando = null; });
+tela.addEventListener("pointerdown", (e) => {
+  Som.destravar(); comControle = false; ctrl.dirControle = 0; document.querySelectorAll(".foco").forEach((x) => x.classList.remove("foco"));
+  if (estado !== "jogo") return;
+  const [x, y] = ponto(e);
+  pedirPulo();                                   // cada toque é um pulo
+  if (ctrl.id === null) { ctrl.id = e.pointerId; ctrl.x0 = ctrl.x = x; ctrl.y0 = ctrl.y = y; ctrl.dirToque = 0; }   // o primeiro dedo também guia para os lados
+  try { tela.setPointerCapture(e.pointerId); } catch (er) { /* ignora */ }
+});
+tela.addEventListener("pointermove", (e) => {
+  if (e.pointerId !== ctrl.id) return;
+  [ctrl.x, ctrl.y] = ponto(e);
+  let dx = ctrl.x - ctrl.x0;
+  if (Math.abs(dx) > 40) { ctrl.x0 = ctrl.x - Math.sign(dx) * 40; dx = ctrl.x - ctrl.x0; }   // o ponto de partida acompanha o dedo, para virar rápido
+  ctrl.dirToque = Math.abs(dx) < 7 ? 0 : lim(dx / 28, -1, 1);
+});
+const soltouDedo = (e) => { if (e.pointerId === ctrl.id) { ctrl.id = null; ctrl.dirToque = 0; } };
+tela.addEventListener("pointerup", soltouDedo); tela.addEventListener("pointercancel", soltouDedo); tela.addEventListener("lostpointercapture", soltouDedo);
 document.addEventListener("pointerdown", (e) => { if (e.target.closest && e.target.closest("button")) { Som.destravar(); Som.botao(); } }, true);
 document.addEventListener("contextmenu", (e) => e.preventDefault());
 
