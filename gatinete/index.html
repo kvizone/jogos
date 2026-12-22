@@ -105,7 +105,7 @@
     #pontos { left: 50%; transform: translateX(-50%); font-size: calc(var(--u) * 18); font-weight: 700; text-align: center; top: calc(var(--u) * 3) !important; line-height: 1; }
     #pontos.pula { animation: pula .12s steps(2); }
     @keyframes pula { 50% { transform: translateX(-50%) scale(1.18); } }
-    #guarda-box { right: calc(var(--u) * 8 + var(--sr)); width: calc(var(--u) * 74); text-align: right; font-size: calc(var(--u) * 10); font-weight: 700; line-height: 1; }
+    #guarda-box { right: calc(var(--u) * 8 + var(--sr)); width: calc(var(--u) * 92); text-align: right; font-size: calc(var(--u) * 10); font-weight: 700; line-height: 1; }
     #guarda-box .barra { margin-top: calc(var(--u) * 3); }
     #guarda-box.perto { color: #fff; animation: pisca3 .3s steps(2) infinite; }
     #guarda-box.perto .barra i { background: #fff; }
@@ -144,15 +144,15 @@
 
     /* ---------- controles de toque: direcional à esquerda, ação e turbo à direita ---------- */
     #controles { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
-    #joy { position: absolute; width: calc(var(--u) * 46); height: calc(var(--u) * 46); border-radius: 50%; background: rgba(75, 36, 129, .45); transform: translate(-50%, -50%); }
+    #joy { position: absolute; width: calc(var(--u) * 40); height: calc(var(--u) * 42); border-radius: 50%; background: rgba(75, 36, 129, .45); transform: translate(-50%, -50%); }
     #joy.on { background: rgba(75, 36, 129, .65); }
     #joy b { position: absolute; width: calc(var(--u) * 3); height: calc(var(--u) * 3); background: var(--s); opacity: .9; }
     #joy-k { position: absolute; left: 50%; top: 50%; width: calc(var(--u) * 16); height: calc(var(--u) * 16); border-radius: 50%; background: var(--m); box-shadow: 0 calc(var(--u) * 2) 0 var(--p); transform: translate(-50%, -50%); }
     .bt { position: absolute; border-radius: 50%; background: rgba(75, 36, 129, .78); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--u) * 2); font-size: calc(var(--u) * 8.5); font-weight: 700; color: var(--s); letter-spacing: .06em; box-shadow: 0 calc(var(--u) * 2) 0 rgba(5, 31, 56, .8); }
     .bt img { width: calc(var(--u) * 13); height: auto; }
     .bt.on { background: rgba(197, 58, 157, .6); }
-    #b-acao { right: calc(var(--u) * 10 + var(--sr)); bottom: calc(var(--u) * 10); width: calc(var(--u) * 44); height: calc(var(--u) * 44); }
-    #b-turbo { right: calc(var(--u) * 12 + var(--sr)); bottom: calc(var(--u) * 60); width: calc(var(--u) * 32); height: calc(var(--u) * 32); opacity: .5; }
+    #b-acao { right: calc(var(--u) * 10 + var(--sr)); bottom: calc(var(--u) * 3); width: calc(var(--u) * 42); height: calc(var(--u) * 42); }
+    #b-turbo { right: calc(var(--u) * 57 + var(--sr)); bottom: calc(var(--u) * 7); width: calc(var(--u) * 32); height: calc(var(--u) * 32); opacity: .5; }
     #b-turbo.pronto { opacity: 1; animation: pronto .5s steps(2) infinite; }
     @keyframes pronto { 50% { background: rgba(197, 58, 157, .7); } }
     #b-turbo img { width: calc(var(--u) * 8); height: auto; }
@@ -162,8 +162,8 @@
 
     /* dicas de teclado */
     #dicas .zona { position: absolute; display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 3); font-size: calc(var(--u) * 9); font-weight: 700; letter-spacing: .06em; transition: opacity .4s; text-align: center; background: rgba(5, 31, 56, .8); padding: calc(var(--u) * 4) calc(var(--u) * 6); }
-    #dicas .e { left: calc(var(--u) * 10 + var(--sl)); top: calc(var(--u) * 150); }
-    #dicas .d { right: calc(var(--u) * 10 + var(--sr)); top: calc(var(--u) * 150); }
+    #dicas .e { left: calc(var(--u) * 10 + var(--sl)); top: calc(var(--u) * 178); }
+    #dicas .d { right: calc(var(--u) * 10 + var(--sr)); top: calc(var(--u) * 178); }
     #dicas img { width: calc(var(--u) * 13); height: calc(var(--u) * 8); }
     #dicas.fora .zona { opacity: 0; }
 
@@ -207,11 +207,11 @@
       <div class="canto sombra" id="guarda-box" hidden><span id="guarda-m"></span><div class="barra"><i id="guarda-barra"></i></div></div>
     </div>
     <div id="dicas" hidden>
-      <div class="zona e sombra"><span>CIMA E BAIXO: TROCAR DE FAIXA<br>DIREITA: ACELERAR<br>ESQUERDA: FREAR</span></div>
+      <div class="zona e sombra"><span>SETAS PARA CIMA<br>E PARA BAIXO: DESVIAR</span></div>
       <div class="zona d sombra"><span>ESPAÇO: PULAR<br>NO AR: MANOBRA<br>SHIFT: TURBO</span></div>
     </div>
     <div id="controles" hidden>
-      <div id="joy"><b style="left:50%;top:calc(var(--u)*3);margin-left:calc(var(--u)*-1.5)"></b><b style="left:50%;bottom:calc(var(--u)*3);margin-left:calc(var(--u)*-1.5)"></b><b style="left:calc(var(--u)*3);top:50%;margin-top:calc(var(--u)*-1.5)"></b><b style="right:calc(var(--u)*3);top:50%;margin-top:calc(var(--u)*-1.5)"></b><i id="joy-k"></i></div>
+      <div id="joy"><b style="left:50%;top:calc(var(--u)*3);margin-left:calc(var(--u)*-1.5)"></b><b style="left:50%;bottom:calc(var(--u)*3);margin-left:calc(var(--u)*-1.5)"></b><i id="joy-k"></i></div>
       <div class="bt" id="b-turbo"><img src="img/raio.png" alt="" /><span>TURBO</span></div>
       <div class="bt" id="b-acao"><img id="b-acao-ic" src="img/bt-pulo.png" alt="" /><span id="b-acao-tx">PULAR</span></div>
     </div>
@@ -275,22 +275,24 @@
        ============================================================ */
     const CONFIG = {
       vidas: 3,
-      vCruzeiro: 105, vRua: 150, vCalcada: 115, vFreio: 45, turboX: 1.35,  // sozinha, acelerando na rua, na calçada e freando (pixels por segundo)
+      vRua: 150, vCalcada: 115, turboX: 1.35,  // ela acelera sozinha até aqui (pixels por segundo)
       acelera: 210, freia: 260,
-      ritmo: { max: 0.35, em: 200 },           // o jogo inteiro acelera até +35% em 200 segundos
+      ritmo: { max: 0.45, em: 130 },           // o jogo inteiro acelera até +45% em 130 segundos
       vLado: 95,                               // subir e descer (calçada e faixas)
       invencivel: 1.6,
       pxPorMetro: 12,
       pontos: { peixe: 10, pulo: 25, salto: 5, manobra: 40, metro: 1, fuga: 100, caronaPorSeg: 4, grindPorSeg: 30 },
       peixesParaTurbo: 5, turboTempo: 3,
-      bairroACada: 1536,                       // pixels de rua até mudar de bairro
-      faixas: { y: [177, 191, 205], v: [-90, 110, 70], quantos: [1.1, 1.5, 1.1] },
+      bairroACada: 1400,                       // pixels de rua até mudar de bairro
+      faixas: { y: [177, 191, 205], v: [-90, 110, 70], quantos: [1.4, 1.7, 1.5] },
       fuga: {
-        primeira: 9, respiro: 9,               // segundos sem guarda no começo e depois de cada fuga
-        chega: 140, piso: 72,                  // onde ele aparece e até onde chega sozinho (pixels). Mais perto, só se ela errar
-        pega: 20, perto: 62, escapa: 250, escapaSeg: 1.5,
-        tropeco: 45, solta: 175,               // quanto ele ganha num erro e para onde volta depois de pegar
-        premio: { manobra: 26, rampa: 16, carro: 22, corrimao: 14 },
+        primeira: 4, respiro: 5,               // segundos sem guarda no começo e depois de cada despiste
+        chega: 112, piso: [60, 52, 44],        // onde aparecem e até onde chegam sozinhos com 1, 2 e 3 guardas (pixels)
+        paciencia: 12,                         // depois desses segundos eles param de esperar um erro e vêm para cima
+        rapidez: [6, 8, 10], maisRapido: 1.2,   // quanto se aproximam por segundo, e quanto isso cresce a cada nova leva depois da terceira
+        pega: 20, perto: 58, escapa: 185, escapaSeg: 0.8,
+        tropeco: 42, solta: 125,               // quanto eles ganham num erro e para onde voltam depois de pegar
+        premio: { manobra: 24, rampa: 14, carro: 22, corrimao: 14, peixe: 1.5 },
       },
       textos: {
         vazio: "Ninguém correu esse mês. Seja o primeiro!",
@@ -318,8 +320,20 @@
     const SPR = { patinete: { ox: 0, oy: 2, chao: 36, mdy: [0, 0, -2, -2] }, patins: { ox: 1, oy: 1, chao: 37, mdy: [-3, -3, 0, 0] }, skate: { ox: 0, oy: 4, chao: 36, mdy: [0, 0, 0, 0] } };
     const VEIC = { hatch1: { w: 44, iw: 84, h: 24 }, hatch2: { w: 44, iw: 84, h: 24 }, sedan1: { w: 50, iw: 90, h: 24 }, sedan2: { w: 50, iw: 90, h: 24 }, van: { w: 58, iw: 98, h: 30 }, onibus: { w: 104, iw: 144, h: 40, carona: true }, caminhao: { w: 92, iw: 132, h: 39, carona: true } };
     const GUARDA = { w: 40, iw: 70, h: 35 };
-    const BAIRROS = ["centro", "feira", "orla", "parque"];
-    const NOME_BAIRRO = { centro: "CENTRO", feira: "FEIRA", orla: "ORLA", parque: "PARQUE" };
+    const BAIRROS = ["centro", "vila", "feira", "boemia", "parque", "obras", "orla"];
+    const NOME_BAIRRO = { centro: "CENTRO", vila: "VILA", feira: "FEIRA", boemia: "BOÊMIA", parque: "PARQUE", obras: "OBRAS", orla: "ORLA" };
+    /* ---------- cenário: cada bairro sorteia as próprias peças, sem repetir a mesma perto ---------- */
+    const ATLAS = {"hotel":[0,0,60,112],"farol":[61,0,34,108],"andaime":[96,0,72,100],"casa-predio-0":[169,0,54,96],"sobrado-neon":[224,0,54,86],"poste":[279,0,30,84],"cinema":[310,0,104,82],"danca":[415,0,82,78],"karaoke":[0,113,70,74],"coqueiro":[71,113,44,74],"banco":[116,113,74,72],"loja-pizza":[191,113,72,71],"loja-sushi":[264,113,72,71],"loja-lanche":[337,113,72,71],"loja-cafe":[410,113,72,71],"loja-sorvete":[0,188,72,71],"loja-mercado":[73,188,72,71],"outdoor-prismo":[146,188,78,70],"casa-sobrado-0":[225,188,50,66],"casa-sobrado-1":[276,188,50,66],"livraria":[327,188,66,66],"outdoor-peixe":[394,188,70,66],"fliper":[0,260,78,66],"pinheiro":[79,260,32,66],"salvavidas":[112,260,44,66],"farmacia":[157,260,62,64],"coreto":[220,260,78,64],"arvore":[299,260,42,62],"estatua":[342,260,38,62],"barbearia":[381,260,58,60],"coqueiro2":[440,260,44,60],"mercearia":[0,327,68,58],"baloes":[69,327,24,58],"ipe":[94,327,46,58],"quiosque":[141,327,56,52],"casa-terrea-0":[198,327,56,48],"garagem":[255,327,52,48],"casa-jardim-0":[308,327,60,46],"casa-jardim-1":[369,327,60,46],"fonte":[430,327,64,46],"escorregador":[0,386,70,46],"pipoca":[71,386,34,46],"escavadeira":[106,386,76,46],"casa-vila-0":[183,386,70,44],"casa-vila-1":[254,386,70,44],"barraca-roupa":[325,386,52,44],"banca":[378,386,50,42],"barraca-fruta":[429,386,46,42],"barraca-pastel":[0,433,50,42],"barraca-peixe":[51,433,48,42],"barraca-queijo":[100,433,44,42],"barraca-flor":[145,433,48,42],"barco":[194,433,64,42],"pranchas":[259,433,36,42],"placa-centro":[296,433,33,40],"placa-vila":[330,433,25,40],"placa-feira":[356,433,29,40],"placa-parque":[386,433,33,40],"placa-orla":[420,433,25,40],"placa-boemia":[446,433,33,40],"placa-obras":[480,433,29,40],"balanco":[0,476,56,38],"guardasol":[57,476,48,38],"ponto":[106,476,48,36],"kombi":[155,476,60,36],"betoneira":[216,476,44,36],"muro-gato":[261,476,84,34],"tapume":[346,476,88,34],"container":[435,476,70,34],"orelhao":[0,515,18,34],"varal":[19,515,66,30],"caixotes":[86,515,34,26],"tijolos":[121,515,40,22],"vaso":[162,515,16,22],"lago":[179,515,112,20],"castelo":[292,515,34,18],"bicicleta":[327,515,30,18],"bandeiras":[358,515,96,16],"lixeira":[455,515,11,15],"banco-praca":[467,515,28,14],"arbusto":[0,550,24,14],"hidrante":[25,550,9,13]};   // nome: [x, y, largura, altura] em img/cenario.png
+    const CENARIO = {
+      centro: { meio: "meio", vao: [2, 10], pecas: ["loja-pizza", "cinema", "farmacia", "banco", "livraria", "barbearia", "loja-cafe", "casa-predio-0", "banca", "ponto", "outdoor-prismo", "loja-lanche"], frente: ["poste", "hidrante", "lixeira", "orelhao", "bicicleta", "vaso"] },
+      vila: { meio: "mato", vao: [4, 18], pecas: ["casa-terrea-0", "casa-jardim-0", "casa-sobrado-1", "casa-vila-0", "muro-gato", "garagem", "varal", "mercearia", "arvore", "casa-jardim-1", "casa-vila-1", "ipe", "casa-sobrado-0"], frente: ["poste", "arbusto", "bicicleta", "lixeira", "vaso"] },
+      feira: { meio: "meio", vao: [6, 26], pecas: ["barraca-fruta", "kombi", "barraca-pastel", "arvore", "barraca-roupa", "barraca-peixe", "loja-mercado", "baloes", "barraca-queijo", "caixotes", "barraca-flor", "outdoor-peixe", "coreto"], frente: ["poste", "bandeiras", "caixotes", "bicicleta", "bandeiras"] },
+      boemia: { meio: "meio", vao: [2, 8], pecas: ["hotel", "fliper", "loja-sushi", "danca", "sobrado-neon", "karaoke", "cinema", "loja-lanche", "banca", "casa-predio-0"], frente: ["poste", "vaso", "lixeira", "orelhao"] },
+      parque: { meio: "mato", vao: [10, 34], pecas: ["arvore", "coreto", "ipe", "fonte", "pinheiro", "estatua", "escorregador", "arvore", "balanco", "pipoca", "lago", "ipe", "baloes", "pinheiro"], frente: ["banco-praca", "arbusto", "poste", "arbusto", "bicicleta"] },
+      obras: { meio: "meio", vao: [6, 20], pecas: ["andaime", "tapume", "escavadeira", "tijolos", "container", "betoneira", "outdoor-prismo", "tapume", "casa-predio-0", "caixotes"], frente: ["poste", "tijolos", "lixeira"] },
+      orla: { meio: "", vao: [12, 40], pecas: ["coqueiro", "quiosque", "guardasol", "barco", "coqueiro2", "salvavidas", "pranchas", "farol", "castelo", "coqueiro", "loja-sorvete", "guardasol", "coqueiro2"], frente: ["poste", "banco-praca", "bicicleta", "vaso"] },
+    };
+
 
     /* RANKING DO MÊS (Firebase prismo-jogos): jogos/gatinete-fuga-<ano>-<mês>/ranking/<nome> { nome, pontos, semana, quando } */
     const ID_DO_JOGO = "gatinete-fuga";
@@ -518,10 +532,10 @@
     /* ============================================================
        IMAGENS
        ============================================================ */
-    const NOMES_IMG = ["corrimao", "caixote", "bt-pulo", "bt-manobra", "bt-carona", "ceu", "gata-ko", "peixe", "cone", "rampa", "lombada", "guarda0-d", "guarda0-e", "guarda1-d", "guarda1-e"];
+    const NOMES_IMG = ["corrimao", "caixote", "bt-pulo", "bt-manobra", "bt-carona", "ceu-limpo", "sol", "lua", "h-meio", "h-mato", "cenario", "gata-ko", "peixe", "cone", "rampa", "lombada", "guarda0-d", "guarda0-e", "guarda1-d", "guarda1-e"];
     for (const v of ["patinete", "patins", "skate"]) { for (const f of ["andar0", "andar1", "manobra0", "manobra1"]) NOMES_IMG.push(v + "-" + f); NOMES_IMG.push("capotado-" + v); }
     for (const v of Object.keys(VEIC)) NOMES_IMG.push("v-" + v + "-d", "v-" + v + "-e");
-    for (const b of BAIRROS) NOMES_IMG.push("b-" + b + "-longe", "b-" + b + "-meio", "b-" + b + "-chao");
+    for (const b of BAIRROS) NOMES_IMG.push("h-" + b, "c-" + b);
     const IMG = {};
     const carregarImagens = () => Promise.all(NOMES_IMG.map((n) => new Promise((ok, erro) => {
       const i = new Image(); i.onload = () => { IMG[n] = i; ok(); }; i.onerror = () => erro(new Error("imagem " + n)); i.src = "img/" + n + ".png";
@@ -557,6 +571,7 @@
       }
       x.putImageData(d, 0, 0); return c;
     }
+    const DY = -32;   // a rua sobe na tela e sobra a beira de cá para os dedos
     let VEU_MENU, VEU_FIM, SL = 0, SR = 0;
 
     /* ============================================================
@@ -581,7 +596,7 @@
     }
 
     function reiniciarMundo(menu) {
-      gata = novaGata(); if (menu) gata.gy = 194; gata.vx = menu ? 80 : 0; camX = gata.x - L * (menu ? 0.55 : 0.4);
+      gata = novaGata(); if (menu) gata.gy = 194; gata.vx = menu ? 80 : 0; camX = gata.x - L * (menu ? 0.55 : 0.45);
       carros = []; parts = []; linhas = []; chunks = new Map(); usados = new Set();
       placar = zerarPlacar(); placar.grind = 0; placar.pGrind = 0; vidas = CONFIG.vidas; invenc = 0; carga = 0; turbo = 0; turboPronto = false; combo = 0;
       tremor = 0; paraTudo = 0; flash = 0; tJogo = 0; bairroAtual = bairroDe(0);
@@ -667,18 +682,16 @@
         const nova = atual + Math.sign(dv) * Math.min(Math.abs(dv), (dv < 0 ? 320 : 120) * dt);
         c.va = dir * nova; c.x += c.va * dt;
       }
-      const a = camX - 420, b = camX + L + 420;
+      const a = camX - 160, b = camX + L + 460;
       carros = carros.filter((c) => (c.x + c.w > a && c.x < b) || (gata.carona === c));
       if (!ja) return;
-      const fator = { centro: 1, feira: 0.8, orla: 0.6, parque: 0.5 }[bairroDe(camX + L / 2)];
+      const fator = { centro: 1, vila: 0.75, feira: 0.85, boemia: 1.1, parque: 0.65, obras: 0.95, orla: 0.8 }[bairroDe(camX + L / 2)];
       for (let f = 0; f < 3; f++) {
         const naFaixa = carros.filter((c) => c.f === f);
         if (naFaixa.length >= Math.round(CONFIG.faixas.quantos[f] * fator * (1 + Math.min(0.9, tJogo / 130)) + 0.3)) continue;
         if (Math.random() > dt * 1.2) continue;
         const tipo = pick(tiposDaFaixa(f)), w = VEIC[tipo].w;
-        // nasce fora da tela, do lado de onde a faixa vem (assim dá tempo de ver o farol)
-        const lado = FV[f] > 0 ? -1 : 1;
-        const x = lado < 0 ? camX - 80 - w - rnd(0, 160) : camX + L + 80 + rnd(0, 160);
+        const x = camX + L + 80 + rnd(0, 260);   // a gata é a mais rápida da rua: todo carro entra pela frente
         if (naFaixa.some((c) => Math.abs(c.x - x) < Math.max(c.w, w) + 90)) continue;
         if (Math.abs(x - gata.x) < 240) continue;
         carros.push({ tipo, f, x, w, v: FV[f], va: FV[f], h: VEIC[tipo].h, id: Math.random() });
@@ -690,7 +703,7 @@
     function faiscas(x, y, n, cores, vel = 90) { for (let i = 0; i < n; i++) { const a = rnd(0, 6.283), s = rnd(vel * 0.3, vel); part(x, y, Math.cos(a) * s, Math.sin(a) * s - 20, rnd(0.25, 0.6), pick(cores), pick([1, 1, 2]), 220); } }
     function popup(texto, wx, y, cls = "") {
       const d = document.createElement("div"); d.className = "pop sombra " + cls; d.textContent = texto;
-      d.style.left = limitar(wx - camX, 30, L - 30) * U + "px"; d.style.top = y * U + "px"; palco.appendChild(d); d.addEventListener("animationend", () => d.remove()); setTimeout(() => d.remove(), 1200);
+      d.style.left = limitar(wx - camX, 30, L - 30) * U + "px"; d.style.top = (y + DY) * U + "px"; palco.appendChild(d); d.addEventListener("animationend", () => d.remove()); setTimeout(() => d.remove(), 1200);
     }
     function centro(txt, ms, pequeno) {
       const c = $("centro"); c.hidden = false; c.className = "sombra" + (pequeno ? " pequeno" : ""); c.textContent = txt;
@@ -714,7 +727,7 @@
       if (f.gata) { sx = gata.x - camX + (f.dx || 0); sy = gata.gy - Math.round(gata.z) + f.y; }
       else if (f.guarda) { if (!blitz) return; sx = blitz.x - camX; sy = blitz.gy - 38; }
       else { sx = f.wx - camX; sy = f.y; }
-      f.el.style.left = Math.round(limitar(sx, 30, L - 30)) * U + "px"; f.el.style.top = Math.round(sy) * U + "px";
+      f.el.style.left = Math.round(limitar(sx, 30, L - 30)) * U + "px"; f.el.style.top = Math.round(sy + DY) * U + "px";
     }
     function atualizarFalas(dt) {
       for (const f of falas) {
@@ -734,48 +747,47 @@
     function iniciarBlitz() {
       if (blitz || estado !== "jogo") return;
       nivel++;
-      blitz = { d: CONFIG.fuga.chega + 110, x: gata.x - 250, gy: Math.max(GY_RUA + 4, gata.gy), t: 0, longe: 0, entra: 1.4, erro: 0, premio: 0, avisou: false, face: 1 };
-      centro("BLITZ!", 900, true); Som.sirene(true);
+      blitz = { d: CONFIG.fuga.chega + 130, x: gata.x - 250, gy: Math.max(GY_RUA + 4, gata.gy), t: 0, longe: 0, entra: 1.4, erro: 0, premio: 0, avisou: false, face: 1 };
+      centro(nivel === 1 ? "BLITZ!" : nivel <= 3 ? nivel + " GUARDAS!" : "MAIS RÁPIDOS!", 1000, true); Som.sirene(true);
       setTimeout(() => { if (blitz) falar(pick(FALAS.guarda), { guarda: true, dono: "guarda" }, 1.8); }, 1100);
     }
+    const quantosGuardas = () => limitar(nivel, 1, 3);
     function tropecou(n) { if (blitz && !blitz.saindo) blitz.erro += n || CONFIG.fuga.tropeco; }
     function despistar(n) { if (blitz && !blitz.saindo) blitz.premio += n; }
     function fimBlitz() {
       const b = blitz; if (!b || b.saindo) return;
-      placar.fugas++; placar.pFugas += CONFIG.pontos.fuga * nivel; falar(pick(FALAS.gataFoge), { gata: true, y: -40, dono: "gata" }, 1.4);
-      centro("DESPISTOU! +" + CONFIG.pontos.fuga * nivel, 1100, true); Som.fuga(); vibrar([20, 30, 40]);
+      placar.fugas++; placar.pFugas += CONFIG.pontos.fuga * Math.min(10, nivel); falar(pick(FALAS.gataFoge), { gata: true, y: -40, dono: "gata" }, 1.4);
+      centro("DESPISTOU! +" + CONFIG.pontos.fuga * Math.min(10, nivel), 1100, true); Som.fuga(); vibrar([20, 30, 40]);
       b.saindo = 1.2;
       proximaBlitz = CONFIG.fuga.respiro;
     }
     // quanto o guarda se aproxima por segundo (negativo = fica para trás)
     function aproximacao() {
-      const n = Math.min(nivel, 6), r = ritmo();
+      const F = CONFIG.fuga, k = quantosGuardas() - 1, base = F.rapidez[k] + Math.max(0, nivel - 3) * F.maisRapido;
       if (gata.carona) return -28;
       if (turbo > 0) return -70;
       if (gata.grind) return -20;
-      if (gata.vx < CONFIG.vCruzeiro * r * 0.7) return 50;             // freou ou está recuperando de uma batida
-      if (naCalcada(gata.gy)) return 8 + 2 * n;                        // calçada é segura, mas ele chega
-      if (gata.vx > CONFIG.vRua * r * 0.88) return Math.min(2, -8 + 1.7 * n);   // acelerando na rua
-      return 7 + 2 * n;                                                // só no embalo
+      if (gata.vx < CONFIG.vRua * ritmo() * 0.5) return 30;   // recuperando de uma batida
+      return naCalcada(gata.gy) ? base * 1.5 + 8 : base;       // na calçada ninguém atropela, mas eles chegam mais rápido
     }
     function atualizarBlitz(dt) {
       if (estado !== "jogo") return;
       if (!blitz) { proximaBlitz -= dt; if (proximaBlitz <= 0) iniciarBlitz(); return; }
       const F = CONFIG.fuga, g = blitz; g.t += dt;
       if (g.saindo) { g.d += 160 * dt; g.saindo -= dt; if (g.saindo <= 0) { blitz = null; return; } }
-      else if (g.entra > 0) { g.entra -= dt; g.d = F.chega + 110 * Math.max(0, g.entra / 1.4); }
+      else if (g.entra > 0) { g.entra -= dt; g.d = F.chega + 130 * Math.max(0, g.entra / 1.4); }
       else {
-        const tx = aproximacao(), lento = gata.vx < CONFIG.vCruzeiro * ritmo() * 0.7;
-        if (tx < 0 || lento || naCalcada(gata.gy)) g.d -= tx * dt;
-        else if (g.d > F.piso) g.d = Math.max(F.piso, g.d - tx * dt);
+        const tx = aproximacao(), piso = Math.max(0, F.piso[quantosGuardas() - 1] - Math.max(0, g.t - F.paciencia) * 2.2);
+        if (tx < 0 || naCalcada(gata.gy)) g.d -= tx * dt;
+        else if (g.d > piso) g.d = Math.max(piso, g.d - tx * dt);
         const e = Math.min(g.erro, 110 * dt), p = Math.min(g.premio, 90 * dt);
-        g.erro -= e; g.premio -= p; g.d = limitar(g.d - e + p, 0, 300);
+        g.erro -= e; g.premio -= p; g.d = limitar(g.d - e + p, 0, 260);
         if (invenc > 0) g.d = Math.max(g.d, F.pega + 14);
-        if (g.d < F.perto && !g.avisou) { g.avisou = true; popup("ELE ESTÁ PERTO!", gata.x, gata.gy - 60, "m"); falaGata(FALAS.gataMedo, true); vibrar(30); }
+        if (g.d < F.perto && !g.avisou) { g.avisou = true; popup("MUITO PERTO!", gata.x, gata.gy - 60, "m"); falaGata(FALAS.gataMedo, true); vibrar(30); }
         if (g.d > F.perto + 25) g.avisou = false;
         if (g.d <= F.pega && invenc <= 0 && !gata.carona) {
           falar(pick(FALAS.guardaPegou), { guarda: true, dono: "guarda" }, 1.4);
-          motivoFim = "blitz"; perderVida("blitz"); g.erro = 0; g.premio = F.solta - g.d; g.avisou = true;
+          motivoFim = "blitz"; perderVida("blitz"); g.erro = 0; g.t = 0; g.premio = F.solta - g.d; g.avisou = true;
           if (vidas > 0) popup("ESCAPULIU!", gata.x, gata.gy - 66, "m");
           return;
         }
@@ -846,15 +858,14 @@
     function lerTeclas() {
       if (joy.id !== null || entradaFixa) return;
       const t = (k) => teclas.has(k);
-      entrada.x = (t("ArrowRight") || t("d") || t("D") ? 1 : 0) - (t("ArrowLeft") || t("a") || t("A") ? 1 : 0);
       entrada.y = (t("ArrowDown") || t("s") || t("S") ? 1 : 0) - (t("ArrowUp") || t("w") || t("W") ? 1 : 0);
     }
     function posJoy() {
       const el = $("joy"), k = $("joy-k");
       el.style.left = joy.ox * U + "px"; el.style.top = joy.oy * U + "px";
-      k.style.transform = `translate(calc(-50% + ${joy.x * 12 * U}px), calc(-50% + ${joy.y * 12 * U}px))`;
+      k.style.transform = `translate(-50%, calc(-50% + ${joy.y * 11 * U}px))`;
     }
-    function joyPadrao() { joy.ox = 34 + SL; joy.oy = A - 34; joy.x = 0; joy.y = 0; posJoy(); }
+    function joyPadrao() { joy.ox = 34 + SL; joy.oy = A - 24; joy.x = 0; joy.y = 0; posJoy(); }
     function pontoPalco(e) { const r = palco.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * L, y: (e.clientY - r.top) / r.height * A }; }
     palco.addEventListener("pointerdown", (e) => {
       if (estado === "pausa") { retomar(); return; }
@@ -862,22 +873,18 @@
       e.preventDefault(); Som.destravar();
       const p = pontoPalco(e);
       if (p.x < L * 0.45) {
-        joy.id = e.pointerId; joy.ox = limitar(p.x, 22 + SL, L * 0.45 - 20); joy.oy = limitar(p.y, 40, A - 22); joy.x = 0; joy.y = 0; posJoy(); $("joy").classList.add("on");
+        joy.id = e.pointerId; joy.y0 = p.y; joy.x = 0; joy.y = 0; posJoy();   // a bolinha não sai do lugar: vale o quanto o dedo sobe ou desce $("joy").classList.add("on");
         try { palco.setPointerCapture(e.pointerId); } catch (er) { /* ignora */ }
       } else {
-        const dT = Math.hypot(p.x - (L - 28 - SR), p.y - (A - 76));
-        if (dT < 22) { usarTurbo(); marcar("b-turbo"); } else { acao(); marcar("b-acao"); }
+        const dT = Math.hypot(p.x - (L - 73 - SR), p.y - (A - 23));
+        if (dT < 19) { usarTurbo(); marcar("b-turbo"); } else { acao(); marcar("b-acao"); }
       }
     });
     palco.addEventListener("pointermove", (e) => {
       if (e.pointerId !== joy.id) return;
-      const p = pontoPalco(e); let dx = (p.x - joy.ox) / 14, dy = (p.y - joy.oy) / 14;
-      const m = Math.hypot(dx, dy); if (m > 1) { dx /= m; dy /= m; }
-      joy.x = dx; joy.y = dy; posJoy();
-      if (m < 0.3) { entrada.x = 0; entrada.y = 0; return; }
-      const ang = Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) * (Math.PI / 4);   // 8 direções
-      entrada.x = Math.round(Math.cos(ang) * 100) / 100; entrada.y = Math.round(Math.sin(ang) * 100) / 100;
-      if (Math.abs(entrada.x) < 0.1) entrada.x = 0; if (Math.abs(entrada.y) < 0.1) entrada.y = 0;
+      const dy = (pontoPalco(e).y - joy.y0) / 11;
+      if (Math.abs(dy) > 1) joy.y0 += (Math.abs(dy) - 1) * Math.sign(dy) * 11;   // trocar de direção responde na hora
+      joy.y = limitar(dy, -1, 1); posJoy(); entrada.x = 0; entrada.y = Math.abs(joy.y) < 0.35 ? 0 : Math.sign(joy.y);
     });
     const soltouJoy = (e) => { if (e.pointerId !== joy.id) return; joy.id = null; entrada.x = 0; entrada.y = 0; joyPadrao(); $("joy").classList.remove("on"); };
     palco.addEventListener("pointerup", soltouJoy); palco.addEventListener("pointercancel", soltouJoy); palco.addEventListener("lostpointercapture", soltouJoy);
@@ -901,27 +908,25 @@
     document.addEventListener("pointerdown", (e) => { if (e.target.closest && e.target.closest("button")) { Som.destravar(); Som.botao(); } }, true);
 
     /* ---------- piloto automático (tela inicial e testes) ---------- */
-    function faixaLivre(dir, alcance) {
-      const livres = [0, 1, 2].map((f) => {
-        let d = Infinity;
-        for (const c of carros) {
-          if (c.f !== f) continue;
-          const perto = dir > 0 ? c.x - gata.x : gata.x - (c.x + c.w);
-          const vemDeFrente = Math.sign(c.v) !== dir;
-          const efetivo = vemDeFrente ? perto * 0.5 : perto;
-          if (perto > -30 && efetivo < d) d = Math.max(0, efetivo);
-        }
-        return d;
-      });
-      return livres;
-    }
     function pensar() {
-      const menu = estado === "menu", lv = faixaLivre(1), f = faixaDe(gata.gy);
-      let melhor = lv.indexOf(Math.max(...lv));
-      if (lv[melhor] < 60) { entrada.y = Math.sign(150 - gata.gy); entrada.x = menu ? 0 : 1; return; }
-      if (f >= 0 && lv[f] > 120) melhor = f;
-      entrada.y = Math.abs(FY[melhor] - gata.gy) > 2 ? Math.sign(FY[melhor] - gata.gy) : 0; entrada.x = menu ? 0 : 1;
-      if (gata.z > 12 && gata.vz > 0 && !gata.rampa && Math.random() < 0.3) tentarManobra();
+      // segundos até bater em cada faixa. A calçada é a faixa -1
+      const seg = [0, 1, 2].map((f) => {
+        let m = 9;
+        for (const c of carros) {
+          if (c.f !== f || c.x + c.w < gata.x - 24) continue;
+          const gap = c.x - gata.x - 14, rel = gata.vx - (c.va == null ? c.v : c.va);
+          if (gap <= 0) m = 0; else if (rel > 0) m = Math.min(m, gap / rel);
+        }
+        return m;
+      });
+      const y = (f) => f < 0 ? 151 : FY[f], livre = (f) => f < 0 ? 1.6 : seg[f];
+      let f = -1; for (let k = 0; k < 3; k++) if (Math.abs(gata.gy - FY[k]) < Math.abs(gata.gy - y(f))) f = k;
+      let alvo = f;
+      if (livre(f) < 1.5 || f < 0) for (const n of [f - 1, f + 1]) if (n >= -1 && n <= 2 && livre(n) > livre(alvo) + 0.15) alvo = n;
+      entrada.y = Math.abs(y(alvo) - gata.gy) > 2 ? Math.sign(y(alvo) - gata.gy) : 0;
+      if (estado === "jogo" && gata.z <= 0 && !gata.grind && f >= 0 && seg[f] < 0.3 && seg[f] > 0) acao();
+      else if (gata.z > 12 && gata.vz > 0 && !gata.rampa && Math.random() < 0.3) tentarManobra();
+      if (turboPronto && blitz && blitz.d < 90 && estado === "jogo") usarTurbo();
     }
 
     /* ============================================================
@@ -943,7 +948,7 @@
       // movimento
       if (gata.grind) {
         const g = gata.grind;
-        gata.vx = Math.max(CONFIG.vCruzeiro * ritmo(), gata.vx); gata.x += gata.vx * dt; gata.z = 8; gata.vz = 0; gata.gy = g.gy;
+        gata.vx = Math.max(CONFIG.vCalcada * ritmo(), gata.vx); gata.x += gata.vx * dt; gata.z = 8; gata.vz = 0; gata.gy = g.gy;
         gata.grindT += dt;
         if (Math.random() < dt * 40) part(gata.x - gata.face * 4, g.gy - 9, -gata.face * rnd(20, 80), rnd(-50, -10), 0.3, pick([COR.s, COR.s, COR.m]), 1, 200);
         if (gata.x < g.x - 2 || gata.x > g.x + 66) sairGrind(false);
@@ -951,11 +956,10 @@
         const c = gata.carona, tras = c.v > 0 ? c.x : c.x + c.w;
         gata.x = tras + (c.v > 0 ? -12 : 12); gata.gy = FY[c.f]; gata.vx = c.va; gata.face = Math.sign(c.v); gata.z = 0;
         gata.caronaT += dt; if (jogando) placar.carona += dt;
-        if (Math.abs(entrada.y) > 0.6 || entrada.x < -0.6 || gata.caronaT > 6) soltarCarona();
+        if (Math.abs(entrada.y) > 0.6 || gata.caronaT > 5) soltarCarona();
       } else if (jogando || menu) {
-        // ela anda sempre para a frente: direita acelera, esquerda freia
-        const r = ritmo(), rua = !naCalcada(gata.gy), topo = (rua ? CONFIG.vRua : CONFIG.vCalcada) * r;
-        const alvo = turbo > 0 ? topo * CONFIG.turboX : entrada.x > 0.3 ? topo : entrada.x < -0.3 ? CONFIG.vFreio : Math.min(topo, CONFIG.vCruzeiro * r);
+        // ela acelera sozinha: a bolinha só sobe e desce
+        const r = ritmo(), topo = (naCalcada(gata.gy) ? CONFIG.vCalcada : CONFIG.vRua) * r, alvo = turbo > 0 ? topo * CONFIG.turboX : topo;
         gata.vx += Math.sign(alvo - gata.vx) * Math.min(Math.abs(alvo - gata.vx), (alvo > gata.vx ? CONFIG.acelera : CONFIG.freia) * dt);
         gata.face = 1; gata.x += gata.vx * dt;
         if (jogando) placar.metros += gata.vx * dt / CONFIG.pxPorMetro;
@@ -964,7 +968,7 @@
       } else if (estado === "ko") gata.vx *= 0.9;
 
       // câmera
-      const alvoCam = gata.x - L * (menu ? 0.55 : 0.4) + gata.vx * 0.12;
+      const alvoCam = gata.x - L * (menu ? 0.55 : 0.45) + gata.vx * 0.12;
       camX += (alvoCam - camX) * Math.min(1, dt * 6);
 
       // subindo a rampa: ela acompanha a madeira e é lançada na ponta
@@ -1095,7 +1099,7 @@
       usados.add(o.id);
       combo = tCena - ultimoPeixe < 1.4 ? Math.min(combo + 1, 6) : 1; ultimoPeixe = tCena;
       const mult = Math.min(3, 1 + Math.floor((combo - 1) / 2)), pts = CONFIG.pontos.peixe * mult;
-      placar.peixes++; placar.pPeixes += pts;
+      placar.peixes++; placar.pPeixes += pts; despistar(CONFIG.fuga.premio.peixe * mult);
       Som.peixe(combo - 1);
       popup("+" + pts + (mult > 1 ? " x" + mult : ""), o.x + 7, o.gy - 20 - o.z, mult > 1 ? "m" : "");
       for (let i = 0; i < 7; i++) { const a = rnd(0, 6.283); part(o.x + 7, o.gy - 6 - o.z, Math.cos(a) * rnd(20, 70), Math.sin(a) * rnd(20, 70) - 20, rnd(0.25, 0.5), pick([COR.s, COR.m, COR.s]), 1, 100); }
@@ -1129,7 +1133,7 @@
       const pts = pontosTotal(); if (forcar || hudAntes.pts !== pts) { hudAntes.pts = pts; $("pontos").textContent = pts.toLocaleString("pt-BR"); }
       const gb = $("guarda-box"), ha = !!(blitz && !blitz.saindo); if (gb.hidden === ha) gb.hidden = !ha;
       if (ha) {
-        const m = Math.max(1, Math.round(blitz.d / CONFIG.pxPorMetro)); if (hudAntes.g !== m) { hudAntes.g = m; $("guarda-m").textContent = "GUARDA A " + m + " M"; }
+        const m = Math.max(1, Math.round(blitz.d / CONFIG.pxPorMetro)); if (hudAntes.g !== m + nivel * 1000) { hudAntes.g = m + nivel * 1000; $("guarda-m").textContent = (quantosGuardas() > 1 ? quantosGuardas() + " GUARDAS A " : "GUARDA A ") + m + " M"; }
         $("guarda-barra").style.width = (limitar(blitz.d / CONFIG.fuga.escapa, 0, 1) * 100).toFixed(0) + "%"; gb.classList.toggle("perto", blitz.d < CONFIG.fuga.perto);
       }
       const cheio = turbo > 0 || turboPronto, cargaTxt = turbo > 0 ? "t" : turboPronto ? "p" : carga;
@@ -1150,32 +1154,52 @@
     /* ============================================================
        DESENHO
        ============================================================ */
-    function faixaLoop(img, off, x0, x1) {
+    function faixaLoop(img, off, x0, x1, y) {
       const x = -modp(Math.floor(off), 768);
-      for (let k = x; k < x1; k += 768) if (k + 768 > x0) ctx.drawImage(img, k, 0);
+      for (let k = x; k < x1; k += 768) if (k + 768 > x0) ctx.drawImage(img, k, y);
     }
+    // sorteia as peças de um bairro (sempre as mesmas para a mesma rua)
+    const cenas = new Map();
+    function cenaDo(i) {
+      if (cenas.has(i)) return cenas.get(i);
+      const S = CONFIG.bairroACada, b = BAIRROS[modp(i, BAIRROS.length)], C = CENARIO[b], r = semente(i * 31 + 5), x0 = i * S, fim = x0 + S - 6;
+      const sorteio = (lista) => { let saco = [], ult = []; return () => {
+        if (!saco.length) { saco = lista.slice(); for (let k = saco.length - 1; k > 0; k--) { const j = Math.floor(r() * (k + 1)); [saco[k], saco[j]] = [saco[j], saco[k]]; } }
+        let k = saco.findIndex((n) => !ult.includes(n)); if (k < 0) k = 0;
+        const n = saco.splice(k, 1)[0]; ult.push(n); if (ult.length > 3) ult.shift(); return n;
+      }; };
+      const cena = { fundo: [], frente: [] }, a = sorteio(C.pecas), f = sorteio(C.frente);
+      for (let x = x0 + 8; x < fim;) { const n = a(), w = ATLAS[n][2]; if (x + w > fim) break; cena.fundo.push({ n, x: Math.round(x), y: CT + 1 }); x += w + C.vao[0] + r() * (C.vao[1] - C.vao[0]); }
+      for (let x = x0 + 60 + r() * 40; x < fim - 100; x += 80 + r() * 90) { const n = f(); cena.frente.push({ n, x: Math.round(x), y: n === "bandeiras" ? CT - 44 : CT + 4 }); }
+      cena.frente.push({ n: "placa-" + b, x: x0 + 10, y: CT + 5 });
+      if (cenas.size > 8) cenas.clear();
+      cenas.set(i, cena); return cena;
+    }
+    function peca(p, cx) { const q = ATLAS[p.n], sx = p.x - cx; if (sx < L && sx + q[2] > 0) ctx.drawImage(IMG.cenario, q[0], q[1], q[2], q[3], sx, p.y - q[3], q[2], q[3]); }
     function desenhar() {
       ctx.save();
       if (tremor > 0.3) ctx.translate(Math.round(rnd(-tremor, tremor)), Math.round(rnd(-tremor, tremor) * 0.6));
-      const extra = L - 384;   // o sol fica à direita, e o que sobra à esquerda repete só o céu
-      if (extra > 0) ctx.drawImage(IMG.ceu, 0, 0, extra, A, 0, 0, extra, A);
-      ctx.drawImage(IMG.ceu, extra, 0);
-      const cx = Math.round(camX), S = CONFIG.bairroACada;
+      const extra = L - 384;   // o céu é liso à esquerda: o que sobra da largura repete esse pedaço
+      if (extra > 0) ctx.drawImage(IMG["ceu-limpo"], 0, 0, extra, A, 0, 0, extra, A);
+      ctx.drawImage(IMG["ceu-limpo"], extra, 0);
+      // o sol se põe durante a partida e depois a lua sobe
+      const solY = 4 + Math.floor(Math.min(110, tJogo * 1.4) / 4) * 4, luaY = 104 - Math.floor(limitar((tJogo - 60) * 1.6, 0, 96) / 4) * 4;
+      if (solY < 108) ctx.drawImage(IMG.sol, extra + 252, solY);
+      if (tJogo > 60) ctx.drawImage(IMG.lua, Math.floor(L * 0.28 / 4) * 4, luaY);
+      ctx.translate(0, DY);
+      const cx = Math.round(camX), S = CONFIG.bairroACada, i0 = Math.floor(cx / S), i1 = Math.floor((cx + L) / S);
       // cada bairro desenhado só na sua parte da tela
-      for (let i = Math.floor(cx / S); i <= Math.floor((cx + L) / S); i++) {
+      const nosBairros = (f) => { for (let i = i0; i <= i1; i++) {
         const b = BAIRROS[modp(i, BAIRROS.length)], x0 = Math.max(0, i * S - cx), x1 = Math.min(L, (i + 1) * S - cx);
-        ctx.save(); ctx.beginPath(); ctx.rect(x0, 0, x1 - x0, A); ctx.clip();
-        faixaLoop(IMG["b-" + b + "-longe"], cx * 0.12, x0, x1);
-        faixaLoop(IMG["b-" + b + "-meio"], cx * 0.35, x0, x1);
-        ctx.restore();
-      }
-      for (let i = Math.floor(cx / S); i <= Math.floor((cx + L) / S); i++) {
-        const b = BAIRROS[modp(i, BAIRROS.length)], x0 = Math.max(0, i * S - cx), x1 = Math.min(L, (i + 1) * S - cx);
-        ctx.save(); ctx.beginPath(); ctx.rect(x0, 0, x1 - x0, A); ctx.clip();
-        faixaLoop(IMG["b-" + b + "-chao"], cx, x0, x1);
-        ctx.restore();
-        if (i * S - cx > 0 && i * S - cx < L) { ctx.fillStyle = COR.m; ctx.fillRect(i * S - cx, CT, 1, CB - CT); }
-      }
+        ctx.save(); ctx.beginPath(); ctx.rect(x0, -20, x1 - x0, A + 60); ctx.clip(); f(b, x0, x1); ctx.restore();
+      } };
+      nosBairros((b, x0, x1) => {
+        faixaLoop(IMG["h-" + b], cx * 0.12, x0, x1, 12);
+        if (CENARIO[b].meio) faixaLoop(IMG["h-" + CENARIO[b].meio], cx * 0.35, x0, x1, CT - 60);
+      });
+      for (let i = i0; i <= i1; i++) for (const p of cenaDo(i).fundo) peca(p, cx);
+      nosBairros((b, x0, x1) => faixaLoop(IMG["c-" + b], cx, x0, x1, CT));
+      for (let i = i0; i <= i1; i++) for (const p of cenaDo(i).frente) peca(p, cx);
       ctx.fillStyle = COR.m; for (const l of linhas) ctx.fillRect(Math.round(l.x), Math.round(l.y), Math.round(l.len), 1);
       // chão: lombadas e rampas
       const objs = objetosVisiveis(60);
@@ -1185,7 +1209,7 @@
       for (const o of objs) if (o.t === "peixe" || o.t === "cone") lista.push({ y: o.gy - 0.3, o });
       for (const o of objs) if (o.t === "corrimao" || o.t === "caixote") lista.push({ y: o.gy - 0.5, o });
       for (const c of carros) lista.push({ y: FY[c.f], c });
-      if (blitz) { lista.push({ y: blitz.gy + 0.1, guarda: blitz }); if (nivel >= 3) { const g2 = { x: blitz.x - 46, gy: limitar(blitz.gy + (blitz.gy > 180 ? -14 : 14), GY_MIN, GY_MAX), face: 1 }; lista.push({ y: g2.gy + 0.1, guarda: g2 }); } }
+      if (blitz) { lista.push({ y: blitz.gy + 0.1, guarda: blitz }); const lado = blitz.gy > 180 ? -1 : 1; for (let k = 1; k < quantosGuardas(); k++) { const g2 = { x: blitz.x - 30 * k, gy: limitar(blitz.gy + lado * (k === 1 ? 14 : blitz.gy > 168 && blitz.gy < 192 ? -14 : 28), GY_MIN, GY_MAX), face: 1 }; lista.push({ y: g2.gy + 0.1, guarda: g2 }); } }
       lista.push({ y: gata.gy + (gata.carona ? -0.5 : 0.2), gata: true });
       lista.sort((a, b) => a.y - b.y);
       for (const it of lista) {
@@ -1196,6 +1220,13 @@
       }
       for (const p of parts) { ctx.globalAlpha = p.vida < 0.12 ? 0.6 : 1; ctx.fillStyle = p.cor; ctx.fillRect(Math.round(p.x - cx), Math.round(p.y), p.tam, p.tam); }
       ctx.globalAlpha = 1;
+      // aviso de carro na contramão chegando pela direita
+      if (estado === "jogo" && Math.floor(tCena * 8) % 2) for (const c of carros) {
+        const falta = c.x - (cx + L); if (c.v > 0 || falta < 0 || falta > 230) continue;
+        const ax = Math.round(L - 14 - SR), ay = FY[c.f] - 8;
+        for (let p = 0; p < 2; p++) { ctx.fillStyle = p ? COR.s : COR.k; const o = p ? 0 : 1; for (let k = 0; k < 7; k++) ctx.fillRect(ax + k - o, ay - k - o, 1 + o * 2, k * 2 + 1 + o * 2); }
+      }
+      ctx.translate(0, -DY);
       if (estado === "menu") ctx.drawImage(VEU_MENU, 0, 0);
       if (estado === "fim") ctx.drawImage(VEU_FIM, 0, 0);
       ctx.restore();
