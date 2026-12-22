@@ -129,6 +129,14 @@
     @keyframes sobe { from { margin-top: 0; opacity: 1; } 70% { opacity: 1; } to { margin-top: calc(var(--u) * -18); opacity: 0; } }
 
     #centro { position: absolute; left: 0; right: 0; top: calc(var(--u) * 56); text-align: center; z-index: 6; pointer-events: none; font-weight: 700; font-size: calc(var(--u) * 46); line-height: 1; }
+    #alerta { position: absolute; left: 0; right: 0; top: calc(var(--u) * 22); z-index: 6; pointer-events: none; text-align: center; font-weight: 700; line-height: 1; color: #fff; }
+    #palco.m2 #alerta { top: calc(var(--u) * 48); }
+    #alerta span { display: block; font-size: calc(var(--u) * 11); }
+    #alerta b { display: inline-block; font-size: calc(var(--u) * 19); color: #ffd45e; }
+    #alerta.vai { animation: alerta 2.2s linear both; }
+    #alerta.vai b { animation: corra .16s steps(2) 12; }
+    @keyframes alerta { 0% { transform: translateX(-60%); opacity: 0; } 7% { transform: translateX(3%); opacity: 1; } 11%, 88% { transform: none; opacity: 1; } 100% { transform: translateX(60%); opacity: 0; } }
+    @keyframes corra { 50% { transform: translateX(calc(var(--u) * 1.5)) scale(1.08); color: #fff; } }
     #centro.pequeno { font-size: calc(var(--u) * 20.5); top: calc(var(--u) * 70); }
     #centro.bate { animation: bate .25s steps(5); }
     @keyframes bate { from { transform: scale(1.6); } }
@@ -225,7 +233,7 @@
     </div>
     <div id="dicas" hidden>
       <div class="zona e sombra"><span class="j1">SETAS PARA CIMA<br>E PARA BAIXO: DESVIAR</span><span class="j2">SETAS PARA OS LADOS:<br>DESVIAR</span></div>
-      <div class="zona d sombra"><span>ESPAÇO: PULAR<br>NO AR: MANOBRA<br>SHIFT: TURBO</span></div>
+      <div class="zona d sombra"><span>ESPAÇO: PULAR<br>DUAS VEZES: MANOBRA<br>SHIFT: TURBO</span></div>
     </div>
     <div id="controles" hidden>
       <div id="joy"><b class="j1" style="left:50%;top:calc(var(--u)*3);margin-left:calc(var(--u)*-1.5)"></b><b class="j1" style="left:50%;bottom:calc(var(--u)*3);margin-left:calc(var(--u)*-1.5)"></b><b class="j2" style="left:calc(var(--u)*3);top:50%;margin-top:calc(var(--u)*-1.5)"></b><b class="j2" style="right:calc(var(--u)*3);top:50%;margin-top:calc(var(--u)*-1.5)"></b><i id="joy-k"></i></div>
@@ -234,6 +242,7 @@
     </div>
     <div id="camada-falas"></div>
     <div id="centro" class="sombra" hidden></div>
+    <div id="alerta" class="sombra" role="status" hidden><span id="alerta-tx"></span><b>CORRA!</b></div>
 
     <!-- ===== INÍCIO ===== -->
     <section id="tela-inicio" class="tela">
@@ -302,7 +311,7 @@
       vLado: 95,                               // subir e descer (calçada e faixas)
       invencivel: 1.6,
       pxPorMetro: 12,
-      pontos: { peixe: 10, pulo: 25, salto: 5, manobra: 40, metro: 1, fuga: 100, triz: 15, caronaPorSeg: 4, grindPorSeg: 30 },
+      pontos: { peixe: 10, pulo: 25, salto: 5, manobra: 40, manobraChao: 20, metro: 1, fuga: 100, triz: 15, caronaPorSeg: 4, grindPorSeg: 30 },
       peixesParaTurbo: 5, turboTempo: 3,
       bairroACada: 1400,                       // pixels de rua até mudar de bairro
       faixas: { y: [177, 191, 205], v: [-90, 110, 70], quantos: [1.4, 1.7, 1.5] },
@@ -313,7 +322,7 @@
         rapidez: [6, 8, 10], maisRapido: 1.2,   // quanto se aproximam por segundo, e quanto isso cresce a cada nova leva depois da terceira
         pega: 20, perto: 58, escapa: 185, escapaSeg: 0.8,
         tropeco: 42, solta: 125,               // quanto eles ganham num erro e para onde voltam depois de pegar
-        premio: { manobra: 24, rampa: 14, carro: 22, corrimao: 14, peixe: 1.5, triz: 6 },
+        premio: { manobra: 24, manobraChao: 10, rampa: 14, carro: 22, corrimao: 14, peixe: 1.5, triz: 6 },
       },
       textos: {
         vazio: "Ninguém correu esse mês. Seja o primeiro!",
@@ -512,7 +521,7 @@
         derrapa() { ruido(0.18, 0.14, 3000, "bandpass", 0, 900); },
         peixe(n) { const f = escala[Math.min(n, 7)]; tom(f, 0.09, "square", 0.09); tom(f * 2, 0.12, "triangle", 0.1, 0, 0.05); },
         turboPronto() { [784, 1047].forEach((f, i) => tom(f, 0.08, "square", 0.07, 0, i * 0.07)); },
-        turbo() { tom(180, 0.5, "sawtooth", 0.16, 1100); ruido(0.45, 0.2, 500, "highpass", 0, 4000); },
+        turbo() { tom(130, 0.45, "triangle", 0.2, 420); ruido(0.5, 0.16, 400, "bandpass", 0, 1800); },
         buzina() { tom(300, 0.22, "square", 0.06); tom(378, 0.22, "square", 0.06); },
         rampa() { tom(170, 0.3, "sawtooth", 0.12, 760); ruido(0.2, 0.15, 800, "bandpass", 0, 2600); },
         pulo() { tom(260, 0.14, "square", 0.08, 620); },
@@ -525,7 +534,7 @@
         cone() { tom(320, 0.1, "square", 0.14, 110); ruido(0.08, 0.28, 2600); },
         bateu() { ruido(0.3, 0.55, 900, "lowpass", 0, 120); tom(160, 0.32, "sawtooth", 0.3, 40); tom(1100, 0.06, "square", 0.14, 120); },
         errou() { tom(330, 0.18, "triangle", 0.16, 220); tom(262, 0.3, "triangle", 0.16, 170, 0.16); },
-        sirene(alta) { tom(alta ? 960 : 720, 0.3, "square", 0.045); },
+        alerta() { tom(98, 0.16, "sine", 0.42, 55); tom(98, 0.2, "sine", 0.42, 50, 0.17); },   // dois toques graves de tambor
         carona() { tom(220, 0.15, "square", 0.1, 440); ruido(0.1, 0.15, 1500); },
         fuga() { [523, 659, 784, 1047].forEach((f, i) => tom(f, 0.12, "square", 0.08, 0, i * 0.07)); },
         // carro passando do lado: vento que cruza de um ouvido para o outro
@@ -549,7 +558,7 @@
             if ([0, 3, 6, 8, 11, 14].includes(i)) tom(raiz * (i === 14 ? 1.5 : i === 6 ? 2 : 1), 0.11, "square", 0.05, 0, at);
             if (camadas >= 1 && i % 2 === 0) ruido(0.03, i % 4 === 2 ? 0.07 : 0.035, 8000, "highpass", at);
             if (camadas >= 2 && i % 8 === 4) ruido(0.1, 0.13, 1900, "bandpass", at);
-            if (camadas >= 3) tom(raiz * [4, 4.76, 6, 8][(m.n * 3) % 4], 0.07, "square", 0.022, 0, at);
+            if (camadas >= 3) tom(raiz * [2, 2.38, 3, 4][(m.n * 3) % 4], 0.08, "triangle", 0.05, 0, at);
             m.t += passo; m.n++;
           }
         },
@@ -561,14 +570,14 @@
           if (!ligado) { if (motor) { try { motor.g.gain.setTargetAtTime(0, c.currentTime, 0.05); motor.o.stop(c.currentTime + 0.3); motor.o2.stop(c.currentTime + 0.3); } catch (e) { /* ignora */ } motor = null; } return; }
           if (!motor) {
             const o = c.createOscillator(), o2 = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain();
-            o.type = "sawtooth"; o2.type = "square"; f.type = "lowpass"; f.frequency.value = 600; g.gain.value = 0;
+            o.type = "triangle"; o2.type = "sine"; f.type = "lowpass"; f.frequency.value = 240; g.gain.value = 0;
             o.connect(f); o2.connect(f); f.connect(g); g.connect(mestre); o.start(); o2.start();
             motor = { o, o2, f, g };
           }
-          const f0 = 60 + v * 1.6 + (turbo ? 40 : 0), t = c.currentTime;
-          motor.o.frequency.setTargetAtTime(f0, t, 0.05); motor.o2.frequency.setTargetAtTime(f0 * 1.5, t, 0.05);
-          motor.f.frequency.setTargetAtTime(300 + v * 5, t, 0.05);
-          motor.g.gain.setTargetAtTime(v < 5 ? 0.004 : (ar ? 0.012 : 0.024), t, 0.05);
+          const f0 = 44 + v * 0.24 + (turbo ? 10 : 0), t = c.currentTime;
+          motor.o.frequency.setTargetAtTime(f0, t, 0.18); motor.o2.frequency.setTargetAtTime(f0 * 2, t, 0.18);
+          motor.f.frequency.setTargetAtTime(200 + v * 0.6, t, 0.18);
+          motor.g.gain.setTargetAtTime(v < 5 ? 0.006 : (ar ? 0.014 : 0.03), t, 0.12);
         },
       };
     })();
@@ -630,7 +639,7 @@
     let gata = null, vidas = 3, invenc = 0, carga = 0, turbo = 0, turboPronto = false, combo = 0, ultimoPeixe = -9;
     let carros = [], parts = [], linhas = [], falas = [], chunks = new Map(), usados = new Set();
     let placar = null, tremor = 0, paraTudo = 0, flash = 0, bairroAtual = "";
-    let blitz = null, proximaBlitz = 0, sireneT = 0, nivel = 0, motivoFim = "";
+    let blitz = null, proximaBlitz = 0, nivel = 0, motivoFim = "";
     let botLigado = false, testeBot = false, ultimaFalaGata = -9;
     let ultimo = 0, contaT = 0, contaN = 99, koT = 0;
     let entrada = { x: 0, y: 0 }, teclas = new Set(), joy = { id: null, ox: 0, oy: 0, x: 0, y: 0 };
@@ -757,6 +766,12 @@
       void c.offsetWidth; c.classList.add("bate"); clearTimeout(centro.t); if (ms) centro.t = setTimeout(() => { c.hidden = true; }, ms);
     }
 
+    // aviso de perseguição: entra em cima, longe da gata e dos carros, e sai sozinho
+    function alertar(texto) {
+      const a = $("alerta"); $("alerta-tx").textContent = texto; a.hidden = false; a.classList.remove("vai"); void a.offsetWidth; a.classList.add("vai");
+      $("centro").hidden = true; clearTimeout(alertar.t); alertar.t = setTimeout(() => { a.hidden = true; }, 2200);
+    }
+
     /* ---------- balões de fala ---------- */
     function falar(texto, ancora, dur = 1.6) {
       falas.filter((f) => f.dono === ancora.dono).forEach((f) => { f.t = Math.min(f.t, 0.01); });
@@ -798,8 +813,8 @@
       if (blitz || estado !== "jogo") return;
       nivel++;
       blitz = { d: CONFIG.fuga.chega + 130, x: gata.x - 250, gy: Math.max(GY_RUA + 4, gata.gy), t: 0, longe: 0, entra: 1.4, erro: 0, premio: 0, avisou: false, face: 1 };
-      centro(nivel === 1 ? "BLITZ!" : nivel <= 3 ? nivel + " GUARDAS!" : "MAIS RÁPIDOS!", 1000, true); Som.sirene(true);
-      setTimeout(() => { if (blitz) falar(pick(FALAS.guarda), { guarda: true, dono: "guarda" }, 1.8); }, 1100);
+      alertar(nivel === 1 ? "O GUARDA ESTÁ ATRÁS DE VOCÊ" : nivel <= 3 ? nivel + " GUARDAS ESTÃO ATRÁS DE VOCÊ" : "ELES VOLTARAM MAIS RÁPIDOS"); Som.alerta(); vibrar([30, 50, 30]);
+      setTimeout(() => { if (blitz) falar(pick(FALAS.guarda), { guarda: true, dono: "guarda" }, 1.8); }, 2300);
     }
     const quantosGuardas = () => limitar(nivel, 1, 3);
     function tropecou(n) { if (blitz && !blitz.saindo) blitz.erro += n || CONFIG.fuga.tropeco; }
@@ -850,7 +865,6 @@
       if (carros.some((c) => Math.abs(FY[c.f] - alvoY) < 10 && c.x < nx + 60 && c.x + c.w > nx - 24)) alvoY = 152;
       g.gy += Math.sign(alvoY - g.gy) * Math.min(Math.abs(alvoY - g.gy), 80 * dt);
       g.x = nx;
-      if (!g.saindo) { sireneT -= dt; if (sireneT <= 0) { sireneT = g.d < F.perto ? 0.2 : 0.4; g.som = !g.som; Som.sirene(g.som); } }
     }
 
     /* ============================================================
@@ -876,12 +890,15 @@
       if (gata.carona) { soltarCarona(); return; }
       if (gata.grind) { sairGrind(true); return; }
       if (gata.z > 0 && !gata.rampa) {   // no ar: manobra se der tempo de terminar. Senão, guarda o pulo para a hora de cair
-        if (gata.manobra <= 0 && tempoAteChao() > durManobra() + 0.05) tentarManobra(); else gata.buffer = 0.3;
+        const falta = tempoAteChao();
+        if (gata.manobra <= 0 && gata.doChao && !gata.duplo && !(gata.vz < 0 && falta < 0.16)) {   // dois toques no chão: o segundo dá um impulso, para o giro sempre caber
+          gata.duplo = true; gata.vz = Math.max(gata.vz, 72); tentarManobra(); if (modo === 2) { const [x, y] = pePe(); solta(7, x, y, [COR.b, COR.m], { a: Math.PI / 2, leque: 0.9, v: 80, vida: 0.3 }); }
+        } else if (gata.manobra <= 0 && falta > durManobra() + 0.05) tentarManobra(); else gata.buffer = 0.3;
         return;
       }
       if (gata.z <= 0) {
         const c = modo === 1 && caronaPerto(); if (c) { pegarCarona(c); return; }
-        gata.vz = 112; gata.z = 0.5; gata.noAr = 0; Som.pulo();
+        gata.vz = 112; gata.z = 0.5; gata.noAr = 0; gata.doChao = true; gata.duplo = false; Som.pulo();
       }
     }
     function sairGrind(pulando) {
@@ -1051,8 +1068,8 @@
         if (gata.manobra > 0) {
           gata.manobra -= dt; gata.mT += dt;
           if (gata.manobra <= 0 && gata.z > 0) {
-            gata.manobrasNoAr++; const pts = CONFIG.pontos.manobra * gata.manobrasNoAr;
-            placar.manobras++; placar.pManobras += pts; despistar(CONFIG.fuga.premio.manobra);
+            gata.manobrasNoAr++; const pts = (gata.duplo ? CONFIG.pontos.manobraChao : CONFIG.pontos.manobra) * gata.manobrasNoAr;   // na rampa vale mais
+            placar.manobras++; placar.pManobras += pts; despistar(gata.duplo ? CONFIG.fuga.premio.manobraChao : CONFIG.fuga.premio.manobra);
             popup((modo === 2 ? "GIRO 360" : MANOBRA[veiculo]) + "! +" + pts, gata.x, gata.gy - 56 - gata.z, "m g"); Som.manobraOk();
             if (Math.random() < 0.6) falaGata(FALAS.gataManobra);
           }
@@ -1068,7 +1085,7 @@
             Som.pouso(); for (let i = 0; i < 8; i++) part(gata.x + rnd(-12, 12), gata.gy - 1, rnd(-60, 30), rnd(-40, -5), 0.35, pick([COR.m, COR.s, COR.p]), 1, 120); tremor = Math.max(tremor, 2.5);
           }
           if (gata.noAr > 0.5 && jogando) { placar.saltos++; placar.pSaltos += CONFIG.pontos.salto; }
-          gata.noAr = 0; gata.manobrasNoAr = 0; gata.manobra = 0;
+          gata.noAr = 0; gata.manobrasNoAr = 0; gata.manobra = 0; gata.doChao = gata.duplo = false;
           if (gata.buffer > 0 && jogando) { gata.buffer = 0; acao(); }
         }
       }
@@ -1087,7 +1104,7 @@
         if (turbo > 0) { turbo -= dt; if (turbo <= 0) { turbo = 0; atualizarHud(true); } }
         colisoes();
         atualizarBlitz(dt);
-        const b = bairroDe(gata.x); if (b !== bairroAtual) { bairroAtual = b; centro(NOME_BAIRRO[b], 1300, true); }
+        const b = bairroDe(gata.x); if (b !== bairroAtual) { bairroAtual = b; if ($("alerta").hidden) centro(NOME_BAIRRO[b], 1300, true); }   // com o aviso na tela, a placa da rua já diz o bairro
         if (tJogo > 9) $("dicas").classList.add("fora");
         Som.motor(Math.abs(gata.vx) * (veiculo === "patinete" ? 1 : 0.45), turbo > 0, gata.z > 0, true);
         Som.musica(turbo > 0 ? 3 : blitz && !blitz.saindo ? quantosGuardas() : 0);
@@ -1714,7 +1731,7 @@
        ============================================================ */
     function mostrar(nome) {
       $("tela-inicio").hidden = nome !== "inicio"; $("tela-fim").hidden = nome !== "fim";
-      $("hud").hidden = nome !== "jogo"; $("dicas").hidden = nome !== "jogo" || toque; $("controles").hidden = nome !== "jogo" || !toque; $("turbo").hidden = toque;
+      $("hud").hidden = nome !== "jogo"; $("dicas").hidden = nome !== "jogo" || toque; if (nome !== "jogo") $("alerta").hidden = true; $("controles").hidden = nome !== "jogo" || !toque; $("turbo").hidden = toque;
     }
     function medir() {
       const vw = window.innerWidth, vh = window.innerHeight;
