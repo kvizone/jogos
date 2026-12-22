@@ -201,6 +201,7 @@
     #comandos b { color: #fff; margin-right: calc(var(--u) * 4); }
     #btn-usb { min-height: calc(var(--u) * 17); font-size: calc(var(--u) * 10.5); }
     #dica-usb { font-size: calc(var(--u) * 9.5); text-align: center; color: #fff; }
+    #dica-usb a { color: #5ce896; }
     #bruto { font-size: calc(var(--u) * 8.5); min-height: calc(var(--u) * 9); font-weight: 400; opacity: .8; }
     #aviso-som { font-size: calc(var(--u) * 9.5); color: #fff; }
 
@@ -276,7 +277,7 @@
           <li><b>A duas vezes</b>Manobra</li><li><b>SELECT</b>Pausar</li>
         </ul>
         <p id="bruto"></p>
-        <p id="dica-usb" hidden>No Chrome, abra chrome://flags/#web-hid-on-android, escolha Enabled e reinicie.</p>
+        <p id="dica-usb" hidden>Para jogar com ele, instale o <a href="Gatinete-Test.apk" download>aplicativo Gatinete Test</a>.</p>
         <button id="btn-usb" class="btn" type="button" hidden>Ler o controle pelo USB</button>
         <p id="aviso-som" hidden>Para ter som, clique na tela uma vez.</p>
       </aside>
@@ -897,12 +898,14 @@
     function lerMapa(id) { try { return JSON.parse(localStorage.getItem(CHAVE + id) || "null"); } catch (e) { return null; } }
     function gravarMapa(id, m) { try { localStorage.setItem(CHAVE + id, JSON.stringify(m)); } catch (e) { /* ignora */ } }
     function acharMapa(p) { const c = CONHECIDOS.find(([r]) => r.test(p.id)); return lerMapa(p.id) || (p.mapping === "standard" ? PADRAO : c ? c[1] : COMUM); }
-    function controles() { return (navigator.getGamepads ? [...navigator.getGamepads()].filter((p) => p && p.connected) : []).concat(usb ? [usb] : []); }
+    function controles() { return (navigator.getGamepads ? [...navigator.getGamepads()].filter((p) => p && p.connected) : []).concat(usb ? [usb] : [], doApp ? [doApp] : []); }
 
     /* Leitura direta pelo USB (WebHID). O Chrome do Android joga fora os botões dos controles genéricos, que o sistema
        chama só de "botão 1, 2, 3...". Aqui o jogo lê o que o controle manda e monta um controle igual aos outros. */
     let usb = null, viuBotao = false, toquesDirecao = 0;
     const ANDROID = /Android/i.test(navigator.userAgent), TEM_USB = !!navigator.hid;
+    let USB_ANDROID = false;   // no Android, essa leitura só existe do 17 em diante
+    if (ANDROID && navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) navigator.userAgentData.getHighEntropyValues(["platformVersion"]).then((v) => { USB_ANDROID = parseInt(v.platformVersion, 10) >= 17; }).catch(() => { /* ignora */ });
     function campos(ap) {   // onde está cada botão e cada eixo dentro do que o controle envia
       const m = {};
       const anda = (c) => {
@@ -948,6 +951,17 @@
       navigator.hid.getDevices().then((l) => l[0] && abrirUsb(l[0])).catch(() => { /* ignora */ });
       navigator.hid.addEventListener("disconnect", (e) => { if (usb && usb.aparelho === e.device) usb = null; });
     }
+    /* Aplicativo Android do Gatinete Test: ele recebe os botões do sistema e chama esta função.
+       "Botão 1 a 16" (188 a 203) já vêm na ordem do controle. Os que têm nome entram na mesma numeração. */
+    let doApp = null;
+    const TECLA_APP = { 99: 0, 96: 1, 97: 2, 100: 3, 102: 4, 103: 5, 109: 8, 108: 9, 98: 10, 101: 11, 104: 12, 105: 13, 106: 14, 107: 15, 110: 16, 4: 17, 23: 18, 0: 19 };
+    window.prismoControle = (e) => {
+      if (!doApp) doApp = { id: "controle no aplicativo", index: "app", connected: true, mapping: "", buttons: Array.from({ length: 20 }, () => ({ pressed: false, value: 0 })), axes: [0, 0] };
+      if (e.t === "e") { doApp.axes[0] = e.x; doApp.axes[1] = e.y; }
+      else if (e.k >= 19 && e.k <= 22) doApp.axes[e.k < 21 ? 1 : 0] = e.v ? (e.k === 19 || e.k === 21 ? -1 : 1) : 0;
+      else { const n = e.k >= 188 && e.k <= 203 ? e.k - 188 : TECLA_APP[e.k]; if (n != null) { if (e.v) { doApp.buttons[n] = { pressed: true, value: 1, desde: performance.now() }; } else { const b = doApp.buttons[n]; setTimeout(() => { if (doApp.buttons[n] === b) doApp.buttons[n] = { pressed: false, value: 0 }; }, Math.max(0, 40 - (performance.now() - (b.desde || 0)))); } } }   // toque muito rápido dura pelo menos dois quadros
+    };
+
     function semBotoes() { avisoControle = ANDROID ? "O NAVEGADOR DO ANDROID NÃO ENTREGA OS BOTÕES DESTE CONTROLE" : "NENHUM BOTÃO CHEGOU AO NAVEGADOR"; pintarControle(); }
     function dono(p) {
       const ch = p.index + "|" + p.id; let d = donos.get(ch);
@@ -978,8 +992,8 @@
     function pintarControle() {
       const l = controles(), st = $("status-controle"), ok = l.length > 0 || Object.keys(mapaTeclas).length > 0;
       st.textContent = avisoControle || (ok ? "CONTROLE CONECTADO" : "LIGUE O CONTROLE E APERTE UM BOTÃO"); st.classList.toggle("ok", ok && !avisoControle);
-      $("dica-usb").hidden = !(ANDROID && avisoControle && !TEM_USB);
-      $("btn-usb").hidden = !TEM_USB || !!usb || !avisoControle;
+      $("dica-usb").hidden = !(ANDROID && avisoControle);
+      $("btn-usb").hidden = !TEM_USB || ANDROID && !USB_ANDROID || !!usb || !avisoControle;
       $("bruto").textContent = (l[0] ? l[l.length - 1].id.replace(/\s*\(.*$/, "").slice(0, 40) : "") + (ultimoBruto ? (l[0] ? " · " : "") + ultimoBruto : "");
     }
     function acender() { document.querySelectorAll("#direita .tc").forEach((g) => g.classList.toggle("on", !!agoraC[g.dataset.b])); }
