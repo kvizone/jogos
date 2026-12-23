@@ -352,7 +352,6 @@
     const VEIC = { hatch1: { w: 44, iw: 84, h: 24 }, hatch2: { w: 44, iw: 84, h: 24 }, sedan1: { w: 50, iw: 90, h: 24 }, sedan2: { w: 50, iw: 90, h: 24 }, van: { w: 58, iw: 98, h: 30 }, onibus: { w: 104, iw: 144, h: 40, carona: true }, caminhao: { w: 92, iw: 132, h: 39, carona: true } };
     const GUARDA = { w: 40, iw: 70, h: 35 };
     const BAIRROS = ["centro", "vila", "feira", "boemia", "parque", "obras", "orla"];
-    const NOME_BAIRRO = { centro: "CENTRO", vila: "VILA", feira: "FEIRA", boemia: "BOÊMIA", parque: "PARQUE", obras: "OBRAS", orla: "ORLA" };
     /* ---------- cenário: cada bairro sorteia as próprias peças, sem repetir a mesma perto ---------- */
     const ATLAS = {"hotel":[0,0,60,112],"farol":[61,0,34,108],"andaime":[96,0,72,100],"casa-predio-0":[169,0,54,96],"sobrado-neon":[224,0,54,86],"poste":[279,0,30,84],"cinema":[310,0,104,82],"danca":[415,0,82,78],"karaoke":[0,113,70,74],"coqueiro":[71,113,44,74],"banco":[116,113,74,72],"loja-pizza":[191,113,72,71],"loja-sushi":[264,113,72,71],"loja-lanche":[337,113,72,71],"loja-cafe":[410,113,72,71],"loja-sorvete":[0,188,72,71],"loja-mercado":[73,188,72,71],"outdoor-prismo":[146,188,78,70],"casa-sobrado-0":[225,188,50,66],"casa-sobrado-1":[276,188,50,66],"livraria":[327,188,66,66],"outdoor-peixe":[394,188,70,66],"fliper":[0,260,78,66],"pinheiro":[79,260,32,66],"salvavidas":[112,260,44,66],"farmacia":[157,260,62,64],"coreto":[220,260,78,64],"arvore":[299,260,42,62],"estatua":[342,260,38,62],"barbearia":[381,260,58,60],"coqueiro2":[440,260,44,60],"mercearia":[0,327,68,58],"baloes":[69,327,24,58],"ipe":[94,327,46,58],"quiosque":[141,327,56,52],"casa-terrea-0":[198,327,56,48],"garagem":[255,327,52,48],"casa-jardim-0":[308,327,60,46],"casa-jardim-1":[369,327,60,46],"fonte":[430,327,64,46],"escorregador":[0,386,70,46],"pipoca":[71,386,34,46],"escavadeira":[106,386,76,46],"casa-vila-0":[183,386,70,44],"casa-vila-1":[254,386,70,44],"barraca-roupa":[325,386,52,44],"banca":[378,386,50,42],"barraca-fruta":[429,386,46,42],"barraca-pastel":[0,433,50,42],"barraca-peixe":[51,433,48,42],"barraca-queijo":[100,433,44,42],"barraca-flor":[145,433,48,42],"barco":[194,433,64,42],"pranchas":[259,433,36,42],"placa-centro":[296,433,33,40],"placa-vila":[330,433,25,40],"placa-feira":[356,433,29,40],"placa-parque":[386,433,33,40],"placa-orla":[420,433,25,40],"placa-boemia":[446,433,33,40],"placa-obras":[480,433,29,40],"balanco":[0,476,56,38],"guardasol":[57,476,48,38],"ponto":[106,476,48,36],"kombi":[155,476,60,36],"betoneira":[216,476,44,36],"muro-gato":[261,476,84,34],"tapume":[346,476,88,34],"container":[435,476,70,34],"orelhao":[0,515,18,34],"varal":[19,515,66,30],"caixotes":[86,515,34,26],"caixas":[121,515,28,24],"tijolos":[150,515,40,22],"vaso":[191,515,16,22],"pneus":[208,515,26,22],"nuvem1":[235,515,74,22],"nuvem2":[310,515,52,22],"lago":[363,515,112,20],"rato0":[476,515,18,19],"rato1":[0,550,18,19],"castelo":[19,550,34,18],"bicicleta":[54,550,30,18],"sacos":[85,550,30,18],"mala":[116,550,22,18],"lata":[139,550,30,17],"bandeiras":[170,550,96,16],"lixeira":[267,550,11,15],"banco-praca":[279,550,28,14],"arbusto":[308,550,24,14],"flor":[333,550,12,14],"hidrante":[346,550,9,13],"cogumelo":[356,550,12,11],"tufo":[369,550,16,10]};   // nome: [x, y, largura, altura] em img/cenario.png
     const CENARIO = {
@@ -648,7 +647,7 @@
     let camX = 0, tCena = 0, tJogo = 0;
     let gata = null, vidas = 3, invenc = 0, carga = 0, turbo = 0, turboPronto = false, combo = 0, ultimoPeixe = -9;
     let carros = [], parts = [], linhas = [], falas = [], chunks = new Map(), usados = new Set();
-    let placar = null, tremor = 0, paraTudo = 0, flash = 0, bairroAtual = "";
+    let placar = null, tremor = 0, paraTudo = 0, flash = 0;
     let blitz = null, proximaBlitz = 0, nivel = 0, motivoFim = "";
     let botLigado = false, testeBot = false, ultimaFalaGata = -9;
     let ultimo = 0, contaT = 0, contaN = 99, koT = 0;
@@ -665,7 +664,7 @@
       gata = novaGata(); if (menu) gata.gy = 194; gata.vx = menu ? 80 : 0; camX = gata.x - L * (menu ? 0.55 : 0.34);
       iniciarModo1(); parts = []; linhas = []; chunks = new Map(); usados = new Set();
       placar = zerarPlacar(); placar.grind = 0; placar.pGrind = 0; vidas = CONFIG.vidas; invenc = 0; carga = 0; turbo = 0; turboPronto = false; combo = 0;
-      tremor = 0; paraTudo = 0; flash = 0; tJogo = 0; bairroAtual = bairroDe(0);
+      tremor = 0; paraTudo = 0; flash = 0; tJogo = 0;
       iniciarModo2(); blitz = null; nivel = 0; motivoFim = ""; proximaBlitz = CONFIG.fuga.primeira;
       limparFalas();
     }
@@ -1077,7 +1076,6 @@
         if (turbo > 0) { turbo -= dt; if (turbo <= 0) { turbo = 0; atualizarHud(true); } }
         colisoes();
         atualizarBlitz(dt);
-        const b = bairroDe(gata.x); if (b !== bairroAtual) { bairroAtual = b; if ($("alerta").hidden) centro(NOME_BAIRRO[b], 1300, true); }   // com o aviso na tela, a placa da rua já diz o bairro
         if (tJogo > 9) $("dicas").classList.add("fora");
         Som.motor(Math.abs(gata.vx), turbo > 0, gata.z > 0 && !gata.rampa, true, veiculo);
         Som.musica(turbo > 0 ? 3 : blitz && !blitz.saindo ? quantosGuardas() : 0);
@@ -1220,7 +1218,6 @@
       const cena = { fundo: [], frente: [] }, a = sorteio(C.pecas), f = sorteio(C.frente);
       for (let x = x0 + 8; x < fim;) { const n = a(), w = ATLAS[n][2]; if (x + w > fim) break; cena.fundo.push({ n, x: Math.round(x), y: CT + 1 }); x += w + C.vao[0] + r() * (C.vao[1] - C.vao[0]); }
       for (let x = x0 + 60 + r() * 40; x < fim - 100; x += 80 + r() * 90) { const n = f(); cena.frente.push({ n, x: Math.round(x), y: n === "bandeiras" ? CT - 44 : CT + 4 }); }
-      cena.frente.push({ n: "placa-" + b, x: x0 + 10, y: CT + 5 });
       if (cenas.size > 12) cenas.clear();
       cenas.set(ch, cena); return cena;
     }
@@ -1732,25 +1729,16 @@
         }
       }
     }
-    // coisas que cruzam por cima da rua: pórtico na entrada de cada bairro e varais de bandeirinha
+    // coisas que cruzam por cima da rua: varais de bandeirinha
     function altos2(x) {
       const S = CONFIG.bairroACada, out = [];
       for (let i = Math.floor((x - 60) / S); i <= Math.floor((x + 1000) / S); i++) {
-        const b = BAIRROS[modp(i, BAIRROS.length)]; out.push({ x: i * S + 40, b });
+        const b = BAIRROS[modp(i, BAIRROS.length)];
         if (["vila", "feira", "boemia", "centro"].includes(b)) for (let d = 420; d < S - 100; d += b === "feira" ? 330 : 560) out.push({ x: i * S + d, luz: b === "boemia" || b === "centro" });
       }
       return out;
     }
     function desenharAlto(p, z, k) {
-      if (p.b) {
-        const [ex, ey] = telaDe(-222, z), [dx] = telaDe(222, z), e = 1 / z, larguraPe = Math.max(1, Math.round(9 * e)), topo = Math.round(236 * e), alt = Math.max(2, Math.round(46 * e)), y = Math.round(ey) - topo;
-        ctx.fillStyle = COR.p; ctx.fillRect(Math.round(ex) - larguraPe, y, larguraPe, topo); ctx.fillRect(Math.round(dx), y, larguraPe, topo); ctx.fillStyle = COR.m; ctx.fillRect(Math.round(ex) - larguraPe, y, Math.max(1, larguraPe >> 2), topo); ctx.fillRect(Math.round(dx), y, Math.max(1, larguraPe >> 2), topo);
-        const x0 = Math.round(ex), w = Math.round(dx - ex); ctx.fillStyle = COR.s; ctx.fillRect(x0 - 1, y - 1, w + 2, alt + 2); ctx.fillStyle = COR.k; ctx.fillRect(x0, y, w, alt);
-        // o nome é escrito no tamanho certo, em vez de encolhido, para continuar legível
-        const n = NOME_BAIRRO[p.b], longe = z > 3.4, hh = Math.round(alt * (longe ? 0.86 : 0.6)); if (hh < 13) { ctx.fillStyle = COR.y; ctx.fillRect(Math.round(x0 + w * 0.3), y + (alt >> 1), Math.round(w * 0.4), 1); return; }
-        const im = quadro("n" + n + hh, hh * 5, hh, (g) => { g.fillStyle = COR.y; g.font = "700 " + Math.max(10, Math.round(hh * 1.25)) + "px 'Jersey 10'"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(n, hh * 2.5, hh * 0.56); });
-        for (const u of longe ? [0.5] : [0.2, 0.8]) ctx.drawImage(im, Math.round(x0 + w * u - im.width / 2), y + Math.round((alt - hh) / 2)); return;
-      }
       const [ex, ey] = telaDe(-326, z, 212), [dx] = telaDe(326, z, 212), n = 13, t = Math.max(1, Math.round(17 / z)), q = Math.max(1, Math.round(1.6 / z)); let ax = ex, ay = ey;
       for (let i = 0; i <= n * 4; i++) { const u = i / (n * 4), x = ex + (dx - ex) * u, y = ey + Math.sin(u * Math.PI) * 42 / z; ctx.fillStyle = COR.p; ctx.fillRect(Math.round(Math.min(ax, x)), Math.round(y), Math.ceil(Math.abs(x - ax)) + 1, q); ax = x; ay = y;
         if (i % 4 === 2) { const c = [COR.m, COR.s, COR.y][(i >> 2) % 3]; if (p.luz) { ctx.fillStyle = Math.floor(tCena * 3 + i) % 7 ? COR.y : COR.b; ctx.fillRect(Math.round(x), Math.round(y) + q, Math.max(1, t >> 1), Math.max(1, t >> 1)); } else { ctx.fillStyle = c; const v = Math.round(Math.sin(tCena * 5 + i) * t * 0.15); for (let j = 0; j < t; j++) { const l = Math.max(1, Math.round((t - j) * 0.9)); ctx.fillRect(Math.round(x - l / 2) + Math.round(v * j / t), Math.round(y) + q + j, l, 1); } } } }
