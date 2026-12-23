@@ -1834,7 +1834,7 @@
       const prop = limitar(vw / vh, 4 / 3, 2.7), w = Math.min(vw, vh * prop), h = w / prop;   // ocupa a tela toda
       palco.style.width = w + "px"; palco.style.height = h + "px";
       const nova = Math.round(A * prop / 4) * 4;
-      if (nova !== L || canvas.width !== nova) { L = nova; canvas.width = L; ctx.imageSmoothingEnabled = false; VEU_MENU = fazerVeu(-1); VEU_FIM = fazerVeu(1); }
+      if (!VEU_MENU || nova !== L || canvas.width !== nova) { L = nova; canvas.width = L; ctx.imageSmoothingEnabled = false; VEU_MENU = fazerVeu(-1); VEU_FIM = fazerVeu(1); }
       U = h / A; document.documentElement.style.setProperty("--u", U + "px");
       const cs = getComputedStyle($("medidor")); SL = (parseFloat(cs.paddingLeft) || 0) / U; SR = (parseFloat(cs.paddingRight) || 0) / U;
       joyPadrao();
