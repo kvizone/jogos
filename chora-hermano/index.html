@@ -5,9 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#0f2416">
   <title>Chora, Hermano!</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Pixelify+Sans:wght@400;600&display=swap" rel="stylesheet">
   <style>
     :root {
       --fundo: #0f2416;
@@ -17,7 +14,20 @@
       --celeste: #74b6e6;
       --verde: #2e9e44;
       --rosa: #ff3d7f;
+
+      /* TIPOGRAFIA: so Unbounded. 800 para titulo, botao e numero; 600 para apoio.
+         g- = tela do jogo (o quadro logico tem 180px e o JS amplia) */
+      --fonte: "Unbounded", system-ui, sans-serif;
+      --t-botao: 800 22px/1.2 var(--fonte);
+      --t-campo: 800 16px/1.2 var(--fonte);
+      --t-titulo: 800 13px/1.3 var(--fonte);
+      --t-apoio: 600 11px/1.45 var(--fonte);
+      --g-numero: 800 24px/1 var(--fonte);
+      --g-titulo: 800 11px/1.15 var(--fonte);
+      --g-botao: 800 7px/1.2 var(--fonte);
+      --g-apoio: 600 5.6px/1.45 var(--fonte);
     }
+    button, input { font: inherit; }
 
     * { box-sizing: border-box; }
 
@@ -26,7 +36,8 @@
       height: 100%;
       background: var(--fundo);
       color: var(--texto);
-      font-family: "Pixelify Sans", system-ui, sans-serif;
+      
+      font: var(--t-apoio);
       overflow: hidden;
       overscroll-behavior: none;
       user-select: none;
@@ -73,8 +84,6 @@
       position: absolute;
       top: 4px;
       z-index: 4;
-      font-family: "Press Start 2P", monospace;
-      font-size: 5px;
       line-height: 1;
       padding: 4px 4px 3px;
       color: var(--texto);
@@ -84,9 +93,6 @@
       touch-action: manipulation;
     }
     .btn-hud:active { transform: translate(1px, 1px); }
-    .btn-icone { width: 16px; height: 15px; padding: 0; display: flex; align-items: center; justify-content: center; }
-    .btn-icone svg { width: 10px; height: 10px; shape-rendering: crispEdges; display: block; }
-    #btn-som { left: 4px; }
     #btn-sair { right: 4px; color: var(--amarelo); border-color: var(--amarelo); }
 
     #tela-fim {
@@ -102,22 +108,18 @@
       background: rgba(6, 16, 10, 0.88);
       text-align: center;
     }
-    #tela-fim .faixa { margin: 0; font-family: "Press Start 2P", monospace; font-size: 5px; letter-spacing: 1px; color: var(--celeste); }
+    #tela-fim .faixa { margin: 0; letter-spacing: 1px; color: var(--celeste); }
     #fim-titulo {
       margin: 0;
-      font-family: "Press Start 2P", monospace;
-      font-size: 11px;
       line-height: 1.5;
       color: var(--amarelo);
       text-shadow: 0 0 6px rgba(255, 210, 63, 0.6), 1px 1px 0 #5a3a00;
     }
-    #fim-placar { margin: 0; font-family: "Press Start 2P", monospace; font-size: 14px; color: var(--texto); }
-    #fim-extra { margin: 0; font-size: 8px; color: var(--suave); }
+    #fim-placar { margin: 0; color: var(--texto); }
+    #fim-extra { margin: 0; color: var(--suave); }
     #fim-salvar { display: flex; flex-direction: column; gap: 4px; width: 100%; max-width: 150px; padding: 6px; border: 1px dashed #3c6b4a; }
-    #fim-salvar label { font-size: 8px; color: var(--suave); }
+    #fim-salvar label { color: var(--suave); }
     #fim-nome {
-      font-family: "Press Start 2P", monospace;
-      font-size: 7px;
       padding: 6px;
       text-align: center;
       text-transform: uppercase;
@@ -131,8 +133,6 @@
     .btn-fim {
       width: 100%;
       max-width: 150px;
-      font-family: "Press Start 2P", monospace;
-      font-size: 6px;
       padding: 8px 6px;
       cursor: pointer;
       border: 0;
@@ -144,7 +144,7 @@
     .btn-fim:active { transform: translateY(2px); box-shadow: 0 1px 0 #a2701a; }
     .btn-fim.celeste { background: var(--celeste); color: #0a1a2a; box-shadow: 0 3px 0 #3a6f99; }
     .btn-fim.fantasma { background: transparent; color: var(--suave); box-shadow: none; border: 1px solid #3c6b4a; }
-    #fim-status { font-size: 8px; color: var(--amarelo); min-height: 10px; margin: 0; }
+    #fim-status { color: var(--amarelo); min-height: 10px; margin: 0; }
 
     /* ---------- MENU ---------- */
     #menu {
@@ -176,10 +176,7 @@
       gap: 18px;
     }
     .logo { text-align: center; padding: 10px 0 0; }
-    .logo canvas#vitrine { width: 300px; height: 160px; max-width: 100%; margin: 0 auto 4px; image-rendering: pixelated; }
     .titulo {
-      font-family: "Press Start 2P", monospace;
-      font-size: 28px;
       line-height: 1.25;
       color: #fff;
       text-shadow: 3px 3px 0 #0b1a10, 0 0 18px rgba(116, 182, 230, 0.7);
@@ -189,8 +186,6 @@
     .titulo span { color: var(--celeste); display: block; }
     .logo .sub {
       margin-top: 12px;
-      font-family: "Press Start 2P", monospace;
-      font-size: 8px;
       letter-spacing: 2px;
       color: var(--amarelo);
     }
@@ -215,9 +210,9 @@
       touch-action: manipulation;
     }
     .btn-grande:active { transform: translateY(4px); box-shadow: 0 2px 0 #a2701a; }
-    .btn-grande .icone { font-size: 26px; flex: none; width: 40px; text-align: center; }
-    .btn-grande .t { display: block; font-family: "Press Start 2P", monospace; font-size: 14px; line-height: 1.4; }
-    .btn-grande .s { display: block; font-size: 13px; line-height: 1.25; margin-top: 4px; opacity: 0.8; }
+    .btn-grande .icone { flex: none; width: 40px; text-align: center; }
+    .btn-grande .t { display: block; line-height: 1.4; }
+    .btn-grande .s { display: block; line-height: 1.25; margin-top: 4px; opacity: 0.8; }
 
     .cartao {
       position: relative;
@@ -226,13 +221,11 @@
       border: 3px solid #3c6b4a;
       box-shadow: 0 0 0 3px #0b1a10, 6px 6px 0 rgba(0, 0, 0, 0.45);
     }
-    .cartao h2 { margin: 0 0 12px; font-family: "Press Start 2P", monospace; font-size: 12px; line-height: 1.5; color: var(--amarelo); }
+    .cartao h2 { margin: 0 0 12px; line-height: 1.5; color: var(--amarelo); }
     .ranking .selo {
       position: absolute;
       top: -12px;
       right: 12px;
-      font-family: "Press Start 2P", monospace;
-      font-size: 7px;
       padding: 5px 6px;
       background: var(--celeste);
       color: #0a1a2a;
@@ -244,26 +237,23 @@
       align-items: center;
       gap: 8px;
       padding: 7px 8px;
-      font-size: 15px;
       background: rgba(255, 255, 255, 0.04);
     }
-    #lista-ranking li .pos { font-family: "Press Start 2P", monospace; font-size: 9px; color: var(--suave); }
+    #lista-ranking li .pos { color: var(--suave); }
     #lista-ranking li .nome { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    #lista-ranking li .pts { font-family: "Press Start 2P", monospace; font-size: 9px; color: var(--celeste); }
+    #lista-ranking li .pts { color: var(--celeste); }
     #lista-ranking li.ouro { background: linear-gradient(90deg, rgba(255, 210, 63, 0.28), rgba(255, 210, 63, 0.05)); }
     #lista-ranking li.ouro .pos { color: var(--amarelo); }
     #lista-ranking li.prata { background: linear-gradient(90deg, rgba(220, 230, 255, 0.18), rgba(220, 230, 255, 0.03)); }
     #lista-ranking li.bronze { background: linear-gradient(90deg, rgba(255, 150, 90, 0.2), rgba(255, 150, 90, 0.03)); }
-    #lista-ranking li.vazio { display: block; text-align: center; color: var(--suave); font-size: 14px; padding: 14px 8px; }
+    #lista-ranking li.vazio { display: block; text-align: center; color: var(--suave); padding: 14px 8px; }
 
-    .rodape { text-align: center; font-size: 13px; color: var(--suave); }
+    .rodape { text-align: center; color: var(--suave); }
     .rodape a { color: var(--celeste); }
 
     .nome-jogador { display: flex; flex-direction: column; gap: 8px; padding: 14px; }
-    .nome-jogador label { font-family: "Press Start 2P", monospace; font-size: 9px; color: var(--amarelo); }
+    .nome-jogador label { color: var(--amarelo); }
     #nome-jogador {
-      font-family: "Press Start 2P", monospace;
-      font-size: 14px;
       padding: 12px 10px;
       text-align: center;
       text-transform: uppercase;
@@ -278,10 +268,10 @@
     #nome-jogador:focus { box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.25); }
     #nome-jogador.treme { animation: treme 0.35s; border-color: #ff4f6d; }
     @keyframes treme { 25% { transform: translateX(-6px); } 50% { transform: translateX(6px); } 75% { transform: translateX(-3px); } }
-    #nome-aviso { margin: 0; font-size: 13px; color: var(--suave); }
+    #nome-aviso { margin: 0; color: var(--suave); }
     #nome-aviso.erro { color: #ff6b74; }
     #fim-salvar { border: 0 !important; padding: 0 !important; align-items: center; }
-    #fim-status { font-size: 9px !important; line-height: 1.4; }
+    #fim-status { line-height: 1.4; }
 
 
     /* ===== MENU no estilo Se Vira (PRISMO) ===== */
@@ -304,50 +294,50 @@
     #menu .titulo img { width: 100%; max-width: 344px; height: auto; display: block; }
     @keyframes balanco { 0%, 100% { rotate: -2deg; } 50% { rotate: 1.5deg; scale: 1.03; } }
     #menu .faixa {
-      position: relative; z-index: 1; margin-top: -4px; padding: 6px 14px; font-size: 11.5px; font-weight: 800; color: var(--preto);
+      position: relative; z-index: 1; margin-top: -4px; padding: 6px 14px; font-weight: 800; color: var(--preto);
       background: var(--creme); border: var(--traco); box-shadow: 3px 4px 0 var(--preto); rotate: -2deg;
     }
-    #menu .cena { position: relative; height: 250px; margin: -4px 0 -6px; }
-    #menu .hermano { position: absolute; left: 50%; bottom: 0; height: 250px; width: auto; translate: -50% 0; transform-origin: 50% 100%; animation: soluco 1.1s ease-in-out infinite; }
-    @keyframes soluco { 0%, 100% { transform: rotate(-2deg); } 30% { transform: rotate(2deg) translateY(-4px); } 60% { transform: rotate(-1deg); } }
-    #menu .bolinha { position: absolute; width: 56px; height: auto; rotate: var(--r); animation: flutua var(--t) ease-in-out infinite; }
-    #menu .bolinha:nth-of-type(1) { left: 4%; top: 10%; --r: -14deg; --t: 3.6s; }
-    #menu .bolinha:nth-of-type(2) { right: 4%; top: 22%; width: 44px; --r: 12deg; --t: 4.3s; }
-    #menu .bolinha:nth-of-type(3) { left: 12%; bottom: 8%; width: 38px; --r: 30deg; --t: 4.9s; }
-    @keyframes flutua { 50% { transform: translateY(-9px) rotate(20deg); } }
-    #menu #vitrine { display: none; }
-    #menu .cena::after { content: ""; position: absolute; left: -20px; right: -20px; bottom: -1px; height: 4px; background: var(--preto); }
+    #menu .cena { position: relative; width: min(390px, 100vw) !important; aspect-ratio: 760 / 424; margin: -2px 0 0; }
+    #menu .cena > * { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    #menu .cena .cabeca { transform-origin: 50% 66%; animation: soluco 1.5s ease-in-out infinite; }
+    #menu .cena .boia { animation: boia 3.2s ease-in-out infinite; }
+    #menu .cena .boia.b { animation-duration: 3.9s; animation-delay: -1.4s; }
+    #menu .cena .brilho path { fill: none; stroke: #fff; stroke-width: 5; stroke-linecap: round; stroke-dasharray: 64 86; animation: corre 1.15s linear infinite; }
+    @keyframes soluco { 0%, 46%, 100% { transform: none; } 12% { transform: scale(1.012, .972); } 24% { transform: scale(.996, 1.012); } 34% { transform: scale(1.006, .986); } }
+    @keyframes boia { 50% { transform: translateY(1.1%); } }
+    @keyframes corre { to { stroke-dashoffset: -150; } }
+    @media (prefers-reduced-motion: reduce) { #menu .cena * { animation: none !important; } }
 
     #menu .cartao {
       background: var(--creme); color: var(--preto); border: 4px solid var(--preto); border-radius: 18px 22px 17px 23px;
       box-shadow: 4px 6px 0 var(--preto); padding: 16px 16px 14px;
     }
-    #menu .nome-jogador label, #menu .cartao h2 { font-family: "Unbounded", sans-serif; font-weight: 800; font-size: 12px; color: var(--preto); letter-spacing: 0; }
+    #menu .nome-jogador label, #menu .cartao h2 { font-weight: 800; color: var(--preto); letter-spacing: 0; }
     #menu #nome-jogador {
-      font-family: "Unbounded", sans-serif; font-weight: 800; font-size: 16px; color: var(--preto); background: #fff;
+      font-weight: 800; color: var(--preto); background: #fff;
       border: var(--traco); border-radius: 12px 14px 11px 15px; padding: 12px 10px;
     }
     #menu #nome-jogador::placeholder { color: #a39a8e; }
     #menu #nome-jogador:focus { box-shadow: 0 0 0 3px var(--am); }
     #menu #nome-jogador.treme { border-color: #f8135b; }
-    #menu #nome-aviso { font-size: 10px; color: #5a534b; }
+    #menu #nome-aviso { color: #5a534b; }
     #menu #nome-aviso.erro { color: #f8135b; }
     #menu .btn {
-      min-height: 58px; font-family: "Unbounded", sans-serif; font-weight: 800; font-size: 22px; color: var(--preto); cursor: pointer;
+      min-height: 58px; font-weight: 800; color: var(--preto); cursor: pointer;
       background: var(--am); border: var(--traco); border-width: 3.5px; border-radius: 13px 16px 12px 17px; box-shadow: 0 5px 0 var(--preto);
       margin-bottom: 5px; transition: transform .1s, box-shadow .1s; animation: respira 2.4s ease-in-out infinite; touch-action: manipulation;
     }
     #menu .btn:active { transform: translateY(5px); box-shadow: 0 0 0 var(--preto); }
     @keyframes respira { 50% { scale: 1.02; } }
-    #menu .ranking .selo { font-family: "Unbounded", sans-serif; font-weight: 800; font-size: 9px; background: #f8135b; color: var(--creme); border: var(--traco); border-radius: 8px; top: -14px; padding: 4px 8px; rotate: 3deg; }
-    #menu #lista-ranking li { background: #fff; border: 2px solid var(--preto); border-radius: 10px; font-size: 13px; color: var(--preto); }
-    #menu #lista-ranking li .pos, #menu #lista-ranking li .pts { font-family: "Unbounded", sans-serif; font-weight: 800; font-size: 11px; color: var(--preto); }
+    #menu .ranking .selo { font-weight: 800; background: #f8135b; color: var(--creme); border: var(--traco); border-radius: 8px; top: -14px; padding: 4px 8px; rotate: 3deg; }
+    #menu #lista-ranking li { background: #fff; border: 2px solid var(--preto); border-radius: 10px; color: var(--preto); }
+    #menu #lista-ranking li .pos, #menu #lista-ranking li .pts { font-weight: 800; color: var(--preto); }
     #menu #lista-ranking li .nome { font-weight: 800; }
     #menu #lista-ranking li.ouro { background: var(--am); }
     #menu #lista-ranking li.prata { background: #dfe9f2; }
     #menu #lista-ranking li.bronze { background: #ffc9a8; }
-    #menu #lista-ranking li.vazio { background: transparent; border: 0; color: #5a534b; font-size: 11px; }
-    #menu .rodape { font-size: 10px; color: var(--creme); }
+    #menu #lista-ranking li.vazio { background: transparent; border: 0; color: #5a534b; }
+    #menu .rodape { color: var(--creme); }
     #menu .rodape a { color: inherit; }
 
 
@@ -355,13 +345,27 @@
     #palco::before { content: ""; position: absolute; left: 50%; top: 50%; width: 230vmax; height: 230vmax; margin: -115vmax 0 0 -115vmax; border-radius: 50%; background: repeating-conic-gradient(rgba(23, 22, 20, .1) 0 12deg, transparent 12deg 24deg); animation: gira 140s linear infinite; pointer-events: none; }
     #quadro { box-shadow: 0 0 0 2px #171614; border-radius: 3px; overflow: hidden; }
     /* HUD e fim no estilo PRISMO */
-    .btn-hud { font-family: "Unbounded", sans-serif; font-weight: 800; font-size: 4.6px; color: #171614; background: #fff6e6; border: 1px solid #171614; border-radius: 3px; box-shadow: 0 1.2px 0 #171614; padding: 4px 5px 3.4px; top: 5px; }
+    .btn-hud { font-weight: 800; color: #171614; background: #fff6e6; border: 1px solid #171614; border-radius: 3px; box-shadow: 0 1.2px 0 #171614; padding: 4px 5px 3.4px; top: 5px; }
     #btn-sair { color: #171614; border-color: #171614; }
-    .btn-icone svg { filter: invert(1) brightness(.1); }
     #tela-fim { background: rgba(23, 22, 20, .55); }
-    .btn-fim { font-family: "Unbounded", sans-serif !important; font-weight: 800; color: #171614 !important; background: #ffb11f !important; border: 1.2px solid #171614 !important; border-radius: 5px; box-shadow: 0 2px 0 #171614 !important; }
+    .btn-fim { font-weight: 800; color: #171614 !important; background: #ffb11f !important; border: 1.2px solid #171614 !important; border-radius: 5px; box-shadow: 0 2px 0 #171614 !important; }
     .btn-fim.celeste { background: #74b6e6 !important; }
     .btn-fim.fantasma { background: #fff6e6 !important; }
+    #menu, #menu .rodape, #menu #nome-aviso, #menu #lista-ranking li.vazio { font: var(--t-apoio); }
+    #menu .faixa, #menu .nome-jogador label, #menu .cartao h2, #menu #lista-ranking li, #menu #lista-ranking li .nome, #menu #lista-ranking li .pos, #menu #lista-ranking li .pts { font: var(--t-titulo); letter-spacing: 0; }
+    #menu .ranking .selo { font: 800 11px/1.3 var(--fonte); }
+    #menu #nome-jogador { font: var(--t-campo); }
+    #menu .btn { font: var(--t-botao); }
+
+    #tela-fim { gap: 7px; padding: 14px; color: #171614; }
+    #tela-fim .cartela { position: relative; width: 100%; max-width: 156px; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 16px 10px 11px; background: #fff6e6; border: 1.6px solid #171614; border-radius: 9px 11px 8px 12px; box-shadow: 2px 3px 0 #171614; }
+    #tela-fim .faixa { position: absolute; top: -7px; padding: 3px 7px; white-space: nowrap; font: 800 5.6px/1.3 var(--fonte); letter-spacing: 0; color: #fff6e6; background: #f8135b; border: 1.2px solid #171614; border-radius: 4px; rotate: -2deg; }
+    #fim-titulo { font: var(--g-titulo); color: #171614; text-shadow: none; }
+    #fim-placar { font: var(--g-numero); color: #f8135b; }
+    #fim-extra, #fim-status { font: var(--g-apoio) !important; color: #5a534b; min-height: 0; }
+    #fim-status:empty, #fim-salvar:not(:has(.btn-fim:not(.oculto))):has(#fim-status:empty) { display: none; }
+    .btn-fim { font: var(--g-botao); padding: 7px 6px; max-width: 100%; }
+    .btn-hud { font: 800 5.6px/1 var(--fonte); }
     .oculto { display: none !important; }
   </style>
 </head>
@@ -369,20 +373,21 @@
   <div id="palco">
     <div id="quadro">
       <canvas id="tela"></canvas>
-      <button id="btn-som" class="btn-hud btn-icone" type="button" aria-label="Som ligado"></button>
       <button id="btn-sair" class="btn-hud" type="button">INÍCIO</button>
 
       <section id="tela-fim" class="oculto">
-        <p class="faixa" id="fim-faixa">FIM DE JOGO</p>
-        <p id="fim-titulo">CHORA, HERMANO!</p>
-        <p id="fim-placar">0</p>
-        <p id="fim-extra"></p>
-        <div id="fim-salvar">
-          <p id="fim-status"></p>
-          <button id="btn-salvar" class="btn-fim celeste oculto" type="button">TENTAR DE NOVO</button>
+        <div class="cartela">
+          <p class="faixa" id="fim-faixa">FIM DE JOGO</p>
+          <p id="fim-titulo">CHORA, HERMANO!</p>
+          <p id="fim-placar">0</p>
+          <p id="fim-extra"></p>
+          <div id="fim-salvar">
+            <p id="fim-status"></p>
+            <button id="btn-salvar" class="btn-fim celeste oculto" type="button">TENTAR DE NOVO</button>
+          </div>
+          <button id="btn-de-novo" class="btn-fim" type="button">JOGAR DE NOVO</button>
+          <button id="btn-menu" class="btn-fim fantasma" type="button">INÍCIO</button>
         </div>
-        <button id="btn-de-novo" class="btn-fim" type="button">JOGAR DE NOVO</button>
-        <button id="btn-menu" class="btn-fim fantasma" type="button">INÍCIO</button>
       </section>
     </div>
   </div>
@@ -392,20 +397,21 @@
       <img class="logo-prismo" src="img/prismo.svg" alt="PRISMO">
       <header class="logo">
         <h1 class="titulo" id="titulo"><img src="img/titulo.webp" alt="Chora, Hermano!"></h1>
-        <div class="faixa" id="frase">derruba os hermanos</div>
+        <div class="faixa" id="frase">derrube os hermanos</div>
       </header>
 
       <div class="cena" aria-hidden="true">
-        <img class="bolinha" src="img/bola.webp" alt="">
-        <img class="bolinha" src="img/bola.webp" alt="">
-        <img class="bolinha" src="img/bola.webp" alt="">
-        <img class="hermano" src="img/hermano.webp" alt="">
-        <canvas id="vitrine" width="180" height="96"></canvas>
+        <img src="img/capa-fundo.webp?v=1" alt="">
+        <img class="cabeca" src="img/capa-cabeca.webp?v=1" alt="">
+        <img src="img/capa-jatos.webp?v=1" alt="">
+        <svg class="brilho" viewBox="0 76 760 424"><g transform="translate(380 418)"><path d="M88 -238C128 -262 184 -214 199 -30"/><path transform="scale(-1 1)" d="M88 -238C128 -262 184 -214 199 -30"/></g></svg>
+        <img class="boia" src="img/capa-bola.webp?v=1" alt="">
+        <img class="boia b" src="img/capa-barco.webp?v=1" alt="">
       </div>
 
       <section class="cartao nome-jogador">
         <label for="nome-jogador">SEU NOME NO RANKING</label>
-        <input id="nome-jogador" maxlength="12" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="DIGITA AQUI">
+        <input id="nome-jogador" maxlength="12" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="DIGITE AQUI">
         <p id="nome-aviso">Sua melhor pontuação da semana vai para o ranking sozinha</p>
       </section>
 
@@ -427,12 +433,11 @@
   <script type="module">
     // ============================================================
     // CONFIG — o que muda de cliente pra cliente fica aqui.
-    // Textos desenhados no canvas usam a fonte pixel, sem acento.
     // ============================================================
     const CONFIG = {
       idDoJogo: "chora-hermano",       // pasta no banco: jogos/<idDoJogo>/ranking
       nomeDoJogo: "Chora, Hermano!",
-      frase: "DERRUBA OS HERMANOS",
+      frase: "DERRUBE OS HERMANOS",
       vidas: 3,
 
       cores: {
@@ -455,7 +460,7 @@
         c: "#74b6e6", w: "#f4f7fb", b: "#23202e", m: "#3b2416", o: "#8a2a2a"
       },
 
-      // O que eles gritam quando caem (sem acento: fonte pixel)
+      // O que eles gritam quando caem
       gritos: ["NO!", "CHE!", "UH!", "AY!", "MAMITA!", "NOOO!", "PERO...", "CHE!"],
 
       pontos: {
@@ -498,12 +503,12 @@
       },
 
       textos: {
-        puxa: "PUXA E SOLTA!",
+        puxa: "PUXE E SOLTE!",
         golDeles: "GOL DELES!",
         goleada: "GOLEADA!",
         rodada: "RODADA",
         invadiram: "INVADIRAM!",
-        capitao: "CAPITAO!",
+        capitao: "CAPITÃO!",
         fim: "FIM DE JOGO",
         anonimo: "ANONIMO"
       }
@@ -616,16 +621,18 @@
 
     const SPR = { normal: [], susto: [], bola: null, goleiro: null };
     // Desenhos no estilo PRISMO (traço preto tremido), gerados em img/jogo
-    const carregar = (n) => { const i = new Image(); i.src = "img/jogo/" + n + ".webp"; return i; };
+    const carregar = (n) => { const i = new Image(); i.src = "img/jogo/" + n + ".webp?v=2"; return i; };
+    const ELENCO = Array.from({ length: 12 }, (_, i) => i);   // 12 hermanos diferentes
     const IMG = {
-      h: [0, 1, 2, 3].map((v) => carregar("h" + v)),
-      c: [0, 1, 2, 3].map((v) => carregar("c" + v)),
+      h: ELENCO.map((v) => carregar("h" + v)),
+      c: ELENCO.map((v) => carregar("c" + v)),
+      mao: carregar("mao"),
       goleiro: carregar("goleiro"), bola: carregar("bola"), campo: carregar("campo")
     };
     const pronta = (i) => i && i.complete && i.naturalWidth > 0;
     const PRETO = "#171614", CREME = "#fff6e6", AMARELO = "#ffb11f", ROSA = "#f8135b";
     // hermano: imagem 38x54 (unidades do desenho) → 18.2x25.9 no quadro
-    function hermanoImg(img, x, y) { if (pronta(img)) ctx.drawImage(img, x + 7.5 - 9.1, y + 21 - 26, 18.2, 25.9); }
+    function hermanoImg(img, x, y) { if (pronta(img)) ctx.drawImage(img, x + 7.5 - 11.8, y + 21 - 36.7, 23.6, 37.05); }
     function bolaImg(x, y, r = 4.5) { if (pronta(IMG.bola)) ctx.drawImage(IMG.bola, x - r, y - r, r * 2, r * 2); }
     function caixa(x, y, w, h, r, cor, sombra = true, borda = 1.2) {
       if (sombra) { ctx.fillStyle = PRETO; ctx.beginPath(); ctx.roundRect(x + 1, y + 1.4, w, h, r); ctx.fill(); }
@@ -712,6 +719,7 @@
       ];
       const modelo = n === 1 ? modelos[0] : modelos[(n - 1) % modelos.length];
       const lista = [];
+      const ordem = ELENCO.slice().sort(() => Math.random() - 0.5);   // ninguem repete antes de passar todo mundo
       for (let l = 0; l < linhas; l++) {
         const desloc = l % 2 ? 18 : 0;
         const colunas = l % 2 ? 4 : 4;
@@ -720,7 +728,7 @@
           const x = 22 + c * 36 + desloc;
           if (x + HW > W - 6) continue;
           const capitao = n >= CONFIG.capitaes.aPartirDaRodada && (l * 4 + c + n) % 5 === 0;
-          lista.push({ x, y: 42 + l * 26, cx: x, cy: 42 + l * 26, alvoX: x, alvoY: 42 + l * 26, pausa: Math.random() * 0.6, andando: false, v: (l * 5 + c * 3 + n) % 4, vivo: true, vida: CONFIG.hermanos.toques + (capitao ? 1 : 0), capitao, machucado: false, brilho: 0, entrada: (l * 4 + c) * 40 });
+          lista.push({ x, y: 42 + l * 26, cx: x, cy: 42 + l * 26, alvoX: x, alvoY: 42 + l * 26, pausa: Math.random() * 0.6, andando: false, v: ordem[lista.length % 12], vivo: true, vida: CONFIG.hermanos.toques + (capitao ? 1 : 0), capitao, machucado: false, brilho: 0, entrada: (l * 4 + c) * 40 });
         }
       }
       return lista;
@@ -1028,11 +1036,11 @@
         soltar(px0 + HW / 2, py0 + HH / 2, Math.cos(a) * s, Math.sin(a) * s, 0.4 + Math.random() * 0.2, ["#74b6e6", "#ffffff", "#ffd23f"][i % 3], 1, 120);
       }
       const grito = CONFIG.gritos[Math.floor(Math.random() * CONFIG.gritos.length)];
-      flutuar(px0 + HW / 2, py0 - 4, grito, "#74b6e6", 7);
+      flutuar(px0 + HW / 2, py0 - 4, grito, "#74b6e6", 6);
       flutuar(px0 + HW / 2, py0 + HH + 8, "+" + ganho, "#ffd23f", 6);
       if (combo === 3) flutuar(W / 2, 118, "TRIPLETA!", "#ffffff", 9, true);
       if (combo === 5) flutuar(W / 2, 118, "SHOW DE BOLA!", "#ffd23f", 9, true);
-      if (combo === 8) flutuar(W / 2, 118, "ESTA DE BRINCADEIRA!", "#ff3d7f", 8, true);
+      if (combo === 8) flutuar(W / 2, 118, "ESTÁ DE BRINCADEIRA!", "#ff3d7f", 8, true);
 
       if (!hermanos.some((h) => h.vivo)) {
         // bônus maior quanto mais rápido limpou o campo
@@ -1041,7 +1049,7 @@
         const bonus = CONFIG.pontos.porRodada * rodada + rapidez;
         pontos = Math.min(99999, pontos + bonus);
         flutuar(W / 2, 140, CONFIG.textos.goleada, "#ffd23f", 12, true);
-        flutuar(W / 2, 160, "+" + bonus, "#ffffff", 8);
+        flutuar(W / 2, 160, "+" + bonus, "#ffffff", 9);
         tocar("goleada");
         confete(40);
         const gera = geracao;
@@ -1084,7 +1092,7 @@
       document.getElementById("fim-faixa").textContent = "FIM DE JOGO · RODADA " + rodada;
       document.getElementById("fim-titulo").textContent = pontos >= 300 ? "CHOROU, HERMANO!" : "OS HERMANOS RIRAM";
       document.getElementById("fim-placar").textContent = pontos + " PTS";
-      document.getElementById("fim-extra").textContent = pontos >= 300 ? "Bora ver se entra no ranking" : "Treina mais que eles caem";
+      document.getElementById("fim-extra").textContent = pontos >= 300 ? "Bora ver se entra no ranking" : "Treine mais que eles caem";
       salvarAutomatico();
       document.getElementById("tela-fim").classList.remove("oculto");
       document.getElementById("btn-sair").classList.add("oculto");
@@ -1330,7 +1338,7 @@
         ctx.save();
         ctx.translate(q.x, q.y);
         ctx.rotate(q.ang);
-        if (pronta(IMG.c[q.v])) ctx.drawImage(IMG.c[q.v], -9.1, -13.5, 18.2, 25.9);
+        if (pronta(IMG.c[q.v])) ctx.drawImage(IMG.c[q.v], -11.8, -23.45, 23.6, 37.05);
         ctx.restore();
       }
     }
@@ -1359,19 +1367,19 @@
       ctx.scale(s, s);
       textoPixel(String(pontos), 0, 0, 8.5, pulsoPontos > 0.1 ? ROSA : PRETO, "center", false);
       ctx.restore();
-      textoPixel(CONFIG.textos.rodada + " " + rodada, W / 2, 21.2, 3.2, PRETO, "center", false);
+      textoPixel(CONFIG.textos.rodada + " " + rodada, W / 2, 20.8, 4, PRETO, "center", false);
       // vidas como bolinhas
       for (let i = 0; i < CONFIG.vidas; i++) {
         ctx.globalAlpha = i < vidas ? 1 : 0.3;
-        bolaImg(30 + i * 9.5, 12, 4);
+        bolaImg(12 + i * 11, 12, 4.6);
       }
       ctx.globalAlpha = 1;
       if (combo >= 2 && estado === "rolando") {
         ctx.save();
         ctx.translate(W / 2 + 54, 31);
         ctx.rotate(0.06);
-        caixa(-17, -5, 34, 10, 3.5, ROSA, false, 1);
-        textoPixel("COMBO x" + combo, 0, 0.3, 3.4, CREME, "center", false);
+        caixa(-20, -5.5, 40, 11, 3.5, ROSA, false, 1);
+        textoPixel("COMBO x" + combo, 0, 0.3, 4, CREME, "center", false);
         ctx.restore();
       }
     }
@@ -1427,63 +1435,28 @@
 
       if (estado === "mirando" && !mira.ativa && bola.presa) {
         const pisca = Math.floor(agora / 400) % 2;
-        if (pisca) textoPixel(CONFIG.textos.puxa, W / 2, 238, 5.5, CREME);
+        if (pisca) textoPixel(CONFIG.textos.puxa, W / 2, 238, 6, CREME);
         // dedinho indicando
         const dy = Math.sin(agora / 200) * 2;
-        // dedinho apontando pra bola, do lado de cima
-        ctx.fillStyle = "#111111";
-        ctx.fillRect(snap(bola.x) + 5, snap(bola.y) - 17 + dy, 6, 10);
-        ctx.fillStyle = "#f2c39c";
-        ctx.fillRect(snap(bola.x) + 6, snap(bola.y) - 16 + dy, 4, 8);
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect(snap(bola.x) + 6, snap(bola.y) - 9 + dy, 4, 1);
+        if (pronta(IMG.mao)) { ctx.save(); ctx.translate(bola.x + 10, bola.y + 9 + dy); ctx.rotate(-0.45); ctx.drawImage(IMG.mao, -5.5, -7.5, 11, 15); ctx.restore(); }
       }
       if (estado === "rodada") {
         const k = Math.min(1, tempoEstado / 0.25);
-        faixa(CONFIG.textos.rodada + " " + rodada, 200, CREME, PRETO, 8, -0.05, 0.6 + k * 0.4);
+        faixa(CONFIG.textos.rodada + " " + rodada, 200, CREME, PRETO, 9, -0.05, 0.6 + k * 0.4);
       }
       if (estado === "gol") {
         ctx.fillStyle = "rgba(255,61,127," + (flashGol * 0.35) + ")";
         ctx.fillRect(0, 0, W, H);
         const k = Math.min(1, tempoEstado / 0.2);
         faixa(mensagemPerda || CONFIG.textos.golDeles, 170, ROSA, CREME, 9, -0.06, 0.5 + k * 0.6);
-        textoPixel(vidas > 0 ? "RESTAM " + vidas : "ACABOU", W / 2, 194, 5.5, AMARELO);
+        textoPixel(vidas > 0 ? "RESTAM " + vidas : "ACABOU", W / 2, 196, 6, AMARELO);
       }
-    }
-
-    // Vitrine animada do menu: hermanos balançando
-    const vitrine = document.getElementById("vitrine");
-    const vctx = vitrine.getContext("2d");
-    vitrine.width = 180 * 3;
-    vitrine.height = 96 * 3;
-    function desenharVitrine() {
-      vctx.setTransform(3, 0, 0, 3, 0, 0);
-      vctx.imageSmoothingEnabled = false;
-      vctx.clearRect(0, 0, 180, 96);
-      const agora = performance.now();
-      const xs = [22, 58, 94, 130];
-      xs.forEach((x, i) => {
-        const bob = Math.floor(agora / 260 + i) % 2;
-        vctx.fillStyle = "rgba(0,0,0,0.25)";
-        vctx.fillRect(x + 1, 74, 13, 3);
-        vctx.drawImage(SPR.normal[i], x, 55 - bob);
-      });
-      // bola indo e voltando
-      const t = (agora / 1400) % 1;
-      const bx = 20 + Math.abs(Math.sin(t * Math.PI)) * 140;
-      const by = 30 - Math.abs(Math.sin(t * Math.PI * 3)) * 18;
-      vctx.save();
-      vctx.translate(Math.round(bx * 3) / 3, Math.round(by * 3) / 3);
-      vctx.rotate(Math.round(agora / 120) * (Math.PI / 4));
-      vctx.drawImage(SPR.bola, -4, -4);
-      vctx.restore();
     }
 
     // ============================================================
     // SOM
     // ============================================================
-    let audioCtx = null, ruidoBuf = null, somLigado = true;
-    try { somLigado = localStorage.getItem("hermano-mudo") !== "1"; } catch (e) { /* ignora */ }
+    let audioCtx = null, ruidoBuf = null;
 
     function garantirAudio() {
       const AC = window.AudioContext || window.webkitAudioContext;
@@ -1529,7 +1502,7 @@
 
     let ultimoParede = 0;
     function tocar(tipo, x = 0.5) {
-      if (!somLigado || !audioCtx || audioCtx.state !== "running") return;
+      if (!audioCtx || audioCtx.state !== "running") return;
       const t = audioCtx.currentTime;
       switch (tipo) {
         case "chute":
@@ -1587,18 +1560,7 @@
     }
 
     function vibrar(p) {
-      if (!somLigado) return;
       try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) { /* ignora */ }
-    }
-
-    const ICONES = {
-      on: '<svg viewBox="0 0 12 12"><path fill="currentColor" d="M1 4h2l3-3h1v10H6L3 8H1z"/><path fill="currentColor" d="M8 5h1v2H8zM10 3h1v6h-1z"/></svg>',
-      off: '<svg viewBox="0 0 12 12"><path fill="currentColor" d="M1 4h2l3-3h1v10H6L3 8H1z"/><path fill="#ff4f6d" d="M8 4h1v1H8zM11 4h1v1h-1zM9 5h2v2H9zM8 7h1v1H8zM11 7h1v1h-1z"/></svg>'
-    };
-    function atualizarBotaoSom() {
-      const b = document.getElementById("btn-som");
-      b.innerHTML = somLigado ? ICONES.on : ICONES.off;
-      b.setAttribute("aria-label", somLigado ? "Som ligado" : "Som desligado");
     }
 
     // ============================================================
@@ -1817,7 +1779,7 @@
       if (!ultimo) ultimo = agora;
       let dt = Math.min(0.05, Math.max(0, (agora - ultimo) / 1000));
       ultimo = agora;
-      if (tela === "menu") { desenharVitrine(); return; }
+      if (tela === "menu") return;
       if (tela === "jogo") atualizar(dt);
       else atualizarJuice(dt);
       desenhar();
@@ -1827,7 +1789,6 @@
       montarSprites();
       if (document.fonts) document.fonts.load('800 10px "Unbounded"');
       criarCampo();
-      atualizarBotaoSom();
       canvas.addEventListener("pointerdown", onBaixo, { passive: false });
       canvas.addEventListener("pointermove", onMove, { passive: false });
       canvas.addEventListener("pointerup", onCima);
@@ -1841,13 +1802,6 @@
       campoNome().value = lerNomeGuardado();
       campoNome().addEventListener("input", () => { campoNome().classList.remove("treme"); avisoNome("Sua melhor pontuação da semana vai para o ranking sozinha"); });
       campoNome().addEventListener("keydown", (e) => { if (e.key === "Enter") document.getElementById("btn-jogar").click(); });
-      document.getElementById("btn-som").addEventListener("click", () => {
-        garantirAudio();
-        somLigado = !somLigado;
-        try { localStorage.setItem("hermano-mudo", somLigado ? "0" : "1"); } catch (e) { /* ignora */ }
-        atualizarBotaoSom();
-        tocar("botao");
-      });
       document.addEventListener("visibilitychange", () => { pausado = document.hidden; });
       window.addEventListener("resize", ajustarQuadro);
       if (window.visualViewport) window.visualViewport.addEventListener("resize", ajustarQuadro);
