@@ -334,7 +334,6 @@
        CONFIG: textos, falas do gato e regras
        ============================================================ */
     const CONFIG = {
-      nomeJogo: "Miaudoku",
       vidas: 3,
       // casas que ficam preenchidas no começo (quanto menos, mais difícil)
       pistas: { facil: 40, medio: 32, dificil: 26 },
@@ -475,8 +474,8 @@
     }
     function pastaRanking(modo) { const mes = hojeBR().slice(0, 7); return { pasta: ID_DO_JOGO + "-" + modo + "-" + mes, semana: mes + "-01" }; }
     function textoReset() {
-      const { h } = agoraBR(), [a, mes, dia] = hojeBR().split("-").map(Number), dias = new Date(a, mes, 0).getDate() - dia, horas = 23 - h;
-      return dias > 0 ? "ZERA EM " + dias + "D " + horas + "H" : "ZERA EM " + horas + "H";
+      const { h, m } = agoraBR(), [a, mes, dia] = hojeBR().split("-").map(Number), dias = new Date(a, mes, 0).getDate() - dia, horas = 23 - h;
+      return dias > 0 ? "ZERA EM " + dias + "D " + horas + "H" : "ZERA EM " + (horas ? horas + "H" : 60 - m + "MIN");
     }
     function melhorPorNome(lista) {
       const ord = lista.slice().sort((a, b) => (b.pontos - a.pontos) || ((a.quando || 0) - (b.quando || 0)));
@@ -951,6 +950,7 @@
     function gravarPendentes(l) { try { localStorage.setItem(CHAVE_PENDENTES, JSON.stringify(l.slice(-20))); } catch (e) { /* ignora */ } }
     const mesmaVitoria = (a, b) => a.nome === b.nome && a.pts === b.pts && a.info.pasta === b.info.pasta;
     function tirarPendente(r) { gravarPendentes(lerPendentes().filter((x) => !mesmaVitoria(x, r))); }
+    function guardarPendente(r) { tirarPendente(r); gravarPendentes(lerPendentes().concat([{ modo: r.modo, nome: r.nome, pts: r.pts, info: r.info }])); }
     let enviandoPendentes = false;
     async function enviarPendentes() {
       if (enviandoPendentes || !lerPendentes().length) return;
@@ -970,6 +970,7 @@
       btnSalvar.hidden = true; $("troca-nome").hidden = true;
       if (!r.pts) { status.textContent = CONFIG.textos.rapidoDemais; return; }
       r.nome = lerNomeGuardado(); status.textContent = "Salvando no ranking…";
+      guardarPendente(r);        // guarda antes de enviar: fechar a página nessa hora não perde a vitória
       try {
         const pos = await comPrazo(salvarPontuacao(r.modo, r.nome, r.pts, r.info), 12000);
         tirarPendente(r);
@@ -977,7 +978,7 @@
         if (estado === "inicio") pintarRanking();
       } catch (e) {
         const reservado = e && e.message === "nomeReservado";
-        if (!reservado) { console.error(e); tirarPendente(r); gravarPendentes(lerPendentes().concat([{ modo: r.modo, nome: r.nome, pts: r.pts, info: r.info }])); }
+        if (reservado) tirarPendente(r); else console.error(e);
         if (!naTela()) return;
         status.textContent = reservado ? "Esse nome já é de outra pessoa. Escolha outro para entrar no ranking." : "Sem conexão. Sua vitória está guardada e sobe quando a internet voltar.";
         if (reservado) { $("troca-nome").hidden = false; $("nome-fim").value = ""; }
