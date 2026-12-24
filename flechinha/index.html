@@ -99,6 +99,13 @@
     #fim-pontos { margin: 8px 0 24px; font: 32px/1 var(--fonte); }
     #tela-fim .btn + .btn { margin-top: 12px; }
     #fim-status { margin: 0 0 14px; }
+    @media (max-width: 335px) { .topo-ranking { flex-wrap: wrap; row-gap: 0; } }
+    @media (max-height: 460px) {   /* celular deitado */
+      #tela-fim { padding: 10px; }
+      #tela-fim .modal { padding: 18px 22px 16px; }
+      #fim-placar { font-size: 72px; } #fim-pontos { margin: 4px 0 12px; font-size: 24px; }
+      #tela-fim .btn { height: 54px; font-size: 32px; } #tela-fim .btn + .btn { margin-top: 8px; } #fim-status { margin-bottom: 8px; }
+    }
     @media (max-width: 385px) { .coluna { padding-left: 22px; padding-right: 22px; } .topo-ranking h2 { font-size: 28px; } #selo-reset { font-size: 20px; } }
     @media (prefers-reduced-motion: reduce) { .titulo { animation: none; transform: rotate(-3deg); } #tela-fim, #tela-fim .modal { animation: none; } }
   </style>
@@ -384,6 +391,7 @@
     let pulsoCoracao = 0;
     let tempoEstado = 0;
     let recarga = 0;
+    let tiroGuardado = false;
     let fimSalvo = false;
     let geracao = 0;
     let camX = 0;
@@ -442,11 +450,13 @@
       fimSalvo = false;
       jaAtirou = false;
       recarga = 0;
+      tiroGuardado = false;
       mira.ativa = false;
       mira.x = W / 2;
       mira.y = Math.round((AREA_TOPO + MIRA_MAX_Y) / 2);
       document.getElementById("menu").classList.add("oculto");
       document.getElementById("tela-fim").classList.add("oculto");
+      tela = "menu";              // deixa o quadro se ajustar à tela de agora
       ajustarQuadro();
       if (comHistoria) abrirHistoria();
       else iniciarPartida();
@@ -532,9 +542,9 @@
     }
 
     function onBaixo(e) {
-      if (tela !== "jogo") return;
+      if (tela !== "jogo" || (e.pointerType === "mouse" && e.button !== 0)) return;
       garantirAudio();
-      if (mira.ativa) return;
+      if (mira.ativa && !e.isPrimary) return;      // segundo dedo não rouba a mira
       try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* opcional */ }
       mira.ativa = true;
       mira.id = e.pointerId;
@@ -565,7 +575,8 @@
     }
 
     function atirar() {
-      if (recarga > 0) return;
+      if (recarga > 0) { tiroGuardado = true; return; }   // rápido demais? sai assim que a flecha encaixar
+      tiroGuardado = false;
       const F = CONFIG.flecha;
       const forte = mira.puxando >= 0.98;
       const arco = pontoDoArco();
@@ -586,6 +597,7 @@
     function atualizar(dt) {
       tempoEstado += dt;
       recarga = Math.max(0, recarga - dt);
+      if (tiroGuardado && recarga <= 0 && !mira.ativa) atirar();
       camX += ((mira.x - W / 2) * 0.06 - camX) * Math.min(1, dt * 8);
       atualizarJuice(dt);
 
@@ -647,7 +659,7 @@
       let ganho = CONFIG.pontos.balao * (b.s <= 0.75 ? CONFIG.pontos.fundoMultiplica : 1) * combo;
       if (b.ouro) {
         ganho += CONFIG.pontos.dourado;
-          tocar("dourado");
+        tocar("dourado");
         for (let i = 0; i < 16; i++) {
           const a = (i / 16) * Math.PI * 2;
           soltar(sx, sy, Math.cos(a) * 70, Math.sin(a) * 70, 0.6, i % 2 ? "#ffd23f" : "#ffffff", 1, 0);
@@ -710,7 +722,10 @@
       tocar("fim");
       document.getElementById("fim-placar").textContent = pontos;
       salvarAutomatico();
-      document.getElementById("tela-fim").classList.remove("oculto");
+      const fim = document.getElementById("tela-fim");
+      fim.classList.remove("oculto");
+      fim.style.pointerEvents = "none";     // quem estava tocando não reinicia sem querer
+      setTimeout(() => { fim.style.pointerEvents = ""; }, 450);
     }
 
     // ============================================================
@@ -1015,7 +1030,7 @@
         const ch = ruidoBuf.getChannelData(0);
         for (let i = 0; i < n; i++) ch[i] = Math.random() * 2 - 1;
       }
-      if (audioCtx.state === "suspended") audioCtx.resume();
+      if (audioCtx.state !== "running") audioCtx.resume().catch(() => {});   // no iPhone pode ficar "interrupted" depois de uma ligação
     }
 
     function nota(freq, t, dur, vol, tipo = "square", fim = null) {
@@ -1197,13 +1212,10 @@
       RANKING_GUARDADO.clear();
       try { Object.keys(sessionStorage).filter((k) => k.startsWith("rk:")).forEach((k) => sessionStorage.removeItem(k)); } catch (e) { /* ignora */ }
     }
-    // põe a pontuação nova na lista que já tem, sem ler o banco de novo
-    function comMinha(lista, nome, pts) {
-      return melhorPorNome(lista.concat([{ nome, pontos: Math.round(pts), quando: Date.now() }])).slice(0, 10);
-    }
     async function carregarRankingSemanaDoBanco() {
       const semana = chaveSemana();
       const b = await conectarBanco();
+      if (!b && FIREBASE_CONFIG.apiKey) throw new Error("semConexao");
       if (b) {
         const { collection, query, where, orderBy, limit, getDocs } = b.fs;
         const snap = await getDocs(query(collection(b.db, "jogos", CONFIG.idDoJogo, "ranking"), where("semana", "==", semana), orderBy("pontos", "desc"), limit(20)));
@@ -1224,6 +1236,7 @@
       if (window.PRISMO_NOMES && !(await window.PRISMO_NOMES.checar(nome)).livre) throw new Error("nomeReservado");
       const semana = chaveSemana();
       const b = await conectarBanco();
+      if (!b && FIREBASE_CONFIG.apiKey) throw new Error("semConexao");
       if (b) {
         const { collection, doc, setDoc, serverTimestamp, getDoc } = b.fs;
         const ref = doc(collection(b.db, "jogos", CONFIG.idDoJogo, "ranking"), semana + "_" + nome), antes = await getDoc(ref), novo = { nome, pontos: Math.round(pts), semana, quando: serverTimestamp() };
@@ -1234,9 +1247,7 @@
         lista.push({ nome, pontos: pts, semana, quando: Date.now() });
         try { localStorage.setItem(LOCAL_RANKING, JSON.stringify(lista.slice(-200))); } catch (e) { /* ignora */ }
       }
-      const top = comMinha(await carregarRankingSemana(), nome, pts); esquecerRankings();
-      const i = top.findIndex((x) => x.nome === nome);
-      return i >= 0 ? i + 1 : 0;
+      esquecerRankings();   // a tela inicial busca a lista nova
     }
 
     function limparNome(nome) {
@@ -1295,35 +1306,34 @@
       const nome = limparNome(c.value);
       c.value = nome;
       guardarNome(nome);
+      c.blur();
       avisoNome("");
       return true;
     }
 
-    // Guarda o recorde da semana neste aparelho para só gravar quando bater.
-    const ehMelhor = (a, b) => a > b;
-    function chaveRecorde(nome) { return "prismo-recorde:" + CONFIG.idDoJogo + ":" + chaveSemana() + ":" + nome; }
-    function lerRecorde(nome) { try { const v = localStorage.getItem(chaveRecorde(nome)); return v === null ? null : Number(v); } catch (e) { return null; } }
-    function gravarRecorde(nome, v) { try { localStorage.setItem(chaveRecorde(nome), String(v)); } catch (e) { /* ignora */ } }
-
-    async function salvarAutomatico() {
-      const status = document.getElementById("fim-status");
-      const btn = document.getElementById("btn-salvar");
+    let salvando = null;           // a tela inicial espera por ele para mostrar o ranking certo
+    function salvarAutomatico() {
+      const status = document.getElementById("fim-status"), btn = document.getElementById("btn-salvar");
       btn.classList.add("oculto");
       status.textContent = "";
-      const nome = lerNomeGuardado();
-      if (fimSalvo || !nome || pontos <= 0) return;
-      try {
-        const partida = geracao;
-        await salvarPontuacao(nome, pontos);
-        if (partida !== geracao) return;
-        fimSalvo = true;
-        gravarRecorde(nome, pontos);
-        tocar("salvou");
-      } catch (e) {
-        console.error(e);
-        status.textContent = (e && e.message === "nomeReservado") ? "Esse nome já é de outra pessoa. Troque o nome para entrar no ranking." : "Não deu para salvar agora";
-        btn.classList.remove("oculto");
-      }
+      const nome = lerNomeGuardado() || limparNome(campoNome().value), partida = geracao, pts = pontos;
+      if (fimSalvo || !nome || pts <= 0) return;
+      const tentativa = (async () => {
+        try {
+          await salvarPontuacao(nome, pts);
+          if (partida !== geracao) return;
+          fimSalvo = true;
+          tocar("salvou");
+        } catch (e) {
+          console.error(e);
+          if (partida !== geracao) return;
+          const reservado = e && e.message === "nomeReservado";
+          status.textContent = reservado ? "Esse nome já é de outra pessoa. Troque o nome no início para entrar no ranking." : "Não deu para salvar agora";
+          btn.classList.toggle("oculto", !!reservado);   // com nome de outra pessoa, tentar de novo não adianta
+        }
+      })();
+      salvando = tentativa;
+      tentativa.finally(() => { if (salvando === tentativa) salvando = null; });
     }
 
     // ============================================================
@@ -1337,7 +1347,8 @@
       document.getElementById("menu").classList.remove("oculto");
       document.getElementById("tela-fim").classList.add("oculto");
       document.getElementById("historia").classList.add("oculto");
-      mostrarRanking();
+      if (salvando) { document.getElementById("selo-reset").textContent = textoReset(); salvando.then(() => { if (tela === "menu") mostrarRanking(); }); }
+      else mostrarRanking();
     }
 
     function ajustarQuadro() {
@@ -1346,7 +1357,7 @@
       const a = palco.clientHeight - parseFloat(st.paddingTop) - parseFloat(st.paddingBottom);
       if (l <= 0 || a <= 0) return;
       // no meio da partida a altura não muda (as barras do navegador aparecem e somem)
-      if (tela === "menu") { const h = Math.max(330, Math.min(430, Math.round(W * a / l))); if (h !== H) definirAltura(h); }
+      if (tela === "menu" || tela === "historia") { const h = Math.max(330, Math.min(430, Math.round(W * a / l))); if (h !== H) definirAltura(h); }
       document.getElementById("quadro").style.transform = "scale(" + Math.min(l / W, a / H) + ")";
     }
 
@@ -1368,10 +1379,12 @@
     function iniciar() {
       definirAltura(H);
       if (document.fonts) document.fonts.load('16px "Jersey 10"');
-      canvas.addEventListener("pointerdown", onBaixo, { passive: false });
-      canvas.addEventListener("pointermove", onMove, { passive: false });
-      canvas.addEventListener("pointerup", onCima);
-      canvas.addEventListener("pointercancel", (e) => { if (mira.ativa && e.pointerId === mira.id) mira.ativa = false; });
+      // a tela inteira vale, inclusive as sobras em volta do quadro
+      const palco = document.getElementById("palco");
+      palco.addEventListener("pointerdown", onBaixo, { passive: false });
+      palco.addEventListener("pointermove", onMove, { passive: false });
+      palco.addEventListener("pointerup", onCima);
+      palco.addEventListener("pointercancel", (e) => { if (mira.ativa && e.pointerId === mira.id) mira.ativa = false; });
       for (const ev of ["touchend", "click"]) document.addEventListener(ev, garantirAudio, { passive: true });
       canvas.addEventListener("contextmenu", (e) => e.preventDefault());
       document.getElementById("historia").addEventListener("click", avançarHistoria);
@@ -1383,14 +1396,14 @@
       campoNome().value = lerNomeGuardado();
       campoNome().addEventListener("input", () => { campoNome().classList.remove("treme"); avisoNome(""); });
       campoNome().addEventListener("keydown", (e) => { if (e.key === "Enter") document.getElementById("btn-jogar").click(); });
-      document.addEventListener("visibilitychange", () => { pausado = document.hidden; if (pausado) somDaChuva(0); });
+      document.addEventListener("visibilitychange", () => { pausado = document.hidden; if (pausado) { mira.ativa = false; somDaChuva(0); } });
       window.addEventListener("resize", ajustarQuadro);
       if (window.visualViewport) window.visualViewport.addEventListener("resize", ajustarQuadro);
       ajustarQuadro();
       abrirMenu();
       requestAnimationFrame(loop);
       // ganchos só para teste automático (#teste no endereço)
-      if (location.hash === "#teste") { pausado = true; window.__sim = { comecar() { começar(false); }, estado: () => ({ tela, estado, onda: Math.floor(pontos / 500), pontos, aljava: 99, coracoes, vento, H, ARCO_Y, cena: tempo.para, climas: tempo.climas, mira: { ...mira } }), vivos: () => balões.filter((b) => b.vivo).map((b) => ({ ...posBalao(b), vy: b.vy, s: b.s })), maxY: () => MIRA_MAX_Y, tiro(x, y) { mira.x = x; mira.y = y; mira.puxando = 1; recarga = 0; camX = 0; atirar(); }, passo: atualizar, pausa(v) { pausado = v; }, cenario(p, c) { pontos = p; coracoes = 5; tempo.dia = Math.floor(p / 2000); tempo.climas = c ? [{ nome: c, ini: 0, fim: 1999 }] : []; } }; }
+      if (location.hash === "#teste" && location.hostname === "localhost") { pausado = true; window.__sim = { comecar() { começar(false); }, estado: () => ({ tela, estado, onda: Math.floor(pontos / 500), pontos, aljava: 99, coracoes, vento, H, ARCO_Y, cena: tempo.para, climas: tempo.climas, mira: { ...mira } }), vivos: () => balões.filter((b) => b.vivo).map((b) => ({ ...posBalao(b), vy: b.vy, s: b.s })), maxY: () => MIRA_MAX_Y, tiro(x, y) { mira.x = x; mira.y = y; mira.puxando = 1; recarga = 0; camX = 0; atirar(); }, passo: atualizar, pausa(v) { pausado = v; }, cenario(p, c) { pontos = p; coracoes = 5; tempo.dia = Math.floor(p / 2000); tempo.climas = c ? [{ nome: c, ini: 0, fim: 1999 }] : []; } }; }
     }
 
     iniciar();

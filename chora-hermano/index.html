@@ -354,7 +354,8 @@
     #tela-fim .cartela { position: relative; width: 100%; max-width: 156px; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 15px 10px 11px; background: #fff6e6; border: 1.6px solid #171614; border-radius: 9px 11px 8px 12px; box-shadow: 2px 3px 0 #171614; }
     #fim-placar { font: var(--g-numero); color: #f8135b; margin-bottom: 5px; }
     #fim-status { font: var(--g-apoio) !important; color: #5a534b; min-height: 0; }
-    #fim-status:empty, #fim-salvar:not(:has(.btn-fim:not(.oculto))):has(#fim-status:empty) { display: none; }
+    #fim-status:empty { display: none; }
+    #fim-salvar:has(#fim-status:empty) { display: none; }
     .btn-fim { font: var(--g-botao); padding: 7px 6px; max-width: 100%; }
     .btn-hud { font: 800 5.6px/1 var(--fonte); }
     .oculto { display: none !important; }
@@ -617,6 +618,12 @@
       mao: carregar("mao"),
       goleiro: carregar("goleiro"), bola: carregar("bola"), campo: carregar("campo")
     };
+    // iPhone com iOS 15 ou mais antigo não tem roundRect
+    if (!CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+      const k = Math.min(r, w / 2, h / 2);
+      this.moveTo(x + k, y); this.arcTo(x + w, y, x + w, y + h, k); this.arcTo(x + w, y + h, x, y + h, k); this.arcTo(x, y + h, x, y, k); this.arcTo(x, y, x + w, y, k); this.closePath();
+      return this;
+    };
     const pronta = (i) => i && i.complete && i.naturalWidth > 0;
     const PRETO = "#171614", CREME = "#fff6e6", AMARELO = "#ffb11f", ROSA = "#f8135b";
     // hermano: imagem 38x54 (unidades do desenho) → 18.2x25.9 no quadro
@@ -671,7 +678,6 @@
     let rodada = 1;
     let combo = 0;
     const formacao = { ox: 0, oy: 0, t: 0 };   // deslocamento da formação inteira
-    let inicioRodada = 0;
     let velocidade = CONFIG.bola.velocidade;
     let hermanos = [];
     let voando = [];
@@ -731,7 +737,6 @@
       formacao.ox = 0;
       formacao.oy = 0;
       formacao.t = 0;
-      inicioRodada = performance.now() + 1300;
       prenderBola();
       estado = "rodada";
       tempoEstado = 0;
@@ -761,6 +766,7 @@
       flashGol = 0;
       fimSalvo = false;
       goleiro.x = goleiro.alvo = W / 2;
+      soltarTudo();
       document.getElementById("menu").classList.add("oculto");
       document.getElementById("tela-fim").classList.add("oculto");
       document.getElementById("btn-sair").classList.remove("oculto");
@@ -787,8 +793,9 @@
     }
 
     function onBaixo(e) {
-      if (tela !== "jogo") return;
+      if (tela !== "jogo" || e.target.closest("button") || (e.pointerType === "mouse" && e.button !== 0)) return;
       garantirAudio();
+      if (mira.ativa && !e.isPrimary) return;      // segundo dedo não rouba a mira
       const p = paraCanvas(e);
       try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* opcional */ }
       if (estado === "mirando" && bola.presa && Math.hypot(p.x - bola.x, p.y - bola.y) < 28) {
@@ -828,6 +835,9 @@
       }
       if (arrasto && e.pointerId === arrasto.id) arrasto = null;
     }
+
+    // ligação, notificação ou troca de aba: solta sem chutar
+    function soltarTudo() { mira.ativa = false; arrasto = null; }
 
     function limitarGoleiro(x) {
       return Math.max(goleiro.w / 2 + 6, Math.min(W - goleiro.w / 2 - 6, x));
@@ -930,7 +940,7 @@
 
       // hermanos
       for (const p of hermanos) {
-        if (!p.vivo) continue;
+        if (!p.vivo || p.imune > formacao.t) continue;
         const hx = p.x + formacao.ox, hy = p.y + formacao.oy;
         const x0 = hx - 3, y0 = hy - 3, x1 = hx + HW + 3, y1 = hy + HH + 3;
         if (bola.x > x0 && bola.x < x1 && bola.y > y0 && bola.y < y1) {
@@ -986,6 +996,7 @@
       const px0 = p.x + formacao.ox, py0 = p.y + formacao.oy;
       if (p.vida > 1) {
         p.vida -= 1;
+        p.imune = formacao.t + 0.12;   // a mesma batida não conta duas vezes
         p.brilho = 1;
         bola.amassa = 1;
         if (p.capitao) {
@@ -1032,7 +1043,7 @@
 
       if (!hermanos.some((h) => h.vivo)) {
         // bônus maior quanto mais rápido limpou o campo
-        const segundos = Math.max(0, (performance.now() - inicioRodada) / 1000);
+        const segundos = formacao.t;   // só conta o tempo de jogo, não o app em segundo plano
         const rapidez = Math.max(0, Math.round((300 - segundos * 6) / 10) * 10);
         const bonus = CONFIG.pontos.porRodada * rodada + rapidez;
         pontos = Math.min(99999, pontos + bonus);
@@ -1077,9 +1088,13 @@
     function terminar() {
       estado = "fim";
       tela = "fim";
+      soltarTudo();
       document.getElementById("fim-placar").textContent = pontos + " PTS";
       salvarAutomatico();
-      document.getElementById("tela-fim").classList.remove("oculto");
+      const fim = document.getElementById("tela-fim");
+      fim.classList.remove("oculto");
+      fim.style.pointerEvents = "none";     // quem estava tocando não reinicia sem querer
+      setTimeout(() => { fim.style.pointerEvents = ""; }, 450);
       document.getElementById("btn-sair").classList.add("oculto");
     }
 
@@ -1453,7 +1468,7 @@
         const ch = ruidoBuf.getChannelData(0);
         for (let i = 0; i < n; i++) ch[i] = Math.random() * 2 - 1;
       }
-      if (audioCtx.state === "suspended") audioCtx.resume();
+      if (audioCtx.state !== "running") audioCtx.resume().catch(() => {});   // no iPhone pode ficar "interrupted" depois de uma ligação
     }
 
     function nota(freq, t, dur, vol, tipo = "square", fim = null) {
@@ -1605,13 +1620,10 @@
       RANKING_GUARDADO.clear();
       try { Object.keys(sessionStorage).filter((k) => k.startsWith("rk:")).forEach((k) => sessionStorage.removeItem(k)); } catch (e) { /* ignora */ }
     }
-    // põe a pontuação nova na lista que já tem, sem ler o banco de novo
-    function comMinha(lista, nome, pts) {
-      return melhorPorNome(lista.concat([{ nome, pontos: Math.round(pts), quando: Date.now() }])).slice(0, 10);
-    }
     async function carregarRankingSemanaDoBanco() {
       const semana = chaveSemana();
       const b = await conectarBanco();
+      if (!b && FIREBASE_CONFIG.apiKey) throw new Error("semConexao");
       if (b) {
         const { collection, query, where, orderBy, limit, getDocs } = b.fs;
         const snap = await getDocs(query(collection(b.db, "jogos", CONFIG.idDoJogo, "ranking"), where("semana", "==", semana), orderBy("pontos", "desc"), limit(20)));
@@ -1632,6 +1644,7 @@
       if (window.PRISMO_NOMES && !(await window.PRISMO_NOMES.checar(nome)).livre) throw new Error("nomeReservado");
       const semana = chaveSemana();
       const b = await conectarBanco();
+      if (!b && FIREBASE_CONFIG.apiKey) throw new Error("semConexao");
       if (b) {
         const { collection, doc, setDoc, serverTimestamp, getDoc } = b.fs;
         const ref = doc(collection(b.db, "jogos", CONFIG.idDoJogo, "ranking"), semana + "_" + nome), antes = await getDoc(ref), novo = { nome, pontos: Math.round(pts), semana, quando: serverTimestamp() };
@@ -1642,9 +1655,7 @@
         lista.push({ nome, pontos: pts, semana, quando: Date.now() });
         try { localStorage.setItem(LOCAL_RANKING, JSON.stringify(lista.slice(-200))); } catch (e) { /* ignora */ }
       }
-      const top = comMinha(await carregarRankingSemana(), nome, pts); esquecerRankings();
-      const i = top.findIndex((x) => x.nome === nome);
-      return i >= 0 ? i + 1 : 0;
+      esquecerRankings();   // a tela inicial busca a lista nova
     }
 
     function limparNome(nome) {
@@ -1679,7 +1690,7 @@
         });
       } catch (e) {
         console.error(e);
-        vazio("Não deu pra carregar o ranking agora.");
+        vazio("Não deu para carregar o ranking agora.");
       }
     }
 
@@ -1703,34 +1714,34 @@
       const nome = limparNome(c.value);
       c.value = nome;
       guardarNome(nome);
+      c.blur();
       avisoNome("");
       return true;
     }
 
-    // Guarda o recorde da semana neste aparelho pra só gravar quando bater.
-    const ehMelhor = (a, b) => a > b;
-    function chaveRecorde(nome) { return "prismo-recorde:" + CONFIG.idDoJogo + ":" + chaveSemana() + ":" + nome; }
-    function lerRecorde(nome) { try { const v = localStorage.getItem(chaveRecorde(nome)); return v === null ? null : Number(v); } catch (e) { return null; } }
-    function gravarRecorde(nome, v) { try { localStorage.setItem(chaveRecorde(nome), String(v)); } catch (e) { /* ignora */ } }
-
-    async function salvarAutomatico() {
-      const status = document.getElementById("fim-status");
-      const btn = document.getElementById("btn-salvar");
+    let salvando = null;           // a tela inicial espera por ele para mostrar o ranking certo
+    function salvarAutomatico() {
+      const status = document.getElementById("fim-status"), btn = document.getElementById("btn-salvar");
       btn.classList.add("oculto");
       status.textContent = "";
-      const nome = lerNomeGuardado();
-      if (fimSalvo || !nome || pontos <= 0) return;
-      const anterior = lerRecorde(nome);
-      try {
-        await salvarPontuacao(nome, pontos);
-        fimSalvo = true;
-        gravarRecorde(nome, pontos);
-        tocar("salvou");
-      } catch (e) {
-        console.error(e);
-        status.textContent = (e && e.message === "nomeReservado") ? "Esse nome já é de outra pessoa. Troque o nome para entrar no ranking." : "Não deu para salvar agora";
-        btn.classList.remove("oculto");
-      }
+      const nome = lerNomeGuardado() || limparNome(campoNome().value), partida = geracao, pts = pontos;
+      if (fimSalvo || !nome || pts <= 0) return;
+      const tentativa = (async () => {
+        try {
+          await salvarPontuacao(nome, pts);
+          if (partida !== geracao) return;
+          fimSalvo = true;
+          tocar("salvou");
+        } catch (e) {
+          console.error(e);
+          if (partida !== geracao) return;
+          const reservado = e && e.message === "nomeReservado";
+          status.textContent = reservado ? "Esse nome já é de outra pessoa. Troque o nome no início para entrar no ranking." : "Não deu para salvar agora";
+          btn.classList.toggle("oculto", !!reservado);   // com nome de outra pessoa, tentar de novo não adianta
+        }
+      })();
+      salvando = tentativa;
+      tentativa.finally(() => { if (salvando === tentativa) salvando = null; });
     }
 
     // ============================================================
@@ -1739,11 +1750,12 @@
     function abrirMenu() {
       geracao += 1;
       tela = "menu";
-      mira.ativa = false;
+      soltarTudo();
       document.getElementById("menu").classList.remove("oculto");
       document.getElementById("tela-fim").classList.add("oculto");
       document.getElementById("btn-sair").classList.remove("oculto");
-      mostrarRanking();
+      if (salvando) { document.getElementById("selo-reset").textContent = textoReset(); salvando.then(() => { if (tela === "menu") mostrarRanking(); }); }
+      else mostrarRanking();
     }
 
     function ajustarQuadro() {
@@ -1772,10 +1784,13 @@
       montarSprites();
       if (document.fonts) document.fonts.load('800 10px "Unbounded"');
       criarCampo();
-      canvas.addEventListener("pointerdown", onBaixo, { passive: false });
-      canvas.addEventListener("pointermove", onMove, { passive: false });
-      canvas.addEventListener("pointerup", onCima);
-      canvas.addEventListener("pointercancel", onCima);
+      // a tela inteira vale, inclusive as faixas acima e abaixo do campo
+      const palco = document.getElementById("palco");
+      palco.addEventListener("pointerdown", onBaixo, { passive: false });
+      palco.addEventListener("pointermove", onMove, { passive: false });
+      palco.addEventListener("pointerup", onCima);
+      palco.addEventListener("pointercancel", soltarTudo);
+      for (const ev of ["touchend", "click"]) document.addEventListener(ev, garantirAudio, { passive: true });
       canvas.addEventListener("contextmenu", (e) => e.preventDefault());
       document.getElementById("btn-jogar").addEventListener("click", () => { if (!exigirNome()) return; garantirAudio(); tocar("botao"); começar(); });
       document.getElementById("btn-de-novo").addEventListener("click", () => { tocar("botao"); começar(); });
@@ -1785,7 +1800,7 @@
       campoNome().value = lerNomeGuardado();
       campoNome().addEventListener("input", () => { campoNome().classList.remove("treme"); avisoNome(""); });
       campoNome().addEventListener("keydown", (e) => { if (e.key === "Enter") document.getElementById("btn-jogar").click(); });
-      document.addEventListener("visibilitychange", () => { pausado = document.hidden; });
+      document.addEventListener("visibilitychange", () => { pausado = document.hidden; if (pausado) soltarTudo(); });
       window.addEventListener("resize", ajustarQuadro);
       if (window.visualViewport) window.visualViewport.addEventListener("resize", ajustarQuadro);
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(criarCampo);
