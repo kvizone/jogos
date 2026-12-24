@@ -82,7 +82,7 @@ body { min-height: 100svh; padding: 22px 18px 60px; font-family: "Unbounded", sy
 </head>
 <body>
 <header class="topo">
-  <a class="redondo" href="https://www.prismo.space/" aria-label="Voltar pro site da PRISMO"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><path d="M3 11l9-8 9 8M5 9v12h14V9"/></svg></a>
+  <a class="redondo" href="https://www.prismo.space/" aria-label="Voltar para o site da PRISMO"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><path d="M3 11l9-8 9 8M5 9v12h14V9"/></svg></a>
   <a class="desenhar" href="../"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M4 20l4-1L19 8l-3-3L5 16z"/><path d="M14 7l3 3"/></svg>DESENHAR</a>
 </header>
 
@@ -152,9 +152,9 @@ async function carregar() {
   mais.disabled = true; mais.textContent = "CARREGANDO...";
   try {
     const b = await conectarBanco(); if (!b) throw new Error("sem banco");
-    const { collection, query, orderBy, limit, startAfter, getDocs } = b.fs;
+    const { collection, query, orderBy, limit, startAfter, getDocsFromServer } = b.fs;
     const base = [collection(b.db, "jogos", "wobble-pad", "galeria"), orderBy("quando", "desc")];
-    const snap = await getDocs(ultimo ? query(...base, startAfter(ultimo), limit(POR_VEZ)) : query(...base, limit(POR_VEZ)));
+    const snap = await getDocsFromServer(ultimo ? query(...base, startAfter(ultimo), limit(POR_VEZ)) : query(...base, limit(POR_VEZ)));
     snap.docs.forEach((d) => {
       const x = d.data();
       if (typeof x.gif !== "string" || !GIF_OK.test(x.gif)) return;   // só GIF de verdade
@@ -166,9 +166,9 @@ async function carregar() {
     mais.hidden = snap.docs.length < POR_VEZ;
   } catch (e) {
     console.error(e);
-    aviso.hidden = false; aviso.textContent = "Não deu pra carregar a galeria agora. ";
+    aviso.hidden = false; aviso.textContent = "Não deu para carregar a galeria agora. Confira a internet e tente de novo.";
     const tentar = document.createElement("button"); tentar.className = "btn claro"; tentar.type = "button"; tentar.textContent = "TENTAR DE NOVO";
-    tentar.addEventListener("click", () => { aviso.textContent = "Carregando os desenhos..."; carregar(); });
+    tentar.addEventListener("click", () => { if (!banco.fs) { location.reload(); return; } aviso.textContent = "Carregando os desenhos..."; carregar(); });
     aviso.append(document.createElement("br"), tentar);
   }
   mais.disabled = false; mais.textContent = "VER MAIS DESENHOS";
@@ -179,7 +179,7 @@ function abrir(item) {
   $("img-grande").src = item.gif; $("img-grande").alt = "Desenho de " + item.nome;
   const q = $("quem-grande"); q.textContent = "por "; const b = document.createElement("b"); b.textContent = item.nome; q.append(b);
   if (item.quando) q.append(" · " + dataCurta(item.quando));
-  $("baixar").href = item.gif; $("baixar").download = "wobble-pad-" + item.nome.replace(/[^\p{L}\p{N}]+/gu, "-").toLowerCase() + ".gif";
+  $("baixar").href = item.gif; $("baixar").download = "wobble-pad-" + (item.nome.replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-+|-+$/g, "").toLowerCase() || "desenho") + ".gif";
   $("modal").hidden = false; $("fechar").focus();
 }
 const fechar = () => { $("modal").hidden = true; };

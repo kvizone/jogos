@@ -182,7 +182,7 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 50; pointer-event
 }
 
 /* ---------- celular e tablet em pé ---------- */
-@media (max-width: 700px), (orientation: portrait) and (max-width: 1100px) {
+@media (max-width: 559px), (max-width: 700px) and (min-height: 501px), (orientation: portrait) and (max-width: 1100px) {
   body { place-items: start center; padding: 70px 10px 34px; }
   .redondo { top: 12px; width: 42px; height: 42px; } .redondo.home { left: 12px; } .redondo.som { right: 12px; } .redondo.gal { right: 62px; }
   .titulo-cel { font-size: 21px !important; padding-right: 40px; }
@@ -210,10 +210,54 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 50; pointer-event
   .gravar { font-size: 14px; }
   .cartela { width: auto; left: 10px; right: 10px; }
 }
+
+/* ---------- celular deitado: tudo cabe sem rolar ---------- */
+@media (orientation: landscape) and (min-width: 560px) and (max-height: 500px) {
+  body { min-height: 100svh; padding: 8px max(10px, env(safe-area-inset-right)) 14px calc(62px + env(safe-area-inset-left)); }
+  .redondo { width: 42px; height: 42px; }
+  .redondo.home, .redondo.gal, .redondo.som { left: calc(10px + env(safe-area-inset-left)); right: auto; }
+  .redondo.home { top: 12px; } .redondo.gal { top: 64px; } .redondo.som { top: 116px; }
+  .aparelho { grid-template-columns: minmax(0, 1fr) clamp(250px, 38vw, 310px); gap: 10px; width: 100%; height: calc(100svh - 24px); min-height: 0; padding: 9px 9px 12px; border-radius: 26px;
+    box-shadow: inset 0 4px 0 rgba(255,255,255,.28), inset 0 -6px 0 var(--corpo-esc), 0 6px 0 var(--tinta); }
+  .aparelho::before { display: none; }
+  .moldura { padding: 9px; border-width: 3px; border-radius: 18px; } .tela { border-width: 4px; border-radius: 12px; } .parafuso { display: none; }
+  .painel { gap: 8px; justify-content: space-between; }
+  .selo, .grelha, .placa.dial-box, .chave h2, .placa h2 { display: none; }
+  .placa { padding: 8px 8px 11px; border-width: 3px; border-radius: 14px; }
+  .teclas { gap: 8px 6px; }
+  .tecla { height: clamp(32px, 11svh, 42px); border-width: 2.5px; border-radius: 8px; box-shadow: 0 4px 0 var(--tinta); } .tecla svg { width: 19px; height: 19px; }
+  .meio { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; align-items: center; }
+  .linha { gap: 9px; } .knob { width: 46px; height: 46px; } .knob i { inset: 7px; }
+  .dial.dial-cel { display: block; width: 64px; height: 62px; margin: 0 14px 0 16px; }
+  .dial-cel .corpo { width: 42px; height: 42px; left: 11px; top: 11px; }
+  .dial-cel .corpo::after { height: 12px; top: 2px; width: 5px; left: calc(50% - 2.5px); }
+  .dial-cel em { font-size: 8px; } .dial-cel em:nth-of-type(1) { left: -20px; } .dial-cel em:nth-of-type(3) { right: -15px; }
+  .fim { grid-template-columns: 46px 46px 1fr; margin: 0 0 6px; } .fim .voltar, .fim .gravar { height: 46px; } .voltar svg { width: 20px; height: 20px; }
+  .painel .gravar { font-size: 12px; }
+  .cartela { z-index: 21; width: 318px; max-height: calc(100svh - 20px); overflow: auto; padding: 10px 12px; rotate: 0deg; box-shadow: 5px 5px 0 rgba(43,38,33,.85); }
+  .cartela h3 { margin-bottom: 7px; padding-bottom: 4px; }
+  .chips { gap: 17px 8px; margin-bottom: 20px; } .chips button { height: 28px; } .chips.fundos { margin-bottom: 10px; } .chips.fundos button { height: 24px; }
+  .abas { gap: 5px; } .abas button { padding: 4px 7px; }
+  .modal { padding: 10px; }
+  .polaroide { width: min(640px, 100%); max-height: calc(100svh - 20px); display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; align-content: center; padding: 14px; rotate: 0deg; }
+  .polaroide img { grid-row: 1 / 4; margin-top: 0; max-height: calc(100svh - 60px); align-self: center; }
+  .polaroide .legenda { margin: 6px 44px 10px 0; font-size: 12px; text-align: left; align-self: end; }
+}
+/* deitado em celular pequeno, com a barra do navegador aparecendo */
+@media (orientation: landscape) and (min-width: 560px) and (max-height: 335px) {
+  .painel { gap: 6px; } .placa { padding: 6px 7px 8px; }
+  .teclas { gap: 7px 5px; } .tecla { height: clamp(26px, 10.5svh, 34px); box-shadow: 0 3px 0 var(--tinta); }
+  .knob { width: 40px; height: 40px; } .knob i { inset: 6px; } .trilho { height: 18px; } .trilho .cursor { height: 28px; } .marcas { margin-top: 5px; }
+  .dial.dial-cel { width: 56px; height: 52px; } .dial-cel .corpo { width: 34px; height: 34px; left: 11px; top: 10px; }
+  .fim { grid-template-columns: 38px 38px 1fr; } .fim .voltar, .fim .gravar { height: 38px; border-width: 3px; }
+  .pendurar { margin-top: 8px; padding-top: 8px; } .pendurar input, .pendurar button { height: 42px; } .acoes .gravar { height: 44px; }
+  .chips { gap: 15px 8px; margin-bottom: 18px; } .chips button { height: 22px; } .chips.fundos { margin-bottom: 8px; } .chips.fundos button { height: 20px; }
+  .cartela { padding: 7px 10px; } .cartela h3 { margin-bottom: 5px; padding-bottom: 2px; } .abas button { padding: 3px 6px; font-size: 9px; }
+}
 </style>
 </head>
 <body>
-<a class="redondo home" href="https://www.prismo.space/" aria-label="Voltar pro site da PRISMO"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><path d="M3 11l9-8 9 8M5 9v12h14V9"/></svg></a>
+<a class="redondo home" href="https://www.prismo.space/" aria-label="Voltar para o site da PRISMO"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><path d="M3 11l9-8 9 8M5 9v12h14V9"/></svg></a>
 <p class="titulo-cel" aria-hidden="true">Wobble Pad</p>
 <a class="redondo gal" href="galeria/" aria-label="Ver a galeria"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><rect x="3" y="5" width="18" height="15" rx="1.5"/><path d="M12 5V2.5M9 2.5h6"/><path d="M6 17l4-5 3 3 2-2 3 4"/><circle cx="16" cy="9" r="1.3"/></svg></a>
 <button class="redondo som" id="som" type="button" aria-pressed="true" aria-label="Som dos pincéis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="ondas" d="M17 9a4 4 0 0 1 0 6M19.5 6.5a8 8 0 0 1 0 11"/><path class="x" d="M17 9l5 6M22 9l-5 6"/></svg></button>
@@ -251,14 +295,14 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 50; pointer-event
 
     <section class="placa dial-box">
       <button class="dial" type="button" data-dial aria-label="Tremido"><em>PARADO</em><em>LEVE</em><em>FORTE</em><span class="corpo"></span></button>
-      <p>TREMIDO<b id="nome-treme">Leve</b>gira ou clica</p>
+      <p>TREMIDO<b id="nome-treme">Leve</b>gire ou clique</p>
     </section>
 
     <div class="fim">
       <button class="voltar" id="desfazer" type="button" aria-label="Desfazer (Ctrl+Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M8 4L3 9l5 5M3 9h11a6 6 0 0 1 0 12h-4"/></svg></button>
       <button class="voltar" id="limpar" type="button" aria-label="Limpar tudo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button>
       <button class="gravar" id="gravar" type="button"><i></i>GRAVAR GIF</button>
-      <span class="confirma" id="confirma" hidden>Toca de novo pra limpar</span>
+      <span class="confirma" id="confirma" hidden>Toque de novo para limpar</span>
     </div>
   </div>
 
@@ -311,10 +355,10 @@ const CHAVE = "wobble-pad-v1";
 /* estado */
 let pal = 0, bg = 1, col = 2, brush = 1, size = 1, wig = 1, sound = true, fi = 0;
 let W = 320, H = 240, N = W * H;
-let strokes = [], cur = null, buf = [], img = null, u32 = null;
+let strokes = [], cur = null, dedo = null, ehExemplo = false, buf = [], img = null, u32 = null;
 const $ = (id) => document.getElementById(id);
 const cv = $("cv"), ctx = cv.getContext("2d");
-const MODO_CELULAR = matchMedia("(max-width: 700px), (orientation: portrait) and (max-width: 1100px)");
+const MODO_CELULAR = matchMedia("(max-width: 559px), (max-width: 700px) and (min-height: 501px), (orientation: portrait) and (max-width: 1100px)");
 const celular = () => MODO_CELULAR.matches;
 
 /* =====================================================================
@@ -398,16 +442,18 @@ function ajustarTela() {
   tela.style.width = Math.floor(w) + 8 + "px"; tela.style.height = Math.floor(h) + 8 + "px";
   if (typeof aplicarZoom === "function" && document.readyState === "complete") try { aplicarZoom(); } catch (e) { /* ainda iniciando */ }
 }
-/* mudou o tamanho da janela (ou girou o celular): o papel muda de formato e os traços ficam onde estão */
+/* mudou o tamanho da janela (ou girou o celular): com desenho no papel, ele encolhe inteiro e nada é cortado;
+   sem desenho, o papel pega o formato novo da tela */
 let larguraAntes = innerWidth, tResize = null;
 addEventListener("resize", () => {
   clearTimeout(tResize);
   tResize = setTimeout(() => {
     if (celular() && innerWidth === larguraAntes) { ajustarTela(); return; }   // só a barra do navegador mexeu
-    larguraAntes = innerWidth;
+    larguraAntes = innerWidth; fecharCartela();
     $("tela").style.width = $("tela").style.height = "0px";
     const [nw, nh] = medidaDoPapel();
-    if (Math.abs(nw - W) > 6 || Math.abs(nh - H) > 6) { dimensoes(nw, nh); refazer(); salvar(); } else ajustarTela();
+    if ((!strokes.length || ehExemplo) && (Math.abs(nw - W) > 6 || Math.abs(nh - H) > 6)) { dimensoes(nw, nh); if (ehExemplo) exemplo(); refazer(); }
+    else { zerarZoom(); ajustarTela(); }
   }, 200);
 });
 
@@ -415,15 +461,42 @@ addEventListener("resize", () => {
    SOM (bipes de 8 bits)
    ===================================================================== */
 let ac = null, ruido = null, ultimoSom = 0;
-function audio() {
-  if (ac || !sound) return;
-  try {
-    ac = new (window.AudioContext || window.webkitAudioContext)();
-    ruido = ac.createBuffer(1, ac.sampleRate * .2, ac.sampleRate); const d = ruido.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-  } catch (e) { ac = null; }
+/* Vigia do som: troca o motor de áudio só quando ele travou de verdade, e poucas vezes */
+let vigia = { c: 0, andou: 0, preso: 0 }, trocas = 0;
+function trocarAudio() {
+  if (trocas >= 4) return;
+  trocas += 1; const velho = ac; ac = null;
+  try { const p = velho.close(); if (p) p.catch(() => {}); } catch (e) { /* já fechado */ }
 }
-function bip(fq, tipo, vol = .05, dur = .07, filtro = 3000) {
+function acordarSom() { vigia.andou = performance.now(); if (ac && ac.state !== "running" && ac.state !== "closed") { const p = ac.resume(); if (p) p.catch(() => {}); } }
+/* chamado nos toques e cliques: o navegador só libera o som dentro deles */
+function audio(ev) {
+  if (!sound) return;
+  const encostou = ev && ev.type === "pointerdown" && ev.pointerType !== "mouse", agora = performance.now();   // encostar ainda não vale como toque; soltar vale
+  if (ac && ac.state === "running") {
+    vigia.preso = 0;
+    if (ac.currentTime > vigia.c) { vigia.c = ac.currentTime; vigia.andou = agora; }
+    else if (!encostou && agora - vigia.andou > 3500) trocarAudio();
+  } else if (ac && !encostou) {
+    if (!vigia.preso) vigia.preso = agora; else if (agora - vigia.preso > 1200) trocarAudio();
+  }
+  if (!ac || ac.state === "closed") {
+    try {
+      ac = new (window.AudioContext || window.webkitAudioContext)(); vigia = { c: 0, andou: agora, preso: 0 };
+      ruido = ac.createBuffer(1, ac.sampleRate * .2, ac.sampleRate); const d = ruido.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    } catch (e) { ac = null; return; }
+  }
+  if (ac.state !== "running") { const p = ac.resume(); if (p) p.catch(() => {}); }
+}
+for (const t of ["pointerdown", "touchend", "click", "keydown"]) document.addEventListener(t, audio, { capture: true, passive: true });
+function bip(fq, tipo, vol = .05, dur = .07, filtro = 3000, denovo = false) {
   if (!sound || !ac) return;
+  if (ac.state !== "running") {   // ainda ligando: toca assim que ligar, se for logo
+    if (denovo) return;
+    const c = ac, quando = performance.now(), p = c.resume();
+    if (p) p.then(() => { if (c === ac && performance.now() - quando < 300) bip(fq, tipo, vol, dur, filtro, true); }).catch(() => {});
+    return;
+  }
   try {
     const t = ac.currentTime, g = ac.createGain(); g.connect(ac.destination);
     g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
@@ -432,7 +505,7 @@ function bip(fq, tipo, vol = .05, dur = .07, filtro = 3000) {
   } catch (e) { /* sem som, tudo bem */ }
 }
 function somPincel(b, tom) { const [fq, tipo] = PINCEIS[b].som; bip(fq * tom, tipo, .05, .07, b === 3 ? 900 : 3000); }
-function clique() { audio(); if (ac && ac.state === "suspended") ac.resume().catch(() => {}); bip(0, "noise", .09, .04, 1800); }
+function clique() { audio(); bip(0, "noise", .09, .04, 1800); }
 
 /* =====================================================================
    ZOOM: a lupa aproxima o papel. Com a lupa ligada, tocar aproxima e
@@ -473,13 +546,17 @@ $("tela").addEventListener("wheel", (e) => {
 function pos(e) { const r = cv.getBoundingClientRect(); return [Math.round((e.clientX - r.left) / r.width * W * 10) / 10, Math.round((e.clientY - r.top) / r.height * H * 10) / 10]; }
 cv.addEventListener("pointerdown", (e) => {
   e.preventDefault(); fecharCartela();
+  if (e.pointerType === "mouse" && e.button !== 0) return;    // só o botão esquerdo desenha
+  if (dedo !== null && !e.isPrimary) return;                  // segundo dedo ou a mão apoiada não entram no desenho
+  dedo = e.pointerId; cur = null;
   try { cv.setPointerCapture(e.pointerId); } catch (_) { /* opcional */ }
   if (modoZoom) { lupaIni = { x: e.clientX, y: e.clientY, tx: zx, ty: zy, mexeu: false }; return; }
-  audio(); if (ac && ac.state === "suspended") ac.resume().catch(() => {});
+  ehExemplo = false;
   cur = { b: brush, c: col, s: size, seed: (Math.random() * 1e9) | 0, p: [pos(e)], k: [0, 0, 0] }; strokes.push(cur);
   for (let f = 0; f < 3; f++) primeiro(cur, f); render(); somPincel(brush, 1);
 });
 cv.addEventListener("pointermove", (e) => {
+  if (e.pointerId !== dedo) return;
   if (lupaIni) {
     const dx = e.clientX - lupaIni.x, dy = e.clientY - lupaIni.y;
     if (!lupaIni.mexeu && Math.hypot(dx, dy) < 5) return;
@@ -494,6 +571,8 @@ cv.addEventListener("pointermove", (e) => {
   render(); const agora = performance.now(); if (agora - ultimoSom > 70) { ultimoSom = agora; somPincel(cur.b, .85 + Math.random() * .4); }
 });
 const soltar = (e) => {
+  if (e.pointerId !== dedo) return;
+  dedo = null;
   if (lupaIni) {
     const tocou = !lupaIni.mexeu; lupaIni = null; $("tela").classList.remove("arrastando");
     if (tocou && e.type === "pointerup") { const r = $("tela").getBoundingClientRect(); const i = NIVEIS.indexOf(zoom); zoomEm(e.altKey || e.shiftKey ? NIVEIS[Math.max(0, i - 1)] : (i === NIVEIS.length - 1 ? 1 : NIVEIS[i + 1]), e.clientX - r.left, e.clientY - r.top); clique(); }
@@ -501,25 +580,30 @@ const soltar = (e) => {
   }
   if (cur) { cur = null; salvar(); }
 };
-cv.addEventListener("pointerup", soltar); cv.addEventListener("pointercancel", soltar);
+cv.addEventListener("pointerup", soltar); cv.addEventListener("pointercancel", soltar); cv.addEventListener("lostpointercapture", soltar);
 
 /* =====================================================================
    GUARDAR NO NAVEGADOR (sem banco de dados)
    ===================================================================== */
 let tSalvar = null;
-function salvar() {
-  clearTimeout(tSalvar);
-  tSalvar = setTimeout(() => {
-    try { localStorage.setItem(CHAVE, JSON.stringify({ w: W, h: H, pal, bg, col, brush, size, wig, strokes: strokes.map((s) => ({ b: s.b, c: s.c, s: s.s, seed: s.seed, p: s.p })) })); } catch (e) { /* cheio ou bloqueado */ }
-  }, 300);
+function salvarJa() {
+  if (!tSalvar) return;
+  clearTimeout(tSalvar); tSalvar = null;
+  try { localStorage.setItem(CHAVE, JSON.stringify({ v: 2, w: W, h: H, pal, bg, col, brush, size, wig, exemplo: ehExemplo, strokes: strokes.map((s) => ({ b: s.b, c: s.c, s: s.s, seed: s.seed, p: s.p })) })); } catch (e) { /* cheio ou bloqueado */ }
 }
+function salvar() { clearTimeout(tSalvar); tSalvar = setTimeout(salvarJa, 300); }
+/* saiu da página ou trocou de aplicativo: guarda na hora, até o traço que ainda está no meio */
+function guardarSaindo() { if (cur) salvar(); salvarJa(); }
+addEventListener("pagehide", guardarSaindo);
+document.addEventListener("visibilitychange", () => { if (document.hidden) guardarSaindo(); else acordarSom(); });
 function carregar() {
   try {
     const d = JSON.parse(localStorage.getItem(CHAVE));
     if (d && Array.isArray(d.strokes)) {
       pal = d.pal | 0; bg = d.bg ?? 1; col = d.col ?? 2; brush = d.brush ?? 1; size = d.size ?? 1; wig = d.wig ?? 1;
       if (pal >= PALETAS.length) pal = 0;
-      dimensoes(...medidaDoPapel()); strokes = d.strokes; return true;
+      const guardado = d.v === 2 && d.w >= 60 && d.w <= 320 && d.h >= 60 && d.h <= 320 && d.strokes.length && !d.exemplo;
+      dimensoes(...(guardado ? [d.w | 0, d.h | 0] : medidaDoPapel())); strokes = d.strokes; if (d.exemplo) exemplo(); return true;
     }
   } catch (e) { /* ignora */ }
   return false;
@@ -536,7 +620,7 @@ function exemplo() {
   const onda = []; for (let x = 6; x <= W - 6; x += 4) onda.push([x, H - 44 + Math.sin(x / 22) * 6]); add(3, 5, 2, onda);
   const est = []; for (let x = deitado ? W * .53 : 18; x <= (deitado ? W - 20 : W - 18); x += 3) est.push([x, (deitado ? H * .24 : H * .55) + Math.sin(x / 14) * 13]); add(5, 7, 1, est);
   const sp = []; for (let x = deitado ? W * .62 : W * .2; x <= (deitado ? W * .88 : W * .8); x += 3) sp.push([x, (deitado ? H * .5 : H * .7) + Math.sin(x / 9) * 4]); add(4, 6, 1, sp);
-  strokes = S;
+  strokes = S; ehExemplo = true;
 }
 
 /* =====================================================================
@@ -546,12 +630,12 @@ const icone = (linhas) => `<svg viewBox="0 0 8 8" aria-hidden="true">${linhas.ma
 const LUPA = ["..###...", ".#...#..", "#.....#.", "#..#..#.", "#.....#.", ".#...#..", "..###.#.", "......##"];
 function montarPainel() {
   $("pinceis").innerHTML = PINCEIS.map((b, i) => `<button class="tecla" type="button" data-b="${i}" aria-label="${b.n}" title="${b.n}" aria-pressed="${!modoZoom && i === brush}">${icone(b.i)}</button>`).join("")
-    + `<button class="tecla" type="button" data-z="1" aria-label="Zoom: toca no desenho pra aproximar, arrasta pra andar" title="Zoom" aria-pressed="${modoZoom}">${icone(LUPA)}</button>`;
+    + `<button class="tecla" type="button" data-z="1" aria-label="Zoom: toque no desenho para aproximar, arraste para andar" title="Zoom" aria-pressed="${modoZoom}">${icone(LUPA)}</button>`;
   $("nome-pincel").textContent = modoZoom ? "Zoom" : PINCEIS[brush].n;
   $("trilho").style.setProperty("--p", size / 2);
   $("trilho").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", +b.dataset.s === size));
   document.querySelectorAll("[data-dial] .corpo").forEach((c) => c.style.setProperty("--g", TREMIDOS[wig].g + "deg"));
-  document.querySelectorAll("[data-dial]").forEach((d) => d.setAttribute("aria-label", "Tremido: " + TREMIDOS[wig].n + ". Gira ou clica pra mudar."));
+  document.querySelectorAll("[data-dial]").forEach((d) => d.setAttribute("aria-label", "Tremido: " + TREMIDOS[wig].n + ". Gire ou clique para mudar."));
   $("nome-treme").textContent = TREMIDOS[wig].n;
   const P = PALETAS[pal];
   $("knob").style.setProperty("--cor", P.c[col]);
@@ -619,21 +703,22 @@ function abrirCartela() {
   const c = $("cartela"), k = $("knob").getBoundingClientRect(), a = $("aparelho").getBoundingClientRect();
   c.hidden = false; $("knob").setAttribute("aria-expanded", "true");
   if (celular()) { c.style.left = ""; c.style.top = Math.max(-40, k.top - a.top - c.offsetHeight - 16) + "px"; }
-  else { c.style.left = (k.left - a.left - c.offsetWidth - 30) + "px"; c.style.top = Math.max(20, Math.min(a.height - c.offsetHeight - 20, k.top - a.top - c.offsetHeight / 2)) + "px"; }
+  else { const alto = c.offsetHeight, topo = Math.max(20, Math.min(a.height - alto - 20, k.top - a.top - alto / 2)), folga = 10 + 4;   // 4 = borda do aparelho
+    c.style.left = Math.max(folga - a.left, k.left - a.left - c.offsetWidth - 30) + "px"; c.style.top = Math.max(folga - 4 - a.top - 4, Math.min(innerHeight - folga - a.top - alto, topo)) + "px"; }
 }
 function fecharCartela() { $("cartela").hidden = true; $("knob").setAttribute("aria-expanded", "false"); }
 $("knob").addEventListener("click", (e) => { e.stopPropagation(); clique(); $("cartela").hidden ? abrirCartela() : fecharCartela(); });
 document.addEventListener("pointerdown", (e) => { if (!$("cartela").hidden && !e.target.closest("#cartela, #knob")) fecharCartela(); });
 
 /* desfazer e limpar */
-function desfazer() { if (strokes.length) { strokes.pop(); refazer(); salvar(); } }
+function desfazer() { if (strokes.length) { cur = null; ehExemplo = false; strokes.pop(); refazer(); salvar(); } }
 $("desfazer").addEventListener("click", () => { clique(); desfazer(); });
 let armado = null;
 function desarmar() { clearTimeout(armado); armado = null; $("limpar").classList.remove("armado"); $("confirma").hidden = true; }
 $("limpar").addEventListener("click", () => {
   clique();
   if (!armado) { $("limpar").classList.add("armado"); $("confirma").hidden = false; armado = setTimeout(desarmar, 2500); return; }
-  desarmar(); strokes = []; zerarZoom();
+  desarmar(); cur = null; ehExemplo = false; strokes = []; zerarZoom();
   // tela nova sempre no formato do aparelho de agora
   $("tela").style.width = $("tela").style.height = "0px";
   const [nw, nh] = medidaDoPapel(); if (nw !== W || nh !== H) dimensoes(nw, nh); else ajustarTela();
@@ -645,7 +730,7 @@ $("som").addEventListener("click", () => { sound = !sound; $("som").setAttribute
 
 /* teclado */
 document.addEventListener("keydown", (e) => {
-  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && !e.target.closest("input")) { e.preventDefault(); desfazer(); }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && $("modal").hidden && !e.target.closest("input")) { e.preventDefault(); desfazer(); }
   if (e.key === "Escape") { fecharCartela(); fecharModal(); }
 });
 
@@ -680,13 +765,14 @@ function fazerGif(S = 2) {
   }
   o.push(0x3B); return new Blob([new Uint8Array(o)], { type: "image/gif" });
 }
-let gifUrl = null;
+let gifUrl = null, foto = null;   // foto = o desenho exatamente como aparece na polaroide
 $("gravar").addEventListener("click", () => {
   clique(); fecharCartela();
   const luz = $("luz"); luz.classList.add("gravando"); setTimeout(() => luz.classList.remove("gravando"), 900);
   if (gifUrl) URL.revokeObjectURL(gifUrl);
   gifUrl = URL.createObjectURL(fazerGif());
-  const nome = "wobble-pad-" + new Date().toISOString().slice(0, 10) + ".gif";
+  foto = { gif: fazerGif(1), w: W, h: H, vazio: !strokes.length };
+  const d = new Date(), dois = (n) => String(n).padStart(2, "0"), nome = `wobble-pad-${d.getFullYear()}-${dois(d.getMonth() + 1)}-${dois(d.getDate())}.gif`;
   $("gif-img").src = gifUrl; $("baixar").href = gifUrl; $("baixar").download = nome; $("legenda").textContent = nome;
   prepararPendurar(); $("modal").hidden = false; $("fechar").focus();
   bip(523, "square", .05, .09); setTimeout(() => bip(784, "square", .05, .12), 90);
@@ -721,28 +807,38 @@ function conectarBanco() {
 const lerNome = () => { try { return localStorage.getItem("prismo-nome") || ""; } catch (e) { return ""; } };
 const guardarNome = (n) => { try { localStorage.setItem("prismo-nome", n); } catch (e) { /* ignora */ } };
 const blobParaTexto = (blob) => new Promise((ok, erro) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = erro; r.readAsDataURL(blob); });
-let jaPendurou = false;
+let jaPendurou = false, vezPost = 0, refPost = null;
+const comPrazo = (promessa, ms) => new Promise((ok, erro) => { const t = setTimeout(() => erro(new Error("demorou")), ms); promessa.then((v) => { clearTimeout(t); ok(v); }, (e) => { clearTimeout(t); erro(e); }); });
 function prepararPendurar() {
-  jaPendurou = false; $("nome-artista").value = lerNome(); $("status-galeria").textContent = "";
+  jaPendurou = false; vezPost += 1; refPost = null; $("nome-artista").value = lerNome(); $("status-galeria").textContent = "";
   $("btn-pendurar").disabled = false; $("btn-pendurar").textContent = "POSTAR";
 }
 $("pendurar").addEventListener("submit", async (e) => {
   e.preventDefault(); if (jaPendurou) return;
   const nome = $("nome-artista").value.replace(/\s+/g, " ").trim().slice(0, 12).trim(), st = $("status-galeria"), btn = $("btn-pendurar");
   if (!nome) { st.textContent = "Escreva seu nome para assinar o desenho."; $("nome-artista").focus(); return; }
-  if (!strokes.length) { st.textContent = "O papel tá vazio. Desenha alguma coisa primeiro!"; return; }
+  if (foto.vazio) { st.textContent = "O papel está vazio. Desenhe alguma coisa primeiro!"; return; }
+  const vez = vezPost, desenho = foto, liberar = (texto) => { btn.disabled = false; btn.textContent = "POSTAR"; st.textContent = texto; };
   guardarNome(nome); btn.disabled = true; btn.textContent = "..."; st.textContent = "Postando...";
   try {
-    const gif = await blobParaTexto(fazerGif(1));
-    if (gif.length > 290000) { st.textContent = "Esse desenho ficou grande demais pra galeria. Tenta com menos rabisco."; btn.disabled = false; btn.textContent = "POSTAR"; return; }
-    const b = await conectarBanco(); if (!b) throw new Error("sem banco");
-    const { addDoc, collection, serverTimestamp } = b.fs;
-    await addDoc(collection(b.db, "jogos", "wobble-pad", "galeria"), { nome, gif, w: W, h: H, quando: serverTimestamp() });
+    if (navigator.onLine === false) throw new Error("sem internet");
+    const gif = await blobParaTexto(desenho.gif);
+    if (vez !== vezPost) return;
+    if (gif.length > 290000) { liberar("Este desenho ficou grande demais para a galeria. Tente com menos rabiscos."); return; }
+    await comPrazo((async () => {
+      const b = await conectarBanco(); if (!b) throw new Error("sem banco");
+      const { doc, collection, runTransaction, serverTimestamp } = b.fs;
+      if (vez !== vezPost) return;
+      const ref = refPost || (refPost = doc(collection(b.db, "jogos", "wobble-pad", "galeria")));
+      // a transação não fica guardada para depois, e o mesmo endereço em cada tentativa evita desenho repetido
+      await runTransaction(b.db, async (t) => { if ((await t.get(ref)).exists()) return; t.set(ref, { nome, gif, w: desenho.w, h: desenho.h, quando: serverTimestamp() }); });
+    })(), 20000);
+    if (vez !== vezPost) return;
     jaPendurou = true; btn.textContent = "FOI!"; clique();
     st.innerHTML = 'Postado! <a href="galeria/">Ver na galeria &rarr;</a>';
   } catch (err) {
-    console.error(err); btn.disabled = false; btn.textContent = "POSTAR";
-    st.textContent = "Não deu pra postar agora. Confere a internet e tenta de novo.";
+    console.error(err); if (vez !== vezPost) return;
+    liberar("Não deu para postar agora. Confira a internet e tente de novo.");
   }
 });
 $("fechar").addEventListener("click", () => { clique(); fecharModal(); });
