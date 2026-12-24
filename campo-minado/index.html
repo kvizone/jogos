@@ -43,12 +43,6 @@
     @keyframes pulsa { 0%, 70%, 100% { scale: 1; } 80% { scale: 1.035 .97; } 88% { scale: .985 1.03; } }
     button:focus-visible { outline: calc(var(--u) * 3) solid var(--amarelo); outline-offset: calc(var(--u) * 2); }
 
-    #btn-mudo { position: absolute; z-index: 6; right: calc(var(--u) * 14); top: calc(env(safe-area-inset-top) + var(--u) * 14); width: calc(var(--u) * 44); height: calc(var(--u) * 44); border: 0; background: none; display: grid; place-items: center; }
-    #btn-mudo svg { width: calc(var(--u) * 38); height: calc(var(--u) * 38); transition: scale .12s; }
-    #btn-mudo:active svg { scale: .86; }
-    #btn-mudo .mudo { display: none; }
-    #btn-mudo.off .mudo { display: block; }
-    #btn-mudo.off .onda { display: none; }
 
     .tela { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; align-items: center; }
 
@@ -105,11 +99,11 @@
     #jogo { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; overflow: hidden; }
     #jogo > .raios, #jogo > .ceu { z-index: 0; }
     #topo, #hud, #area, #modos, #dica-toque, #canto { position: relative; z-index: 1; }
-    #topo { flex: none; width: 100%; display: flex; align-items: center; gap: calc(var(--u) * 7); padding: calc(env(safe-area-inset-top) + var(--u) * 14) calc(var(--u) * 66) calc(var(--u) * 8) calc(var(--u) * 10); }
+    #topo { flex: none; width: 100%; display: flex; align-items: center; gap: calc(var(--u) * 7); padding: calc(env(safe-area-inset-top) + var(--u) * 14) calc(var(--u) * 10) calc(var(--u) * 8); }
     .redondo { flex: none; width: calc(var(--u) * 42); height: calc(var(--u) * 42); display: grid; place-items: center; background: var(--creme); border: var(--traco); border-radius: 50%; box-shadow: 0 calc(var(--u) * 3) 0 var(--preto); }
     .redondo:active { transform: translateY(calc(var(--u) * 3)); box-shadow: 0 0 0 var(--preto); }
     .redondo svg { width: 52%; height: 52%; }
-    #tempo { margin: 0 auto; translate: calc(var(--u) * 28) 0; min-width: calc(var(--u) * 86); padding: calc(var(--u) * 6) calc(var(--u) * 12); text-align: center; font-size: calc(var(--u) * 19); line-height: 1.3; font-weight: 800; font-variant-numeric: tabular-nums; background: var(--verde); border: var(--traco); border-radius: calc(var(--u) * 13) calc(var(--u) * 16) calc(var(--u) * 12) calc(var(--u) * 17); box-shadow: 0 calc(var(--u) * 3) 0 var(--preto); }
+    #tempo { margin: 0 auto; translate: calc(var(--u) * -24.5) 0; min-width: calc(var(--u) * 86); padding: calc(var(--u) * 6) calc(var(--u) * 12); text-align: center; font-size: calc(var(--u) * 19); line-height: 1.3; font-weight: 800; font-variant-numeric: tabular-nums; background: var(--verde); border: var(--traco); border-radius: calc(var(--u) * 13) calc(var(--u) * 16) calc(var(--u) * 12) calc(var(--u) * 17); box-shadow: 0 calc(var(--u) * 3) 0 var(--preto); }
     #hud { flex: none; width: calc(var(--u) * 344); display: flex; align-items: center; justify-content: space-between; gap: calc(var(--u) * 6); margin-bottom: calc(var(--u) * 10); }
     .chip { display: flex; align-items: center; gap: calc(var(--u) * 6); background: var(--creme); border: calc(var(--u) * 2.6) solid var(--preto); border-radius: calc(var(--u) * 10); padding: calc(var(--u) * 5) calc(var(--u) * 9); font-size: calc(var(--u) * 9.5); font-weight: 800; white-space: nowrap; height: calc(var(--u) * 32); }
     .chip svg { width: calc(var(--u) * 20); height: calc(var(--u) * 20); }
@@ -139,6 +133,12 @@
     .c.inicio:not(.aberta)::before { content: ""; position: absolute; inset: 18%; border-radius: 50%; border: calc(var(--u) * 3) dashed var(--verde); animation: gira 6s linear infinite; }
 
     #dica-toque { flex: none; display: flex; align-items: center; gap: calc(var(--u) * 7); margin-top: calc(var(--u) * 12); padding: calc(var(--u) * 6) calc(var(--u) * 13) calc(var(--u) * 6) calc(var(--u) * 9); font-size: calc(var(--u) * 10); font-weight: 800; background: var(--creme); border: calc(var(--u) * 2.5) solid var(--preto); border-radius: 999px; box-shadow: 0 calc(var(--u) * 3) 0 var(--preto); }
+    /* tela curta: a dica divide o canto com a personagem e o tabuleiro cresce */
+    #jogo.apertado #canto { height: calc(var(--u) * 84); }
+    #jogo.apertado #dica-toque { position: absolute; z-index: 2; margin: 0; left: calc(var(--u) * 78); bottom: calc(var(--u) * 26); }
+    #jogo.apertado #pitu { width: calc(var(--u) * 56); }
+    #jogo.apertado #fala { left: calc(var(--u) * 76); bottom: calc(var(--u) * 14); }
+    #jogo.apertado.falando #dica-toque { visibility: hidden; }
     #ic-band2 { display: block; width: calc(var(--u) * 14); height: calc(var(--u) * 17); }
     #ic-band2 svg { width: 100%; height: 100%; display: block; }
 
@@ -200,7 +200,7 @@
         <span class="chip" id="fincadas"><span id="ic-band"></span><span id="txt-fincadas">0</span></span>
       </div>
       <div id="area"><div id="tabuleiro" role="grid" aria-label="Campo"></div></div>
-      <p id="dica-toque"><span id="ic-band2" aria-hidden="true"></span>Clica e segura pra pôr bandeira</p>
+      <p id="dica-toque"><span id="ic-band2" aria-hidden="true"></span>Toque e segure para pôr a bandeira</p>
       <div id="canto"><div class="chao"></div><div id="pitu"></div><p id="fala" role="status" hidden></p></div>
       <canvas id="festa" aria-hidden="true"></canvas>
       <div id="flash"></div>
@@ -222,7 +222,7 @@
       </div>
       <div class="nome">
         <label for="nome-jogador">NOME</label>
-        <input id="nome-jogador" maxlength="12" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="DIGITA AQUI" enterkeyhint="go" aria-describedby="nome-aviso" />
+        <input id="nome-jogador" maxlength="12" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="DIGITE AQUI" enterkeyhint="go" aria-describedby="nome-aviso" />
         <p id="nome-aviso" class="nome-aviso" hidden></p>
       </div>
       <button id="btn-jogar" type="button" class="btn principal">JOGAR</button>
@@ -248,7 +248,7 @@
           <p id="pontos-fim" class="placar">0:00</p>
           <p id="extra-fim" class="extra"></p>
           <p id="status-ranking" class="status" role="status"></p>
-          <button id="btn-salvar" type="button" class="btn" hidden>SALVAR DE NOVO</button>
+          <button id="btn-salvar" type="button" class="btn" hidden>TENTAR DE NOVO</button>
           <div class="botoes">
             <button id="btn-de-novo" type="button" class="btn principal">JOGAR DE NOVO</button>
             <button id="btn-inicio" type="button" class="btn">INÍCIO</button>
@@ -260,9 +260,6 @@
     <dialog id="dialogo-boom"><div class="pitu-dlg" id="pitu-boom"></div><h2>BOOM!</h2><p id="boom-texto"></p><button id="btn-recomecar" type="button" class="btn principal">RECOMEÇAR</button><button id="btn-boom-inicio" type="button" class="btn">INÍCIO</button></dialog>
     <dialog id="dialogo"><h2 style="color:var(--preto);-webkit-text-stroke:0;font-size:calc(var(--u)*18)">Largar esse campo?</h2><button id="btn-sim" type="button" class="btn principal">LARGAR</button><button id="btn-nao" type="button" class="btn">CONTINUAR</button></dialog>
 
-    <button id="btn-mudo" type="button" aria-label="Som">
-      <svg viewBox="0 0 38 38" aria-hidden="true"><circle cx="19" cy="19" r="17" fill="#fff6e6" stroke="#171614" stroke-width="3.2"/><path d="M10 15h4l6-5v18l-6-5h-4z" fill="#171614"/><path class="onda" d="M24 14q4 5 0 10" fill="none" stroke="#171614" stroke-width="2.8" stroke-linecap="round"/><path class="mudo" d="M23 15l6 8m0-8l-6 8" stroke="#f8135b" stroke-width="3" stroke-linecap="round"/></svg>
-    </button>
     <p id="aviso" role="status" hidden></p>
   </div>
 
@@ -284,7 +281,7 @@
       textos: {
         rankingDia: "DESAFIO DE HOJE", rankingMes: "{nivel} DO MÊS",
         vazio: "Ninguém limpou esse campo ainda. Vai lá!",
-        carregando: "Carregando…", erro: "Não deu pra carregar o ranking", tentar: "TENTAR DE NOVO",
+        carregando: "Carregando…", erro: "Não deu para carregar o ranking", tentar: "TENTAR DE NOVO",
         semNome: "Escreva seu nome para entrar no ranking",
         boom: ["Ihh, mas você é ruim hein!", "Na próxima você vence (risos).", "A Pitú vai precisar de um banho.", "Era uma mina. Quem diria...", "Quer levar justa causa?", "Cara... Sem comentários.", "Se não sabe jogar, manda a IA fazer."],
         fim: [[0, "Campo limpo!"], [3, "Limpou o campo"], [8, "Limpou. Finalmente."]],
@@ -421,8 +418,6 @@
       const [a, mes, dia] = hojeBR().split("-").map(Number), dias = new Date(a, mes, 0).getDate() - dia, horas = 23 - h;
       return dias > 0 ? "ZERA EM " + dias + "D " + horas + "H" : "ZERA EM " + horas + "H";
     }
-    const CHAVE_LOCAL = "campo_minado_prismo_ranking";
-    function lerLocal() { try { return JSON.parse(localStorage.getItem(CHAVE_LOCAL) || "[]"); } catch (e) { return []; } }
     function melhorPorNome(lista) { const ord = lista.slice().sort((a, b) => (b.pontos - a.pontos) || ((a.quando || 0) - (b.quando || 0))); const mapa = new Map(); for (const i of ord) if (!mapa.has(i.nome)) mapa.set(i.nome, i); return [...mapa.values()]; }
     // Ranking leve: lê só o topo, guarda por 2 minutos no aparelho e vale a melhor pontuação de cada nome.
     function ultimaPorNome(lista) { return melhorPorNome(lista); }
@@ -451,31 +446,25 @@
         const snap = await getDocs(query(collection(b.db, "jogos", pasta, "ranking"), orderBy("pontos", "desc"), limit(20)));
         return ultimaPorNome(snap.docs.map((d) => { const x = d.data(); return { nome: String(x.nome || ""), pontos: Number(x.pontos) || 0, quando: x.quando && x.quando.toMillis ? x.quando.toMillis() : 0 }; })).slice(0, 10);
       }
-      return ultimaPorNome(lerLocal().filter((x) => x.pasta === pasta)).slice(0, 10);
+      throw new Error("semConexao");
     }
     async function carregarRanking(...args) {
       const chave = location.pathname + JSON.stringify(args), g = rankingGuardado(chave);
       if (g) return g;
       const lista = await carregarRankingDoBanco(...args); guardarRanking(chave, lista); return lista;
     }
-    async function salvarPontuacao(m, nome, pts) {
+    async function salvarPontuacao({ m, nome, pts, pasta, semana }) {
       if (window.PRISMO_NOMES && !(await window.PRISMO_NOMES.checar(nome)).livre) throw new Error("nomeReservado");
-      const { pasta, semana } = pastaRanking(m), b = await conectarBanco();
-      if (b) { const { setDoc, doc, serverTimestamp, collection, getDoc } = b.fs; const ref = doc(collection(b.db, "jogos", pasta, "ranking"), nome), antes = await getDoc(ref), novo = { nome, pontos: Math.round(pts), semana, quando: serverTimestamp() };
+      const b = await conectarBanco(); if (!b) throw new Error("semConexao");
+      { const { setDoc, doc, serverTimestamp, collection, getDoc } = b.fs; const ref = doc(collection(b.db, "jogos", pasta, "ranking"), nome), antes = await getDoc(ref), novo = { nome, pontos: Math.round(pts), semana, quando: serverTimestamp() };
         // só grava se for melhor que a marca que a pessoa já tem (vale a melhor pontuação)
         if (!antes.exists() || melhorPorNome([{ nome, pontos: Number(antes.data().pontos), quando: 0 }, { nome, pontos: novo.pontos, quando: 1 }])[0].quando === 1) await setDoc(ref, novo); }
-      else { const lista = lerLocal(); lista.push({ pasta, nome, pontos: pts, quando: Date.now() }); try { localStorage.setItem(CHAVE_LOCAL, JSON.stringify(lista.slice(-300))); } catch (e) { /* ignora */ } }
       const top = comMinha(await carregarRanking(m), nome, pts), i = top.findIndex((x) => x.nome === nome);
       esquecerRankings(); return i >= 0 ? i + 1 : 0;
     }
     function lerNomeGuardado() { try { return localStorage.getItem("prismo-nome") || ""; } catch (e) { return ""; } }
     function guardarNome(n) { try { localStorage.setItem("prismo-nome", n); } catch (e) { /* ignora */ } }
     function limparNome(nome) { return String(nome || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase().replace(/[^A-Z0-9 ]/g, "").replace(/\s+/g, " ").trim().slice(0, 12); }
-    function chaveRecorde(m, nome) { return "prismo-recorde:" + pastaRanking(m).pasta + ":" + nome; }
-    function lerRecorde(m, nome) { try { const v = localStorage.getItem(chaveRecorde(m, nome)); return v === null ? null : Number(v); } catch (e) { return null; } }
-    function gravarRecorde(m, nome, v) { try { localStorage.setItem(chaveRecorde(m, nome), String(v)); } catch (e) { /* ignora */ } }
-    function lerMudo() { try { return localStorage.getItem("campo_minado_prismo_mudo") === "1"; } catch (e) { return false; } }
-    function gravarMudo(v) { try { localStorage.setItem("campo_minado_prismo_mudo", v ? "1" : "0"); } catch (e) { /* ignora */ } }
     function lerModo() { try { return localStorage.getItem("campo_minado_prismo_modo") || "facil"; } catch (e) { return "facil"; } }
     function gravarModo(v) { try { localStorage.setItem("campo_minado_prismo_modo", v); } catch (e) { /* ignora */ } }
 
@@ -483,9 +472,8 @@
        SOM (sintetizado)
        ============================================================ */
     const Som = (() => {
-      let ac = null, mestre = null, mudo = false;
+      let ac = null, mestre = null;
       function garantir() {
-        if (mudo) return null;
         try {
           const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
           if (!ac) { ac = new AC(); mestre = ac.createGain(); mestre.gain.value = 0.26; mestre.connect(ac.destination); }
@@ -522,7 +510,6 @@
         pipoca(i) { ruido(0.08, 0.3, 500 + (i % 5) * 120, "lowpass"); },
         fala() { tom(900, 0.05, "square", 0.05, 1300); tom(1200, 0.05, "square", 0.05, 800, 0.06); },
         vitoria() { [523, 659, 784, 1047, 1319].forEach((f, i) => tom(f, 0.22, "triangle", 0.22, 0, i * 0.09)); },
-        definirMudo(v) { mudo = v; }, estaMudo() { return mudo; },
       };
     })();
     function vibrar(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) { /* ignora */ } }
@@ -531,7 +518,7 @@
        PALCO
        ============================================================ */
     const $ = (id) => document.getElementById(id);
-    const palco = $("palco"), campoNome = $("nome-jogador"), btnMudo = $("btn-mudo"), btnSalvar = $("btn-salvar");
+    const palco = $("palco"), campoNome = $("nome-jogador"), btnSalvar = $("btn-salvar");
     const rand = (a, b) => a + Math.random() * (b - a);
     let U = 1, largAnterior = 0, H = 780;
     function medir() {
@@ -547,9 +534,10 @@
     function ajustarCelula() {
       const n = CONFIG.niveis[modo], gap = 3, pad = 10;
       const largura = (344 - pad - gap * (n.col - 1)) / n.col;
-      const altDisp = H - 70 - 42 - 44 - 112 - 16;   // topo, hud, dica, canto da Pitú
-      const altura = (altDisp - pad - gap * (n.lin - 1)) / n.lin;
-      document.documentElement.style.setProperty("--cel", Math.max(22, Math.min(largura, altura, 42)) * U + "px");
+      const cabe = (embaixo) => Math.min(largura, (H - 70 - 42 - embaixo - 16 - pad - gap * (n.lin - 1)) / n.lin, 42);   // 70 topo, 42 hud
+      const folgado = cabe(44 + 112), apertado = folgado < 27;   // 44 dica, 112 canto da personagem
+      $("jogo").classList.toggle("apertado", apertado);
+      document.documentElement.style.setProperty("--cel", Math.max(22, apertado ? cabe(84) : folgado) * U + "px");
     }
 
     /* ============================================================
@@ -558,7 +546,7 @@
     let modo = lerModo(); if (!CONFIG.niveis[modo]) modo = "facil";
     let estado = "inicio", col = 9, lin = 12, totalMinas = 18;
     let minas = [], aberta = [], marca = [], vizinhas = [], plantado = false, acabou = false, rodando = false;
-    let tempo = 0, partida = 0, jaSalvou = false, tempoFinal = 0, toques = 0, bandeiras = 0, inicioDiario = -1;
+    let tempo = 0, partida = 0, tempoFinal = 0, inicioRelogio = 0, toques = 0, bandeiras = 0, inicioDiario = -1;
     let modoToque = "cavar", proximaFala = 0, falaAte = 0, parado = 0, avisouQuase = false, ultimoQuadro = 0;
     const papeis = [], filaFalas = {}; let casasEl = [];
 
@@ -573,10 +561,10 @@
     }
 
     function novaPartida() {
-      partida += 1; jaSalvou = false; acabou = false; rodando = false; plantado = false;
+      partida += 1; acabou = false; rodando = false; plantado = false;
       const n = CONFIG.niveis[modo]; col = n.col; lin = n.lin; totalMinas = n.minas;
       aberta = new Array(col * lin).fill(false); marca = new Array(col * lin).fill(false); minas = new Array(col * lin).fill(false);
-      tempo = 0; toques = 0; bandeiras = 0; parado = 0; avisouQuase = false; inicioDiario = -1;
+      tempo = 0; inicioRelogio = 0; toques = 0; bandeiras = 0; parado = 0; avisouQuase = false; inicioDiario = -1;
       ajustarCelula(); montarTabuleiro();
       if (modo === "diario") {
         // o campo diário é igual pra todo mundo: a semente escolhe as minas e o ponto de partida
@@ -599,16 +587,24 @@
       }
     }
     function ligarToque(b, i) {
-      let timer = 0, longo = false, inicio = null;
+      let timer = 0, longo = false, valendo = false;
+      const desistir = () => { clearTimeout(timer); valendo = false; };
+      // dedo ou mouse ainda em cima do bloco (com uma folga para a mão que treme)
+      const emCima = (e) => { const r = b.getBoundingClientRect(), f = 8 * U; return e.clientX >= r.left - f && e.clientX <= r.right + f && e.clientY >= r.top - f && e.clientY <= r.bottom + f; };
       b.addEventListener("pointerdown", (e) => {
-        e.preventDefault(); Som.destravar(); longo = false; inicio = { x: e.clientX, y: e.clientY };
-        clearTimeout(timer); timer = setTimeout(() => { longo = true; acaoBloco(i, modoToque === "cavar" ? "bandeira" : "cavar"); vibrar(25); }, CONFIG.seguraMs);
+        e.preventDefault(); Som.destravar(); desistir(); longo = false;
+        if (e.pointerType === "mouse" && e.button !== 0) return;   // botão direito põe a marca pelo contextmenu
+        valendo = true;
+        timer = setTimeout(() => { if (!valendo) return; longo = true; acaoBloco(i, modoToque === "cavar" ? "bandeira" : "cavar"); vibrar(25); }, CONFIG.seguraMs);
       });
-      const soltar = (e, cancelou) => { clearTimeout(timer); if (!longo && !cancelou && inicio) acaoBloco(i, modoToque); inicio = null; };
-      b.addEventListener("pointerup", (e) => soltar(e, false));
-      b.addEventListener("pointercancel", (e) => soltar(e, true));
-      b.addEventListener("pointerleave", () => { clearTimeout(timer); inicio = null; });
-      b.addEventListener("contextmenu", (e) => { e.preventDefault(); clearTimeout(timer); if (!longo) acaoBloco(i, "bandeira"); longo = true; });
+      b.addEventListener("pointermove", (e) => { if (valendo && !emCima(e)) desistir(); });   // escorregou para fora: desiste
+      b.addEventListener("pointerup", (e) => { const vale = valendo && !longo && emCima(e); desistir(); if (vale) acaoBloco(i, modoToque); });
+      b.addEventListener("pointercancel", desistir);
+      b.addEventListener("pointerleave", desistir);
+      b.addEventListener("contextmenu", (e) => {
+        e.preventDefault(); const doDedo = e.pointerType === "touch" || e.pointerType === "pen", vale = !longo && (!doDedo || valendo);
+        desistir(); longo = true; if (vale) acaoBloco(i, "bandeira");
+      });
     }
 
     function acaoBloco(i, acao) {
@@ -618,13 +614,13 @@
       if (acao === "bandeira") { alternarBandeira(i); return; }
       if (marca[i]) { Som.nao(); balancar(i); return; }
       if (!plantado) plantarMinas(i, Math.random);
-      rodando = true; toques++;
+      ligarRelogio(); toques++;
       if (minas[i]) { explodir(i); return; }
       abrirDe(i);
     }
     function alternarBandeira(i) {
       if (aberta[i]) return;
-      rodando = rodando || plantado;
+      if (plantado) ligarRelogio();
       marca[i] = !marca[i]; bandeiras += marca[i] ? 1 : -1;
       const c = casasEl[i]; c.classList.toggle("marcada", marca[i]); c.innerHTML = marca[i] ? bandeira() : "";
       c.setAttribute("aria-label", marca[i] ? "Bandeira" : "Bloco fechado");
@@ -679,7 +675,10 @@
       $("txt-faltam").textContent = "FALTAM " + f; $("txt-fincadas").textContent = bandeiras;
       const el = $("faltam"); el.classList.remove("pulso"); void el.offsetWidth; el.classList.add("pulso");
     }
-    function relogio(s) { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
+    // tempo real: não atrasa em aparelho lento e não para se a pessoa sai do jogo
+    function ligarRelogio() { if (!inicioRelogio) inicioRelogio = performance.now(); rodando = true; }
+    function lerRelogio() { if (rodando) tempo = Math.max(tempo, (performance.now() - inicioRelogio) / 1000); return tempo; }
+    function relogio(s) { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
     function pintarTempo() { $("tempo").textContent = relogio(tempo); }
     function escolherToque(m) { modoToque = m; }
     function conferirVitoria() {
@@ -710,22 +709,23 @@
       setTimeout(() => { if (partida === idPartida && estado === "jogo") $("dialogo-boom").showModal(); }, 700 + resto.length * 70 + 500);
     }
     function vencer() {
-      acabou = true; rodando = false; tempoFinal = Math.max(1, tempo);
+      tempoFinal = Math.max(1, Math.floor(lerRelogio())); acabou = true; rodando = false; pintarTempo(); $("status-ranking").textContent = ""; btnSalvar.hidden = true;
+      const idPartida = partida; resultado = { id: idPartida, m: modo, nome: lerNomeGuardado(), pts: Math.max(1, TETO - tempoFinal), ...pastaRanking(modo) };
       minas.forEach((m, k) => { if (m && !marca[k]) { marca[k] = true; const c = casasEl[k]; c.classList.add("marcada"); c.style.setProperty("--d", "0s"); c.innerHTML = bandeira(); } });
       bandeiras = totalMinas; pintarContadores();
       trocarPitu("feliz"); $("pitu").classList.remove("pula"); void $("pitu").offsetWidth; $("pitu").classList.add("pula");
       Som.vitoria(); vibrar([30, 50, 30, 50, 80]); festa(80); calar();
-      setTimeout(abrirFim, 1500);
+      salvarResultado(resultado);   // não espera a tela final: quem sai antes também entra no ranking
+      setTimeout(() => { if (partida === idPartida && estado === "jogo") abrirFim(); }, 1500);
     }
     function abrirFim() {
-      const pts = Math.max(1, TETO - Math.round(tempoFinal));
       $("titulo-fim").textContent = CONFIG.textos.fim.filter(([m]) => tempoFinal / 60 >= m).pop()[1];
       $("pontos-fim").textContent = relogio(tempoFinal); $("pontos-fim").classList.remove("soco"); void $("pontos-fim").offsetWidth; $("pontos-fim").classList.add("soco");
       $("extra-fim").textContent = CONFIG.niveis[modo].nome + " · " + totalMinas + " minas · " + toques + (toques === 1 ? " toque" : " toques");
       $("pitu-fim").innerHTML = pitu("feliz", "aceno");
       const ff = CONFIG.falasDoFim, bf = $("fala-fim"); bf.textContent = ff[Math.floor(Math.random() * ff.length)].replace("{nome}", lerNomeGuardado() || "Ei");
       bf.style.animation = "none"; void bf.offsetWidth; bf.style.animation = "";
-      mostrarTela("fim"); salvarAutomatico(pts);
+      mostrarTela("fim");
     }
 
     /* ============================================================
@@ -735,10 +735,10 @@
     function trocarPitu(cara, seg = 0) { caraAte = seg; if (cara === caraAtual) return; caraAtual = cara; $("pitu").innerHTML = pitu(cara, "detector"); }
     function sortear(tema) { const f = CONFIG.falas[tema]; if (!filaFalas[tema] || !filaFalas[tema].length) filaFalas[tema] = f.slice().sort(() => Math.random() - 0.5); return filaFalas[tema].pop().replace("{nome}", lerNomeGuardado() || "Ei").replace("{min}", Math.floor(tempo / 60)); }
     function falar(tema = "sempre") {
-      const b = $("fala"); b.innerHTML = "<b>PITÚ</b>"; b.append(sortear(tema)); b.hidden = false; b.classList.remove("on"); void b.offsetWidth; b.classList.add("on");
+      const b = $("fala"); b.innerHTML = "<b>PITÚ</b>"; b.append(sortear(tema)); b.hidden = false; $("jogo").classList.add("falando"); b.classList.remove("on"); void b.offsetWidth; b.classList.add("on");
       falaAte = CONFIG.pituFalaPor; const p = $("pitu"); p.classList.remove("fala"); void p.offsetWidth; p.classList.add("fala"); Som.fala();
     }
-    function calar() { falaAte = 0; $("fala").hidden = true; }
+    function calar() { falaAte = 0; $("fala").hidden = true; $("jogo").classList.remove("falando"); }
 
     /* ============================================================
        PARTÍCULAS (canvas)
@@ -814,30 +814,47 @@
       if (!nome) { avisoNome(CONFIG.textos.semNome); campoNome.classList.remove("treme"); void campoNome.offsetWidth; campoNome.classList.add("treme"); vibrar(40); campoNome.focus(); return false; }
       campoNome.value = nome; guardarNome(nome); avisoNome(""); return true;
     }
-    let ultimosPontos = 0, ultimoModo = "facil";
-    async function salvarAutomatico(pts) {
-      if (pts !== undefined) { ultimosPontos = pts; ultimoModo = modo; }
-      const status = $("status-ranking"), id = partida, nome = lerNomeGuardado(), m = ultimoModo; pts = ultimosPontos;
-      btnSalvar.hidden = true; status.textContent = "";
-      if (jaSalvou || !nome || pts <= 0) return;
-      const anterior = lerRecorde(m, nome);
-      status.textContent = "Salvando no ranking…";
+    /* Resultado de cada vitória. Se a internet cair, fica guardado neste aparelho
+       e vai para o ranking sozinho quando a conexão voltar. */
+    let resultado = null;
+    const CHAVE_PENDENTE = "prismo-pendente:" + ID_DO_JOGO;
+    const mesmo = (a, b) => a.pasta === b.pasta && a.nome === b.nome;
+    function lerPendentes() { try { const l = JSON.parse(localStorage.getItem(CHAVE_PENDENTE) || "[]"); return Array.isArray(l) ? l : []; } catch (e) { return []; } }
+    function gravarPendentes(l) { try { if (l.length) localStorage.setItem(CHAVE_PENDENTE, JSON.stringify(l.slice(-20))); else localStorage.removeItem(CHAVE_PENDENTE); return true; } catch (e) { return false; } }
+    function guardarPendente({ m, nome, pts, pasta, semana }) {
+      const l = lerPendentes(), ja = l.find((x) => mesmo(x, { pasta, nome }));
+      if (ja) ja.pts = Math.max(ja.pts, pts); else l.push({ m, nome, pts, pasta, semana });
+      return gravarPendentes(l);
+    }
+    function tirarPendente(r) { const l = lerPendentes(); if (l.length) gravarPendentes(l.filter((x) => !(mesmo(x, r) && x.pts <= r.pts))); }
+    async function salvarResultado(r) {
+      if (!r || !r.nome || r.salvo || r.indo) return;
+      const mostrar = (texto, botao) => { if (r !== resultado || r.id !== partida) return; $("status-ranking").textContent = texto; btnSalvar.hidden = !botao; };
+      r.indo = true; mostrar("Salvando no ranking…", false);
       try {
-        const pos = await comPrazo(salvarPontuacao(m, nome, pts), 12000);
-        gravarRecorde(m, nome, pts);
-        if (id !== partida) return;
-        jaSalvou = true; status.textContent = pos ? nome + " em " + pos + "º no ranking" : "Salvo no ranking!";
-      } catch (e) { console.error(e); if (id === partida) { status.textContent = (e && e.message === "nomeReservado") ? "Esse nome já é de outra pessoa. Troque o nome para entrar no ranking." : "Não deu para salvar agora"; btnSalvar.hidden = false; } }
+        const pos = await comPrazo(salvarPontuacao(r), 12000);
+        r.salvo = true; tirarPendente(r);
+        mostrar(pos ? r.nome + " em " + pos + "º no ranking" : "Salvo no ranking!", false);
+        if (estado === "inicio" && pastaRanking(modo).pasta === r.pasta) pintarRanking();
+      } catch (e) {
+        if (e && e.message === "nomeReservado") { r.salvo = true; tirarPendente(r); mostrar("Esse nome já é de outra pessoa. Troque o nome para entrar no ranking.", false); }
+        else { console.error(e); mostrar(guardarPendente(r) ? "Sem conexão. Seu tempo está guardado e entra no ranking quando a internet voltar." : "Sem conexão. Seu tempo ainda não foi salvo.", true); }
+      }
+      r.indo = false;
+    }
+    async function enviarPendentes() {
+      if (resultado && !resultado.salvo) await salvarResultado(resultado);
+      for (const p of lerPendentes()) { if (pastaRanking(p.m).pasta === p.pasta) await salvarResultado(p); else tirarPendente(p); }
     }
 
     /* ============================================================
        LOOP
        ============================================================ */
     function atualizar(dt) {
-      if (estado === "jogo" && rodando && !acabou && !$("dialogo").open) {
-        const antes = Math.floor(tempo); tempo += dt; if (Math.floor(tempo) !== antes) pintarTempo();
+      if (estado === "jogo" && rodando && !acabou) {
+        const antes = Math.floor(tempo); lerRelogio(); if (Math.floor(tempo) !== antes) pintarTempo();
         parado += dt;
-        if (tempo >= proximaFala && falaAte <= 0) { proximaFala = tempo + CONFIG.pituFalaACada; falar(parado > 25 ? "parado" : "sempre"); }
+        if (tempo >= proximaFala && falaAte <= 0 && !$("dialogo").open) { proximaFala = tempo + CONFIG.pituFalaACada; falar(parado > 25 ? "parado" : "sempre"); }
         if (caraAte > 0 && (caraAte -= dt) <= 0) trocarPitu("deboche");
       }
       if (falaAte > 0 && (falaAte -= dt) <= 0) calar();
@@ -845,7 +862,6 @@
     }
     function quadro(agora) { const dt = Math.min(0.05, (agora - (ultimoQuadro || agora)) / 1000); ultimoQuadro = agora; atualizar(dt); requestAnimationFrame(quadro); }
 
-    function pintarSom() { btnMudo.classList.toggle("off", Som.estaMudo()); btnMudo.setAttribute("aria-label", Som.estaMudo() ? "Ligar som" : "Desligar som"); }
     function prepararArte() {
       const g = document.createElement("canvas"); g.width = g.height = 128;
       const x = g.getContext("2d"), d = x.createImageData(128, 128);
@@ -870,15 +886,15 @@
     $("dialogo-boom").addEventListener("cancel", (e) => e.preventDefault());
     $("pitu").addEventListener("click", () => { if (falaAte <= 0 && estado === "jogo" && !acabou) falar(); });
     $("fala").addEventListener("pointerdown", (e) => { e.stopPropagation(); calar(); });
-    btnSalvar.addEventListener("click", () => salvarAutomatico());
+    btnSalvar.addEventListener("click", () => salvarResultado(resultado));
+    window.addEventListener("online", enviarPendentes);
     campoNome.addEventListener("input", () => { campoNome.classList.remove("treme"); avisoNome(""); });
     campoNome.addEventListener("blur", () => setTimeout(() => { window.scrollTo(0, 0); medir(); }, 120));
     campoNome.addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Enter") { e.preventDefault(); campoNome.blur(); $("btn-jogar").click(); } });
-    btnMudo.addEventListener("click", () => { const v = !Som.estaMudo(); Som.definirMudo(v); gravarMudo(v); pintarSom(); if (!v) Som.botao(); btnMudo.blur(); });
 
-    Som.definirMudo(lerMudo()); pintarSom(); prepararArte();
+    prepararArte();
     campoNome.value = lerNomeGuardado();
-    escolherModo(modo); mostrarTela("inicio");
+    escolherModo(modo); mostrarTela("inicio"); enviarPendentes();
     if (document.fonts) document.fonts.load('800 20px "Unbounded"');
     requestAnimationFrame(quadro);
   </script>
