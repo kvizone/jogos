@@ -129,11 +129,11 @@
     @keyframes soco { 40% { transform: scale(1.22) rotate(-3deg); } }
     .selo { display: inline-block; margin-top: calc(var(--u) * 5); padding: calc(var(--u) * 4) calc(var(--u) * 13); font-size: calc(var(--u) * 10); font-weight: 800; border-radius: 99px; background: var(--bege); }
     .selo.novo { background: var(--verde); border: calc(var(--u) * 2.6) solid var(--preto); animation: soco .5s .9s; }
-    .status { min-height: calc(var(--u) * 16); margin: calc(var(--u) * 5) 0; font-size: calc(var(--u) * 9); font-weight: 800; color: #0134a7; }
+    .status { min-height: calc(var(--u) * 16); margin: calc(var(--u) * 5) 0; font-size: calc(var(--u) * 9); font-weight: 800; color: #c00540; }
     #btn-de-novo { font-size: calc(var(--u) * 17); }
     .status:empty { display: none; }
     /* Tela de fim mostra só a pontuação: o ranking salva sozinho em segundo plano */
-    #tela-fim .status, #tela-fim .selo, #tela-fim #btn-salvar { display: none !important; }
+    #tela-fim .selo { display: none !important; }
     .botoes { margin-top: calc(var(--u) * 11); display: flex; flex-direction: column; gap: calc(var(--u) * 11); }
     .baixo #tela-fim { padding-top: calc(env(safe-area-inset-top) + var(--u) * 6); }
     .baixo .miolo { padding: calc(var(--u) * 18) calc(var(--u) * 12) calc(var(--u) * 16); }
@@ -297,7 +297,7 @@
       </div>
       <div class="nome">
         <label for="nome-jogador">NOME</label>
-        <input id="nome-jogador" maxlength="12" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="DIGITA AQUI" enterkeyhint="go" aria-describedby="nome-aviso" />
+        <input id="nome-jogador" maxlength="12" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="DIGITE AQUI" enterkeyhint="go" aria-describedby="nome-aviso" />
         <p id="nome-aviso" class="nome-aviso" hidden></p>
       </div>
       <button id="btn-jogar" type="button" class="btn principal"></button>
@@ -356,10 +356,12 @@
         fim: [[0, "Mais rápido que a gata"], [3, "Haja paciência!"]],
         largar: "Largar essa partida?", sim: "LARGAR", nao: "CONTINUAR",
         vazio: "Ninguém fechou esse mês. Seja o primeiro!",
-        carregando: "Carregando…", erro: "Não deu pra carregar o ranking", tentar: "TENTAR DE NOVO",
+        carregando: "Carregando…", erro: "Não deu para carregar o ranking", tentar: "TENTAR DE NOVO",
         semNome: "Escreva seu nome para entrar no ranking",
+        nomeReservado: "Esse nome já é de outra pessoa. Escolha outro.",
+        falhaSalvar: "Não deu para salvar sua pontuação",
         semSaida: "Sem saída! Não tem mais jogada.",
-        semSaidaDesfazer: "Sem saída por aqui. Desfaz e tenta outro caminho!",
+        semSaidaDesfazer: "Sem saída por aqui. Desfaça e tente outro caminho!",
         derrubouTitulo: "A gata derrubou tudo!",
         derrubouTempo: "Passou de 4 minutos. Agora é recomeçar.",
         derrubouSemSaida: "Não tinha mais jogada. Agora é recomeçar.",
@@ -492,6 +494,7 @@
     async function carregarRankingDoBanco() {
       const semana = chaveMes();
       const b = await conectarBanco();
+      if (!b && FIREBASE_CONFIG.apiKey) throw new Error("semConexao");
       if (b) {
         const { query, orderBy, limit, getDocs } = b.fs;
         const snap = await getDocs(query(colecaoDoMes(b), orderBy("pontos", "desc"), limit(20)));
@@ -512,6 +515,7 @@
       if (window.PRISMO_NOMES && !(await window.PRISMO_NOMES.checar(nome)).livre) throw new Error("nomeReservado");
       const semana = chaveMes();
       const b = await conectarBanco();
+      if (!b && FIREBASE_CONFIG.apiKey) throw new Error("semConexao");
       if (b) {
         const { setDoc, doc, serverTimestamp, getDoc } = b.fs;
         const ref = doc(colecaoDoMes(b), nome), antes = await getDoc(ref), novo = { nome, pontos: Math.round(pts), semana, quando: serverTimestamp() };
@@ -533,11 +537,6 @@
     function limparNome(nome) {
       return String(nome || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().replace(/[^A-Z0-9 ]/g, "").replace(/\s+/g, " ").trim().slice(0, 12);
     }
-    // Recorde do mês deste aparelho, pra só gravar quando bater
-    function chaveRecordeMes(nome) { return "prismo-recorde:" + ID_DO_JOGO + ":" + chaveMes() + ":" + nome; }
-    function lerRecordeMes(nome) { try { const v = localStorage.getItem(chaveRecordeMes(nome)); return v === null ? null : Number(v); } catch (e) { return null; } }
-    function gravarRecordeMes(nome, v) { try { localStorage.setItem(chaveRecordeMes(nome), String(v)); } catch (e) { /* ignora */ } }
-
     function carregarRecorde() {
       try {
         const valor = Number(localStorage.getItem(CHAVE_RECORDE) || 0);
@@ -1094,7 +1093,7 @@
        ============================================================ */
 
     function vigiarGato(dt) {
-      if (estado !== "jogo" || atacou || ganhou || aguardandoCascata || cascataAtiva || autoJogando) return;
+      if (estado !== "jogo" || atacou || ganhou || aguardandoCascata || cascataAtiva || autoJogando || $("dialogo").open) return;
       if (rodando && tempo >= CONFIG.limiteSegundos) { gatoAtaca("tempo"); return; }
       if (rodando && !avisouTempo && tempo >= CONFIG.avisoSegundos && !arraste && !$("dialogo").open) { avisouTempo = true; falarGato("demora"); }
       if (semSaidaEm > 0) {
@@ -1440,7 +1439,7 @@
         atualizarCarta(carta, dt);
       });
 
-      if (autoJogando) {
+      if (autoJogando && !$("dialogo").open) {
         autoEspera -= dt;
         const voando = cartas.some((c) => c.voo && !c.voo.leve);
         if (autoEspera <= 0 && !voando) {
@@ -1824,11 +1823,15 @@
       $("btn-sim").onclick = () => { $("dialogo").close(); acao(); };
       $("dialogo").showModal(); Som.botao();
     }
-    function voltarInicio() { Som.botao(); rodando = false; mostrarTela("inicio"); pintarRanking(); }
+    function voltarInicio() {
+      if (aguardandoCascata || vitoriaEm > 0) return; // deixa a vitória chegar ao fim e salvar
+      Som.botao(); limparAtaque(); rodando = false; mostrarTela("inicio"); pintarRanking(); }
+    // mesmo corte do relógio da partida: o que aparece na tela é o que vai para o ranking
+    function segundosFinais() { return Math.max(1, Math.floor(tempoFinal)); }
     function abrirFim() {
-      ganhou = true; pontos = Math.max(1, TETO - Math.max(1, Math.round(tempoFinal)));
+      ganhou = true; pontos = Math.max(1, TETO - segundosFinais());
       $("titulo-fim").textContent = CONFIG.textos.fim.filter(([m]) => tempoFinal / 60 >= m).pop()[1];
-      $("pontos-fim").textContent = relogio(Math.max(1, Math.round(tempoFinal))); $("pontos-fim").classList.add("soco");
+      $("pontos-fim").textContent = relogio(segundosFinais()); $("pontos-fim").classList.add("soco");
       const ff = CONFIG.falasDoFim, bf = $("fala-fim");
       bf.textContent = ff[Math.floor(Math.random() * ff.length)].replace("{nome}", lerNomeGuardado() || "Ei");
       bf.style.animation = "none"; void bf.offsetWidth; bf.style.animation = "";
@@ -1867,21 +1870,41 @@
     function avisoNome(t) { const el = $("nome-aviso"); el.hidden = !t; el.textContent = t || ""; el.classList.toggle("erro", !!t); }
     function exigirNome() {
       const nome = limparNome(campoNome.value);
-      if (!nome) { avisoNome(CONFIG.textos.semNome); campoNome.classList.remove("treme"); void campoNome.offsetWidth; campoNome.classList.add("treme"); vibrar(40); campoNome.focus(); return false; }
-      campoNome.value = nome; guardarNome(nome); avisoNome(""); return true;
+      if (!nome) { erroNome(CONFIG.textos.semNome); return false; }
+      campoNome.value = nome; avisoNome(""); return true;
     }
+    function erroNome(t) { avisoNome(t); campoNome.classList.remove("treme"); void campoNome.offsetWidth; campoNome.classList.add("treme"); vibrar(40); campoNome.focus(); }
     async function salvarAutomatico() {
       const status = $("status-ranking"), id = partida, pts = pontos, nome = lerNomeGuardado(), naTela = () => id === partida;
       btnSalvar.hidden = true; status.textContent = "";
       if (jaSalvou || !nome || pts <= 0) return;
-      const anterior = lerRecordeMes(nome);
-      status.textContent = "Salvando no ranking…";
       try {
-        const pos = await comPrazo(salvarPontuacao(nome, pts), 12000);
-        gravarRecordeMes(nome, pts);
+        await comPrazo(salvarPontuacao(nome, pts), 12000);
+        if (estado === "inicio") pintarRanking();
+        if (naTela()) jaSalvou = true;
+      } catch (e) {
+        console.error(e);
+        const reservado = !!e && e.message === "nomeReservado";
+        const msg = reservado ? CONFIG.textos.nomeReservado : CONFIG.textos.falhaSalvar;
+        if (estado === "inicio") { mostrarAviso(msg, 3); return; }
         if (!naTela()) return;
-        jaSalvou = true; status.textContent = pos ? nome + " em " + pos + "º no ranking" : "Salvo no ranking!";
-      } catch (e) { console.error(e); if (naTela()) { status.textContent = (e && e.message === "nomeReservado") ? "Esse nome já é de outra pessoa. Troque o nome para entrar no ranking." : "Não deu para salvar agora"; btnSalvar.hidden = false; } }
+        status.textContent = msg; btnSalvar.hidden = reservado;
+      }
+    }
+    // Confere o nome antes da partida, para ninguém jogar e ficar fora do ranking sem saber
+    let conferindo = false;
+    async function jogar() {
+      if (conferindo || !exigirNome()) return;
+      Som.destravar(); campoNome.blur();
+      const nome = campoNome.value;
+      conferindo = true;
+      let livre = true;
+      try { if (window.PRISMO_NOMES) livre = (await comPrazo(window.PRISMO_NOMES.checar(nome), 2500)).livre; }
+      catch (e) { /* sem resposta: deixa jogar, a conferência se repete ao salvar */ }
+      conferindo = false;
+      if (estado !== "inicio") return;
+      if (!livre) { erroNome(CONFIG.textos.nomeReservado); return; }
+      guardarNome(nome); comecar();
     }
 
     /* ============================================================
@@ -1898,7 +1921,7 @@
     palco.addEventListener("pointerdown", (e) => { if (document.activeElement === campoNome && !e.target.closest("input, label, button")) campoNome.blur(); });
     window.addEventListener("resize", medir);
     $("fala").addEventListener("pointerdown", (e) => { e.stopPropagation(); calarGato(); });
-    $("btn-jogar").addEventListener("click", () => { if (exigirNome()) comecar(); });
+    $("btn-jogar").addEventListener("click", jogar);
     $("btn-de-novo").addEventListener("click", comecar);
     $("btn-inicio").addEventListener("click", voltarInicio);
     $("btn-casa").addEventListener("click", () => perguntar(voltarInicio));
