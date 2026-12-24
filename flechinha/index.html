@@ -45,8 +45,9 @@
     #palco {
       position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; touch-action: none;
       padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
-      background: linear-gradient(var(--roxo) 79%, var(--noite) 79%);
+      background: var(--tronco, #33356e); transition: background-color 3.5s;
     }
+    #palco::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 21%; background: var(--chao, #262b5c); transition: background-color 3.5s; }
     #quadro { position: relative; flex: none; width: 195px; height: 422px; transform-origin: center center; }
     #tela { display: block; width: 100%; height: 100%; touch-action: none; }
 
@@ -64,9 +65,9 @@
 
     /* ---------- INÍCIO E FIM ---------- */
     .pagina { position: fixed; inset: 0; z-index: 10; overflow: hidden auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; background: var(--noite); }
-    .cena { position: relative; height: min(calc(222 * var(--px)), 56vh); height: min(calc(222 * var(--px)), 56dvh); overflow: hidden; background: #ff6a2b url(img/cena-larga.png?v=1) 50% 100% / calc(975 * var(--px)) auto repeat-x; image-rendering: pixelated; }
+    .cena { position: relative; height: min(calc(222 * var(--px)), 100vh - 250px); height: min(calc(222 * var(--px)), 100dvh - 250px); min-height: calc(150 * var(--px)); overflow: hidden; background: #ff6a2b url(img/cena-larga.png?v=1) 50% 100% / calc(975 * var(--px)) auto repeat-x; image-rendering: pixelated; }
     .cena .pitu { position: absolute; left: 50%; bottom: 0; width: calc(195 * var(--px)); height: auto; translate: -50% 0; }
-    .titulo { position: absolute; left: 50%; top: max(calc(100% - 200 * var(--px)), 12px, env(safe-area-inset-top)); width: calc(172 * var(--px)); margin: 0 0 0 calc(-86 * var(--px)); animation: balanco 2.6s ease-in-out infinite; }
+    .titulo { position: absolute; left: 50%; top: max(calc(100% - 183 * var(--px)), calc(12 * var(--px)), env(safe-area-inset-top)); width: calc(172 * var(--px)); margin: 0 0 0 calc(-86 * var(--px)); animation: balanco 2.6s ease-in-out infinite; }
     .titulo img { width: 100%; }
     @keyframes balanco { 0%, 100% { transform: rotate(-3deg) scale(1); } 50% { transform: rotate(-1deg) scale(1.03); } }
     .coluna { width: 100%; max-width: 420px; margin: 0 auto; padding: 18px 28px max(28px, env(safe-area-inset-bottom)); }
@@ -90,14 +91,16 @@
     #lista-ranking .vazio { display: block; color: var(--suave); font: var(--t-apoio); }
     .rodape { margin: 32px 0 0; text-align: center; font: var(--t-apoio); color: var(--suave); }
     .rodape a { color: inherit; }
-    #tela-fim .coluna { text-align: center; }
-    #fim-placar { margin: 6px 0 0; font: 128px/.82 var(--fonte); color: var(--amarelo); }
-    #fim-pontos { margin: 6px 0 22px; font: 32px/1 var(--fonte); }
+    #tela-fim { position: fixed; inset: 0; z-index: 9; display: flex; align-items: center; justify-content: center; padding: 24px; background: rgba(20, 8, 32, .5); animation: aparece .25s both; }
+    #tela-fim .modal { --d: 5px; width: 100%; max-width: 340px; padding: 30px 26px 28px; text-align: center; background: var(--noite); animation: pula .38s cubic-bezier(.2, 1.5, .4, 1) both; }
+    @keyframes aparece { from { opacity: 0; } }
+    @keyframes pula { from { transform: translateY(40px) scale(.9); } }
+    #fim-placar { margin: 0; font: 112px/.82 var(--fonte); color: var(--amarelo); }
+    #fim-pontos { margin: 8px 0 24px; font: 32px/1 var(--fonte); }
     #tela-fim .btn + .btn { margin-top: 12px; }
     #fim-status { margin: 0 0 14px; }
-    #tela-fim .cena { height: min(calc(222 * var(--px)), 100vh - 400px); height: min(calc(222 * var(--px)), 100dvh - 400px); min-height: calc(112 * var(--px)); }
     @media (max-width: 385px) { .coluna { padding-left: 22px; padding-right: 22px; } .topo-ranking h2 { font-size: 28px; } #selo-reset { font-size: 20px; } }
-    @media (prefers-reduced-motion: reduce) { .titulo { animation: none; transform: rotate(-3deg); } }
+    @media (prefers-reduced-motion: reduce) { .titulo { animation: none; transform: rotate(-3deg); } #tela-fim, #tela-fim .modal { animation: none; } }
   </style>
 </head>
 <body>
@@ -115,9 +118,8 @@
     </div>
   </div>
 
-  <section id="tela-fim" class="pagina oculto">
-    <div class="cena"><img class="pitu" src="img/cena-fim.png?v=1" alt=""></div>
-    <div class="coluna">
+  <section id="tela-fim" class="oculto" role="dialog" aria-modal="true" aria-label="Fim de jogo">
+    <div class="modal degrau">
       <p id="fim-placar">0</p>
       <p id="fim-pontos">pontos</p>
       <p id="fim-status" role="alert"></p>
@@ -159,39 +161,29 @@
         "Arraste o dedo para mirar e solte para atirar. Bora?"
       ],
 
-      // Frases da Pitú no começo de cada onda
-      frasesOnda: [
-        "Primeira leva! Mire com calma.",
-        "Tem balão dourado no meio. Pegue ele!",
-        "Opa, o vento virou. Repare nas folhas caindo.",
-        "Eles estão subindo mais rápido!",
-        "Os pequenininhos valem o dobro.",
-        "Você está virando lenda da floresta.",
-        "Não pare agora, está quase!",
-        "Os passarinhos estão torcendo por você."
-      ],
+      // O jogo não tem fim: os balões vêm sem parar e vão apertando. "aperto" é quanto tempo
+      // (em segundos) leva para chegar no máximo; depois disso só a velocidade continua subindo.
+      ritmo: {
+        aperto: 170,
+        intervalo: [5, 1.8],        // segundos entre fileiras: no começo e no máximo
+        subida: [17, 58],           // px/s
+        subidaDepois: 0.12,         // px/s a mais por segundo, depois do aperto
+        baloes: [2.3, 4.8],         // balões por fileira, em média
+        proximaSeSobrar: 2,         // sobrou só isso na tela? a próxima fileira já vem
+        folga: 0.5,                 // segundos mínimos entre fileiras adiantadas
+        pequenosDepoisDe: 25,       // segundos até aparecer balão pequeno (vale o dobro)
+        douradoACada: 7             // fileiras, em média
+      },
 
-      ondas: {
-        fileirasIniciais: 4,     // fileiras de balões na onda 1
-        fileirasMaximas: 9,
-        baloesPorFileira: 3,     // na onda 1; ganha +1 a cada "ondasPorBalao" ondas
-        baloesMaximo: 5,
-        ondasPorBalao: 4,
-        intervalo: 4.2,          // segundos entre uma fileira e outra
-        intervaloPorOnda: 0.2,
-        intervaloMinimo: 2.4,
-        proximaSeSobrar: 2,      // sobrou só isso na tela? a próxima fileira já vem
-        folga: 0.5,              // segundos mínimos entre fileiras adiantadas
-        subida: 19,              // px/s na onda 1
-        subidaPorOnda: 2.6,
-        subidaMaxima: 58,
-        flechasSobrando: 9,      // flechas a mais que balões na onda 1
-        flechasSobrandoMinimo: 4,
-        douradoAPartirDa: 2,
-        ventoAPartirDa: 3,
-        ventoInicial: 14,        // px/s que o vento empurra a flecha
-        ventoPorOnda: 4,
-        ventoMaximo: 45
+      // O dia passa conforme a pontuação. Em cada dia caem 2 climas sorteados.
+      dia: {
+        horas: ["amanhecer", "dia", "tarde", "noite"],
+        pontosPorHora: 500,
+        climas: ["chuva", "neve", "raio", "neblina"],
+        janelas: [[180, 420], [1000, 1300]],   // em que pontuação do dia cada clima pode começar
+        duracao: [350, 520],                   // quantos pontos dura
+        ventoDaTempestade: 22,                 // px/s que empurra a flecha
+        transicao: 3.5                         // segundos para o cenário trocar
       },
 
       flecha: {
@@ -205,21 +197,16 @@
 
       pontos: {
         balao: 10,
-        fundoMultiplica: 2,      // balões pequenos (lá no fundo)
-        comboMaximo: 5,
-        dourado: 50,
-        flechaSobrando: 5,
-        ondaPerfeita: 100
+        fundoMultiplica: 2,      // balões pequenos
+        acertosPorCombo: 12,     // seguidos, para o multiplicador subir
+        comboMaximo: 2,
+        dourado: 20
       },
 
       textos: {
         segura: "Arraste e solte",
-        onda: "Onda",
         fugiu: "FUGIU!",
-        semFlechas: "SEM FLECHAS!",
-        perfeito: "PERFEITO!",
         dobradinha: "DOBRADINHA!",
-        maisFlechas: "+3 FLECHAS",
         vento: "vento",
         anonimo: "ANONIMO"
       }
@@ -243,7 +230,7 @@
     const pronta = (i) => i.complete && i.naturalWidth > 0;
     const CORES = ["rosa", "agua", "creme"];
     const IMG = { balao: {} };
-    for (const n of ["fundo", "chao", "frente", "copas", "coracao", "coracao-vazio", "flecha", "pitu-normal", "pitu-pisca", "pitu-fala", "pitu-feliz"]) IMG[n] = carregar(n);
+    for (const n of ["coracao", "coracao-vazio", "pitu-normal", "pitu-pisca", "pitu-fala", "pitu-feliz"]) IMG[n] = carregar(n);
     for (const c of [...CORES, "ouro"]) IMG.balao[c] = [0, 1, 2].map((i) => carregar("balao-" + c + "-" + i));
 
     // ============================================================
@@ -327,15 +314,15 @@
     }
     const MAOS_TOPO = 92, guardadas = new Map();
     // devolve um canvas com as mãos já no ângulo certo. (98, MAOS_TOPO) é o cabo do arco
-    function desenhoDasMaos(ang, puxa, comFlecha) {
-      const alt = MAOS_TOPO + H - ARCO_Y, chave = Math.round(ang * 57.3) + "|" + Math.round(puxa * 6) + "|" + (comFlecha ? 1 : 0) + "|" + alt;
+    function desenhoDasMaos(ang, puxa, comFlecha, corda) {
+      const alt = MAOS_TOPO + H - ARCO_Y, chave = Math.round(ang * 57.3) + "|" + Math.round(puxa * 6) + "|" + (comFlecha ? 1 : 0) + "|" + alt + corda;
       let c = guardadas.get(chave);
       if (c) { guardadas.delete(chave); guardadas.set(chave, c); return c; }
       ang = Math.round(ang * 57.3) / 57.3; puxa = Math.round(puxa * 6) / 6;
       const p = new Pixels(W, alt), cx = 98, cy = MAOS_TOPO, u = [Math.cos(ang), Math.sin(ang)], P = (a, b) => [cx + u[0] * a - u[1] * b, cy + u[1] * a + u[0] * b], pr = (comFlecha ? 24 : 32) + (comFlecha ? 30 * puxa : 0);
       const N = P(-pr, 0), pts = [];
       for (let i = -12; i <= 12; i++) { const k = i / 12; pts.push(P(-34 * Math.abs(k) ** 1.9 + 37.4 * Math.max(0, Math.abs(k) - .74), k * 76)); }
-      for (const e of [pts[0], pts[24]]) p.linha(e, N, "#fff6e6");
+      for (const e of [pts[0], pts[24]]) p.linha(e, N, corda);
       p.curva(pts.slice(12), 3.4, 2.1).curva(pts.slice(0, 13).reverse(), 3.4, 2.1).pinta(PAL.madeira, 1);
       for (const e of [pts[0], pts[24]]) p.elipse(e, 2.7, 2.7).pinta(PAL.ouro, 2);
       p.capsula(P(0, -8.8), P(0, 8.8), 4.2).pinta([PAL.roxo[2], PAL.roxo[0]], 2);
@@ -370,24 +357,19 @@
     const snap = (v) => Math.round(v * Q) / Q;
     const MARGEM = 12;             // sobra dos cenários para o parallax
     const AREA_TOPO = 26;          // acima disso o balão fugiu
-    const PAUSA_ONDA = 1.9;        // segundos do aviso de onda
     const TAMANHOS = [0.75, 1, 1.25], RAIOS = [8, 11, 14];
     const raioBalao = (b) => RAIOS[TAMANHOS.indexOf(b.s)];
     const POUCO_MOVIMENTO = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
 
     let tela = "menu";             // menu | historia | jogo | fim
-    let estado = "onda";           // onda | jogando | fim
+    let estado = "jogando";        // jogando | fim
     let pontos = 0;
     let coracoes = CONFIG.coracoes;
-    let onda = 1;
-    let combo = 0;
-    let aljava = 0;                // flechas na aljava
+    let combo = 0;                 // multiplicador atual
+    let acertos = 0;               // acertos seguidos
     let vento = 0;
-    let fila = [];                 // fileiras que ainda vão nascer
     let tempoOnda = 0;
     let ultimaFileira = 0;
-    let fugiramNaOnda = 0;
-    let semFlechasAvisado = false;
     let jaAtirou = false;
     let balões = [];
     let flechas = [];              // voando
@@ -400,10 +382,8 @@
     let flashTopo = 0;
     let pulsoPontos = 0;
     let pulsoCoracao = 0;
-    let pulsoAljava = 0;
     let tempoEstado = 0;
     let recarga = 0;
-    let fraseAtual = "";
     let fimSalvo = false;
     let geracao = 0;
     let camX = 0;
@@ -411,64 +391,35 @@
     const mira = { ativa: false, id: null, x: W / 2, y: 140, dedoX: 0, dedoY: 0, puxando: 0, toque: false, tique: false };
 
     // ============================================================
-    // ONDAS
+    // RITMO: fileiras sem fim
     // ============================================================
     function aleatorio(a, b) { return a + Math.random() * (b - a); }
+    let ateDourado = 4;
 
-    function montarOnda(n) {
-      const O = CONFIG.ondas;
-      const fileiras = Math.min(O.fileirasMaximas, O.fileirasIniciais + Math.floor((n - 1) * 0.7));
-      const intervalo = Math.max(O.intervaloMinimo, O.intervalo - (n - 1) * O.intervaloPorOnda);
-      const subida = Math.min(O.subidaMaxima, O.subida + (n - 1) * O.subidaPorOnda);
-      const lista = [];
-      let total = 0;
-      const comDourado = n >= O.douradoAPartirDa ? Math.floor(Math.random() * fileiras) : -1;
-      for (let f = 0; f < fileiras; f++) {
-        // 0.75 = lá no fundo (vale o dobro), 1 ou 1.25 = perto
-        const escalas = n === 1 ? [1, 1.25] : [0.75, 1, 1, 1.25];
-        let s = escalas[Math.floor(Math.random() * escalas.length)];
-        const qtd = Math.min(O.baloesMaximo, O.baloesPorFileira + Math.floor((n - 1) / O.ondasPorBalao) + (Math.random() < 0.3 ? 1 : 0));
-        if (qtd >= 5 && s > 1) s = 1;   // cinco grandes não cabem lado a lado
-        const itens = [], a = 34, b = W - 34, vao = (b - a) / qtd;
-        for (let i = 0; i < qtd; i++) itens.push({ x: a + vao * (i + 0.5) + aleatorio(-0.08, 0.08) * vao, atraso: (i % 2) * 12 + aleatorio(0, 8), ouro: f === comDourado && i === Math.floor(qtd / 2) });
-        lista.push({ t: f * intervalo, s, subida: subida * (s === 0.75 ? 0.85 : s === 1.25 ? 1.05 : 1), itens });
-        total += qtd;
-      }
-      return { lista, total };
-    }
-
-    function novaOnda(n) {
-      onda = n;
-      const O = CONFIG.ondas;
-      const m = montarOnda(n);
-      fila = m.lista;
-      const sobra = Math.max(O.flechasSobrandoMinimo, O.flechasSobrando - (n - 1));
-      aljava = m.total + sobra;
-      vento = 0;
-      if (n >= O.ventoAPartirDa) {
-        const forca = Math.min(O.ventoMaximo, O.ventoInicial + (n - O.ventoAPartirDa) * O.ventoPorOnda);
-        vento = forca * (Math.random() < 0.5 ? -1 : 1);
-      }
-      fugiramNaOnda = 0;
-      semFlechasAvisado = false;
-      tempoOnda = 0;
-      ultimaFileira = -9;
-      estado = "onda";
-      tempoEstado = 0;
-      const frases = CONFIG.frasesOnda;
-      fraseAtual = n - 1 < frases.length ? frases[n - 1] : frases[3 + Math.floor(Math.random() * (frases.length - 3))];
-      if (n === O.ventoAPartirDa) fraseAtual = frases[2];
+    function iniciarPartida() {
+      tela = "jogo"; estado = "jogando"; tempoEstado = 0;
+      tempoOnda = 0; ultimaFileira = -9; ateDourado = 4;
+      balões = [];
       tocar("onda");
+    }
+    function novaFileira() {
+      const R = CONFIG.ritmo, k = Math.min(1, tempoOnda / R.aperto), entre = ([a, b]) => a + (b - a) * k;
+      const media = entre(R.baloes), qtd = Math.floor(media) + (Math.random() < media % 1 ? 1 : 0);
+      const escalas = tempoOnda < R.pequenosDepoisDe ? [1, 1.25] : [0.75, 1, 1, 1.25];
+      let s = escalas[Math.floor(Math.random() * escalas.length)];
+      if (qtd >= 5 && s > 1) s = 1;   // cinco grandes não cabem lado a lado
+      const subida = (entre(R.subida) + Math.max(0, tempoOnda - R.aperto) * R.subidaDepois) * (s === 0.75 ? 0.85 : s === 1.25 ? 1.05 : 1);
+      ateDourado -= 1;
+      const ouro = ateDourado <= 0 ? Math.floor(Math.random() * qtd) : -1;
+      if (ouro >= 0) ateDourado = Math.round(aleatorio(0.7, 1.3) * R.douradoACada);
+      const a = 34, vao = (W - 68) / qtd;
+      for (let i = 0; i < qtd; i++) balões.push(novoBalao(a + vao * (i + 0.5) + aleatorio(-0.08, 0.08) * vao, s, subida * aleatorio(0.94, 1.06), i === ouro, (i % 2) * 12 + aleatorio(0, 8)));
+      ultimaFileira = tempoOnda;
     }
 
     function novoBalao(x, s, vy, ouro, atraso = 0) {
       return { x, y: H - 108 + RECUO + atraso, s, vy, cor: ouro ? "ouro" : CORES[Math.floor(Math.random() * CORES.length)], fase: Math.random() * Math.PI * 2, amp: aleatorio(1.5, 3.5), freq: aleatorio(1.1, 1.8), ouro, vivo: true };
     }
-    function nascerFileira(f) {
-      ultimaFileira = tempoOnda;
-      for (const it of f.itens) balões.push(novoBalao(it.x, f.s, f.subida * aleatorio(0.94, 1.06), it.ouro, it.atraso));
-    }
-
     function posBalao(b, t = tempoOnda) {
       return { x: b.x + Math.sin(t * b.freq + b.fase) * b.amp, y: b.y };
     }
@@ -477,6 +428,8 @@
       garantirAudio();
       geracao += 1;
       pontos = 0;
+      acertos = 0;
+      novoDia();
       coracoes = CONFIG.coracoes;
       combo = 0;
       balões = [];
@@ -496,7 +449,7 @@
       document.getElementById("tela-fim").classList.add("oculto");
       ajustarQuadro();
       if (comHistoria) abrirHistoria();
-      else { tela = "jogo"; novaOnda(1); }
+      else iniciarPartida();
     }
 
     // ============================================================
@@ -533,9 +486,7 @@
     }
     function fecharHistoria() {
       document.getElementById("historia").classList.add("oculto");
-      balões = [];                 // os da historinha eram só enfeite
-      tela = "jogo";
-      novaOnda(1);
+      iniciarPartida();
     }
     function atualizarHistoria(dt) {
       if (hist.completo) return;
@@ -614,7 +565,7 @@
     }
 
     function atirar() {
-      if (recarga > 0 || aljava <= 0) { if (aljava <= 0) tocar("vazio"); return; }
+      if (recarga > 0) return;
       const F = CONFIG.flecha;
       const forte = mira.puxando >= 0.98;
       const arco = pontoDoArco();
@@ -622,10 +573,8 @@
       const dist = Math.hypot(mira.x - arco.x, mira.y - arco.y);
       const dur = (F.tempoBase + dist * F.porPixel) * (forte ? 1 : F.fracaMultiplica);
       flechas.push({ x0: arco.x + camX, y0: arco.y, alvo, dur, t: 0, deriva: vento * dur });
-      aljava -= 1;
       recarga = F.recarga;
       jaAtirou = true;
-      pulsoAljava = 1;
       tremer(forte ? 1.2 : 0.4);
       tocar("solta", forte ? 1 : 0.6);
       vibrar(8);
@@ -646,35 +595,20 @@
         if (antes < 1 && mira.puxando >= 1 && !mira.tique) { mira.tique = true; tocar("tique"); }
       }
 
-      if (estado === "onda") {
-        if (tempoEstado > PAUSA_ONDA) { estado = "jogando"; tempoEstado = 0; }
-        return;
-      }
       if (estado !== "jogando") return;
 
       tempoOnda += dt;
-      // a fileira vem na hora marcada, ou antes se a tela esvaziou
-      while (fila.length && (fila[0].t <= tempoOnda || (balões.length <= CONFIG.ondas.proximaSeSobrar && tempoOnda - ultimaFileira >= CONFIG.ondas.folga))) {
-        const adiantou = fila[0].t - tempoOnda;
-        if (adiantou > 0) for (const f of fila) f.t -= adiantou;
-        nascerFileira(fila.shift());
-      }
-
-      // sem flechas: o resto sobe ligeiro e vai embora
-      const semFlecha = aljava <= 0 && flechas.length === 0;
-      if (semFlecha && (fila.length || balões.some((b) => b.vivo))) {
-        if (!semFlechasAvisado) {
-          semFlechasAvisado = true;
-          flutuar(W / 2, 120, CONFIG.textos.semFlechas, "#fff6e6", 28, true);
-          tocar("vazio");
-        }
-        while (fila.length) nascerFileira(fila.shift());
-      }
+      // a fileira vem no ritmo do momento, ou antes se a tela esvaziou
+      const R = CONFIG.ritmo, k = Math.min(1, tempoOnda / R.aperto), espera = R.intervalo[0] + (R.intervalo[1] - R.intervalo[0]) * k;
+      const desde = tempoOnda - ultimaFileira;
+      const temEspaco = !balões.some((b) => b.y > MIRA_MAX_Y - 34);   // a anterior já abriu caminho
+      if (temEspaco && (desde >= espera || (balões.length <= R.proximaSeSobrar && desde >= R.folga))) novaFileira();
+      atualizarTempo(dt);
 
       for (const b of balões) {
         if (!b.vivo) continue;
-        // sai ligeiro de trás do morro e só então sobe no ritmo da onda
-        b.y -= (semFlechasAvisado ? b.vy * 3.5 : b.y > MIRA_MAX_Y - 6 ? Math.max(80, b.vy) : b.vy) * dt;
+        // sai ligeiro de trás do morro e só então sobe no ritmo dele
+        b.y -= (b.y > MIRA_MAX_Y - 24 ? Math.max(80, b.vy) : b.vy) * dt;
         if (b.y + raioBalao(b) < AREA_TOPO) fugiu(b);
       }
 
@@ -686,7 +620,6 @@
       balões = balões.filter((b) => b.vivo);
 
       if (coracoes <= 0) return terminar();
-      if (!fila.length && !balões.length && !flechas.length) fimDaOnda();
     }
 
     function chegou(f) {
@@ -701,21 +634,20 @@
       }
       if (!acertos.length) return errou(ax, ay);
       for (const b of acertos) estourar(b, acertos.length);
-      if (acertos.length >= 2) flutuar(ax - camX, Math.max(80, ay - 22), CONFIG.textos.dobradinha, "#ffd873", 24, true);
+      if (acertos.length >= 2) flutuar(Math.max(72, Math.min(W - 72, ax - camX)), Math.max(96, ay - 22), CONFIG.textos.dobradinha, "#ffd873", 24, true);
     }
 
     function estourar(b, multiplos) {
       b.vivo = false;
       const p = posBalao(b);
       const sx = p.x - camX, sy = p.y;
-      combo = Math.min(CONFIG.pontos.comboMaximo, combo + 1);
+      acertos += 1;
+      const antes = combo;
+      combo = Math.min(CONFIG.pontos.comboMaximo, 1 + Math.floor(acertos / CONFIG.pontos.acertosPorCombo));
       let ganho = CONFIG.pontos.balao * (b.s <= 0.75 ? CONFIG.pontos.fundoMultiplica : 1) * combo;
       if (b.ouro) {
         ganho += CONFIG.pontos.dourado;
-        aljava += 3;
-        pulsoAljava = 1;
-        flutuar(sx, sy + 10, CONFIG.textos.maisFlechas, "#ffd873", 16);
-        tocar("dourado");
+          tocar("dourado");
         for (let i = 0; i < 16; i++) {
           const a = (i / 16) * Math.PI * 2;
           soltar(sx, sy, Math.cos(a) * 70, Math.sin(a) * 70, 0.6, i % 2 ? "#ffd23f" : "#ffffff", 1, 0);
@@ -723,10 +655,10 @@
       }
       pontos = Math.min(99999, pontos + ganho);
       pulsoPontos = 1;
-      flutuar(sx, sy - 8, "+" + ganho, combo >= 3 ? "#ffd873" : "#fff6e6", 18);
-      if (combo >= 2) flutuar(sx, sy - 22, "x" + combo, "#ffd873", 14);
+      flutuar(sx, sy - 8, "+" + ganho, combo >= 2 || b.ouro ? "#ffd873" : "#fff6e6", 18);
+      if (combo > antes && combo >= 2) flutuar(W / 2, 112, "COMBO x" + combo, "#ffd873", 28, true);
       tremer(0.8 + combo * 0.2 + (multiplos > 1 ? 1 : 0));
-      tocar("pop", combo);
+      tocar("pop", Math.min(8, acertos));
       vibrar(12);
       // pedaços de borracha
       const [cor, escura] = { rosa: ["#f8135b", "#ff9dbd"], agua: ["#1fc2b3", "#a5f5ea"], creme: ["#fff0d2", "#e3b98a"], ouro: ["#ffc72e", "#fff6bf"] }[b.cor];
@@ -744,6 +676,7 @@
 
     function errou(ax, ay) {
       combo = 0;
+      acertos = 0;
       const sx = ax - camX;
       // bateu num tronco das bordas? fica cravada
       if (sx < 24 || sx > W - 24) {
@@ -758,31 +691,16 @@
 
     function fugiu(b) {
       b.vivo = false;
-      fugiramNaOnda += 1;
       if (b.ouro) { tocar("fsh"); return; }
       coracoes = Math.max(0, coracoes - 1);
       combo = 0;
+      acertos = 0;
       flashTopo = 1;
       pulsoCoracao = 1;
       tremer(2);
       tocar("fugiu");
       vibrar([30, 20, 30]);
-      flutuar(Math.max(40, Math.min(W - 40, b.x - camX)), 84, CONFIG.textos.fugiu, "#fff6e6", 18);
-    }
-
-    function fimDaOnda() {
-      const P = CONFIG.pontos;
-      let bonus = aljava * P.flechaSobrando;
-      if (aljava > 0) flutuar(W / 2, 168, "Flechas guardadas +" + bonus, "#fff6e6", 16);
-      if (fugiramNaOnda === 0) {
-        bonus += P.ondaPerfeita;
-        flutuar(W / 2, 148, CONFIG.textos.perfeito, "#ffd873", 32, true);
-        confete(40);
-        tocar("perfeito");
-      }
-      pontos = Math.min(99999, pontos + bonus);
-      if (bonus) pulsoPontos = 1;
-      novaOnda(onda + 1);
+      flutuar(Math.max(40, Math.min(W - 40, b.x - camX)), 100, CONFIG.textos.fugiu, "#fff6e6", 18);
     }
 
     function terminar() {
@@ -816,7 +734,6 @@
       flashTopo = Math.max(0, flashTopo - dt * 2);
       pulsoPontos = Math.max(0, pulsoPontos - dt * 4);
       pulsoCoracao = Math.max(0, pulsoCoracao - dt * 3);
-      pulsoAljava = Math.max(0, pulsoAljava - dt * 4);
       for (const p of particulas) {
         p.vida -= dt;
         p.x += p.vx * dt;
@@ -830,7 +747,7 @@
       for (const c of cravadas) c.t += dt;
       cravadas = cravadas.filter((c) => c.t < 5);
       // folhas caindo (vão com o vento)
-      if (folhas.length < 14 && Math.random() < dt * 2.2) {
+      if (folhas.length < 10 && tempo.forca.neve === 0 && Math.random() < dt * 2.2) {
         folhas.push({ x: aleatorio(-10, W + 10), y: -6, vy: aleatorio(12, 22), fase: Math.random() * 6, cor: ["#ffd873", "#c04a4a", "#8d66ea", "#ffb11f"][Math.floor(Math.random() * 4)] });
       }
       for (const f of folhas) {
@@ -844,6 +761,91 @@
     }
 
     // ============================================================
+    // O DIA PASSANDO E OS CLIMAS
+    // Cada imagem tem 4 painéis de 219x460: fundo, colina, troncos e copas.
+    // ============================================================
+    const CENAS = {};
+    for (const h of CONFIG.dia.horas) for (const c of ["limpo", ...CONFIG.dia.climas]) { const i = new Image(); i.src = "img/ceu/" + h + "-" + c + ".webp?v=1"; CENAS[h + "-" + c] = i; }
+    const MOLDURA = { amanhecer: ["#33356e", "#262b5c"], dia: ["#4a3558", "#175240"], tarde: ["#46205c", "#2c1240"], noite: ["#141a4a", "#0a0f30"] };
+    const PAINEL_L = 219, PAINEL_A = 460;
+    const tempo = { de: "amanhecer-limpo", para: "amanhecer-limpo", k: 1, dia: 0, climas: [], forca: { chuva: 0, neve: 0, raio: 0, neblina: 0 }, lado: 1, raio: null, proximoRaio: 3, clarao: 0 };
+
+    function sortearClimas() {
+      const D = CONFIG.dia, l = D.climas.slice();
+      for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; }
+      tempo.climas = D.janelas.map((j, i) => { const ini = aleatorio(...j); return { nome: l[i], ini, fim: ini + aleatorio(...D.duracao) }; });
+      tempo.lado = Math.random() < 0.5 ? -1 : 1;
+    }
+    function novoDia() {
+      tempo.dia = 0; tempo.de = tempo.para = "amanhecer-limpo"; tempo.k = 1; tempo.raio = null; tempo.clarao = 0;
+      for (const c in tempo.forca) tempo.forca[c] = 0;
+      vento = 0;
+      sortearClimas(); pintarMoldura();
+    }
+    function pintarMoldura() {
+      const [hora, clima] = tempo.para.split("-"), [tronco, chao] = MOLDURA[hora], st = document.getElementById("palco").style;
+      st.setProperty("--tronco", tronco); st.setProperty("--chao", clima === "neve" ? (hora === "noite" ? "#4e5d8a" : "#c3d6f2") : chao);
+    }
+    function atualizarTempo(dt) {
+      const D = CONFIG.dia, volta = D.pontosPorHora * D.horas.length, dia = Math.floor(pontos / volta), p = pontos % volta;
+      if (dia !== tempo.dia) { tempo.dia = dia; sortearClimas(); }
+      const clima = tempo.climas.find((c) => p >= c.ini && p < c.fim), alvo = D.horas[Math.floor(p / D.pontosPorHora)] + "-" + (clima ? clima.nome : "limpo");
+      if (tempo.k < 1) tempo.k = Math.min(1, tempo.k + dt / D.transicao);
+      else if (alvo !== tempo.para && CENAS[alvo].complete) { tempo.de = tempo.para; tempo.para = alvo; tempo.k = 0; pintarMoldura(); }
+      animarClima(dt);
+    }
+    function animarClima(dt) {
+      const agora = tempo.para.split("-")[1], F = tempo.forca;
+      for (const c in F) F[c] = Math.max(0, Math.min(1, F[c] + (c === agora ? dt : -dt) / (CONFIG.dia.transicao * 0.7)));
+      vento = F.raio * tempo.lado * CONFIG.dia.ventoDaTempestade;
+      if (F.raio > 0.8) {
+        tempo.proximoRaio -= dt;
+        if (tempo.proximoRaio <= 0) {
+          tempo.proximoRaio = aleatorio(4.5, 8);
+          let x = aleatorio(40, W - 40), y = 46; const pts = [[x, y]];
+          while (y < H - 190 + RECUO) { y += aleatorio(16, 34); x += aleatorio(-15, 15); pts.push([x, y]); if (Math.random() < 0.6) { x += aleatorio(5, 11) * (Math.random() < 0.5 ? -1 : 1); y += 2; pts.push([x, y]); } }
+          tempo.raio = { pts, t: 0 }; tempo.clarao = 1; tocar("trovao");
+        }
+      }
+      if (tempo.raio) { tempo.raio.t += dt; if (tempo.raio.t > 0.3) tempo.raio = null; }
+      tempo.clarao = Math.max(0, tempo.clarao - dt * 2.6);
+      somDaChuva(tela === "jogo" ? Math.max(F.chuva, F.raio) : 0);
+    }
+    const PINGOS = Array.from({ length: 170 }, () => ({ x: Math.random(), y: Math.random(), v: aleatorio(0.8, 1.25), n: 2 + Math.floor(Math.random() * 3), claro: Math.random() < 0.4 }));
+    const FLOCOS = Array.from({ length: 110 }, () => { const v = aleatorio(0.5, 1.2); return { x: Math.random(), y: Math.random(), v, t: v < 0.8 ? 1 : v < 1.08 ? 2 : 3, f: Math.random() * 6 }; });
+    const VAGALUMES = Array.from({ length: 14 }, () => ({ x: Math.random(), y: Math.random(), f: Math.random() * 6, v: aleatorio(0.5, 1.1) }));
+    const resto = (a, b) => ((a % b) + b) % b;
+    function desenharClima() {
+      const F = tempo.forca, seg = performance.now() / 1000, chuva = Math.max(F.chuva, F.raio), dir = F.raio > 0 ? tempo.lado : -1;
+      if (chuva > 0) {
+        const n = Math.round(PINGOS.length * chuva * (F.raio > 0 ? 1 : 0.75)), queda = 210, desvio = F.raio > 0 ? 0.42 : 0.28;
+        for (let i = 0; i < n; i++) {
+          const p = PINGOS[i], y = resto(p.y * (H + 30) + seg * queda * p.v, H + 30) - 20, x = resto(p.x * (W + 60) + dir * desvio * seg * queda * p.v, W + 60) - 30;
+          ctx.fillStyle = p.claro ? "#cfe6ff" : "#8fb4dc";
+          for (let k = 0; k < p.n; k++) ctx.fillRect(Math.round(x + dir * desvio * k * 4), Math.round(y + k * 4), 1, 4);
+        }
+        ctx.fillStyle = "#cfe6ff";
+        for (let i = 0; i < 16 * chuva; i++) { const c = Math.floor(seg * 7 + i * 3.7), x = resto(c * 71 + i * 37, W), y = H - 128 + RECUO + resto(c * 53 + i * 19, 124); if ((c + i) % 3) continue; ctx.fillRect(x - 2, y, 1, 1); ctx.fillRect(x + 2, y, 1, 1); ctx.fillRect(x, y - 2, 1, 1); }
+      }
+      if (F.neve > 0) for (let i = 0; i < FLOCOS.length * F.neve; i++) {
+        const p = FLOCOS[i], y = resto(p.y * (H + 10) + seg * 26 * p.v, H + 10) - 5, x = resto(p.x * (W + 20) + Math.sin(seg * p.v + p.f) * 7 - seg * 4, W + 20) - 10;
+        ctx.fillStyle = p.t > 1 ? "#ffffff" : "#dfeaff"; ctx.fillRect(Math.round(x), Math.round(y), p.t, p.t);
+      }
+      if (tempo.clarao > 0 && !POUCO_MOVIMENTO) { ctx.fillStyle = "rgba(214,226,255," + (tempo.clarao * 0.2) + ")"; ctx.fillRect(0, 0, W, H); }
+    }
+    function desenharVagalumes() {
+      const k = (tempo.para === "noite-limpo" ? tempo.k : 0) + (tempo.de === "noite-limpo" && tempo.para !== "noite-limpo" ? 1 - tempo.k : 0);
+      if (k <= 0) return;
+      const seg = performance.now() / 1000;
+      for (const v of VAGALUMES) {
+        const brilho = Math.sin(seg * v.v * 2 + v.f) * k; if (brilho < 0.1) continue;
+        const x = Math.round(20 + v.x * (W - 40) + Math.sin(seg * v.v + v.f) * 7), y = Math.round(H - 158 + RECUO + v.y * 80 + Math.cos(seg * v.v * 0.8 + v.f) * 5);
+        ctx.fillStyle = "#6f8f4a"; ctx.fillRect(x - 1, y, 3, 1); ctx.fillRect(x, y - 1, 1, 3);
+        if (brilho > 0.45) { ctx.fillStyle = "#f4ff9a"; ctx.fillRect(x, y, 1, 1); }
+      }
+    }
+
+    // ============================================================
     // DESENHO
     // ============================================================
     function pixel(x, y, cor, t = 1) { ctx.fillStyle = cor; ctx.fillRect(Math.round(x - t / 2 + 0.5), Math.round(y - t / 2 + 0.5), t, t); }
@@ -852,7 +854,12 @@
       ctx.fillStyle = cor;
       for (let i = 0; i <= n; i++) ctx.fillRect(Math.round(x0 + (x1 - x0) * (i / n) - t / 2), Math.round(y0 + (y1 - y0) * (i / n) - t / 2), t, t);
     }
-    function camada(img, y, forca) { if (pronta(img)) ctx.drawImage(img, snap(-MARGEM - camX * forca), y); }
+    // painel: 0 fundo, 1 colina, 2 troncos, 3 copas. Na troca, o cenário novo aparece por cima do antigo
+    function camada(painel, y, forca) {
+      const x = snap(-MARGEM - camX * forca), uma = (n) => { const i = CENAS[n]; if (pronta(i)) ctx.drawImage(i, painel * PAINEL_L, 0, PAINEL_L, PAINEL_A, x, y, PAINEL_L, PAINEL_A); };
+      if (tempo.k < 1) uma(tempo.de);
+      ctx.globalAlpha = tempo.k < 1 ? Math.round(tempo.k * 12) / 12 : 1; uma(tempo.para); ctx.globalAlpha = 1;
+    }
 
     function desenharBalao(b) {
       const p = posBalao(b), x = p.x - camX, y = p.y, r = raioBalao(b), img = IMG.balao[b.cor][TAMANHOS.indexOf(b.s)];
@@ -864,8 +871,8 @@
 
     function anguloDaMira() { return Math.atan2(mira.y - ARCO_Y, mira.x - 98); }
     function desenharArco() {
-      const temFlecha = recarga <= 0 && aljava > 0 && (estado === "jogando" || estado === "onda");
-      ctx.drawImage(desenhoDasMaos(anguloDaMira(), mira.ativa ? mira.puxando : 0, temFlecha), 0, ARCO_Y - MAOS_TOPO);
+      const temFlecha = recarga <= 0;
+      ctx.drawImage(desenhoDasMaos(anguloDaMira(), mira.ativa ? mira.puxando : 0, temFlecha, /neve/.test(tempo.para) && !/noite/.test(tempo.para) ? "#5b5380" : "#fff6e6"), 0, ARCO_Y - MAOS_TOPO);
     }
 
     function desenharFlechas() {
@@ -920,30 +927,30 @@
 
     function desenharHud() {
       const tremeC = pulsoCoracao > 0 ? Math.sin(performance.now() / 20) * pulsoCoracao * 1.5 : 0;
-      for (let i = 0; i < CONFIG.coracoes; i++) { const c = IMG[i < coracoes ? "coracao" : "coracao-vazio"]; if (pronta(c)) ctx.drawImage(c, snap(19 + i * 11 + (i === coracoes ? tremeC : 0)), 29); }
-      if (pronta(IMG.flecha)) ctx.drawImage(IMG.flecha, W - 62, 28);
-      const sa = 1 + pulsoAljava * 0.25;
-      ctx.save(); ctx.translate(W - 29, 33.5); ctx.scale(sa, sa); textoPixel(String(aljava), 0, 0, 18, aljava <= 3 ? "#ffd873" : "#fff6e6"); ctx.restore();
-      const s = 1 + pulsoPontos * 0.25;
-      ctx.save(); ctx.translate(W / 2, 52); ctx.scale(s, s); textoPixel(String(pontos), 0, 0, 32, pulsoPontos > 0.1 ? "#ffd873" : "#fff6e6"); ctx.restore();
-      if (vento) {
-        const n = Math.max(1, Math.round(Math.abs(vento) / CONFIG.ondas.ventoMaximo * 3)), dir = Math.sign(vento);
-        textoPixel(CONFIG.textos.vento, W - 42, 48, 12, "#fff6e6");
-        for (let i = 0; i < n; i++) for (let k = 0; k < 5; k++) { const c = 2 - Math.abs(k - 2); ctx.fillStyle = "#ffd873"; ctx.fillRect(W - 26 + (dir > 0 ? i * 4 + c : i * 4 + 2 - c), 46 + k, 1, 1); }
+      for (let i = 0; i < CONFIG.coracoes; i++) { const c = IMG[i < coracoes ? "coracao" : "coracao-vazio"]; if (pronta(c)) ctx.drawImage(c, snap(W / 2 - 29 + i * 12 + (i === coracoes ? tremeC : 0)), 29); }
+      const s = 1 + pulsoPontos * 0.2;
+      ctx.save(); ctx.translate(W / 2, 57); ctx.scale(s, s); textoPixel(String(pontos), 0, 0, 38, pulsoPontos > 0.1 ? "#ffd873" : "#fff6e6"); ctx.restore();
+      if (Math.abs(vento) > 6) {
+        const dir = Math.sign(vento);
+        textoPixel(CONFIG.textos.vento, W / 2 - dir * 5, 81, 14, "#fff6e6");
+        for (let i = 0; i < 2; i++) for (let k = 0; k < 5; k++) { const c = 2 - Math.abs(k - 2), x = W / 2 + dir * (13 + i * 5 + c); ctx.fillStyle = "#2c1240"; ctx.fillRect(Math.round(x) - 1, 79 + k, 3, 3); }
+        for (let i = 0; i < 2; i++) for (let k = 0; k < 5; k++) { const c = 2 - Math.abs(k - 2), x = W / 2 + dir * (13 + i * 5 + c); ctx.fillStyle = "#ffd873"; ctx.fillRect(Math.round(x), 80 + k, 1, 1); }
       }
     }
 
     function desenharCena() {
-      camada(IMG.fundo, H - 460 + RECUO, 0.3);
+      camada(0, H - 460 + RECUO, 0.3);
+      if (tempo.raio) for (const [cor, t] of [["#8f9be0", 4], ["#fff6c4", 2]]) for (let i = 1; i < tempo.raio.pts.length; i++) linhaPixel(...tempo.raio.pts[i - 1], ...tempo.raio.pts[i], cor, t);
       for (const b of balões.slice().sort((a, b) => a.s - b.s)) desenharBalao(b);
       for (const c of cordinhas) {
         ctx.globalAlpha = Math.max(0, 1 - c.t * 1.2); ctx.fillStyle = "#fff6e6";
         for (let k = 0; k < 14; k++) ctx.fillRect(snap(c.x - camX + Math.sin(c.t * 9 + k * 0.6) * 1.5), snap(c.y + k), 1, 1);
       }
       ctx.globalAlpha = 1;
-      camada(IMG.chao, H - 170 + RECUO, 0.6);
-      camada(IMG.frente, H - 460, 1.6);
-      camada(IMG.copas, 0, 1.6);
+      camada(1, H - 460 + RECUO, 0.6);
+      desenharVagalumes();
+      camada(2, H - 460, 1.6);
+      camada(3, 0, 1.6);
       for (const c of cravadas) {
         ctx.globalAlpha = Math.min(1, (5 - c.t) / 0.6);
         const x = c.x - camX * 1.6, y = c.y;
@@ -962,7 +969,8 @@
       ctx.save();
       if (tremor > 0.05 && !POUCO_MOVIMENTO) ctx.translate((Math.random() - 0.5) * tremor * 2, (Math.random() - 0.5) * tremor * 2);
       desenharCena();
-      desenharMira();
+      desenharClima();
+      if (tela !== "fim") desenharMira();
       for (const p of particulas) { ctx.globalAlpha = Math.max(0, Math.min(1, (p.vida / p.max) * 1.5)); ctx.fillStyle = p.cor; ctx.fillRect(p.x, p.y, p.tam, p.tam); }
       ctx.globalAlpha = 1;
       const agora = performance.now();
@@ -975,28 +983,12 @@
       ctx.globalAlpha = 1;
       ctx.restore();
       if (flashTopo > 0) { ctx.fillStyle = "rgba(248,19,91," + (flashTopo * 0.4) + ")"; ctx.fillRect(0, 0, W, 26); ctx.fillStyle = "rgba(248,19,91," + (flashTopo * 0.14) + ")"; ctx.fillRect(0, 0, W, H); }
-      if (tela !== "historia") desenharHud();
-      if (estado === "onda" && tela === "jogo") desenharBannerOnda();
-      if (estado === "jogando" && !jaAtirou && !mira.ativa) {
+      if (tela === "jogo") desenharHud();
+      if (tela === "jogo" && !jaAtirou && !mira.ativa) {
         textoPixel(CONFIG.textos.segura, W / 2, ARCO_Y + 62, 17, "#fff6e6");
         const dx = Math.sin(agora / 420) * 22;
         ctx.fillStyle = "rgba(255,246,230,.75)"; ctx.beginPath(); ctx.arc(W / 2 + dx, ARCO_Y + 84, 8, 0, 7); ctx.fill();
       }
-    }
-
-    function desenharBannerOnda() {
-      const k = Math.min(1, tempoEstado / 0.25), saindo = tempoEstado > PAUSA_ONDA - 0.3 ? Math.min(1, (tempoEstado - PAUSA_ONDA + 0.3) / 0.3) : 0;
-      ctx.save(); ctx.globalAlpha = 1 - saindo; ctx.translate(W / 2, 112); ctx.scale(0.6 + k * 0.4, 0.6 + k * 0.4); textoPixel(CONFIG.textos.onda + " " + onda, 0, 0, 44, "#fff6e6"); ctx.restore();
-      const alt = 58, y0 = Math.round(H - alt - 8 + (1 - k) * 30 + saindo * 30), agora = performance.now();
-      ctx.globalAlpha = 1 - saindo; ctx.fillStyle = "#2c1240";
-      ctx.fillRect(8, y0 + 2, W - 16, alt - 4); ctx.fillRect(10, y0, W - 20, alt);
-      const img = IMG[agora % 3200 < 140 ? "pitu-pisca" : tempoEstado < 1.2 && Math.floor(agora / 110) % 2 === 0 ? "pitu-fala" : "pitu-normal"];
-      if (pronta(img)) ctx.drawImage(img, 10, y0 - 9);
-      ctx.font = '13px "Jersey 10", sans-serif';
-      const linhas = quebrarLinhas(fraseAtual, W - 100), y1 = y0 + alt / 2 - linhas.length * 7 + 1;
-      ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.fillStyle = "#ffb11f"; ctx.fillText("Pitú", 82, y1);
-      ctx.fillStyle = "#fff6e6"; linhas.forEach((l, i) => ctx.fillText(l, 82, y1 + 14 + i * 13));
-      ctx.globalAlpha = 1;
     }
 
     // cena atrás da história: floresta com uns balões passeando
@@ -1091,6 +1083,10 @@
         case "vazio":
           nota(140, t, 0.12, 0.08, "square", 90);
           break;
+        case "trovao":
+          ruido(t, 1.3, 0.22, 170, 0.5, "lowpass");
+          ruido(t + 0.12, 0.9, 0.12, 90, 0.7, "lowpass");
+          break;
         case "onda":
           [523, 659, 784].forEach((f, i) => nota(f, t + i * 0.09, 0.16, 0.07, "square"));
           break;
@@ -1121,10 +1117,23 @@
       }
     }
 
+    // chuvinha contínua, bem baixa, só enquanto chove
+    let chuvaSom = null;
+    function somDaChuva(k) {
+      if (!audioCtx || audioCtx.state !== "running") return;
+      if (!chuvaSom) {
+        if (k <= 0) return;
+        const s = audioCtx.createBufferSource(), f = audioCtx.createBiquadFilter(), g = audioCtx.createGain();
+        s.buffer = ruidoBuf; s.loop = true; f.type = "bandpass"; f.frequency.value = 2600; f.Q.value = 0.4; g.gain.value = 0;
+        s.connect(f).connect(g).connect(audioCtx.destination); s.start(); chuvaSom = g;
+      }
+      chuvaSom.gain.setTargetAtTime(k * 0.028, audioCtx.currentTime, 0.2);
+    }
+
     let proximoPassarinho = 4;
     function ambiente(dt) {
       proximoPassarinho -= dt;
-      if (proximoPassarinho <= 0) { proximoPassarinho = aleatorio(3, 8); tocar("passarinho"); }
+      if (proximoPassarinho <= 0) { proximoPassarinho = aleatorio(3, 8); if (Math.max(tempo.forca.chuva, tempo.forca.raio, tempo.forca.neve) < 0.2 && !/noite/.test(tempo.para)) tocar("passarinho"); }
     }
 
     function vibrar(p) {
@@ -1323,6 +1332,7 @@
     function abrirMenu() {
       geracao += 1;
       tela = "menu";
+      somDaChuva(0);
       mira.ativa = false;
       document.getElementById("menu").classList.remove("oculto");
       document.getElementById("tela-fim").classList.add("oculto");
@@ -1336,7 +1346,7 @@
       const a = palco.clientHeight - parseFloat(st.paddingTop) - parseFloat(st.paddingBottom);
       if (l <= 0 || a <= 0) return;
       // no meio da partida a altura não muda (as barras do navegador aparecem e somem)
-      if (tela === "menu" || tela === "fim") { const h = Math.max(330, Math.min(430, Math.round(W * a / l))); if (h !== H) definirAltura(h); }
+      if (tela === "menu") { const h = Math.max(330, Math.min(430, Math.round(W * a / l))); if (h !== H) definirAltura(h); }
       document.getElementById("quadro").style.transform = "scale(" + Math.min(l / W, a / H) + ")";
     }
 
@@ -1348,9 +1358,10 @@
       if (!ultimo) ultimo = agora;
       const dt = Math.min(0.05, Math.max(0, (agora - ultimo) / 1000));
       ultimo = agora;
-      if (tela === "menu" || tela === "fim") return;
+      if (tela === "menu") return;
       if (tela === "historia") { atualizarHistoria(dt); atualizarFundoHistoria(dt); desenharRetrato(); }
       else if (tela === "jogo") { atualizar(dt); ambiente(dt); }
+      if (tela === "fim") { atualizarJuice(dt); animarClima(dt); }
       desenhar();
     }
 
@@ -1372,14 +1383,14 @@
       campoNome().value = lerNomeGuardado();
       campoNome().addEventListener("input", () => { campoNome().classList.remove("treme"); avisoNome(""); });
       campoNome().addEventListener("keydown", (e) => { if (e.key === "Enter") document.getElementById("btn-jogar").click(); });
-      document.addEventListener("visibilitychange", () => { pausado = document.hidden; });
+      document.addEventListener("visibilitychange", () => { pausado = document.hidden; if (pausado) somDaChuva(0); });
       window.addEventListener("resize", ajustarQuadro);
       if (window.visualViewport) window.visualViewport.addEventListener("resize", ajustarQuadro);
       ajustarQuadro();
       abrirMenu();
       requestAnimationFrame(loop);
       // ganchos só para teste automático (#teste no endereço)
-      if (location.hash === "#teste") { pausado = true; window.__sim = { comecar() { começar(false); }, estado: () => ({ tela, estado, onda, pontos, aljava, coracoes, vento, H, ARCO_Y, mira: { ...mira } }), vivos: () => balões.filter((b) => b.vivo).map((b) => ({ ...posBalao(b), vy: b.vy, s: b.s })), maxY: () => MIRA_MAX_Y, tiro(x, y) { mira.x = x; mira.y = y; mira.puxando = 1; recarga = 0; camX = 0; atirar(); }, passo: atualizar, pausa(v) { pausado = v; }, onda: novaOnda }; }
+      if (location.hash === "#teste") { pausado = true; window.__sim = { comecar() { começar(false); }, estado: () => ({ tela, estado, onda: Math.floor(pontos / 500), pontos, aljava: 99, coracoes, vento, H, ARCO_Y, cena: tempo.para, climas: tempo.climas, mira: { ...mira } }), vivos: () => balões.filter((b) => b.vivo).map((b) => ({ ...posBalao(b), vy: b.vy, s: b.s })), maxY: () => MIRA_MAX_Y, tiro(x, y) { mira.x = x; mira.y = y; mira.puxando = 1; recarga = 0; camX = 0; atirar(); }, passo: atualizar, pausa(v) { pausado = v; }, cenario(p, c) { pontos = p; coracoes = 5; tempo.dia = Math.floor(p / 2000); tempo.climas = c ? [{ nome: c, ini: 0, fim: 1999 }] : []; } }; }
     }
 
     iniciar();
