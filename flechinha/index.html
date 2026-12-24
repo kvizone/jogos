@@ -45,11 +45,10 @@
     #palco {
       position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; touch-action: none;
       padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
-      background: var(--tronco, #33356e); transition: background-color 3.5s;
+      background: var(--noite);
     }
-    #palco::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 21%; background: var(--chao, #262b5c); transition: background-color 3.5s; }
-    #quadro { position: relative; flex: none; width: 195px; height: 422px; transform-origin: center center; }
-    #tela { display: block; width: 100%; height: 100%; touch-action: none; }
+    #quadro { position: relative; overflow: hidden; flex: none; width: 195px; height: 422px; transform-origin: center center; }
+    #tela { cursor: crosshair; display: block; width: 100%; height: 100%; touch-action: none; }
 
     /* fala da Pitú */
     #historia { position: absolute; inset: 0; z-index: 6; display: flex; flex-direction: column; justify-content: flex-end; padding: 0 8px 12px; background: rgba(44, 18, 64, .35); cursor: pointer; }
@@ -91,21 +90,20 @@
     #lista-ranking .vazio { display: block; color: var(--suave); font: var(--t-apoio); }
     .rodape { margin: 32px 0 0; text-align: center; font: var(--t-apoio); color: var(--suave); }
     .rodape a { color: inherit; }
-    #tela-fim { position: fixed; inset: 0; z-index: 9; display: flex; align-items: center; justify-content: center; padding: 24px; background: rgba(20, 8, 32, .5); animation: aparece .25s both; }
-    #tela-fim .modal { --d: 5px; width: 100%; max-width: 340px; padding: 30px 26px 28px; text-align: center; background: var(--noite); animation: pula .38s cubic-bezier(.2, 1.5, .4, 1) both; }
+    /* fim: menor e transparente, a partida continua aparecendo atrás */
+    #tela-fim { position: fixed; inset: 0; z-index: 9; display: flex; align-items: center; justify-content: center; padding: 16px; animation: aparece .25s both; }
+    #tela-fim .modal { width: 100%; max-width: 236px; padding: 18px 18px 18px; text-align: center; background: rgba(44, 18, 64, .62); animation: pula .38s cubic-bezier(.2, 1.5, .4, 1) both; }
     @keyframes aparece { from { opacity: 0; } }
-    @keyframes pula { from { transform: translateY(40px) scale(.9); } }
-    #fim-placar { margin: 0; font: 112px/.82 var(--fonte); color: var(--amarelo); }
-    #fim-pontos { margin: 8px 0 24px; font: 32px/1 var(--fonte); }
-    #tela-fim .btn + .btn { margin-top: 12px; }
-    #fim-status { margin: 0 0 14px; }
+    @keyframes pula { from { transform: translateY(30px) scale(.92); } }
+    #fim-placar { margin: 0; font: 64px/.9 var(--fonte); color: var(--amarelo); }
+    #fim-pontos { margin: 2px 0 14px; font: 22px/1 var(--fonte); }
+    #fim-placar, #fim-pontos, #fim-status { text-shadow: 0 2px 0 var(--noite), 0 0 6px rgba(44, 18, 64, .8); }
+    #tela-fim .btn { height: 46px; padding-bottom: 6px; font-size: 26px; box-shadow: inset 0 -6px 0 var(--ambar); }
+    #tela-fim .btn.segundo { box-shadow: inset 0 -6px 0 var(--roxo); }
+    #tela-fim .btn:active { padding: 4px 0 0; box-shadow: none; }
+    #tela-fim .btn + .btn { margin-top: 8px; }
+    #fim-status { margin: 0 0 10px; font-size: 20px; color: var(--creme); }
     @media (max-width: 335px) { .topo-ranking { flex-wrap: wrap; row-gap: 0; } }
-    @media (max-height: 460px) {   /* celular deitado */
-      #tela-fim { padding: 10px; }
-      #tela-fim .modal { padding: 18px 22px 16px; }
-      #fim-placar { font-size: 72px; } #fim-pontos { margin: 4px 0 12px; font-size: 24px; }
-      #tela-fim .btn { height: 54px; font-size: 32px; } #tela-fim .btn + .btn { margin-top: 8px; } #fim-status { margin-bottom: 8px; }
-    }
     @media (max-width: 385px) { .coluna { padding-left: 22px; padding-right: 22px; } .topo-ranking h2 { font-size: 28px; } #selo-reset { font-size: 20px; } }
     @media (prefers-reduced-motion: reduce) { .titulo { animation: none; transform: rotate(-3deg); } #tela-fim, #tela-fim .modal { animation: none; } }
   </style>
@@ -363,6 +361,11 @@
     const AREA_TOPO = 26;          // acima disso o balão fugiu
     const TAMANHOS = [0.75, 1, 1.25], RAIOS = [8, 11, 14];
     const raioBalao = (b) => RAIOS[TAMANHOS.indexOf(b.s)];
+    // no computador as instruções falam de mouse, não de dedo
+    if (window.matchMedia && matchMedia("(hover: hover) and (pointer: fine)").matches) {
+      CONFIG.textos.segura = "Mire e clique";
+      CONFIG.historia[1] = "Use o mouse para mirar e clique para atirar. Bora?";
+    }
     const POUCO_MOVIMENTO = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
 
     let tela = "menu";             // menu | historia | jogo | fim
@@ -713,12 +716,14 @@
       tremer(2);
       tocar("fugiu");
       vibrar([30, 20, 30]);
-      flutuar(Math.max(40, Math.min(W - 40, b.x - camX)), 100, CONFIG.textos.fugiu, "#fff6e6", 18);
+      // a fileira inteira fugiu junto? um aviso só
+      if (!textos.some((t) => t.texto === CONFIG.textos.fugiu && performance.now() - t.t0 < 600)) flutuar(Math.max(40, Math.min(W - 40, b.x - camX)), 100, CONFIG.textos.fugiu, "#fff6e6", 18);
     }
 
     function terminar() {
       estado = "fim";
       tela = "fim";
+      textos = [];
       mira.ativa = false;
       tocar("fim");
       document.getElementById("fim-placar").textContent = pontos;
@@ -782,7 +787,6 @@
     // ============================================================
     const CENAS = {};
     for (const h of CONFIG.dia.horas) for (const c of ["limpo", ...CONFIG.dia.climas]) { const i = new Image(); i.src = "img/ceu/" + h + "-" + c + ".webp?v=1"; CENAS[h + "-" + c] = i; }
-    const MOLDURA = { amanhecer: ["#33356e", "#262b5c"], dia: ["#4a3558", "#175240"], tarde: ["#46205c", "#2c1240"], noite: ["#141a4a", "#0a0f30"] };
     const PAINEL_L = 219, PAINEL_A = 460;
     const tempo = { de: "amanhecer-limpo", para: "amanhecer-limpo", k: 1, plano: [], forca: { chuva: 0, neve: 0, raio: 0, neblina: 0 }, lado: 1, raio: null, proximoRaio: 3, clarao: 0 };
 
@@ -799,18 +803,13 @@
       tempo.de = tempo.para = tempo.plano[0].cena; tempo.k = 1; tempo.raio = null; tempo.clarao = 0;
       for (const c in tempo.forca) tempo.forca[c] = 0;
       vento = 0;
-      pintarMoldura();
-    }
-    function pintarMoldura() {
-      const [hora, clima] = tempo.para.split("-"), [tronco, chao] = MOLDURA[hora], st = document.getElementById("palco").style;
-      st.setProperty("--tronco", tronco); st.setProperty("--chao", clima === "neve" ? (hora === "noite" ? "#4e5d8a" : "#c3d6f2") : chao);
     }
     function atualizarTempo(dt) {
       const D = CONFIG.dia;
       let alvo = tempo.para;
       for (const t of tempo.plano) if (pontos >= t.em) alvo = t.cena;
       if (tempo.k < 1) tempo.k = Math.min(1, tempo.k + dt / D.transicao);
-      else if (alvo !== tempo.para && CENAS[alvo].complete) { tempo.de = tempo.para; tempo.para = alvo; tempo.k = 0; pintarMoldura(); }
+      else if (alvo !== tempo.para && CENAS[alvo].complete) { tempo.de = tempo.para; tempo.para = alvo; tempo.k = 0; }
       animarClima(dt);
     }
     function animarClima(dt) {
@@ -1022,19 +1021,40 @@
     // ============================================================
     // SOM
     // ============================================================
-    let audioCtx = null, ruidoBuf = null;
+    let audioCtx = null, ruidoBuf = null, chuvaSom = null;
 
-    function garantirAudio() {
+    let saida = null, relogio = null;
+    // mistura com compressor no fim: mais alto no alto-falante pequeno, sem estourar
+    function criarAudio() {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
-      if (!audioCtx) {
-        audioCtx = new AC();
-        const n = audioCtx.sampleRate * 0.5;
-        ruidoBuf = audioCtx.createBuffer(1, n, audioCtx.sampleRate);
-        const ch = ruidoBuf.getChannelData(0);
-        for (let i = 0; i < n; i++) ch[i] = Math.random() * 2 - 1;
+      audioCtx = new AC(); relogio = null;
+      const comp = audioCtx.createDynamicsCompressor(), ganho = audioCtx.createGain();
+      comp.threshold.value = -16; comp.ratio.value = 5; comp.attack.value = 0.003; comp.release.value = 0.18;
+      ganho.gain.value = 2.4;
+      ganho.connect(comp).connect(audioCtx.destination);
+      saida = ganho;
+      const n = audioCtx.sampleRate * 0.5;
+      ruidoBuf = audioCtx.createBuffer(1, n, audioCtx.sampleRate);
+      const ch = ruidoBuf.getChannelData(0);
+      for (let i = 0; i < n; i++) ch[i] = Math.random() * 2 - 1;
+    }
+    // Chamado em todo toque e clique. Liga o som e conserta quando ele trava: às vezes o navegador
+    // diz que está tocando, mas o relógio do áudio parou (troca de fone, volta do segundo plano).
+    function garantirAudio() {
+      const agora = performance.now();
+      if (audioCtx && audioCtx.state === "running") {
+        const c = audioCtx.currentTime;
+        if (relogio && relogio.ctx === audioCtx && agora - relogio.p > 350) {
+          if (c <= relogio.c) { const velho = audioCtx; audioCtx = null; chuvaSom = null; try { velho.close().catch(() => {}); } catch (e) { /* já fechado */ } }
+          else relogio = { ctx: audioCtx, p: agora, c };
+        } else if (!relogio || relogio.ctx !== audioCtx) relogio = { ctx: audioCtx, p: agora, c };
+      } else relogio = null;
+      if (!audioCtx || audioCtx.state === "closed") criarAudio();
+      if (audioCtx && audioCtx.state !== "running") {
+        const p = audioCtx.resume(); if (p) p.catch(() => {});
+        const mudo = audioCtx.createBufferSource(); mudo.buffer = audioCtx.createBuffer(1, 1, 22050); mudo.connect(audioCtx.destination); mudo.start(0);   // destrava o iPhone
       }
-      if (audioCtx.state !== "running") audioCtx.resume().catch(() => {});   // no iPhone pode ficar "interrupted" depois de uma ligação
     }
 
     function nota(freq, t, dur, vol, tipo = "square", fim = null) {
@@ -1046,7 +1066,7 @@
       g.gain.setValueAtTime(0.0001, t);
       g.gain.exponentialRampToValueAtTime(vol, t + 0.005);
       g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      o.connect(g).connect(audioCtx.destination);
+      o.connect(g).connect(saida);
       o.start(t);
       o.stop(t + dur + 0.02);
     }
@@ -1061,13 +1081,20 @@
       const g = audioCtx.createGain();
       g.gain.setValueAtTime(vol, t);
       g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      s.connect(f).connect(g).connect(audioCtx.destination);
+      s.connect(f).connect(g).connect(saida);
       s.start(t, Math.random() * 0.3);
       s.stop(t + dur + 0.02);
     }
 
-    function tocar(tipo, x = 0.5) {
-      if (!audioCtx || audioCtx.state !== "running") return;
+    function tocar(tipo, x = 0.5, denovo = false) {
+      if (!audioCtx) return;
+      if (audioCtx.state !== "running") {
+        // ainda ligando: toca assim que ligar, se for logo
+        if (denovo) return;
+        const c = audioCtx, quando = performance.now(), p = c.resume();
+        if (p) p.then(() => { if (c === audioCtx && performance.now() - quando < 300) tocar(tipo, x, true); }).catch(() => {});
+        return;
+      }
       const t = audioCtx.currentTime;
       switch (tipo) {
         case "puxa": // madeira rangendo
@@ -1137,14 +1164,13 @@
     }
 
     // chuvinha contínua, bem baixa, só enquanto chove
-    let chuvaSom = null;
     function somDaChuva(k) {
       if (!audioCtx || audioCtx.state !== "running") return;
       if (!chuvaSom) {
         if (k <= 0) return;
         const s = audioCtx.createBufferSource(), f = audioCtx.createBiquadFilter(), g = audioCtx.createGain();
         s.buffer = ruidoBuf; s.loop = true; f.type = "bandpass"; f.frequency.value = 2600; f.Q.value = 0.4; g.gain.value = 0;
-        s.connect(f).connect(g).connect(audioCtx.destination); s.start(); chuvaSom = g;
+        s.connect(f).connect(g).connect(saida); s.start(); chuvaSom = g;
       }
       chuvaSom.gain.setTargetAtTime(k * 0.028, audioCtx.currentTime, 0.2);
     }
@@ -1389,7 +1415,7 @@
       palco.addEventListener("pointermove", onMove, { passive: false });
       palco.addEventListener("pointerup", onCima);
       palco.addEventListener("pointercancel", (e) => { if (mira.ativa && e.pointerId === mira.id) mira.ativa = false; });
-      for (const ev of ["touchend", "click"]) document.addEventListener(ev, garantirAudio, { passive: true });
+      for (const ev of ["pointerdown", "touchend", "click", "keydown"]) document.addEventListener(ev, garantirAudio, { capture: true, passive: true });
       canvas.addEventListener("contextmenu", (e) => e.preventDefault());
       document.getElementById("historia").addEventListener("click", avançarHistoria);
       document.getElementById("btn-pular").addEventListener("click", (e) => { e.stopPropagation(); tocar("botao"); fecharHistoria(); });

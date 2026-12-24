@@ -1458,17 +1458,38 @@
     // ============================================================
     let audioCtx = null, ruidoBuf = null;
 
-    function garantirAudio() {
+    let saida = null, relogio = null;
+    // mistura com compressor no fim: mais alto no alto-falante pequeno, sem estourar
+    function criarAudio() {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
-      if (!audioCtx) {
-        audioCtx = new AC();
-        const n = audioCtx.sampleRate * 0.5;
-        ruidoBuf = audioCtx.createBuffer(1, n, audioCtx.sampleRate);
-        const ch = ruidoBuf.getChannelData(0);
-        for (let i = 0; i < n; i++) ch[i] = Math.random() * 2 - 1;
+      audioCtx = new AC(); relogio = null;
+      const comp = audioCtx.createDynamicsCompressor(), ganho = audioCtx.createGain();
+      comp.threshold.value = -16; comp.ratio.value = 5; comp.attack.value = 0.003; comp.release.value = 0.18;
+      ganho.gain.value = 2.4;
+      ganho.connect(comp).connect(audioCtx.destination);
+      saida = ganho;
+      const n = audioCtx.sampleRate * 0.5;
+      ruidoBuf = audioCtx.createBuffer(1, n, audioCtx.sampleRate);
+      const ch = ruidoBuf.getChannelData(0);
+      for (let i = 0; i < n; i++) ch[i] = Math.random() * 2 - 1;
+    }
+    // Chamado em todo toque e clique. Liga o som e conserta quando ele trava: às vezes o navegador
+    // diz que está tocando, mas o relógio do áudio parou (troca de fone, volta do segundo plano).
+    function garantirAudio() {
+      const agora = performance.now();
+      if (audioCtx && audioCtx.state === "running") {
+        const c = audioCtx.currentTime;
+        if (relogio && relogio.ctx === audioCtx && agora - relogio.p > 350) {
+          if (c <= relogio.c) { const velho = audioCtx; audioCtx = null; saida = null; try { velho.close().catch(() => {}); } catch (e) { /* já fechado */ } }
+          else relogio = { ctx: audioCtx, p: agora, c };
+        } else if (!relogio || relogio.ctx !== audioCtx) relogio = { ctx: audioCtx, p: agora, c };
+      } else relogio = null;
+      if (!audioCtx || audioCtx.state === "closed") criarAudio();
+      if (audioCtx && audioCtx.state !== "running") {
+        const p = audioCtx.resume(); if (p) p.catch(() => {});
+        const mudo = audioCtx.createBufferSource(); mudo.buffer = audioCtx.createBuffer(1, 1, 22050); mudo.connect(audioCtx.destination); mudo.start(0);   // destrava o iPhone
       }
-      if (audioCtx.state !== "running") audioCtx.resume().catch(() => {});   // no iPhone pode ficar "interrupted" depois de uma ligação
     }
 
     function nota(freq, t, dur, vol, tipo = "square", fim = null) {
@@ -1480,7 +1501,7 @@
       g.gain.setValueAtTime(0.0001, t);
       g.gain.exponentialRampToValueAtTime(vol, t + 0.005);
       g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      o.connect(g).connect(audioCtx.destination);
+      o.connect(g).connect(saida);
       o.start(t);
       o.stop(t + dur + 0.02);
     }
@@ -1495,14 +1516,21 @@
       const g = audioCtx.createGain();
       g.gain.setValueAtTime(vol, t);
       g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      s.connect(f).connect(g).connect(audioCtx.destination);
+      s.connect(f).connect(g).connect(saida);
       s.start(t, Math.random() * 0.3);
       s.stop(t + dur + 0.02);
     }
 
     let ultimoParede = 0;
-    function tocar(tipo, x = 0.5) {
-      if (!audioCtx || audioCtx.state !== "running") return;
+    function tocar(tipo, x = 0.5, denovo = false) {
+      if (!audioCtx) return;
+      if (audioCtx.state !== "running") {
+        // ainda ligando: toca assim que ligar, se for logo
+        if (denovo) return;
+        const c = audioCtx, quando = performance.now(), p = c.resume();
+        if (p) p.then(() => { if (c === audioCtx && performance.now() - quando < 300) tocar(tipo, x, true); }).catch(() => {});
+        return;
+      }
       const t = audioCtx.currentTime;
       switch (tipo) {
         case "chute":
@@ -1790,7 +1818,7 @@
       palco.addEventListener("pointermove", onMove, { passive: false });
       palco.addEventListener("pointerup", onCima);
       palco.addEventListener("pointercancel", soltarTudo);
-      for (const ev of ["touchend", "click"]) document.addEventListener(ev, garantirAudio, { passive: true });
+      for (const ev of ["pointerdown", "touchend", "click", "keydown"]) document.addEventListener(ev, garantirAudio, { capture: true, passive: true });
       canvas.addEventListener("contextmenu", (e) => e.preventDefault());
       document.getElementById("btn-jogar").addEventListener("click", () => { if (!exigirNome()) return; garantirAudio(); tocar("botao"); começar(); });
       document.getElementById("btn-de-novo").addEventListener("click", () => { tocar("botao"); começar(); });
