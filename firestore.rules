@@ -17,7 +17,8 @@ allow create, update: if request.resource.data.keys().hasOnly(['nome', 'pontos',
 && request.resource.data.nome.size() <= 12
 && request.resource.data.pontos is int
 && request.resource.data.pontos > 0
-&& request.resource.data.pontos < 100000
+// Tetris não tem teto de pontos na partida, então aceita até 9.999.999
+&& (request.resource.data.pontos < 100000 || (jogo.matches('tetris-.*') && request.resource.data.pontos < 10000000))
 // Miaudoku: pontos = 90000 menos os segundos; menos de 30s não vale
 && (!jogo.matches('miaudoku.*') || request.resource.data.pontos <= 89970)
 && request.resource.data.semana is string

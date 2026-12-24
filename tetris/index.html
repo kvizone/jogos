@@ -59,7 +59,8 @@
       font: 400 var(--t3) "Jersey", monospace; color: var(--preto); touch-action: auto; user-select: text; -webkit-user-select: text; }
     input::placeholder { color: #7d766c; opacity: 1; }
     input:focus { --c: #fff8d6; }
-    #nome-jogador.treme { animation: treme .3s steps(4); }
+    #troca-nome { margin: 14px 22px 0; }
+    #nome-jogador.treme, #nome-fim.treme { animation: treme .3s steps(4); }
     @keyframes treme { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
     .ranking { --c: var(--azul); color: var(--creme); padding: 12px 14px; margin-top: 6px; }
     .ranking header { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
@@ -102,8 +103,11 @@
     .ctl.on { transform: translate(var(--p), calc(var(--p) * 2)); box-shadow: 0 calc(var(--p) * -1) 0 0 var(--preto), 0 var(--p) 0 0 var(--preto), calc(var(--p) * -1) 0 0 0 var(--preto), var(--p) 0 0 0 var(--preto); }
     #c-girar { --c: var(--amarelo); }
     #c-cair { --c: var(--rosa); }
-    #pausa { position: absolute; z-index: 4; inset: 0; display: grid; place-items: center; }
-    #pausa span { --c: var(--amarelo); padding: 10px 16px; font-size: var(--t4); }
+    #btn-pausa { height: 48px; margin-top: auto; display: flex; align-items: center; justify-content: center; gap: 6px; flex: none; }
+    #btn-pausa i { width: 6px; height: 21px; background: var(--preto); }
+    /* a pausa fica acima do tabuleiro, que é desenhado no canvas */
+    #pausa { position: absolute; z-index: 4; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; background: rgba(5, 14, 51, .7); }
+    #pausa .btn { width: min(274px, 72%); }
 
     /* FIM */
     #tela-fim { z-index: 5; justify-content: center; align-items: center; background: rgba(5, 14, 51, .7); }
@@ -127,6 +131,7 @@
       .ctl, .btn { height: 52px; }
       #tela-jogo { gap: 12px; }
     }
+    @media (max-height: 600px) { .cartao .topo { height: 48px; margin-bottom: 10px; } .placar { font-size: 60px; } .botoes { margin-top: 12px; gap: 14px; } }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; } }
   </style>
 </head>
@@ -134,11 +139,12 @@
   <div id="palco">
     <section id="tela-jogo" class="tela" aria-label="Tetris">
       <div class="meio">
-        <div id="area"><div id="pausa" hidden><span class="px">TOQUE PARA CONTINUAR</span></div></div>
+        <div id="area"></div>
         <div class="lado">
           <div class="caixa px" id="cx-proxima"><small>PRÓXIMA</small><canvas id="proxima" width="36" height="24"></canvas></div>
           <div class="caixa px" id="cx-pontos"><small>PONTOS</small><b id="pontos">0</b></div>
           <div class="caixa px" id="cx-sobe"><small>SOBE EM</small><b id="sobe">30s</b><div class="barra" id="barra"></div></div>
+          <button class="px" id="btn-pausa" type="button" aria-label="Pausar"><i></i><i></i></button>
         </div>
       </div>
       <div class="controles">
@@ -150,6 +156,11 @@
     </section>
 
     <canvas id="fx" aria-hidden="true"></canvas>
+
+    <div id="pausa" role="dialog" aria-label="Jogo pausado" hidden>
+      <button id="btn-continuar" type="button" class="btn px">CONTINUAR</button>
+      <button id="btn-sair" type="button" class="btn sec px">INÍCIO</button>
+    </div>
 
     <section id="tela-inicio" class="tela">
       <div class="capa px">
@@ -179,6 +190,7 @@
         <div class="numeros"><p><span>LINHAS</span> <b id="linhas-fim">0</b></p></div>
         <p id="selo-fim" class="selo px raso" hidden>NOVO RECORDE!</p>
         <p id="status-ranking" class="status" role="status"></p>
+        <div id="troca-nome" hidden><input class="px raso" id="nome-fim" maxlength="12" aria-label="Nome" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="OUTRO NOME" enterkeyhint="done" /></div>
         <button id="btn-salvar" type="button" class="btn px" hidden>SALVAR DE NOVO</button>
         <div class="botoes">
           <button id="btn-de-novo" type="button" class="btn px">JOGAR DE NOVO</button>
@@ -205,7 +217,7 @@
       fim: [[0, "Nem empilhou"], [1, "A pilha desabou!"], [3000, "Boa pilha!"], [12000, "Pilha lendária!"]],
       fimSubiu: "A pilha subiu demais!",
       textos: {
-        vazio: "Ninguém empilhou esse mês. Seja o primeiro!",
+        vazio: "Ninguém empilhou neste mês. Seja o primeiro!",
         carregando: "Carregando…",
         erro: "Não deu para carregar o ranking",
         tentar: "TENTAR DE NOVO",
@@ -240,9 +252,7 @@
       messagingSenderId: "490223082751",
       appId: "1:490223082751:web:ece7be688abff928a840ca"
     };
-    const CHAVE_RANKING = "tetris_prismo_ranking_mes";
     const CHAVE_RECORDE = "tetris_prismo_recorde";
-    const CHAVE_MUDO = "tetris_prismo_mudo";
 
     const banco = { fs: null, db: null, pronto: null };
     function conectarBanco() {
@@ -257,13 +267,12 @@
       return banco.pronto;
     }
     function chaveMes(d = new Date()) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-01"; }
-    function colecaoDoMes(b) { return b.fs.collection(b.db, "jogos", ID_DO_JOGO + "-" + chaveMes().slice(0, 7), "ranking"); }
+    function colecaoDoMes(b, mes) { return b.fs.collection(b.db, "jogos", ID_DO_JOGO + "-" + mes.slice(0, 7), "ranking"); }
     function textoReset() {
       const a = new Date(), ms = new Date(a.getFullYear(), a.getMonth() + 1, 1) - a;
       const d = Math.floor(ms / 86400000), h = Math.floor((ms % 86400000) / 3600000);
       return d > 0 ? "ZERA EM " + d + "D " + h + "H" : "ZERA EM " + h + "H";
     }
-    function lerLocal() { try { return JSON.parse(localStorage.getItem(CHAVE_RANKING) || "[]"); } catch (e) { return []; } }
     function melhorPorNome(lista) {
       const ord = lista.slice().sort((a, b) => (b.pontos - a.pontos) || ((a.quando || 0) - (b.quando || 0)));
       const mapa = new Map();
@@ -285,59 +294,49 @@
       try { Object.keys(sessionStorage).filter((k) => k.startsWith("rk:")).forEach((k) => sessionStorage.removeItem(k)); } catch (e) { /* ignora */ }
     }
     function comMinha(lista, nome, pts) { return melhorPorNome(lista.concat([{ nome, pontos: Math.round(pts), quando: Date.now() }])).slice(0, 10); }
-    async function carregarRankingDoBanco() {
-      const semana = chaveMes(), b = await conectarBanco();
-      if (b) {
-        const { query, orderBy, limit, getDocs } = b.fs;
-        const snap = await getDocs(query(colecaoDoMes(b), orderBy("pontos", "desc"), limit(20)));
-        return melhorPorNome(snap.docs.map((d) => {
-          const x = d.data();
-          return { nome: String(x.nome || ""), pontos: Number(x.pontos) || 0, quando: x.quando && x.quando.toMillis ? x.quando.toMillis() : 0 };
-        })).slice(0, 10);
-      }
-      return melhorPorNome(lerLocal().filter((x) => x.semana === semana)).slice(0, 10);
+    async function carregarRankingDoBanco(mes) {
+      const b = await conectarBanco();
+      if (!b) throw new Error("sem conexão");
+      const { query, orderBy, limit, getDocs } = b.fs;
+      const snap = await getDocs(query(colecaoDoMes(b, mes), orderBy("pontos", "desc"), limit(20)));
+      return melhorPorNome(snap.docs.map((d) => {
+        const x = d.data();
+        return { nome: String(x.nome || ""), pontos: Number(x.pontos) || 0, quando: x.quando && x.quando.toMillis ? x.quando.toMillis() : 0 };
+      })).slice(0, 10);
     }
-    async function carregarRanking() {
-      const chave = location.pathname, g = rankingGuardado(chave);
+    async function carregarRanking(mes = chaveMes()) {
+      const chave = location.pathname + mes, g = rankingGuardado(chave);
       if (g) return g;
-      const lista = await carregarRankingDoBanco(); guardarRanking(chave, lista); return lista;
+      const lista = await carregarRankingDoBanco(mes); guardarRanking(chave, lista); return lista;
     }
-    async function salvarPontuacao(nome, pts) {
+    async function salvarPontuacao(nome, pts, mes) {
       if (window.PRISMO_NOMES && !(await window.PRISMO_NOMES.checar(nome)).livre) throw new Error("nomeReservado");
-      const semana = chaveMes(), b = await conectarBanco();
-      if (b) {
-        const { setDoc, doc, serverTimestamp, getDoc } = b.fs;
-        const ref = doc(colecaoDoMes(b), nome), antes = await getDoc(ref);
-        if (!antes.exists() || Number(antes.data().pontos) < Math.round(pts)) await setDoc(ref, { nome, pontos: Math.round(pts), semana, quando: serverTimestamp() });
-      } else {
-        const lista = lerLocal().filter((x) => x.semana === semana);
-        lista.push({ nome, pontos: pts, semana, quando: Date.now() });
-        try { localStorage.setItem(CHAVE_RANKING, JSON.stringify(lista.slice(-200))); } catch (e) { /* ignora */ }
-      }
-      const top = comMinha(await carregarRanking(), nome, pts); esquecerRankings();
+      const b = await conectarBanco();
+      if (!b) throw new Error("sem conexão");
+      const { setDoc, doc, serverTimestamp, getDoc } = b.fs;
+      const ref = doc(colecaoDoMes(b, mes), nome), antes = await getDoc(ref);
+      if (!antes.exists() || Number(antes.data().pontos) < Math.round(pts)) await setDoc(ref, { nome, pontos: Math.round(pts), semana: mes, quando: serverTimestamp() });
+      const top = comMinha(await carregarRanking(mes), nome, pts); esquecerRankings();
       const i = top.findIndex((x) => x.nome === nome);
       return i >= 0 ? i + 1 : 0;
     }
-    function lerNomeGuardado() { try { return localStorage.getItem("prismo-nome") || ""; } catch (e) { return ""; } }
-    function guardarNome(n) { try { localStorage.setItem("prismo-nome", n); } catch (e) { /* ignora */ } }
+    let nomeAtual = "";      // funciona mesmo em navegador que bloqueia o armazenamento
+    function lerNomeGuardado() { if (nomeAtual) return nomeAtual; try { return localStorage.getItem("prismo-nome") || ""; } catch (e) { return ""; } }
+    function guardarNome(n) { nomeAtual = n; try { localStorage.setItem("prismo-nome", n); } catch (e) { /* ignora */ } }
     function limparNome(nome) { return String(nome || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().replace(/[^A-Z0-9 ]/g, "").replace(/\s+/g, " ").trim().slice(0, 12); }
     function carregarRecorde() { try { const v = Number(localStorage.getItem(CHAVE_RECORDE) || 0); return Number.isFinite(v) ? v : 0; } catch (e) { return 0; } }
     function salvarRecorde(v) { try { const m = Math.max(carregarRecorde(), v | 0); localStorage.setItem(CHAVE_RECORDE, String(m)); return m; } catch (e) { return v | 0; } }
-    function lerMudo() { try { return localStorage.getItem(CHAVE_MUDO) === "1"; } catch (e) { return false; } }
-    function gravarMudo(m) { try { localStorage.setItem(CHAVE_MUDO, m ? "1" : "0"); } catch (e) { /* ignora */ } }
-
     /* ============================================================
        SOM (tudo sintetizado)
        ============================================================ */
     const Som = (() => {
-      let ac = null, mestre = null, mudo = false;
+      let ac = null, mestre = null;
       function garantir() {
-        if (mudo) return null;
         try {
           const AC = window.AudioContext || window.webkitAudioContext;
           if (!AC) return null;
-          if (!ac) { ac = new AC(); mestre = ac.createGain(); mestre.gain.value = 0.26; mestre.connect(ac.destination); }
-          if (ac.state !== "running") ac.resume();
+          if (!ac || ac.state === "closed") { ac = new AC(); mestre = ac.createGain(); mestre.gain.value = 0.26; mestre.connect(ac.destination); }
+          if (ac.state !== "running") { const p = ac.resume(); if (p) p.catch(() => {}); }
           return ac;
         } catch (e) { return null; }
       }
@@ -382,12 +381,10 @@
         fim() { [392, 330, 262, 196].forEach((f, i) => tom(f, 0.24, "triangle", 0.22, f * 0.94, i * 0.15)); },
         tique(i) { tom(520 + i * 22, 0.04, "triangle", 0.12); },
         recorde() { [523, 659, 784, 1047, 1319].forEach((f, i) => tom(f, 0.22, "triangle", 0.22, 0, i * 0.09)); },
-        definirMudo(v) { mudo = v; },
-        estaMudo() { return mudo; },
       };
     })();
     const calmo = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-    function vibrar(p) { if (!Som.estaMudo() && !calmo && navigator.vibrate) try { navigator.vibrate(p); } catch (e) { /* ignora */ } }
+    function vibrar(p) { if (!calmo && navigator.vibrate) try { navigator.vibrate(p); } catch (e) { /* ignora */ } }
 
     /* ============================================================
        PALCO
@@ -400,10 +397,12 @@
     const area = $("area"), campoNome = $("nome-jogador"), btnSalvar = $("btn-salvar");
     const rand = (a, b) => a + Math.random() * (b - a);
     const limitar = (v, a, b) => Math.max(a, Math.min(b, v));
+    const blocosProntos = new Map();
     let DPR = 1, W = 0, H = 0, S = 20, BX = 0, BY = 0;
 
     function medir() {
-      DPR = Math.min(window.devicePixelRatio || 1, 2.5);
+      DPR = Math.min(window.devicePixelRatio || 1, 2);      // acima disso o olho não vê, e o celular sofre
+      blocosProntos.clear();
       const r = palco.getBoundingClientRect();
       W = r.width; H = r.height;
       fx.width = Math.round(W * DPR); fx.height = Math.round(H * DPR);
@@ -444,11 +443,21 @@
       if (brilho > 0) r(1, 1, 7, 7, "rgba(255,246,230," + brilho + ")");
     }
 
+    // a pilha usa o bloco já desenhado: antes eram 9 retângulos por bloco, em todo quadro
+    function blocoPronto(tipo) {
+      let c = blocosProntos.get(tipo);
+      if (!c) {
+        c = document.createElement("canvas"); c.width = c.height = Math.max(1, Math.round(S * DPR));
+        const g = c.getContext("2d"); g.setTransform(c.width / S, 0, 0, c.width / S, 0, 0); bloco(g, 0, 0, S, tipo); blocosProntos.set(tipo, c);
+      }
+      return c;
+    }
+
     /* ============================================================
        ESTADO
        ============================================================ */
     let estado = "inicio", mapa = [], peca = null, saco = [], fila = [];
-    let pontos = 0, linhas = 0, combo = -1, recorde = 0, partida = 0, jaSalvou = false;
+    let pontos = 0, linhas = 0, combo = -1, recorde = 0, partida = 0;
     let espera = 0, trava = 0, empurroes = 0, limpando = null, morte = null, quedaSuave = false;
     let deslize = 0, tempo = 0, tremor = 0, pulo = 0, giro = 0, nasce = 0, alerta = 0, batida = 0;
     let relogio = 0, subida = null, morreuSubindo = false;
@@ -473,7 +482,7 @@
     }
     function novaPeca() {
       const tipo = fila.shift(); fila.push(tirar());
-      peca = { tipo, rot: 0, x: tipo === "O" ? 3 : 3, y: tipo === "I" ? -1 : 0 };
+      peca = { tipo, rot: 0, x: 3, y: tipo === "I" ? -1 : 0, fundo: 0 };
       espera = 0; trava = 0; empurroes = 0; nasce = 1; giro = 0;
       pintarProxima(true);
       if (colide(peca)) { peca.y -= 1; if (colide(peca)) comecarMorte(); }
@@ -482,9 +491,9 @@
     function noChao() { return colide(peca, 0, 1); }
     function empurrar() { if (noChao() && empurroes < CONFIG.empurroesTrava) { trava = 0; empurroes++; } }
 
-    function mover(dx) {
+    function mover(dx, calado) {
       if (!peca || estado !== "jogando") return false;
-      if (colide(peca, dx, 0)) { Som.bloqueado(); return false; }
+      if (colide(peca, dx, 0)) { if (!calado) Som.bloqueado(); return false; }
       peca.x += dx; Som.mover(); empurrar(); return true;
     }
     function girar() {
@@ -497,7 +506,11 @@
     }
     function descer(suave) {
       if (!peca) return;
-      if (!colide(peca, 0, 1)) { peca.y++; if (suave) pontos += 1; return true; }
+      if (!colide(peca, 0, 1)) {
+        peca.y++; if (suave) pontos += 1;
+        if (peca.y > peca.fundo) { peca.fundo = peca.y; trava = 0; empurroes = 0; }      // só linha nova conta, para não dar para enrolar girando
+        return true;
+      }
       return false;
     }
     function cairDireto() {
@@ -539,7 +552,6 @@
         if (n === 4) { Som.tetris(); tremor = 12; vibrar([30, 40, 60]); confete(60); } else { Som.linha(n, combo); tremor = Math.max(tremor, 2 + n * 2); vibrar(20 + n * 12); }
         for (const y of cheias) for (let x = 0; x < COLS; x++) estourar(x, y, mapa[y][x]);
       } else combo = -1;
-      atualizarHud();
       if (!limpando) novaPeca();
     }
     function estourar(x, y, tipo) {
@@ -550,7 +562,7 @@
       for (let i = 0; i < n; i++) particulas.push({ x: rand(0, COLS * S), y: rand(-S * 2, S * 2), vx: rand(-80, 80), vy: rand(-200, 60), g: 420, r: rand(3, 6), rot: rand(0, 6), vr: rand(-14, 14), cor: cores[i % cores.length], vida: rand(1, 1.8), t: 0, tipo: "fita" });
     }
     function concluirLimpeza() {
-      const nvAntes = Math.floor((linhas) / CONFIG.linhasPorNivel);
+      const nvAntes = nivel();
       const cheias = limpando.linhas, cair = Array(ROWS).fill(0);
       // quanto cada linha que fica vai descer
       for (let y = 0; y < ROWS; y++) cair[y] = cheias.filter((c) => c > y).length;
@@ -559,10 +571,11 @@
       while (novo.length < ROWS) { novo.unshift(Array(COLS).fill(null)); quedas.unshift(0); }
       mapa = novo; descidas = { quedas, t: 0 };
       linhas += cheias.length; limpando = null;
-      if (Math.floor(linhas / CONFIG.linhasPorNivel) > nvAntes) {
-
+      if (nivel() > nvAntes) {
+        textos.push({ txt: "NÍVEL " + nivel(), x: COLS / 2, y: 5, cor: P.verde, tam: 1.5, vida: 1.2, tempo: 0, rot: 0 });
+        Som.nivel();
       }
-      atualizarHud(); novaPeca();
+      novaPeca();
     }
     function subirLinha() {
       relogio = 0;
@@ -586,9 +599,6 @@
     let hudPontos = 0;
     const fmt = (n) => Math.round(n).toLocaleString("pt-BR");
     function bump(id) { const el = $(id); el.classList.remove("pula"); void el.offsetWidth; el.classList.add("pula"); }
-    let ultLinhas = 0;
-    function atualizarHud() {
-    }
     function pintarProxima(pop) {
       const t = fila[0]; if (!t) return;
       const w = prox.width, h = prox.height; pctx.clearRect(0, 0, w, h);
@@ -604,13 +614,13 @@
        ============================================================ */
     function iniciarPartida() {
       Som.destravar(); Som.botao();
-      partida++; jaSalvou = false;
+      partida++; resultado = null;
       mapa = vazio(); saco = []; fila = [tirar(), tirar(), tirar()];
-      pontos = 0; hudPontos = 0; linhas = 0; ultLinhas = 0; combo = -1;
+      pontos = 0; hudPontos = 0; linhas = 0; combo = -1;
       particulas = []; textos = []; rastros = []; brilhos = []; descidas = null; limpando = null; morte = null; subida = null;
       relogio = 0; ultimoSeg = -1; morreuSubindo = false; pintarRelogio(CONFIG.sobeACada);
       $("pontos").textContent = "0";
-      mostrarTela("jogo"); estado = "jogando"; atualizarHud(); novaPeca();
+      mostrarTela("jogo"); estado = "jogando"; novaPeca();
       textos.push({ txt: "VAI!", x: COLS / 2, y: 8, cor: P.amarelo, tam: 2, vida: 0.9, tempo: 0, rot: -0.06, banner: 1 });
     }
     function abrirFim() {
@@ -625,12 +635,14 @@
       $("selo-fim").hidden = !novoRec;
       $("tela-fim").hidden = false;
       contar(pontos, novoRec);
-      salvarAutomatico();
+      resultado = { pts: Math.round(pontos), mes: chaveMes() };
+      salvarResultado(resultado);
     }
     function contar(alvo, novoRec) {
       const el = $("pontos-fim"), ini = performance.now(), dur = Math.min(1100, 300 + alvo / 12);
-      let ultimo = -1;
+      const minha = partida; let ultimo = -1;
       (function passo(t) {
+        if (estado !== "fim" || partida !== minha) return;
         const k = Math.min(1, (t - ini - 450) / dur);
         if (k < 0) { el.textContent = "0"; requestAnimationFrame(passo); return; }
         const v = Math.round(alvo * (1 - Math.pow(1 - k, 3)));
@@ -646,8 +658,8 @@
       $("pausa").hidden = true;
       requestAnimationFrame(medir);
     }
-    function voltarInicio() { estado = "inicio"; mostrarTela("inicio"); pintarRanking(); Som.botao(); }
-    function pausar() { if (estado === "jogando") { estado = "pausa"; $("pausa").hidden = false; soltarTudo(); } }
+    function voltarInicio() { estado = "inicio"; mostrarTela("inicio"); pintarRanking(); enviarPendentes(); Som.botao(); }
+    function pausar() { if (estado === "jogando") { estado = "pausa"; $("pausa").hidden = false; gesto = null; soltarTudo(); } }
     function continuar() { if (estado === "pausa") { estado = "jogando"; $("pausa").hidden = true; Som.botao(); } }
 
     /* ============================================================
@@ -697,7 +709,7 @@
       const resta = Math.max(0, CONFIG.sobeACada - relogio), sg = Math.ceil(resta);
       if (sg !== ultimoSeg) { ultimoSeg = sg; pintarRelogio(resta); if (sg <= 5 && sg > 0) Som.aviso(); }
       if (relogio >= CONFIG.sobeACada) { subirLinha(); if (estado !== "jogando") return; }
-      for (const k of ["esq", "dir"]) if (tecla[k]) { seg[k] -= dt; if (seg[k] <= 0) { seg[k] = 0.055; mover(k === "esq" ? -1 : 1); } }
+      for (const k of ["esq", "dir"]) if (tecla[k]) { seg[k] -= dt; if (seg[k] <= 0) { seg[k] = 0.055; mover(k === "esq" ? -1 : 1, true); } }
 
       // perigo: pilha alta
       const alta = alturaPilha() >= ROWS - 4;
@@ -753,7 +765,8 @@
             bloco(ctx, x * S, y * S, S, t, 0.85, 1 - kk);
             continue;
           }
-          const b = brilhos.find((o) => o.x === x && o.y === y);
+          const b = brilhos.length ? brilhos.find((o) => o.x === x && o.y === y) : null;
+          if (!b) { ctx.imageSmoothingEnabled = false; ctx.drawImage(blocoPronto(t), x * S, Math.round(y * S + off), S, S); continue; }
           const desl = b && b.de ? -b.de * S * Math.pow(1 - Math.min(1, b.t / 0.09), 2) : 0;
           bloco(ctx, x * S, y * S + off + desl, S, t, b ? 0.35 * (1 - b.t / 0.3) : 0, b ? 1 + 0.04 * Math.sin(b.t / 0.3 * Math.PI) : 1);
         }
@@ -859,19 +872,55 @@
       if (!nome) { avisoNome(CONFIG.textos.semNome); campoNome.classList.remove("treme"); void campoNome.offsetWidth; campoNome.classList.add("treme"); vibrar(40); campoNome.focus(); return false; }
       campoNome.value = nome; guardarNome(nome); avisoNome(""); return true;
     }
-    async function salvarAutomatico() {
-      const status = $("status-ranking"), id = partida, pts = pontos, nome = lerNomeGuardado(), naTela = () => id === partida;
-      btnSalvar.hidden = true; status.textContent = "";
-      if (jaSalvou || !nome || pts <= 0) return;
-      status.textContent = "Salvando no ranking…";
+    // Toda pontuação fica guardada no aparelho antes do envio e só sai da fila quando sobe:
+    // fechar a página, cair a internet ou o banco recusar não faz ninguém perder a partida.
+    const CHAVE_PENDENTES = "tetris-pendentes";
+    function lerPendentes() { try { const l = JSON.parse(localStorage.getItem(CHAVE_PENDENTES) || "[]"); return Array.isArray(l) ? l : []; } catch (e) { return []; } }
+    function gravarPendentes(l) { try { localStorage.setItem(CHAVE_PENDENTES, JSON.stringify(l.slice(-20))); } catch (e) { /* ignora */ } }
+    function tirarPendente(r) { gravarPendentes(lerPendentes().filter((x) => !(x.nome === r.nome && x.pts === r.pts && x.mes === r.mes))); }
+    function guardarPendente(r) { tirarPendente(r); gravarPendentes(lerPendentes().concat([{ nome: r.nome, pts: r.pts, mes: r.mes }])); }
+    let enviandoPendentes = false;
+    async function enviarPendentes() {
+      if (enviandoPendentes || !lerPendentes().length) return;
+      enviandoPendentes = true; let subiu = false;
       try {
-        const pos = await comPrazo(salvarPontuacao(nome, pts), 12000);
-        if (!naTela()) return;
-        jaSalvou = true; status.textContent = pos ? nome + " na posição " + pos + " do ranking" : "Salvo no ranking!";
+        for (const r of lerPendentes()) {
+          try { await comPrazo(salvarPontuacao(r.nome, r.pts, r.mes), 12000); tirarPendente(r); subiu = true; }
+          catch (e) { if (e && e.message === "nomeReservado") tirarPendente(r); else if (!e || e.code !== "permission-denied") break; }
+        }
+      } finally { enviandoPendentes = false; }
+      if (subiu && estado === "inicio") pintarRanking();
+    }
+
+    let resultado = null;
+    async function salvarResultado(r) {
+      const status = $("status-ranking"), naTela = () => resultado === r;      // só escreve se ainda for a mesma partida
+      btnSalvar.hidden = true; $("troca-nome").hidden = true; status.textContent = "";
+      r.nome = lerNomeGuardado();
+      if (!r.nome || r.pts <= 0) return;
+      status.textContent = "Salvando no ranking…"; guardarPendente(r);
+      try {
+        const pos = await comPrazo(salvarPontuacao(r.nome, r.pts, r.mes), 12000);
+        tirarPendente(r);
+        if (naTela()) status.textContent = pos ? r.nome + " na posição " + pos + " do ranking" : "Salvo no ranking!";
+        if (estado === "inicio") pintarRanking();
       } catch (e) {
-        console.error(e);
-        if (naTela()) { status.textContent = (e && e.message === "nomeReservado") ? "Esse nome já é de outra pessoa. Troque o nome para entrar no ranking." : "Não deu para salvar agora"; btnSalvar.hidden = !(e && e.message !== "nomeReservado"); }
+        const reservado = e && e.message === "nomeReservado";
+        if (reservado) tirarPendente(r); else console.error(e);
+        if (!naTela()) return;
+        status.textContent = reservado ? "Esse nome já é de outra pessoa. Escolha outro para entrar no ranking." : "Não deu para salvar agora. Seus pontos estão guardados e sobem depois.";
+        if (reservado) { $("troca-nome").hidden = false; $("nome-fim").value = ""; }
+        btnSalvar.textContent = reservado ? "SALVAR" : "SALVAR DE NOVO"; btnSalvar.hidden = false;
       }
+    }
+    function tentarSalvarDeNovo() {
+      if (!resultado) return;
+      if (!$("troca-nome").hidden) {
+        const campo = $("nome-fim"), nome = limparNome(campo.value);
+        if (!nome) { campo.classList.remove("treme"); void campo.offsetWidth; campo.classList.add("treme"); vibrar(40); campo.focus(); return; }
+        campo.blur(); guardarNome(nome); campoNome.value = nome;
+      }
+      salvarResultado(resultado);
     }
 
     /* ============================================================
@@ -880,7 +929,6 @@
     function soltarTudo() { tecla.esq = tecla.dir = false; quedaSuave = false; document.querySelectorAll(".ctl.on").forEach((b) => b.classList.remove("on")); }
     function apertar(acao) {
       Som.destravar();
-      if (estado === "pausa") { continuar(); return; }
       if (estado !== "jogando") return;
       if (acao === "esq" || acao === "dir") { if (!tecla[acao]) { tecla[acao] = true; seg[acao] = 0.17; mover(acao === "esq" ? -1 : 1); } }
       else if (acao === "girar") girar();
@@ -898,34 +946,40 @@
     // gestos no tabuleiro: arrastar para os lados move, arrastar para baixo desce, puxar rápido para baixo derruba, toque gira
     let gesto = null;
     area.addEventListener("pointerdown", (e) => {
-      if (estado === "pausa") { continuar(); return; }
       if (estado !== "jogando") return;
       e.preventDefault(); Som.destravar();
-      gesto = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, t0: performance.now(), passos: 0, desceu: 0, largou: false };
+      gesto = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, t0: performance.now(), passos: 0, desceu: 0, largou: false, parede: 0, peca };
       try { area.setPointerCapture(e.pointerId); } catch (x) { /* ignora */ }
     });
     area.addEventListener("pointermove", (e) => {
       if (!gesto || e.pointerId !== gesto.id || estado !== "jogando") return;
+      if (!peca) return;
+      if (!gesto.peca) gesto.peca = peca;                          // encostou enquanto a linha sumia: vale para a peça que nasceu
+      if (gesto.largou || gesto.peca !== peca) return;             // a peça deste dedo já encaixou: a próxima espera um toque novo
       const dx = e.clientX - gesto.x0, alvo = Math.round(dx / (S * 0.9));
-      while (gesto.passos < alvo) { if (!mover(1)) break; gesto.passos++; }
-      while (gesto.passos > alvo) { if (!mover(-1)) break; gesto.passos--; }
+      while (gesto.passos !== alvo) {
+        const lado = Math.sign(alvo - gesto.passos);
+        if (!mover(lado, gesto.parede === lado)) { gesto.parede = lado; break; }      // o som de bloqueado toca uma vez por encostada
+        gesto.passos += lado; gesto.parede = 0;
+      }
       const dy = e.clientY - gesto.y0, vel = (e.clientY - gesto.y) / Math.max(1, e.timeStamp - (gesto.ts || e.timeStamp - 16));
       gesto.y = e.clientY; gesto.ts = e.timeStamp;
-      if (!gesto.largou && dy > S * 1.4 && vel > 1.1 && Math.abs(dx) < S * 1.2) { gesto.largou = true; cairDireto(); return; }
-      if (!gesto.largou && dy > S * 0.9) { const n = Math.floor(dy / S); while (gesto.desceu < n && peca && descer(true)) gesto.desceu++; }
+      if (dy > S * 1.4 && vel > 1.1 && Math.abs(dx) < S * 1.2) { gesto.largou = true; cairDireto(); return; }
+      if (dy > S * 0.9) { const n = Math.floor(dy / S); while (gesto.desceu < n && peca && descer(true)) gesto.desceu++; }
     });
     const fimGesto = (e) => {
       if (!gesto || e.pointerId !== gesto.id) return;
       const g = gesto; gesto = null;
-      if (estado === "jogando" && !g.largou && g.passos === 0 && g.desceu === 0 && Math.hypot(e.clientX - g.x0, e.clientY - g.y0) < 12 && performance.now() - g.t0 < 350) girar();
+      if (estado === "jogando" && !g.largou && (!g.peca || g.peca === peca) && g.passos === 0 && g.desceu === 0 && Math.hypot(e.clientX - g.x0, e.clientY - g.y0) < 12 && performance.now() - g.t0 < 350) girar();
     };
     area.addEventListener("pointerup", fimGesto); area.addEventListener("pointercancel", () => { gesto = null; });
 
     const TECLAS = { ArrowLeft: "esq", KeyA: "esq", ArrowRight: "dir", KeyD: "dir", ArrowUp: "girar", KeyW: "girar", KeyX: "girar", Space: "cair", ArrowDown: "suave", KeyS: "suave" };
     window.addEventListener("keydown", (e) => {
       if (e.target.closest && e.target.closest("input")) return;
-      if (e.code === "KeyP" || e.code === "Escape") { estado === "pausa" ? continuar() : pausar(); return; }
-      const a = TECLAS[e.code]; if (!a || estado === "inicio" || estado === "fim") return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.code === "KeyP" || e.code === "Escape") { if (e.repeat) return; estado === "pausa" ? continuar() : pausar(); return; }
+      const a = TECLAS[e.code]; if (!a || estado === "inicio" || estado === "fim" || estado === "pausa") return;
       e.preventDefault(); if (e.repeat && a !== "suave") return; apertar(a);
     });
     window.addEventListener("keyup", (e) => { const a = TECLAS[e.code]; if (a) largar(a); });
@@ -933,26 +987,35 @@
     window.addEventListener("blur", pausar);
     palco.addEventListener("contextmenu", (e) => e.preventDefault());
     window.addEventListener("resize", medir);
+    // se o aparelho interromper o som (ligação, outro app), o próximo toque traz de volta
+    ["touchend", "click", "keydown"].forEach((g) => window.addEventListener(g, () => Som.destravar(), { capture: true, passive: true }));
 
     $("btn-jogar").addEventListener("click", () => { if (exigirNome()) iniciarPartida(); });
     $("btn-de-novo").addEventListener("click", iniciarPartida);
     $("btn-inicio").addEventListener("click", voltarInicio);
-    btnSalvar.addEventListener("click", salvarAutomatico);
+    $("btn-pausa").addEventListener("click", (e) => { e.currentTarget.blur(); Som.botao(); pausar(); });
+    $("btn-continuar").addEventListener("click", (e) => { e.stopPropagation(); continuar(); });
+    $("btn-sair").addEventListener("click", (e) => { e.stopPropagation(); voltarInicio(); });
+    $("pausa").addEventListener("click", continuar);
+    btnSalvar.addEventListener("click", tentarSalvarDeNovo);
+    $("nome-fim").addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Enter") { e.preventDefault(); tentarSalvarDeNovo(); } });
+    $("nome-fim").addEventListener("blur", () => setTimeout(() => { window.scrollTo(0, 0); medir(); }, 120));
+    window.addEventListener("online", enviarPendentes);
     campoNome.addEventListener("input", () => { campoNome.classList.remove("treme"); avisoNome(""); });
     campoNome.addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Enter") { e.preventDefault(); campoNome.blur(); $("btn-jogar").click(); } });
     campoNome.addEventListener("blur", () => setTimeout(() => { window.scrollTo(0, 0); medir(); }, 120));
 
     let ultimoQuadro = 0;
     function loop(agora) {
-      const dt = limitar((agora - (ultimoQuadro || agora)) / 1000, 0, 0.034); ultimoQuadro = agora;
-      atualizar(dt);
-      if (estado === "inicio") desenharCapa(); else desenhar();
+      const dt = limitar((agora - (ultimoQuadro || agora)) / 1000, 0, 0.1); ultimoQuadro = agora;
       requestAnimationFrame(loop);
+      const passos = Math.max(1, Math.ceil(dt / 0.034)); for (let i = 0; i < passos; i++) atualizar(dt / passos);      // aparelho lento não vira câmera lenta
+      if (estado === "inicio") desenharCapa(); else desenhar();
     }
 
     recorde = carregarRecorde();
     campoNome.value = lerNomeGuardado();
-    mostrarTela("inicio"); medir(); pintarRanking();
+    mostrarTela("inicio"); medir(); pintarRanking(); enviarPendentes();
     if (document.fonts) document.fonts.load('40px "Jersey"');
     requestAnimationFrame(loop);
   </script>
