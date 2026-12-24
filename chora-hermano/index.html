@@ -108,15 +108,7 @@
       background: rgba(6, 16, 10, 0.88);
       text-align: center;
     }
-    #tela-fim .faixa { margin: 0; letter-spacing: 1px; color: var(--celeste); }
-    #fim-titulo {
-      margin: 0;
-      line-height: 1.5;
-      color: var(--amarelo);
-      text-shadow: 0 0 6px rgba(255, 210, 63, 0.6), 1px 1px 0 #5a3a00;
-    }
     #fim-placar { margin: 0; color: var(--texto); }
-    #fim-extra { margin: 0; color: var(--suave); }
     #fim-salvar { display: flex; flex-direction: column; gap: 4px; width: 100%; max-width: 150px; padding: 6px; border: 1px dashed #3c6b4a; }
     #fim-salvar label { color: var(--suave); }
     #fim-nome {
@@ -322,6 +314,7 @@
     #menu #nome-jogador.treme { border-color: #f8135b; }
     #menu #nome-aviso { color: #5a534b; }
     #menu #nome-aviso.erro { color: #f8135b; }
+    #nome-aviso:empty { display: none; }
     #menu .btn {
       min-height: 58px; font-weight: 800; color: var(--preto); cursor: pointer;
       background: var(--am); border: var(--traco); border-width: 3.5px; border-radius: 13px 16px 12px 17px; box-shadow: 0 5px 0 var(--preto);
@@ -358,11 +351,9 @@
     #menu .btn { font: var(--t-botao); }
 
     #tela-fim { gap: 7px; padding: 14px; color: #171614; }
-    #tela-fim .cartela { position: relative; width: 100%; max-width: 156px; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 16px 10px 11px; background: #fff6e6; border: 1.6px solid #171614; border-radius: 9px 11px 8px 12px; box-shadow: 2px 3px 0 #171614; }
-    #tela-fim .faixa { position: absolute; top: -7px; padding: 3px 7px; white-space: nowrap; font: 800 5.6px/1.3 var(--fonte); letter-spacing: 0; color: #fff6e6; background: #f8135b; border: 1.2px solid #171614; border-radius: 4px; rotate: -2deg; }
-    #fim-titulo { font: var(--g-titulo); color: #171614; text-shadow: none; }
-    #fim-placar { font: var(--g-numero); color: #f8135b; }
-    #fim-extra, #fim-status { font: var(--g-apoio) !important; color: #5a534b; min-height: 0; }
+    #tela-fim .cartela { position: relative; width: 100%; max-width: 156px; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 15px 10px 11px; background: #fff6e6; border: 1.6px solid #171614; border-radius: 9px 11px 8px 12px; box-shadow: 2px 3px 0 #171614; }
+    #fim-placar { font: var(--g-numero); color: #f8135b; margin-bottom: 5px; }
+    #fim-status { font: var(--g-apoio) !important; color: #5a534b; min-height: 0; }
     #fim-status:empty, #fim-salvar:not(:has(.btn-fim:not(.oculto))):has(#fim-status:empty) { display: none; }
     .btn-fim { font: var(--g-botao); padding: 7px 6px; max-width: 100%; }
     .btn-hud { font: 800 5.6px/1 var(--fonte); }
@@ -377,10 +368,7 @@
 
       <section id="tela-fim" class="oculto">
         <div class="cartela">
-          <p class="faixa" id="fim-faixa">FIM DE JOGO</p>
-          <p id="fim-titulo">CHORA, HERMANO!</p>
           <p id="fim-placar">0</p>
-          <p id="fim-extra"></p>
           <div id="fim-salvar">
             <p id="fim-status"></p>
             <button id="btn-salvar" class="btn-fim celeste oculto" type="button">TENTAR DE NOVO</button>
@@ -410,9 +398,9 @@
       </div>
 
       <section class="cartao nome-jogador">
-        <label for="nome-jogador">SEU NOME NO RANKING</label>
+        <label for="nome-jogador">NOME</label>
         <input id="nome-jogador" maxlength="12" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="DIGITE AQUI">
-        <p id="nome-aviso">Sua melhor pontuação da semana vai para o ranking sozinha</p>
+        <p id="nome-aviso" role="alert"></p>
       </section>
 
 
@@ -1089,10 +1077,7 @@
     function terminar() {
       estado = "fim";
       tela = "fim";
-      document.getElementById("fim-faixa").textContent = "FIM DE JOGO · RODADA " + rodada;
-      document.getElementById("fim-titulo").textContent = pontos >= 300 ? "CHOROU, HERMANO!" : "OS HERMANOS RIRAM";
       document.getElementById("fim-placar").textContent = pontos + " PTS";
-      document.getElementById("fim-extra").textContent = pontos >= 300 ? "Bora ver se entra no ranking" : "Treine mais que eles caem";
       salvarAutomatico();
       document.getElementById("tela-fim").classList.remove("oculto");
       document.getElementById("btn-sair").classList.add("oculto");
@@ -1718,7 +1703,7 @@
       const nome = limparNome(c.value);
       c.value = nome;
       guardarNome(nome);
-      avisoNome("Sua melhor pontuação da semana vai para o ranking sozinha");
+      avisoNome("");
       return true;
     }
 
@@ -1736,13 +1721,11 @@
       const nome = lerNomeGuardado();
       if (fimSalvo || !nome || pontos <= 0) return;
       const anterior = lerRecorde(nome);
-      status.textContent = "Salvando no ranking…";
       try {
-        const pos = await salvarPontuacao(nome, pontos);
+        await salvarPontuacao(nome, pontos);
         fimSalvo = true;
         gravarRecorde(nome, pontos);
         tocar("salvou");
-        status.textContent = "Salvo no ranking! " + (pos ? nome + " em " + pos + "º lugar" : "");
       } catch (e) {
         console.error(e);
         status.textContent = (e && e.message === "nomeReservado") ? "Esse nome já é de outra pessoa. Troque o nome para entrar no ranking." : "Não deu para salvar agora";
@@ -1800,7 +1783,7 @@
       document.getElementById("btn-sair").addEventListener("click", () => { tocar("botao"); abrirMenu(); });
       document.getElementById("btn-salvar").addEventListener("click", salvarAutomatico);
       campoNome().value = lerNomeGuardado();
-      campoNome().addEventListener("input", () => { campoNome().classList.remove("treme"); avisoNome("Sua melhor pontuação da semana vai para o ranking sozinha"); });
+      campoNome().addEventListener("input", () => { campoNome().classList.remove("treme"); avisoNome(""); });
       campoNome().addEventListener("keydown", (e) => { if (e.key === "Enter") document.getElementById("btn-jogar").click(); });
       document.addEventListener("visibilitychange", () => { pausado = document.hidden; });
       window.addEventListener("resize", ajustarQuadro);
