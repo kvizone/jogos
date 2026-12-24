@@ -168,27 +168,24 @@
         "Arraste o dedo para mirar e solte para atirar. Bora?"
       ],
 
-      // O jogo não tem fim: os balões vêm sem parar e vão apertando. "aperto" é quanto tempo
-      // (em segundos) leva para chegar no máximo; depois disso só a velocidade continua subindo.
+      // O jogo não tem fim e vai apertando conforme os pontos, sem degrau. Cada linha é um ponto
+      // da curva: [pontos, valor]. Entre um e outro o valor cresce aos poucos. A média das
+      // pessoas é 2.000, então é ali que começa a ficar puxado; depois continua subindo.
       ritmo: {
-        aperto: 170,
-        intervalo: [5, 1.8],        // segundos entre fileiras: no começo e no máximo
-        subida: [17, 58],           // px/s
-        subidaDepois: 0.12,         // px/s a mais por segundo, depois do aperto
-        baloes: [2.3, 4.8],         // balões por fileira, em média
-        proximaSeSobrar: 2,         // sobrou só isso na tela? a próxima fileira já vem
+        subida:    [[0, 17], [500, 23], [1000, 29], [2000, 40], [4000, 54], [8000, 70]],      // velocidade, px/s
+        baloes:    [[0, 2], [500, 2.5], [1000, 3], [2000, 3.7], [4000, 4.5], [8000, 5]],      // por fileira, em média
+        intervalo: [[0, 4.6], [500, 4], [1000, 3.5], [2000, 2.8], [4000, 2.1], [8000, 1.6]],  // segundos entre fileiras
+        sobrando:  [[0, 1], [1200, 2], [4000, 3]],   // com só isso na tela, a próxima fileira já vem
         folga: 0.5,                 // segundos mínimos entre fileiras adiantadas
-        pequenosDepoisDe: 25,       // segundos até aparecer balão pequeno (vale o dobro)
+        pequenosDepoisDe: 350,      // pontos até aparecer balão pequeno (vale o dobro)
         douradoACada: 7             // fileiras, em média
       },
 
-      // O dia passa conforme a pontuação. Em cada dia caem 2 climas sorteados.
+      // Cenário: a partida começa cedo e limpa e troca só 2 vezes, cada uma com um clima sorteado.
       dia: {
         horas: ["amanhecer", "dia", "tarde", "noite"],
-        pontosPorHora: 500,
         climas: ["chuva", "neve", "raio", "neblina"],
-        janelas: [[180, 420], [1000, 1300]],   // em que pontuação do dia cada clima pode começar
-        duracao: [350, 520],                   // quantos pontos dura
+        trocas: [[500, 650], [1250, 1500]],    // em que pontuação cada troca acontece
         ventoDaTempestade: 22,                 // px/s que empurra a flecha
         transicao: 3.5                         // segundos para o cenário trocar
       },
@@ -410,13 +407,17 @@
       balões = [];
       tocar("onda");
     }
+    // valor da curva na pontuação de agora
+    function naCurva(c) {
+      for (let i = 1; i < c.length; i++) if (pontos < c[i][0]) { const [p0, v0] = c[i - 1], [p1, v1] = c[i]; return v0 + (v1 - v0) * (pontos - p0) / (p1 - p0); }
+      return c[c.length - 1][1];
+    }
     function novaFileira() {
-      const R = CONFIG.ritmo, k = Math.min(1, tempoOnda / R.aperto), entre = ([a, b]) => a + (b - a) * k;
-      const media = entre(R.baloes), qtd = Math.floor(media) + (Math.random() < media % 1 ? 1 : 0);
-      const escalas = tempoOnda < R.pequenosDepoisDe ? [1, 1.25] : [0.75, 1, 1, 1.25];
+      const R = CONFIG.ritmo, media = naCurva(R.baloes), qtd = Math.floor(media) + (Math.random() < media % 1 ? 1 : 0);
+      const escalas = pontos < R.pequenosDepoisDe ? [1, 1.25] : [0.75, 1, 1, 1.25];
       let s = escalas[Math.floor(Math.random() * escalas.length)];
       if (qtd >= 5 && s > 1) s = 1;   // cinco grandes não cabem lado a lado
-      const subida = (entre(R.subida) + Math.max(0, tempoOnda - R.aperto) * R.subidaDepois) * (s === 0.75 ? 0.85 : s === 1.25 ? 1.05 : 1);
+      const subida = naCurva(R.subida) * (s === 0.75 ? 0.85 : s === 1.25 ? 1.05 : 1);
       ateDourado -= 1;
       const ouro = ateDourado <= 0 ? Math.floor(Math.random() * qtd) : -1;
       if (ouro >= 0) ateDourado = Math.round(aleatorio(0.7, 1.3) * R.douradoACada);
@@ -611,10 +612,10 @@
 
       tempoOnda += dt;
       // a fileira vem no ritmo do momento, ou antes se a tela esvaziou
-      const R = CONFIG.ritmo, k = Math.min(1, tempoOnda / R.aperto), espera = R.intervalo[0] + (R.intervalo[1] - R.intervalo[0]) * k;
+      const R = CONFIG.ritmo, espera = naCurva(R.intervalo);
       const desde = tempoOnda - ultimaFileira;
       const temEspaco = !balões.some((b) => b.y > MIRA_MAX_Y - 34);   // a anterior já abriu caminho
-      if (temEspaco && (desde >= espera || (balões.length <= R.proximaSeSobrar && desde >= R.folga))) novaFileira();
+      if (temEspaco && (desde >= espera || (balões.length <= Math.floor(naCurva(R.sobrando)) && desde >= R.folga))) novaFileira();
       atualizarTempo(dt);
 
       for (const b of balões) {
@@ -783,28 +784,31 @@
     for (const h of CONFIG.dia.horas) for (const c of ["limpo", ...CONFIG.dia.climas]) { const i = new Image(); i.src = "img/ceu/" + h + "-" + c + ".webp?v=1"; CENAS[h + "-" + c] = i; }
     const MOLDURA = { amanhecer: ["#33356e", "#262b5c"], dia: ["#4a3558", "#175240"], tarde: ["#46205c", "#2c1240"], noite: ["#141a4a", "#0a0f30"] };
     const PAINEL_L = 219, PAINEL_A = 460;
-    const tempo = { de: "amanhecer-limpo", para: "amanhecer-limpo", k: 1, dia: 0, climas: [], forca: { chuva: 0, neve: 0, raio: 0, neblina: 0 }, lado: 1, raio: null, proximoRaio: 3, clarao: 0 };
+    const tempo = { de: "amanhecer-limpo", para: "amanhecer-limpo", k: 1, plano: [], forca: { chuva: 0, neve: 0, raio: 0, neblina: 0 }, lado: 1, raio: null, proximoRaio: 3, clarao: 0 };
 
-    function sortearClimas() {
-      const D = CONFIG.dia, l = D.climas.slice();
+    // sorteia o roteiro da partida: começo limpo + 2 trocas, com o dia sempre andando para a frente
+    function sortearPlano() {
+      const D = CONFIG.dia, l = D.climas.slice(), um = (a) => a[Math.floor(Math.random() * a.length)];
       for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; }
-      tempo.climas = D.janelas.map((j, i) => { const ini = aleatorio(...j); return { nome: l[i], ini, fim: ini + aleatorio(...D.duracao) }; });
+      const comeco = um(["amanhecer", "dia"]), meio = comeco === "dia" ? "tarde" : um(["dia", "tarde"]);
+      tempo.plano = [{ em: 0, cena: comeco + "-limpo" }, { em: aleatorio(...D.trocas[0]), cena: meio + "-" + l[0] }, { em: aleatorio(...D.trocas[1]), cena: "noite-" + l[1] }];
       tempo.lado = Math.random() < 0.5 ? -1 : 1;
     }
     function novoDia() {
-      tempo.dia = 0; tempo.de = tempo.para = "amanhecer-limpo"; tempo.k = 1; tempo.raio = null; tempo.clarao = 0;
+      sortearPlano();
+      tempo.de = tempo.para = tempo.plano[0].cena; tempo.k = 1; tempo.raio = null; tempo.clarao = 0;
       for (const c in tempo.forca) tempo.forca[c] = 0;
       vento = 0;
-      sortearClimas(); pintarMoldura();
+      pintarMoldura();
     }
     function pintarMoldura() {
       const [hora, clima] = tempo.para.split("-"), [tronco, chao] = MOLDURA[hora], st = document.getElementById("palco").style;
       st.setProperty("--tronco", tronco); st.setProperty("--chao", clima === "neve" ? (hora === "noite" ? "#4e5d8a" : "#c3d6f2") : chao);
     }
     function atualizarTempo(dt) {
-      const D = CONFIG.dia, volta = D.pontosPorHora * D.horas.length, dia = Math.floor(pontos / volta), p = pontos % volta;
-      if (dia !== tempo.dia) { tempo.dia = dia; sortearClimas(); }
-      const clima = tempo.climas.find((c) => p >= c.ini && p < c.fim), alvo = D.horas[Math.floor(p / D.pontosPorHora)] + "-" + (clima ? clima.nome : "limpo");
+      const D = CONFIG.dia;
+      let alvo = tempo.para;
+      for (const t of tempo.plano) if (pontos >= t.em) alvo = t.cena;
       if (tempo.k < 1) tempo.k = Math.min(1, tempo.k + dt / D.transicao);
       else if (alvo !== tempo.para && CENAS[alvo].complete) { tempo.de = tempo.para; tempo.para = alvo; tempo.k = 0; pintarMoldura(); }
       animarClima(dt);
@@ -1403,7 +1407,7 @@
       abrirMenu();
       requestAnimationFrame(loop);
       // ganchos só para teste automático (#teste no endereço)
-      if (location.hash === "#teste" && location.hostname === "localhost") { pausado = true; window.__sim = { comecar() { começar(false); }, estado: () => ({ tela, estado, onda: Math.floor(pontos / 500), pontos, aljava: 99, coracoes, vento, H, ARCO_Y, cena: tempo.para, climas: tempo.climas, mira: { ...mira } }), vivos: () => balões.filter((b) => b.vivo).map((b) => ({ ...posBalao(b), vy: b.vy, s: b.s })), maxY: () => MIRA_MAX_Y, tiro(x, y) { mira.x = x; mira.y = y; mira.puxando = 1; recarga = 0; camX = 0; atirar(); }, passo: atualizar, pausa(v) { pausado = v; }, cenario(p, c) { pontos = p; coracoes = 5; tempo.dia = Math.floor(p / 2000); tempo.climas = c ? [{ nome: c, ini: 0, fim: 1999 }] : []; } }; }
+      if (location.hash === "#teste" && location.hostname === "localhost") { pausado = true; window.__sim = { comecar() { começar(false); }, estado: () => ({ tela, estado, onda: Math.floor(pontos / 500), pontos, aljava: 99, coracoes, vento, H, ARCO_Y, cena: tempo.para, plano: tempo.plano, mira: { ...mira } }), vivos: () => balões.filter((b) => b.vivo).map((b) => ({ ...posBalao(b), vy: b.vy, s: b.s })), maxY: () => MIRA_MAX_Y, tiro(x, y) { mira.x = x; mira.y = y; mira.puxando = 1; recarga = 0; camX = 0; atirar(); }, passo: atualizar, pausa(v) { pausado = v; }, cenario(p, c) { pontos = p; coracoes = 5; tempo.plano = [{ em: 0, cena: c }]; } }; }
     }
 
     iniciar();
