@@ -126,10 +126,9 @@
     .placar { font-size: calc(var(--u) * 50); line-height: 1.16; font-weight: 800; color: var(--rosa); -webkit-text-stroke: calc(var(--u) * 7) var(--preto); paint-order: stroke fill; filter: drop-shadow(calc(var(--u) * 2.5) calc(var(--u) * 3) 0 var(--preto)); }
     .placar.soco { animation: soco .35s; }
     @keyframes soco { 40% { transform: scale(1.22) rotate(-3deg); } }
-    .detalhe { font-size: calc(var(--u) * 9); }
     .selo { display: inline-block; margin-top: calc(var(--u) * 5); padding: calc(var(--u) * 4) calc(var(--u) * 13); font-size: calc(var(--u) * 10); font-weight: 800; border-radius: 99px; background: var(--bege); }
     .selo.novo { background: var(--verde); border: calc(var(--u) * 2.6) solid var(--preto); animation: soco .5s .9s; }
-    .status { min-height: calc(var(--u) * 16); margin: calc(var(--u) * 5) 0; font-size: calc(var(--u) * 9); font-weight: 800; color: #0134a7; }
+    .status { min-height: calc(var(--u) * 16); margin: calc(var(--u) * 5) 0; font-size: calc(var(--u) * 9); font-weight: 800; color: #c00540; }
     #btn-de-novo { font-size: calc(var(--u) * 17); }
     .status:empty { display: none; }
     .botoes { margin-top: calc(var(--u) * 11); display: flex; flex-direction: column; gap: calc(var(--u) * 11); }
@@ -157,7 +156,7 @@
       </div>
       <div class="nome">
         <label for="nome-jogador">NOME</label>
-        <input id="nome-jogador" maxlength="12" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="DIGITA AQUI" enterkeyhint="go" aria-describedby="nome-aviso" />
+        <input id="nome-jogador" maxlength="12" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="DIGITE AQUI" enterkeyhint="go" aria-describedby="nome-aviso" />
         <p id="nome-aviso" class="nome-aviso" hidden></p>
       </div>
       <button id="btn-jogar" type="button" class="btn principal"></button>
@@ -175,8 +174,6 @@
         <div class="miolo">
           <h2 id="titulo-fim"></h2>
           <p id="pontos-fim" class="placar">0</p>
-          <p id="detalhe-fim" class="detalhe"></p>
-          <p id="recorde-fim" class="selo"></p>
           <p id="status-ranking" class="status" role="status"></p>
           <button id="btn-salvar" type="button" class="btn" hidden>SALVAR DE NOVO</button>
           <div class="botoes">
@@ -242,14 +239,16 @@
         perfeitos: "PERFEITOS",
         elogios: ["PERFEITO!", "DELÍCIA!", "QUE FOME!", "CHEF!", "ABSURDO!"],
         andares: "CAMADAS!",
-        dica: "TOCA PRA SOLTAR",
+        dica: "TOQUE PARA SOLTAR",
         pontos: "PONTOS",
         fim: "A torre caiu",
-        vazio: "Ninguém empilhou essa semana. Seja o primeiro!",
+        vazio: "Ninguém empilhou nesta semana. Seja o primeiro!",
         carregando: "Carregando…",
-        erro: "Não deu pra carregar o ranking",
+        erro: "Não deu para carregar o ranking",
         tentar: "TENTAR DE NOVO",
         semNome: "Escreva seu nome para entrar no ranking",
+        nomeReservado: "Esse nome já é de outra pessoa. Escolha outro.",
+        falhaSalvar: "Não deu para salvar sua pontuação",
       },
     };
 
@@ -336,6 +335,7 @@
     async function carregarRankingDoBanco() {
       const semana = chaveSemana();
       const b = await conectarBanco();
+      if (!b && FIREBASE_CONFIG.apiKey) throw new Error("semConexao");
       if (b) {
         const { collection, query, where, orderBy, limit, getDocs } = b.fs;
         const snap = await getDocs(query(collection(b.db, "jogos", ID_DO_JOGO, "ranking"), where("semana", "==", semana), orderBy("pontos", "desc"), limit(20)));
@@ -356,6 +356,7 @@
       if (window.PRISMO_NOMES && !(await window.PRISMO_NOMES.checar(nome)).livre) throw new Error("nomeReservado");
       const semana = chaveSemana();
       const b = await conectarBanco();
+      if (!b && FIREBASE_CONFIG.apiKey) throw new Error("semConexao");
       if (b) {
         const { collection, doc, setDoc, serverTimestamp, getDoc } = b.fs;
         const ref = doc(collection(b.db, "jogos", ID_DO_JOGO, "ranking"), semana + "_" + nome), antes = await getDoc(ref), novo = { nome, pontos: Math.round(pts), semana, quando: serverTimestamp() };
@@ -377,11 +378,6 @@
     function limparNome(nome) {
       return String(nome || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().replace(/[^A-Z0-9 ]/g, "").replace(/\s+/g, " ").trim().slice(0, 12);
     }
-    // Recorde da semana deste aparelho, pra só gravar quando bater
-    function chaveRecordeSemana(nome) { return "prismo-recorde:" + ID_DO_JOGO + ":" + chaveSemana() + ":" + nome; }
-    function lerRecordeSemana(nome) { try { const v = localStorage.getItem(chaveRecordeSemana(nome)); return v === null ? null : Number(v); } catch (e) { return null; } }
-    function gravarRecordeSemana(nome, v) { try { localStorage.setItem(chaveRecordeSemana(nome), String(v)); } catch (e) { /* ignora */ } }
-
     function carregarRecorde() {
       try {
         const valor = Number(localStorage.getItem(CHAVE_RECORDE) || 0);
@@ -797,9 +793,6 @@
       estado = "fim"; aviso.hidden = true;
       bateuRecorde = pontos > recorde; if (pontos >= recorde) recorde = salvarRecorde(pontos);
       $("painel-topo").src = IMG[bateuRecorde ? "painel-feliz" : "painel-triste"].src;
-      $("detalhe-fim").textContent = total + " " + CONFIG.textos.camadas + " · " + perfeitos + " " + CONFIG.textos.perfeitos;
-      const s = $("recorde-fim"); s.className = "selo novo"; s.hidden = !bateuRecorde;
-      s.textContent = CONFIG.textos.novoRecorde;
       humor = "chora"; humorTempo = 0;
       mostrarTela("fim"); contar(pontos, partida); salvarAutomatico();
       if (bateuRecorde) setTimeout(() => { if (estado === "fim") { confete(70, baseInversa(0)); Som.recorde(); } }, 950);
@@ -1041,21 +1034,41 @@
     function avisoNome(t) { const el = $("nome-aviso"); el.hidden = !t; el.textContent = t || ""; el.classList.toggle("erro", !!t); }
     function exigirNome() {
       const nome = limparNome(campoNome.value);
-      if (!nome) { avisoNome(CONFIG.textos.semNome); campoNome.classList.remove("treme"); void campoNome.offsetWidth; campoNome.classList.add("treme"); vibrar(40); campoNome.focus(); return false; }
-      campoNome.value = nome; guardarNome(nome); avisoNome(""); return true;
+      if (!nome) { erroNome(CONFIG.textos.semNome); return false; }
+      campoNome.value = nome; avisoNome(""); return true;
     }
+    function erroNome(t) { avisoNome(t); campoNome.classList.remove("treme"); void campoNome.offsetWidth; campoNome.classList.add("treme"); vibrar(40); campoNome.focus(); }
     async function salvarAutomatico() {
       const status = $("status-ranking"), id = partida, pts = pontos, nome = lerNomeGuardado(), naTela = () => id === partida;
       btnSalvar.hidden = true; status.textContent = "";
       if (jaSalvou || !nome || pts <= 0) return;
-      const anterior = lerRecordeSemana(nome);
-      status.textContent = "Salvando no ranking…";
       try {
-        const pos = await comPrazo(salvarPontuacao(nome, pts), 12000);
-        gravarRecordeSemana(nome, pts);
+        await comPrazo(salvarPontuacao(nome, pts), 12000);
+        if (estado === "inicio") pintarRanking();
+        if (naTela()) jaSalvou = true;
+      } catch (e) {
+        console.error(e);
+        const reservado = !!e && e.message === "nomeReservado";
+        const msg = reservado ? CONFIG.textos.nomeReservado : CONFIG.textos.falhaSalvar;
+        if (estado === "inicio") { avisar(msg); return; }
         if (!naTela()) return;
-        jaSalvou = true; status.textContent = pos ? nome + " em " + pos + "º no ranking" : "Salvo no ranking!";
-      } catch (e) { console.error(e); if (naTela()) { status.textContent = (e && e.message === "nomeReservado") ? "Esse nome já é de outra pessoa. Troque o nome para entrar no ranking." : "Não deu para salvar agora"; btnSalvar.hidden = false; } }
+        status.textContent = msg; btnSalvar.hidden = reservado;
+      }
+    }
+    // Confere o nome antes da partida, para ninguém jogar e ficar fora do ranking sem saber
+    let conferindo = false;
+    async function jogar() {
+      if (conferindo || !exigirNome()) return;
+      Som.destravar(); campoNome.blur();
+      const nome = campoNome.value;
+      conferindo = true;
+      let livre = true;
+      try { if (window.PRISMO_NOMES) livre = (await comPrazo(window.PRISMO_NOMES.checar(nome), 2500)).livre; }
+      catch (e) { /* sem resposta: deixa jogar, a conferência se repete ao salvar */ }
+      conferindo = false;
+      if (estado !== "inicio") return;
+      if (!livre) { erroNome(CONFIG.textos.nomeReservado); return; }
+      guardarNome(nome); iniciarPartida();
     }
 
     /* ============================================================
@@ -1069,7 +1082,7 @@
     window.addEventListener("keydown", (e) => { if (e.repeat || estado !== "jogando") return; if (e.key === " " || e.key === "Enter") { e.preventDefault(); Som.destravar(); soltar(); } });
     palco.addEventListener("contextmenu", (e) => e.preventDefault());
     window.addEventListener("resize", medir);
-    $("btn-jogar").addEventListener("click", () => { if (exigirNome()) iniciarPartida(); });
+    $("btn-jogar").addEventListener("click", jogar);
     $("btn-de-novo").addEventListener("click", iniciarPartida);
     $("btn-inicio").addEventListener("click", voltarInicio);
     btnSalvar.addEventListener("click", salvarAutomatico);
