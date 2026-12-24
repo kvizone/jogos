@@ -794,7 +794,6 @@
 
     function onBaixo(e) {
       if (tela !== "jogo" || e.target.closest("button") || (e.pointerType === "mouse" && e.button !== 0)) return;
-      garantirAudio();
       if (mira.ativa && !e.isPrimary) return;      // segundo dedo não rouba a mira
       const p = paraCanvas(e);
       try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* opcional */ }
@@ -1458,12 +1457,12 @@
     // ============================================================
     let audioCtx = null, ruidoBuf = null;
 
-    let saida = null, relogio = null;
+    let saida = null;
     // mistura com compressor no fim: mais alto no alto-falante pequeno, sem estourar
     function criarAudio() {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
-      audioCtx = new AC(); relogio = null;
+      audioCtx = new AC(); vigia = { c: 0, andou: performance.now(), preso: 0 };
       const comp = audioCtx.createDynamicsCompressor(), ganho = audioCtx.createGain();
       comp.threshold.value = -16; comp.ratio.value = 5; comp.attack.value = 0.003; comp.release.value = 0.18;
       ganho.gain.value = 2.4;
@@ -1474,21 +1473,34 @@
       const ch = ruidoBuf.getChannelData(0);
       for (let i = 0; i < n; i++) ch[i] = Math.random() * 2 - 1;
     }
-    // Chamado em todo toque e clique. Liga o som e conserta quando ele trava: às vezes o navegador
-    // diz que está tocando, mas o relógio do áudio parou (troca de fone, volta do segundo plano).
-    function garantirAudio() {
+    // Vigia do som. Só troca o motor de áudio quando ele travou de verdade, e poucas vezes:
+    // caixinha Bluetooth demora para acordar, e o iPhone bloqueia quem cria vários seguidos.
+    let vigia = { c: 0, andou: 0, preso: 0 }, trocas = 0;
+    function trocarAudio() {
+      if (trocas >= 4) return;
+      trocas += 1;
+      const velho = audioCtx;
+      audioCtx = null;
+      try { const p = velho.close(); if (p) p.catch(() => {}); } catch (e) { /* já fechado */ }
+    }
+    // Chamado nos toques e cliques: o navegador só libera o som dentro deles
+    function garantirAudio(ev) {
+      // encostar o dedo ainda não conta como toque para o navegador; soltar conta
+      const encostou = ev && ev.type === "pointerdown" && ev.pointerType !== "mouse";
       const agora = performance.now();
       if (audioCtx && audioCtx.state === "running") {
-        const c = audioCtx.currentTime;
-        if (relogio && relogio.ctx === audioCtx && agora - relogio.p > 350) {
-          if (c <= relogio.c) { const velho = audioCtx; audioCtx = null; saida = null; try { velho.close().catch(() => {}); } catch (e) { /* já fechado */ } }
-          else relogio = { ctx: audioCtx, p: agora, c };
-        } else if (!relogio || relogio.ctx !== audioCtx) relogio = { ctx: audioCtx, p: agora, c };
-      } else relogio = null;
+        vigia.preso = 0;
+        if (audioCtx.currentTime > vigia.c) { vigia.c = audioCtx.currentTime; vigia.andou = agora; }
+        else if (!encostou && agora - vigia.andou > 3500) trocarAudio();      // diz que toca, mas o relógio parou
+      } else if (audioCtx && !encostou) {
+        if (!vigia.preso) vigia.preso = agora;
+        else if (agora - vigia.preso > 1200) trocarAudio();                   // já pedimos para ligar e não ligou
+      }
+      if (encostou && !audioCtx) return;
       if (!audioCtx || audioCtx.state === "closed") criarAudio();
       if (audioCtx && audioCtx.state !== "running") {
         const p = audioCtx.resume(); if (p) p.catch(() => {});
-        const mudo = audioCtx.createBufferSource(); mudo.buffer = audioCtx.createBuffer(1, 1, 22050); mudo.connect(audioCtx.destination); mudo.start(0);   // destrava o iPhone
+        if (!encostou) { const mudo = audioCtx.createBufferSource(); mudo.buffer = audioCtx.createBuffer(1, 1, 22050); mudo.connect(audioCtx.destination); mudo.start(0); }   // destrava o iPhone
       }
     }
 
@@ -1828,7 +1840,11 @@
       campoNome().value = lerNomeGuardado();
       campoNome().addEventListener("input", () => { campoNome().classList.remove("treme"); avisoNome(""); });
       campoNome().addEventListener("keydown", (e) => { if (e.key === "Enter") document.getElementById("btn-jogar").click(); });
-      document.addEventListener("visibilitychange", () => { pausado = document.hidden; if (pausado) soltarTudo(); });
+      document.addEventListener("visibilitychange", () => {
+        pausado = document.hidden;
+        if (pausado) soltarTudo();
+        else { vigia.andou = performance.now(); if (audioCtx && audioCtx.state !== "running") { const p = audioCtx.resume(); if (p) p.catch(() => {}); } }
+      });
       window.addEventListener("resize", ajustarQuadro);
       if (window.visualViewport) window.visualViewport.addEventListener("resize", ajustarQuadro);
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(criarCampo);
