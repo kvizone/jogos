@@ -133,12 +133,16 @@
     .c.marcada svg { animation: finca .35s cubic-bezier(.2, 1.8, .4, 1); }
     @keyframes finca { from { transform: translateY(-40%) scale(.5) rotate(-20deg); } }
     .c svg { width: 74%; height: 74%; pointer-events: none; }
-    .c.boom { background: var(--verde); box-shadow: none; }
+    .c.boom { background: var(--rosa); box-shadow: none; }
     .c.boom svg { animation: estoura .5s; }
     @keyframes estoura { 30% { transform: scale(1.7) rotate(-15deg); } }
     .c.mina { background: var(--cava); box-shadow: none; }
     .c.mina svg { animation: abre .3s backwards; animation-delay: var(--d, 0s); }
-    .c.errada { background: var(--bege); }
+    .c.certa { z-index: 2; background: var(--verde); box-shadow: inset 0 calc(var(--cel) * -.13) 0 #2a9d5c, inset 0 calc(var(--cel) * .08) 0 #a9efc0; animation: pulaCerta .55s ease-out 2; }
+    .c.certa::after { content: "✓"; position: absolute; right: calc(var(--cel) * -.12); top: calc(var(--cel) * -.14); width: calc(var(--cel) * .5); height: calc(var(--cel) * .5); display: grid; place-items: center; border-radius: 50%; background: var(--creme); color: #14703c; border: calc(var(--u) * 1.8) solid var(--preto); font-size: calc(var(--cel) * .32); font-weight: 800; line-height: 1; }
+    @keyframes pulaCerta { 40% { transform: translateY(-38%) scale(1.16); } 70% { transform: translateY(6%) scale(.96); } }
+    .c.errada { z-index: 2; background: var(--bege); animation: tremeErrada .4s linear; }
+    @keyframes tremeErrada { 20%, 60% { transform: translateX(-14%); } 40%, 80% { transform: translateX(14%); } }
     .c.errada::after { content: "✕"; position: absolute; color: var(--rosa); font-size: calc(var(--cel) * .7); font-weight: 800; -webkit-text-stroke: 2px var(--preto); paint-order: stroke fill; }
     .c.inicio:not(.aberta) svg { width: 62%; height: 62%; animation: pulsaPata 1.2s ease-in-out infinite; }
     @keyframes pulsaPata { 50% { transform: scale(1.18); } }
@@ -146,20 +150,19 @@
     /* tela curta: a dica divide o canto com a personagem e o tabuleiro cresce */
     #jogo.apertado #canto { height: calc(var(--u) * 84); }
     #jogo.apertado #dica-toque { position: absolute; z-index: 2; margin: 0; left: calc(var(--u) * 68); bottom: calc(var(--u) * 26); }
-    #jogo.apertado #gato { width: calc(var(--u) * 78); }
     #jogo.apertado #fala { left: calc(var(--u) * 76); bottom: calc(var(--u) * 14); }
     #jogo.apertado.falando #dica-toque { visibility: hidden; }
     #ic-band2 { display: block; width: calc(var(--u) * 14); height: calc(var(--u) * 17); }
     #ic-band2 svg { width: 100%; height: 100%; display: block; }
 
     #canto { position: relative; flex: none; margin-top: auto; width: 100%; height: calc(var(--u) * 112); }
-    #gato { position: absolute; left: calc(var(--u) * -6); bottom: calc(var(--u) * -16); width: calc(var(--u) * 118); transform-origin: 50% 100%; animation: respira 3s ease-in-out infinite; cursor: pointer; }
+    #gato { position: absolute; left: calc(var(--u) * -6); bottom: calc(var(--u) * -16); width: calc(var(--u) * var(--pers, 118)); transform-origin: 50% 100%; animation: respira 3s ease-in-out infinite; cursor: pointer; }
     @keyframes respira { 50% { transform: scaleY(1.025); } }
     #gato.fala { animation: falando .3s ease-in-out 3; }
     @keyframes falando { 50% { transform: translateY(calc(var(--u) * -5)) rotate(-2deg); } }
     #gato.pula { animation: pula .6s cubic-bezier(.2, 1.4, .4, 1); }
     @keyframes pula { 40% { transform: translateY(calc(var(--u) * -30)) rotate(-6deg); } }
-    #fala { position: absolute; z-index: 5; left: calc(var(--u) * 112); right: calc(var(--u) * 12); bottom: calc(var(--u) * 54); padding: calc(var(--u) * 8) calc(var(--u) * 12) calc(var(--u) * 9); font-size: calc(var(--u) * 11.5); line-height: 1.32; font-weight: 800; text-wrap: balance; background: var(--creme); border: var(--traco); border-radius: calc(var(--u) * 16) calc(var(--u) * 15) calc(var(--u) * 17) calc(var(--u) * 4); box-shadow: 0 calc(var(--u) * 4) 0 var(--preto); transform-origin: 0 100%; }
+    #fala { position: absolute; z-index: 5; left: calc(var(--u) * 112); right: calc(var(--u) * 12); bottom: calc(var(--u) * 44); padding: calc(var(--u) * 8) calc(var(--u) * 12) calc(var(--u) * 9); font-size: calc(var(--u) * 11.5); line-height: 1.32; font-weight: 800; text-wrap: balance; background: var(--creme); border: var(--traco); border-radius: calc(var(--u) * 16) calc(var(--u) * 15) calc(var(--u) * 17) calc(var(--u) * 4); box-shadow: 0 calc(var(--u) * 4) 0 var(--preto); transform-origin: 0 100%; }
         #fala.on { animation: balao .4s cubic-bezier(.2, 1.8, .4, 1); }
     @keyframes balao { from { transform: scale(0); } }
     #festa { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 7; pointer-events: none; }
@@ -207,7 +210,7 @@
         <span class="chip" id="fincadas"><span id="ic-band" style="display:block;width:calc(var(--u)*18);height:calc(var(--u)*22)"></span><span id="txt-fincadas">0</span></span>
       </div>
       <div id="area"><div id="caixa"><div id="tabuleiro" role="grid" aria-label="Caixa de areia"></div><span class="mosca" id="mosca1" style="right:calc(var(--u)*-6);top:calc(var(--u)*-8)"></span><span class="mosca" id="mosca2" style="left:calc(var(--u)*-8);bottom:calc(var(--u)*14);animation-delay:-2s"></span></div></div>
-      <p id="dica-toque"><span id="ic-band2" aria-hidden="true"></span>Toque e segure para fincar a pazinha</p>
+      <p id="dica-toque"><span id="ic-band2" aria-hidden="true"></span><span id="texto-dica">Toque e segure para fincar a pazinha</span></p>
       <div id="canto"><img id="gato" src="img/gato.webp" alt="" /><p id="fala" role="status" hidden></p></div>
       <canvas id="festa" aria-hidden="true"></canvas>
       <div id="flash"></div>
@@ -282,6 +285,7 @@
         medio: { col: 9, lin: 12, minas: 18, nome: "MÉDIO" },
         dificil: { col: 10, lin: 14, minas: 30, nome: "DIFÍCIL" },
       },
+      verificaMs: 5000,    // depois de perder: tempo para conferir as marcas antes do aviso
       seguraMs: 380,       // segurar o dedo esse tempo finca a pazinha
       gatoFalaACada: 40,
       gatoFalaPor: 6,
@@ -429,8 +433,9 @@
       const top = comMinha(await carregarRanking(m), nome, pts), i = top.findIndex((x) => x.nome === nome);
       esquecerRankings(); return i >= 0 ? i + 1 : 0;
     }
-    function lerNomeGuardado() { try { return localStorage.getItem("prismo-nome") || ""; } catch (e) { return ""; } }
-    function guardarNome(n) { try { localStorage.setItem("prismo-nome", n); } catch (e) { /* ignora */ } }
+    let nomeDaVez = "";
+    function lerNomeGuardado() { try { return localStorage.getItem("prismo-nome") || nomeDaVez; } catch (e) { return nomeDaVez; } }
+    function guardarNome(n) { nomeDaVez = n; try { localStorage.setItem("prismo-nome", n); } catch (e) { /* ignora */ } }
     function limparNome(nome) { return String(nome || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase().replace(/[^A-Z0-9 ]/g, "").replace(/\s+/g, " ").trim().slice(0, 12); }
     function lerModo() { try { return localStorage.getItem("campo_miado_prismo_modo") || "facil"; } catch (e) { return "facil"; } }
     function gravarModo(v) { try { localStorage.setItem("campo_miado_prismo_modo", v); } catch (e) { /* ignora */ } }
@@ -476,6 +481,7 @@
         boom() { ruido(0.35, 0.9, 500, "lowpass"); tom(140, 0.3, "sine", 0.5, 50); ruido(0.25, 0.4, 1800, "bandpass", 0.05); [0, .12, .24].forEach((t) => tom(220, 0.08, "square", 0.05, 240, 0.4 + t)); },
         pipoca(i) { ruido(0.08, 0.3, 500 + (i % 5) * 120, "lowpass"); },
         fala() { tom(620, 0.16, "triangle", 0.1, 880); tom(880, 0.26, "triangle", 0.1, 480, 0.15); },
+        certa(i) { tom(620 + Math.min(i, 12) * 45, 0.1, "triangle", 0.2, 900 + Math.min(i, 12) * 45); },
         vitoria() { [523, 659, 784, 1047, 1319].forEach((f, i) => tom(f, 0.22, "triangle", 0.22, 0, i * 0.09)); },
       };
     })();
@@ -496,7 +502,7 @@
       palco.style.width = w + "px"; palco.style.height = h + "px"; U = w / 360; H = h / U;
       document.documentElement.style.setProperty("--u", U + "px");
       const f = $("festa"), k = Math.min(2, window.devicePixelRatio || 1); f.width = w * k; f.height = h * k;
-      ajustarCelula();
+      ajustarCelula(); ajustarPersonagem();
     }
     function ajustarCelula() {
       const n = CONFIG.niveis[modo], gap = 3, pad = 34;
@@ -505,6 +511,13 @@
       const folgado = cabe(44 + 112), apertado = folgado < 27;   // 44 dica, 112 canto da personagem
       $("jogo").classList.toggle("apertado", apertado);
       document.documentElement.style.setProperty("--cel", Math.max(22, apertado ? cabe(84) : folgado) * U + "px");
+    }
+    // a personagem ocupa só o espaço que sobra embaixo: nunca encosta na dica nem no tabuleiro
+    function ajustarPersonagem() {
+      if ($("jogo").hidden) return;
+      const apertado = $("jogo").classList.contains("apertado"), acima = $(apertado ? "caixa" : "dica-toque").getBoundingClientRect().bottom;
+      const livre = ($("canto").getBoundingClientRect().bottom - acima) / U - 9;
+      $("gato").style.setProperty("--pers", Math.max(36, Math.min(apertado ? 78 : 118, (livre + 16) / 1.03)).toFixed(1));
     }
 
     /* ============================================================
@@ -532,7 +545,8 @@
       const n = CONFIG.niveis[modo]; col = n.col; lin = n.lin; totalMinas = n.minas;
       aberta = new Array(col * lin).fill(false); marca = new Array(col * lin).fill(false); minas = new Array(col * lin).fill(false);
       tempo = 0; inicioRelogio = 0; toques = 0; bandeiras = 0; parado = 0; avisouQuase = false; inicioDiario = -1;
-      ajustarCelula(); montarTabuleiro();
+      podeSeguir = false; textoDaDica("Toque e segure para fincar a pazinha");
+      ajustarCelula(); montarTabuleiro(); ajustarPersonagem();
       if (modo === "diario") {
         // o campo diário é igual pra todo mundo: a semente escolhe as minas e o ponto de partida
         const rnd = criarSorteio(hashTexto("campo-miado-" + hojeBR()));
@@ -543,7 +557,7 @@
       $("modo-chip").textContent = modo === "diario" ? "DESAFIO " + hojeBR().slice(8, 10) + "/" + hojeBR().slice(5, 7) : n.nome;
       escolherToque("cavar"); pintarContadores(); pintarTempo(); trocarPitu("deboche");
       proximaFala = 20; calar();
-      setTimeout(() => { if (estado === "jogo" && !rodando) falar(modo === "diario" ? "inicio" : "sempre"); }, 500);
+      setTimeout(() => { if (estado === "jogo" && !rodando && !acabou) falar(modo === "diario" ? "inicio" : "sempre"); }, 500);
     }
     function montarTabuleiro() {
       const t = $("tabuleiro"); t.replaceChildren(); casasEl = [];
@@ -670,11 +684,25 @@
       // as outras minas aparecem uma a uma, e as bandeiras erradas ganham um X
       const resto = minas.map((m, k) => (m && k !== i && !marca[k] ? k : -1)).filter((k) => k >= 0)
         .sort((a, b) => Math.hypot(Math.floor(a / col) - Math.floor(i / col), a % col - i % col) - Math.hypot(Math.floor(b / col) - Math.floor(i / col), b % col - i % col));
-      resto.forEach((k, n) => setTimeout(() => { if (partida !== idPartida) return; const e = casasEl[k]; e.classList.add("mina"); e.innerHTML = mina(); Som.pipoca(n); }, 450 + n * 70));
-      marca.forEach((m, k) => { if (m && !minas[k]) casasEl[k].classList.add("errada"); });
+      const depois = (ms, f) => setTimeout(() => { if (partida === idPartida && estado === "jogo") f(); }, ms);
+      const passo = Math.min(70, 1600 / Math.max(1, resto.length));
+      resto.forEach((k, n) => depois(450 + n * passo, () => { const e = casasEl[k]; e.classList.add("mina"); e.innerHTML = mina(); Som.pipoca(n); }));
+      // confere as marcas uma a uma: a certa fica verde e pula, a errada ganha um X
+      const postas = marca.map((m, k) => (m ? k : -1)).filter((k) => k >= 0), certas = postas.filter((k) => minas[k]).length;
+      const comeco = 450 + resto.length * passo + 350, ritmo = Math.min(160, 1600 / Math.max(1, postas.length));
+      postas.forEach((k, n) => depois(comeco + n * ritmo, () => {
+        const e = casasEl[k]; e.classList.add(minas[k] ? "certa" : "errada"); e.setAttribute("aria-label", minas[k] ? "Marca certa" : "Marca errada");
+        if (minas[k]) Som.certa(n); else Som.nao();
+      }));
+      const fimConta = comeco + postas.length * ritmo;
+      depois(comeco, () => textoDaDica(postas.length ? "Você acertou " + certas + " de " + postas.length + (postas.length === 1 ? " pazinha" : " pazinhas") : "Nenhuma pazinha fincada"));
       $("boom-texto").textContent = CONFIG.textos.boom[Math.floor(Math.random() * CONFIG.textos.boom.length)];
-      setTimeout(() => { if (partida === idPartida && estado === "jogo") $("dialogo-boom").showModal(); }, 700 + resto.length * 70 + 500);
+      const avisar = () => { podeSeguir = false; if (!$("dialogo-boom").open) $("dialogo-boom").showModal(); };
+      depois(fimConta + 1000, () => { podeSeguir = avisar; });   // quem já viu pode tocar no tabuleiro e seguir
+      depois(fimConta + (postas.length ? CONFIG.verificaMs : 3000), avisar);
     }
+    let podeSeguir = false;
+    function textoDaDica(x) { $("texto-dica").textContent = x; }
     function vencer() {
       tempoFinal = Math.max(1, Math.floor(lerRelogio())); acabou = true; rodando = false; pintarTempo(); $("status-ranking").textContent = ""; btnSalvar.hidden = true;
       const idPartida = partida; resultado = { id: idPartida, m: modo, nome: lerNomeGuardado(), pts: Math.max(1, TETO - tempoFinal), ...pastaRanking(modo) };
@@ -862,6 +890,7 @@
     $("btn-nao").addEventListener("click", () => $("dialogo").close());
     $("btn-recomecar").addEventListener("click", comecar);
     $("btn-boom-inicio").addEventListener("click", voltarInicio);
+    $("area").addEventListener("click", () => { if (podeSeguir) podeSeguir(); });
     $("dialogo-boom").addEventListener("cancel", (e) => e.preventDefault());
     $("gato").addEventListener("click", () => { if (falaAte <= 0 && estado === "jogo" && !acabou) falar(); });
     $("fala").addEventListener("pointerdown", (e) => { e.stopPropagation(); calar(); });
@@ -874,7 +903,7 @@
     prepararArte();
     campoNome.value = lerNomeGuardado();
     escolherModo(modo); mostrarTela("inicio"); enviarPendentes();
-    if (document.fonts) document.fonts.load('800 20px "Unbounded"');
+    if (document.fonts) document.fonts.load('800 20px "Unbounded"').then(ajustarPersonagem, () => {});
     requestAnimationFrame(quadro);
   </script>
 </body>

@@ -128,7 +128,11 @@
     @keyframes estoura { 30% { transform: scale(1.6) rotate(20deg); } }
     .c.mina { background: var(--roxoE); }
     .c.mina svg { animation: abre .3s backwards; animation-delay: var(--d, 0s); }
-    .c.errada { background: var(--bege); }
+    .c.certa { z-index: 2; background: var(--verde); box-shadow: inset 0 calc(var(--cel) * -.13) 0 #2a9d5c, inset 0 calc(var(--cel) * .08) 0 #a9efc0; animation: pulaCerta .55s ease-out 2; }
+    .c.certa::after { content: "✓"; position: absolute; right: calc(var(--cel) * -.12); top: calc(var(--cel) * -.14); width: calc(var(--cel) * .5); height: calc(var(--cel) * .5); display: grid; place-items: center; border-radius: 50%; background: var(--creme); color: #14703c; border: calc(var(--u) * 1.8) solid var(--preto); font-size: calc(var(--cel) * .32); font-weight: 800; line-height: 1; }
+    @keyframes pulaCerta { 40% { transform: translateY(-38%) scale(1.16); } 70% { transform: translateY(6%) scale(.96); } }
+    .c.errada { z-index: 2; background: var(--bege); animation: tremeErrada .4s linear; }
+    @keyframes tremeErrada { 20%, 60% { transform: translateX(-14%); } 40%, 80% { transform: translateX(14%); } }
     .c.errada::after { content: "✕"; position: absolute; color: var(--rosa); font-size: calc(var(--cel) * .7); font-weight: 800; -webkit-text-stroke: 2px var(--preto); paint-order: stroke fill; }
     .c.inicio:not(.aberta)::before { content: ""; position: absolute; inset: 18%; border-radius: 50%; border: calc(var(--u) * 3) dashed var(--verde); animation: gira 6s linear infinite; }
 
@@ -136,7 +140,6 @@
     /* tela curta: a dica divide o canto com a personagem e o tabuleiro cresce */
     #jogo.apertado #canto { height: calc(var(--u) * 84); }
     #jogo.apertado #dica-toque { position: absolute; z-index: 2; margin: 0; left: calc(var(--u) * 78); bottom: calc(var(--u) * 26); }
-    #jogo.apertado #pitu { width: calc(var(--u) * 56); }
     #jogo.apertado #fala { left: calc(var(--u) * 76); bottom: calc(var(--u) * 14); }
     #jogo.apertado.falando #dica-toque { visibility: hidden; }
     #ic-band2 { display: block; width: calc(var(--u) * 14); height: calc(var(--u) * 17); }
@@ -144,13 +147,13 @@
 
     #canto { position: relative; flex: none; margin-top: auto; width: 100%; height: calc(var(--u) * 112); }
     #canto .chao { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--u) * 46); background: var(--verde); border-top: calc(var(--u) * 3.5) solid var(--preto); }
-    #pitu { position: absolute; left: calc(var(--u) * 4); bottom: calc(var(--u) * 6); width: calc(var(--u) * 96); transform-origin: 50% 100%; animation: respira 3s ease-in-out infinite; cursor: pointer; }
+    #pitu { position: absolute; left: calc(var(--u) * 4); bottom: calc(var(--u) * 6); width: calc(var(--u) * var(--pers, 96)); transform-origin: 50% 100%; animation: respira 3s ease-in-out infinite; cursor: pointer; }
     @keyframes respira { 50% { transform: scaleY(1.025); } }
     #pitu.fala { animation: falando .3s ease-in-out 3; }
     @keyframes falando { 50% { transform: translateY(calc(var(--u) * -5)) rotate(-2deg); } }
     #pitu.pula { animation: pula .6s cubic-bezier(.2, 1.4, .4, 1); }
     @keyframes pula { 40% { transform: translateY(calc(var(--u) * -30)) rotate(-6deg); } }
-    #fala { position: absolute; z-index: 5; left: calc(var(--u) * 100); right: calc(var(--u) * 12); bottom: calc(var(--u) * 54); padding: calc(var(--u) * 8) calc(var(--u) * 12) calc(var(--u) * 9); font-size: calc(var(--u) * 11.5); line-height: 1.32; font-weight: 800; text-wrap: balance; background: var(--creme); border: var(--traco); border-radius: calc(var(--u) * 16) calc(var(--u) * 15) calc(var(--u) * 17) calc(var(--u) * 4); box-shadow: 0 calc(var(--u) * 4) 0 var(--preto); transform-origin: 0 100%; }
+    #fala { position: absolute; z-index: 5; left: calc(var(--u) * 100); right: calc(var(--u) * 12); bottom: calc(var(--u) * 44); padding: calc(var(--u) * 8) calc(var(--u) * 12) calc(var(--u) * 9); font-size: calc(var(--u) * 11.5); line-height: 1.32; font-weight: 800; text-wrap: balance; background: var(--creme); border: var(--traco); border-radius: calc(var(--u) * 16) calc(var(--u) * 15) calc(var(--u) * 17) calc(var(--u) * 4); box-shadow: 0 calc(var(--u) * 4) 0 var(--preto); transform-origin: 0 100%; }
     #fala b { display: block; font-size: calc(var(--u) * 8); color: var(--roxo); letter-spacing: .04em; margin-bottom: calc(var(--u) * 2); }
     #fala.on { animation: balao .4s cubic-bezier(.2, 1.8, .4, 1); }
     @keyframes balao { from { transform: scale(0); } }
@@ -200,7 +203,7 @@
         <span class="chip" id="fincadas"><span id="ic-band"></span><span id="txt-fincadas">0</span></span>
       </div>
       <div id="area"><div id="tabuleiro" role="grid" aria-label="Campo"></div></div>
-      <p id="dica-toque"><span id="ic-band2" aria-hidden="true"></span>Toque e segure para pôr a bandeira</p>
+      <p id="dica-toque"><span id="ic-band2" aria-hidden="true"></span><span id="texto-dica">Toque e segure para pôr a bandeira</span></p>
       <div id="canto"><div class="chao"></div><div id="pitu"></div><p id="fala" role="status" hidden></p></div>
       <canvas id="festa" aria-hidden="true"></canvas>
       <div id="flash"></div>
@@ -275,6 +278,7 @@
         medio: { col: 9, lin: 12, minas: 18, nome: "MÉDIO" },
         dificil: { col: 10, lin: 14, minas: 30, nome: "DIFÍCIL" },
       },
+      verificaMs: 5000,    // depois de perder: tempo para conferir as marcas antes do aviso
       seguraMs: 380,       // segurar o dedo esse tempo finca bandeira
       pituFalaACada: 40,
       pituFalaPor: 6,
@@ -462,8 +466,9 @@
       const top = comMinha(await carregarRanking(m), nome, pts), i = top.findIndex((x) => x.nome === nome);
       esquecerRankings(); return i >= 0 ? i + 1 : 0;
     }
-    function lerNomeGuardado() { try { return localStorage.getItem("prismo-nome") || ""; } catch (e) { return ""; } }
-    function guardarNome(n) { try { localStorage.setItem("prismo-nome", n); } catch (e) { /* ignora */ } }
+    let nomeDaVez = "";
+    function lerNomeGuardado() { try { return localStorage.getItem("prismo-nome") || nomeDaVez; } catch (e) { return nomeDaVez; } }
+    function guardarNome(n) { nomeDaVez = n; try { localStorage.setItem("prismo-nome", n); } catch (e) { /* ignora */ } }
     function limparNome(nome) { return String(nome || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase().replace(/[^A-Z0-9 ]/g, "").replace(/\s+/g, " ").trim().slice(0, 12); }
     function lerModo() { try { return localStorage.getItem("campo_minado_prismo_modo") || "facil"; } catch (e) { return "facil"; } }
     function gravarModo(v) { try { localStorage.setItem("campo_minado_prismo_modo", v); } catch (e) { /* ignora */ } }
@@ -509,6 +514,7 @@
         boom() { ruido(0.9, 0.9, 300, "lowpass"); ruido(0.4, 0.5, 1200, "bandpass", 0.02); tom(90, 0.7, "sawtooth", 0.25, 30); },
         pipoca(i) { ruido(0.08, 0.3, 500 + (i % 5) * 120, "lowpass"); },
         fala() { tom(900, 0.05, "square", 0.05, 1300); tom(1200, 0.05, "square", 0.05, 800, 0.06); },
+        certa(i) { tom(620 + Math.min(i, 12) * 45, 0.1, "triangle", 0.2, 900 + Math.min(i, 12) * 45); },
         vitoria() { [523, 659, 784, 1047, 1319].forEach((f, i) => tom(f, 0.22, "triangle", 0.22, 0, i * 0.09)); },
       };
     })();
@@ -529,7 +535,7 @@
       palco.style.width = w + "px"; palco.style.height = h + "px"; U = w / 360; H = h / U;
       document.documentElement.style.setProperty("--u", U + "px");
       const f = $("festa"), k = Math.min(2, window.devicePixelRatio || 1); f.width = w * k; f.height = h * k;
-      ajustarCelula();
+      ajustarCelula(); ajustarPersonagem();
     }
     function ajustarCelula() {
       const n = CONFIG.niveis[modo], gap = 3, pad = 10;
@@ -538,6 +544,13 @@
       const folgado = cabe(44 + 112), apertado = folgado < 27;   // 44 dica, 112 canto da personagem
       $("jogo").classList.toggle("apertado", apertado);
       document.documentElement.style.setProperty("--cel", Math.max(22, apertado ? cabe(84) : folgado) * U + "px");
+    }
+    // a personagem ocupa só o espaço que sobra embaixo: nunca encosta na dica nem no tabuleiro
+    function ajustarPersonagem() {
+      if ($("jogo").hidden) return;
+      const apertado = $("jogo").classList.contains("apertado"), acima = $(apertado ? "tabuleiro" : "dica-toque").getBoundingClientRect().bottom;
+      const livre = ($("canto").getBoundingClientRect().bottom - acima) / U - 9;
+      $("pitu").style.setProperty("--pers", Math.max(36, Math.min(apertado ? 56 : 96, (livre - 6) / 1.58)).toFixed(1));
     }
 
     /* ============================================================
@@ -565,7 +578,8 @@
       const n = CONFIG.niveis[modo]; col = n.col; lin = n.lin; totalMinas = n.minas;
       aberta = new Array(col * lin).fill(false); marca = new Array(col * lin).fill(false); minas = new Array(col * lin).fill(false);
       tempo = 0; inicioRelogio = 0; toques = 0; bandeiras = 0; parado = 0; avisouQuase = false; inicioDiario = -1;
-      ajustarCelula(); montarTabuleiro();
+      podeSeguir = false; textoDaDica("Toque e segure para pôr a bandeira");
+      ajustarCelula(); montarTabuleiro(); ajustarPersonagem();
       if (modo === "diario") {
         // o campo diário é igual pra todo mundo: a semente escolhe as minas e o ponto de partida
         const rnd = criarSorteio(hashTexto("campo-minado-" + hojeBR()));
@@ -576,7 +590,7 @@
       $("modo-chip").textContent = modo === "diario" ? "DESAFIO " + hojeBR().slice(8, 10) + "/" + hojeBR().slice(5, 7) : n.nome;
       escolherToque("cavar"); pintarContadores(); pintarTempo(); trocarPitu("deboche");
       proximaFala = 20; calar();
-      setTimeout(() => { if (estado === "jogo" && !rodando) falar(modo === "diario" ? "inicio" : "sempre"); }, 500);
+      setTimeout(() => { if (estado === "jogo" && !rodando && !acabou) falar(modo === "diario" ? "inicio" : "sempre"); }, 500);
     }
     function montarTabuleiro() {
       const t = $("tabuleiro"); t.replaceChildren(); casasEl = [];
@@ -702,12 +716,26 @@
       // as outras minas aparecem uma a uma, e as bandeiras erradas ganham um X
       const resto = minas.map((m, k) => (m && k !== i && !marca[k] ? k : -1)).filter((k) => k >= 0)
         .sort((a, b) => Math.hypot(Math.floor(a / col) - Math.floor(i / col), a % col - i % col) - Math.hypot(Math.floor(b / col) - Math.floor(i / col), b % col - i % col));
-      resto.forEach((k, n) => setTimeout(() => { if (partida !== idPartida) return; const e = casasEl[k]; e.classList.add("mina"); e.innerHTML = mina(); Som.pipoca(n); }, 450 + n * 70));
-      marca.forEach((m, k) => { if (m && !minas[k]) casasEl[k].classList.add("errada"); });
+      const depois = (ms, f) => setTimeout(() => { if (partida === idPartida && estado === "jogo") f(); }, ms);
+      const passo = Math.min(70, 1600 / Math.max(1, resto.length));
+      resto.forEach((k, n) => depois(450 + n * passo, () => { const e = casasEl[k]; e.classList.add("mina"); e.innerHTML = mina(); Som.pipoca(n); }));
+      // confere as marcas uma a uma: a certa fica verde e pula, a errada ganha um X
+      const postas = marca.map((m, k) => (m ? k : -1)).filter((k) => k >= 0), certas = postas.filter((k) => minas[k]).length;
+      const comeco = 450 + resto.length * passo + 350, ritmo = Math.min(160, 1600 / Math.max(1, postas.length));
+      postas.forEach((k, n) => depois(comeco + n * ritmo, () => {
+        const e = casasEl[k]; e.classList.add(minas[k] ? "certa" : "errada"); e.setAttribute("aria-label", minas[k] ? "Marca certa" : "Marca errada");
+        if (minas[k]) Som.certa(n); else Som.nao();
+      }));
+      const fimConta = comeco + postas.length * ritmo;
+      depois(comeco, () => textoDaDica(postas.length ? "Você acertou " + certas + " de " + postas.length + (postas.length === 1 ? " bandeira" : " bandeiras") : "Nenhuma bandeira no campo"));
       $("boom-texto").textContent = CONFIG.textos.boom[Math.floor(Math.random() * CONFIG.textos.boom.length)];
       $("pitu-boom").innerHTML = pitu("boom", "aceno");
-      setTimeout(() => { if (partida === idPartida && estado === "jogo") $("dialogo-boom").showModal(); }, 700 + resto.length * 70 + 500);
+      const avisar = () => { podeSeguir = false; if (!$("dialogo-boom").open) $("dialogo-boom").showModal(); };
+      depois(fimConta + 1000, () => { podeSeguir = avisar; });   // quem já viu pode tocar no tabuleiro e seguir
+      depois(fimConta + (postas.length ? CONFIG.verificaMs : 3000), avisar);
     }
+    let podeSeguir = false;
+    function textoDaDica(x) { $("texto-dica").textContent = x; }
     function vencer() {
       tempoFinal = Math.max(1, Math.floor(lerRelogio())); acabou = true; rodando = false; pintarTempo(); $("status-ranking").textContent = ""; btnSalvar.hidden = true;
       const idPartida = partida; resultado = { id: idPartida, m: modo, nome: lerNomeGuardado(), pts: Math.max(1, TETO - tempoFinal), ...pastaRanking(modo) };
@@ -883,6 +911,7 @@
     $("btn-nao").addEventListener("click", () => $("dialogo").close());
     $("btn-recomecar").addEventListener("click", comecar);
     $("btn-boom-inicio").addEventListener("click", voltarInicio);
+    $("area").addEventListener("click", () => { if (podeSeguir) podeSeguir(); });
     $("dialogo-boom").addEventListener("cancel", (e) => e.preventDefault());
     $("pitu").addEventListener("click", () => { if (falaAte <= 0 && estado === "jogo" && !acabou) falar(); });
     $("fala").addEventListener("pointerdown", (e) => { e.stopPropagation(); calar(); });
@@ -895,7 +924,7 @@
     prepararArte();
     campoNome.value = lerNomeGuardado();
     escolherModo(modo); mostrarTela("inicio"); enviarPendentes();
-    if (document.fonts) document.fonts.load('800 20px "Unbounded"');
+    if (document.fonts) document.fonts.load('800 20px "Unbounded"').then(ajustarPersonagem, () => {});
     requestAnimationFrame(quadro);
   </script>
 </body>
