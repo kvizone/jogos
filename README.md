@@ -6,7 +6,7 @@ Cada jogo fica numa pasta própria, com um `index.html` que roda sozinho no nave
 |---|---|---|
 | Tacada (sinuca) | `sinuca/` | https://www.prismo.space/jogos/sinuca/ |
 | Chora, Hermano! (futebol estilo Arkanoid) | `chora-hermano/` | https://www.prismo.space/jogos/chora-hermano/ |
-| Flechinha (raposa arqueira, balões) | `flechinha/` | https://www.prismo.space/jogos/flechinha/ |
+| Flechinha (Pitú arqueira, balões) | `flechinha/` | https://www.prismo.space/jogos/flechinha/ |
 | Torre de Lanche (empilhar hambúrguer) | `torre-de-lanche/` | https://www.prismo.space/jogos/torre-de-lanche/ |
 | Flap Burger (hambúrguer voador) | `flapburger/` | https://www.prismo.space/jogos/flapburger/ |
 | Paciência (cartas, ganha quem fecha mais rápido) | `paciencia/` | https://www.prismo.space/jogos/paciencia/ |
