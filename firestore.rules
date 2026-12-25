@@ -54,6 +54,32 @@ allow create: if jogo == 'wobble-pad'
 && request.resource.data.quando == request.time;
 allow update, delete: if false;
 }
+// Salas da Tacada: partida entre dois aparelhos. O id é o código de 4 letras que uma pessoa passa para a outra.
+// Só dá para abrir uma sala sabendo o código (não dá para listar). A sala para de aceitar jogadas depois de 1 dia.
+match /jogos/{jogo}/salas/{codigo} {
+allow get: if true;
+allow create: if jogo in ['sinuca', 'sinuca-teste']
+&& codigo.matches('[A-Z]{4}')
+&& salaOk(request.resource.data)
+&& request.resource.data.nome2 == ''
+&& request.resource.data.criada == request.time;
+allow update: if salaOk(request.resource.data)
+&& request.resource.data.nome1 == resource.data.nome1
+&& request.resource.data.criada == resource.data.criada
+&& (request.resource.data.nome2 == resource.data.nome2 || resource.data.nome2 == '' || request.resource.data.nome2 == '')
+&& request.time < resource.data.criada + duration.value(1, 'd');
+allow list, delete: if false;
+}
+function salaOk(d) {
+return d.keys().hasOnly(['nome1', 'nome2', 'guia', 'inicio', 'partida', 'taco', 'fim', 'saiu', 'criada'])
+&& d.nome1 is string && d.nome1.size() > 0 && d.nome1.size() <= 12
+&& d.nome2 is string && d.nome2.size() <= 12
+&& d.guia is bool
+&& d.inicio in [0, 1] && d.saiu in [0, 1, 2]
+&& d.partida is int && d.partida >= 0 && d.partida < 1000
+&& d.taco is string && d.taco.size() < 4000
+&& d.fim is string && d.fim.size() < 4000;
+}
 // Nomes reservados: quem tem conta (com e-mail) é dono do nome de usuário. O id é o nome no formato
 // do ranking (sem acento, maiúsculas). Os jogos leem aqui para não deixar outra pessoa usar o nome.
 match /nomes/{k} {
