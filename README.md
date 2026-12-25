@@ -4,7 +4,7 @@ Cada jogo fica numa pasta própria, com um `index.html` que roda sozinho no nave
 
 | Jogo | Pasta | Link |
 |---|---|---|
-| Tacada (sinuca) | `sinuca/` | https://www.prismo.space/jogos/sinuca/ |
+| Tacada (sinuca em 3D: Treino, Torneio com ranking e 2 jogadores na mesma tela ou em dois aparelhos) | `sinuca/` | https://www.prismo.space/jogos/sinuca/ |
 | Chora, Hermano! (futebol estilo Arkanoid) | `chora-hermano/` | https://www.prismo.space/jogos/chora-hermano/ |
 | Flechinha (Pitú arqueira, balões) | `flechinha/` | https://www.prismo.space/jogos/flechinha/ |
 | Torre de Lanche (empilhar hambúrguer) | `torre-de-lanche/` | https://www.prismo.space/jogos/torre-de-lanche/ |
@@ -25,6 +25,7 @@ Todos os jogos usam o mesmo projeto do Firebase, `prismo-jogos`, e cada um grava
 - `jogos/<id-do-jogo>/mural` — recados
 - `maquina/estado` — estoque da máquina (`estoque` por bichinho) e contador de `jogadas`. Encher pelo console do Firebase. Os bichinhos pegos ficam em `maquina/estado/pegadas`.
 - `pessoas/<uid>` — fichas, coleção, nome de usuário, avatar e tempo de máquina de cada pessoa (login anônimo ou e-mail e senha).
+- `jogos/sinuca/salas/<código>` — partidas da Tacada em dois aparelhos (nomes, última tacada e como a mesa ficou). A sala aceita jogadas por 1 dia.
 - `jogos/wobble-pad/galeria` — desenhos da Wobble Pad (GIF pequeno em texto, campos `nome`, `gif`, `w`, `h`, `quando`). A página pública fica em `wobble-pad/galeria/`.
 
 O Flap Burger, o Paciência e o Gatinete têm ranking mensal: cada mês grava numa pasta própria (`jogos/flapburger-2026-12/ranking`, por exemplo), então o ranking zera sozinho todo dia 1º e os meses antigos ficam guardados. No Gatinete o id é `gatinete-fuga` (`jogos/gatinete-fuga-2026-12/ranking`) e o som fica sempre ligado. No Paciência, `pontos` é 90000 menos os segundos da partida.
