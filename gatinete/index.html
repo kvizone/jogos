@@ -63,6 +63,7 @@
     #nome-jogador:focus { box-shadow: inset 0 calc(var(--u) * -1) 0 var(--m); }
     #nome-jogador::placeholder { color: var(--m); opacity: 1; }
     #nome-aviso { font-size: calc(var(--u) * 8.5); color: var(--s); margin-top: calc(var(--u) * 2); font-weight: 600; }
+    #bloco-nome:has(#nome-aviso:not([hidden])) + #bloco-veiculo .rotulo { visibility: hidden; }   /* o aviso ocupa esse lugar enquanto aparece */
     #nome-jogador.treme { animation: treme .3s; }
     @keyframes treme { 20%, 60% { transform: translateX(calc(var(--u) * -3)); } 40%, 80% { transform: translateX(calc(var(--u) * 3)); } }
     #bloco-veiculo { position: absolute; left: calc(var(--u) * 14 + var(--sl)); top: calc(var(--u) * 110); width: calc(var(--u) * 112); }
@@ -216,7 +217,7 @@
     #girar small { font-size: 14px; }
     #girar img { width: 96px; height: auto; animation: gira 2s steps(6) infinite; }
     @keyframes gira { 50% { transform: rotate(-90deg); } }
-    @media (prefers-reduced-motion: reduce) { * { animation-duration: 0s !important; } }
+    @media (prefers-reduced-motion: reduce) { * { animation-duration: 0s !important; } #alerta.vai, .pop { animation: none !important; } }
   </style>
 </head>
 <body>
@@ -330,7 +331,7 @@
         carregando: "Carregando…",
         erro: "Não deu para carregar o ranking",
         tentar: "TENTAR DE NOVO",
-        semNome: "Escreva seu nome para entrar no ranking",
+        semNome: "Escreva seu nome para jogar",
         fim: ["Capotou!", "Ops, bateu!"], pegaram: ["Te pegaram!", "Fim da fuga!"],
       },
     };
@@ -375,16 +376,17 @@
       messagingSenderId: "490223082751",
       appId: "1:490223082751:web:ece7be688abff928a840ca"
     };
-    const CHAVE_RANKING = "gatinete_fuga_ranking_mes";
 
     const banco = { fs: null, db: null, pronto: null };
+    // o navegador guarda a falha de um arquivo que não baixou: se isso acontecer, a próxima tentativa usa a versão seguinte (são iguais para o jogo)
+    const VERSOES = ["10.12.2", "10.12.3", "10.12.4", "10.12.5"]; let tentativa = 0;
     function conectarBanco() {
       if (!FIREBASE_CONFIG.apiKey) return Promise.resolve(null);
       if (banco.pronto) return banco.pronto;
       banco.pronto = (async () => {
-        const v = "10.12.2";
-        const app = await import(`https://www.gstatic.com/firebasejs/${v}/firebase-app.js`);
-        const fs = await import(`https://www.gstatic.com/firebasejs/${v}/firebase-firestore.js`);
+        const v = VERSOES[tentativa % VERSOES.length], url = (n) => `https://www.gstatic.com/firebasejs/${v}/firebase-${n}.js`;
+        for (const r of await Promise.all([fetch(url("app")), fetch(url("firestore"))])) { if (!r.ok) throw new Error("banco " + r.status); await r.blob(); }   // confere antes: sem internet, nem tenta
+        let app, fs; try { app = await import(url("app")); fs = await import(url("firestore")); } catch (e) { tentativa++; throw e; }
         banco.fs = fs;
         banco.db = fs.getFirestore(app.initializeApp(FIREBASE_CONFIG));
         return banco;
@@ -400,7 +402,6 @@
       return d > 0 ? "ZERA EM " + d + "D " + h + "H" : "ZERA EM " + h + "H";
     }
 
-    function lerLocal() { try { return JSON.parse(localStorage.getItem(CHAVE_RANKING) || "[]"); } catch (e) { return []; } }
     function melhorPorNome(lista) {
       const ord = lista.slice().sort((a, b) => (b.pontos - a.pontos) || ((a.quando || 0) - (b.quando || 0)));
       const mapa = new Map();
@@ -429,17 +430,13 @@
       return melhorPorNome(lista.concat([{ nome, pontos: Math.round(pts), quando: Date.now() }])).slice(0, 10);
     }
     async function carregarRankingDoBanco() {
-      const semana = chaveMes();
-      const b = await conectarBanco();
-      if (b) {
-        const { query, orderBy, limit, getDocs } = b.fs;
-        const snap = await getDocs(query(colecaoDoMes(b), orderBy("pontos", "desc"), limit(20)));
-        return ultimaPorNome(snap.docs.map((d) => {
-          const x = d.data();
-          return { nome: String(x.nome || ""), pontos: Number(x.pontos) || 0, quando: x.quando && x.quando.toMillis ? x.quando.toMillis() : 0 };
-        })).slice(0, 10);
-      }
-      return ultimaPorNome(lerLocal().filter((x) => x.semana === semana)).slice(0, 10);
+      const b = await conectarBanco(); if (!b) throw new Error("sem conexão");
+      const { query, orderBy, limit, getDocsFromServer } = b.fs;   // direto do servidor: sem internet dá erro, em vez de parecer vazio
+      const snap = await getDocsFromServer(query(colecaoDoMes(b), orderBy("pontos", "desc"), limit(20)));
+      return ultimaPorNome(snap.docs.map((d) => {
+        const x = d.data();
+        return { nome: String(x.nome || ""), pontos: Number(x.pontos) || 0, quando: x.quando && x.quando.toMillis ? x.quando.toMillis() : 0 };
+      })).slice(0, 10);
     }
     async function carregarRanking(...args) {
       const chave = location.pathname + JSON.stringify(args), g = rankingGuardado(chave);
@@ -447,35 +444,52 @@
       const lista = await carregarRankingDoBanco(...args); guardarRanking(chave, lista); return lista;
     }
 
-    async function salvarPontuacao(nome, pts) {
+    let filaSalvar = Promise.resolve();   // um de cada vez, para um resultado menor nunca passar por cima de um maior
+    function salvarPontuacao(nome, pts) { const r = filaSalvar.then(() => comPrazo(gravarNoBanco(nome, pts), 12000)); filaSalvar = r.catch(() => {}); return r; }
+    async function gravarNoBanco(nome, pts) {
       if (window.PRISMO_NOMES && !(await window.PRISMO_NOMES.checar(nome)).livre) throw new Error("nomeReservado");
-      const semana = chaveMes();
-      const b = await conectarBanco();
-      if (b) {
-        const { setDoc, doc, serverTimestamp, getDoc } = b.fs;
-        const ref = doc(colecaoDoMes(b), nome), antes = await getDoc(ref), novo = { nome, pontos: Math.round(pts), semana, quando: serverTimestamp() };
-        // só grava se for melhor que a marca que a pessoa já tem (vale a melhor pontuação)
-        if (!antes.exists() || melhorPorNome([{ nome, pontos: Number(antes.data().pontos), quando: 0 }, { nome, pontos: novo.pontos, quando: 1 }])[0].quando === 1) await setDoc(ref, novo);
-      } else {
-        const lista = lerLocal().filter((x) => x.semana === semana);
-        lista.push({ nome, pontos: pts, semana, quando: Date.now() });
-        try { localStorage.setItem(CHAVE_RANKING, JSON.stringify(lista.slice(-200))); } catch (e) { /* ignora */ }
-      }
-      const top = comMinha(await carregarRanking(), nome, pts); esquecerRankings();
+      const b = await conectarBanco(); if (!b) throw new Error("sem conexão");
+      const { setDoc, doc, serverTimestamp, getDoc } = b.fs;
+      const ref = doc(colecaoDoMes(b), nome), antes = await getDoc(ref), novo = { nome, pontos: Math.round(pts), semana: chaveMes(), quando: serverTimestamp() };
+      // só grava se for melhor que a marca que a pessoa já tem (vale a melhor pontuação)
+      if (!antes.exists() || Number(antes.data().pontos) < novo.pontos) await setDoc(ref, novo);
+      let lista; try { lista = await carregarRanking(); } catch (e) { return 0; }   // salvou, só não deu para saber a posição
+      const top = comMinha(lista, nome, pts); esquecerRankings();
       const i = top.findIndex((x) => x.nome === nome);
       return i >= 0 ? i + 1 : 0;
     }
 
+    // Pontos que ainda não chegaram ao ranking: ficam no aparelho e entram quando a internet voltar
+    let pendentesMem = {};
+    function lerPendentes() {
+      let p = pendentesMem; try { p = JSON.parse(localStorage.getItem("gatinete-pendentes") || "null") || pendentesMem; } catch (e) { /* ignora */ }
+      return Object.fromEntries(Object.entries(p).filter(([, x]) => x && x.mes === chaveMes() && x.pts > 0));
+    }
+    function gravarPendentes(p) { pendentesMem = p; try { localStorage.setItem("gatinete-pendentes", JSON.stringify(p)); } catch (e) { /* ignora */ } }
+    function guardarPendente(nome, pts) { const p = lerPendentes(); p[nome] = { pts: Math.max(pts, p[nome] ? p[nome].pts : 0), mes: chaveMes() }; gravarPendentes(p); return p[nome].pts; }
+    function tirarPendente(nome, pts) { const p = lerPendentes(); if (p[nome] && p[nome].pts <= pts) { delete p[nome]; gravarPendentes(p); } }
+    let enviando = false;
+    async function enviarPendentes() {
+      if (enviando) return; enviando = true; let foi = false;
+      for (const [nome, x] of Object.entries(lerPendentes())) {
+        try { await salvarPontuacao(nome, x.pts); gravarRecordeMes(nome, x.pts); tirarPendente(nome, x.pts); foi = true; }
+        catch (e) { if (e && e.message === "nomeReservado") tirarPendente(nome, x.pts); }
+      }
+      enviando = false; if (foi) { esquecerRankings(); if (estado === "menu") pintarRanking(); }
+    }
+
     // Nome compartilhado entre os jogos PRISMO
-    function lerNomeGuardado() { try { return localStorage.getItem("prismo-nome") || ""; } catch (e) { return ""; } }
-    function guardarNome(n) { try { localStorage.setItem("prismo-nome", n); } catch (e) { /* ignora */ } }
+    let nomeMem = "";   // se o navegador bloquear o armazenamento, o nome vale enquanto a página estiver aberta
+    function lerNomeGuardado() { try { return localStorage.getItem("prismo-nome") || nomeMem; } catch (e) { return nomeMem; } }
+    function guardarNome(n) { nomeMem = n; try { localStorage.setItem("prismo-nome", n); } catch (e) { /* ignora */ } }
     function limparNome(nome) {
       return String(nome || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().replace(/[^A-Z0-9 ]/g, "").replace(/\s+/g, " ").trim().slice(0, 12);
     }
     // Recorde do mês deste aparelho, pra só gravar quando bater
     function chaveRecordeMes(nome) { return "prismo-recorde:" + ID_DO_JOGO + ":" + chaveMes() + ":" + nome; }
-    function lerRecordeMes(nome) { try { const v = localStorage.getItem(chaveRecordeMes(nome)); return v === null ? null : Number(v); } catch (e) { return null; } }
-    function gravarRecordeMes(nome, v) { try { localStorage.setItem(chaveRecordeMes(nome), String(v)); } catch (e) { /* ignora */ } }
+    const recordeMem = {};
+    function lerRecordeMes(nome) { const m = recordeMem[chaveRecordeMes(nome)]; try { const v = localStorage.getItem(chaveRecordeMes(nome)); return v === null ? (m === undefined ? null : m) : Number(v); } catch (e) { return m === undefined ? null : m; } }
+    function gravarRecordeMes(nome, v) { v = Math.max(v, lerRecordeMes(nome) || 0); recordeMem[chaveRecordeMes(nome)] = v; try { localStorage.setItem(chaveRecordeMes(nome), String(v)); } catch (e) { /* ignora */ } }   // guarda sempre a melhor marca
 
     
 
@@ -484,15 +498,30 @@
        ============================================================ */
     const Som = (() => {
       let ac = null, mestre = null, motor = null;
+      let desde = 0, relogio = { c: 0, em: 0 }, trocas = 0;   // vigia: o navegador pode parar o som (ligação, outro aplicativo, fone)
       function garantir() {
         try {
           const AC = window.AudioContext || window.webkitAudioContext;
           if (!AC) return null;
-          if (!ac) { ac = new AC(); mestre = ac.createGain(); mestre.gain.value = 0.55; const comp = ac.createDynamicsCompressor(); mestre.connect(comp); comp.connect(ac.destination); }
-          if (ac.state !== "running") ac.resume();
+          if (!ac || ac.state === "closed") { ac = new AC(); motor = null; desde = 0; relogio = { c: 0, em: performance.now() }; mestre = ac.createGain(); mestre.gain.value = 0.55; const comp = ac.createDynamicsCompressor(); mestre.connect(comp); comp.connect(ac.destination); }
+          if (ac.state !== "running") {
+            const p = ac.resume(); if (p) p.catch(() => {});
+            if (!desde) desde = performance.now(); else if (performance.now() - desde > 400) return null;   // parado: não empilha sons para sair tudo junto depois
+          } else desde = 0;
           return ac;
         } catch (e) { return null; }
       }
+      // chamado nos toques e cliques, que é quando o navegador deixa ligar o som. Só troca o motor se ele travou de verdade
+      function acordar(ev) {
+        const encostou = ev && ev.type === "pointerdown" && ev.pointerType !== "mouse", agora = performance.now();
+        if (ac && !encostou && trocas < 4) {
+          const andou = ac.currentTime > relogio.c; if (andou) relogio = { c: ac.currentTime, em: agora };
+          if ((ac.state === "running" && !andou && agora - relogio.em > 3500) || (ac.state !== "running" && desde && agora - desde > 1600)) { trocas++; const v = ac; ac = null; motor = null; try { const p = v.close(); if (p) p.catch(() => {}); } catch (e) { /* já fechado */ } }
+        }
+        if (ac || !encostou) garantir();
+      }
+      for (const t of ["pointerdown", "touchend", "click", "keydown"]) document.addEventListener(t, acordar, { capture: true, passive: true });
+      document.addEventListener("visibilitychange", () => { if (!document.hidden && ac) { relogio.em = performance.now(); desde = 0; garantir(); } });
       function tom(freq, dur, tipo, vol, fim, atraso = 0) {
         const c = garantir(); if (!c) return;
         const t = c.currentTime + atraso, o = c.createOscillator(), g = c.createGain();
@@ -553,7 +582,9 @@
         giro() { ruido(0.42, 0.16, 500, "bandpass", 0, 3200); tom(330, 0.4, "triangle", 0.09, 1320); },
         // música da fuga: baixo e bumbo sempre, e mais uma camada a cada guarda
         musica(camadas) {
-          const c = ac; if (!c || c.state !== "running") return;
+          const c = ac; if (!c) return;
+          if (c.state !== "running") { if (!desde) desde = performance.now(); return; }
+          if (this.dono !== c) { this.dono = c; this.mus = null; }
           if (!this.mus || c.currentTime - this.mus.t > 0.4) this.mus = { t: c.currentTime + 0.05, n: 0 };
           const m = this.mus, passo = 60 / 136 / 4;
           while (m.t < c.currentTime + 0.14) {
@@ -571,7 +602,7 @@
         recorde() { [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => tom(f, 0.2, "triangle", 0.2, 0, i * 0.08)); },
         // som do veículo: um zumbido redondo (patinete) ou rodinhas no asfalto (skate). Patins não tem som
         motor(v, turbo, ar, ligado, tipo) {
-          const c = ac; if (!c) return;
+          const c = ac; if (!c || c.state === "closed") return;
           if (!ligado || tipo === "patins") { if (motor) { const m = motor; motor = null; try { m.g.gain.setTargetAtTime(0, c.currentTime, 0.05); m.gr.gain.setTargetAtTime(0, c.currentTime, 0.05); for (const o of [m.o, m.o2, m.n]) o.stop(c.currentTime + 0.3); } catch (e) { /* ignora */ } } return; }
           if (!motor) {
             const o = c.createOscillator(), o2 = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain(), g2 = c.createGain(), n = c.createBufferSource(), fr = c.createBiquadFilter(), gr = c.createGain();
@@ -600,7 +631,8 @@
     for (const b of BAIRROS) NOMES_IMG.push("h-" + b, "c-" + b);
     const IMG = {};
     const carregarImagens = () => Promise.all(NOMES_IMG.map((n) => new Promise((ok, erro) => {
-      const i = new Image(); i.onload = () => { IMG[n] = i; ok(); }; i.onerror = () => erro(new Error("imagem " + n)); i.src = "img/" + n + ".png";
+      const tenta = (k) => { const i = new Image(); i.onload = () => { IMG[n] = i; ok(); }; i.onerror = () => { if (k < 3) setTimeout(() => tenta(k + 1), 500 * (k + 1)); else erro(new Error("imagem " + n)); }; i.src = "img/" + n + ".png" + (k ? "?r=" + k : ""); };
+      tenta(0);
     })));
 
     /* ============================================================
@@ -665,7 +697,7 @@
       iniciarModo1(); parts = []; linhas = []; chunks = new Map(); usados = new Set();
       placar = zerarPlacar(); placar.grind = 0; placar.pGrind = 0; vidas = CONFIG.vidas; invenc = 0; carga = 0; turbo = 0; turboPronto = false; combo = 0;
       tremor = 0; paraTudo = 0; flash = 0; tJogo = 0;
-      iniciarModo2(); blitz = null; nivel = 0; motivoFim = ""; proximaBlitz = CONFIG.fuga.primeira;
+      iniciarModo2(); if (modo === 2) gata.gy = menu ? 194 : 190; blitz = null; nivel = 0; motivoFim = ""; proximaBlitz = CONFIG.fuga.primeira;
       limparFalas();
     }
 
@@ -692,7 +724,7 @@
       const w = VEIC[tipo].w;
       // atravessaria alguma coisa da mesma faixa enquanto está na tela?
       if (obs1.some((o) => o.faixa === f && o.t !== "peixe" && (fr > 0 ? S - o.S > -w - 40 && S - o.S < 440 : o.S - S > -60 && o.S - S < 130))) return false;
-      if (carros.some((c) => c.f === f && Math.abs(c.S - S) < 260)) return false;
+      if (carros.some((c) => c.f === f && (c.livre || Math.abs(c.S - S) < 260))) return false;   // com carona na faixa, ela fica livre para o ônibus
       carros.push({ tipo, f, S, fr, w, h: VEIC[tipo].h, x: S, v: fr, va: 0, id: Math.random() }); return true;
     }
     const TRECHOS = {
@@ -720,12 +752,30 @@
         proxS1 = fimT + R[0] + (R[1] - R[0]) * Math.min(1, proxS1 / CONFIG.lado.ate);
       }
       for (const c of carros) {
+        if (c.foi) c.va = Math.max(c.va + 400 * dt, gata.vx + 40);   // soltou a carona: o ônibus acelera e vai embora
+        if (c.foi) c.va = Math.min(c.va, Math.max(gata.vx, CONFIG.vRua * ritmo()) + 130);
         if (c.livre) c.x += c.va * dt;
         else { if (c.batido) c.extra = (c.extra || 0) + 190 * dt; c.x = gata.x + (c.S - gata.x) * (1 - c.fr) + (c.extra || 0); c.va = c.fr * Math.max(60, gata.vx); }
       }
-      if (gata.carona) for (const o of obs1) if (o.faixa === gata.carona.f && !o.voa && OBST[o.t] && o.x > gata.x && o.x < gata.carona.x + gata.carona.w + 8) { derrubar(o, 0.6); }   // o ônibus leva tudo na frente
+      const bus = carros.find((c) => c.livre);
+      if (bus) {   // o ônibus da carona: empurra os carros da frente e leva o resto junto, sem atravessar nada
+        let ponta = bus.x + bus.w;
+        for (const c of carros.filter((c) => c !== bus && c.f === bus.f && c.x > bus.x).sort((a, b) => a.x - b.x)) {
+          if (c.x > camX + L + 6) { c.fora = true; continue; }
+          if (c.x < ponta + 12) { const d = ponta + 12 - c.x; c.S += d / (1 - c.fr); c.x += d; ponta = c.x + c.w; }
+        }
+        for (const o of obs1) if (o.faixa === bus.f && !o.voa && !o.pego && o.x > gata.x && o.x < ponta + 8) {
+          if (OBST[o.t]) derrubar(o, 0.6);
+          else if (o.t === "rampa" || o.t === "corrimao") {
+            o.pego = true; Som.cone(); const w = o.w || 40;
+            for (const q of obs1) if (q.t === "peixe" && q.faixa === o.faixa && q.z > 8 && q.x > o.x - 10 && q.x < o.x + w + 190) q.pego = true;   // os peixes que ficariam flutuando
+            for (let i = 0; i < 22; i++) part(o.x + rnd(0, Math.min(w, 60)), o.gy - rnd(2, 12), rnd(20, 260), rnd(-130, -20), 0.55, pick([COR.s, COR.m, COR.b]), pick([1, 2, 2]), 300);
+          }
+        }
+        if (bus.foi && bus.x > camX + L + 20) bus.fora = true;
+      }
       for (const o of obs1) if (o.voa) { const q = o.voa; q.vz -= 520 * dt; o.z = Math.max(0, o.z + q.vz * dt); o.x += q.vx * dt; q.g += q.vg * dt; if (o.z <= 0) { if (q.vz < -60) Som.quica(); q.vz = Math.abs(q.vz) * 0.38; q.vx *= 0.55; q.vg *= 0.5; } }
-      obs1 = obs1.filter((o) => !o.pego && o.x > camX - 220); carros = carros.filter((c) => c === gata.carona || (c.x + c.w > camX - 120 && c.x < camX + L + 1300));
+      obs1 = obs1.filter((o) => !o.pego && o.x > camX - 220); carros = carros.filter((c) => c === gata.carona || (!c.fora && c.x + c.w > camX - 120 && c.x < camX + L + 1300));
     }
     function derrubar(o, k = 1) { o.voa = { vz: rnd(120, 180) * k, vx: Math.max(120, gata.vx) * rnd(0.9, 1.25), g: 0, vg: rnd(9, 15) }; for (let i = 0; i < 12; i++) part(o.x + 8, o.gy - 8, rnd(-40, 160), rnd(-120, -20), 0.5, pick([COR.s, COR.m, COR.b]), pick([1, 2]), 300); Som.cone(); }
 
@@ -818,7 +868,7 @@
       else if (g.entra > 0) { g.entra -= dt; g.d = F.chega + 130 * Math.max(0, g.entra / 1.4); }
       else {
         const tx = aproximacao(), piso = Math.max(0, F.piso[quantosGuardas() - 1] - Math.max(0, g.t - F.paciencia) * 2.2);
-        if (tx < 0 || naCalcada(gata.gy)) g.d -= tx * dt;
+        if (tx < 0 || noPasseio()) g.d -= tx * dt;
         else if (g.d > piso) g.d = Math.max(piso, g.d - tx * dt);
         const e = Math.min(g.erro, 110 * dt), p = Math.min(g.premio, 90 * dt);
         g.erro -= e; g.premio -= p; g.d = limitar(g.d - e + p, 0, 260);
@@ -850,7 +900,7 @@
     function caronaPerto() {
       if (gata.z > 0 || gata.carona || gata.grind) return null;
       for (const c of carros) {
-        if (c.v < 0 || !VEIC[c.tipo].carona || Math.abs(gata.gy - FY[c.f]) > 8) continue;
+        if (c.v < 0 || c.foi || !VEIC[c.tipo].carona || Math.abs(gata.gy - FY[c.f]) > 8) continue;
         const tras = c.v > 0 ? c.x : c.x + c.w;
         if (c.v > 0 ? gata.x > tras - 26 && gata.x < tras + 4 : gata.x < tras + 26 && gata.x > tras - 4) return c;
       }
@@ -886,7 +936,7 @@
       c.livre = true; c.va = gata.vx * 0.85; gata.carona = c; gata.caronaT = 0; gata.gy = FY[c.f]; Som.carona(); falaGata(FALAS.gataCarona, true); vibrar(20);
       popup("CARONA!", gata.x, gata.gy - 52, "m g");
     }
-    function soltarCarona() { if (!gata.carona) return; gata.vx = gata.carona.va * 0.9; gata.carona = null; Som.pulo(); }
+    function soltarCarona() { if (!gata.carona) return; gata.vx = gata.carona.va * 0.9; gata.carona.foi = true; gata.carona = null; Som.pulo(); }
     function usarTurbo() {
       if (estado !== "jogo" || !turboPronto) return;
       turboPronto = false; turbo = CONFIG.turboTempo; Som.turbo(); flash = 0.5; centro("TURBO!", 700, true); vibrar(30);
@@ -915,7 +965,7 @@
       e.preventDefault(); Som.destravar();
       const p = pontoPalco(e);
       if (p.x < L * 0.45) {
-        joy.id = e.pointerId; joy.p0 = modo === 2 ? p.x : p.y; joy.x = 0; joy.y = 0; posJoy();   // a bolinha não sai do lugar: vale o quanto o dedo sobe ou desce $("joy").classList.add("on");
+        joy.id = e.pointerId; joy.p0 = modo === 2 ? p.x : p.y; joy.x = 0; joy.y = 0; posJoy(); $("joy").classList.add("on");   // a bolinha não sai do lugar: vale o quanto o dedo sobe ou desce
         try { palco.setPointerCapture(e.pointerId); } catch (er) { /* ignora */ }
       } else {
         const dT = modo === 2 ? Math.hypot(p.x - (L - 31 - SR), p.y - (A - 67)) : Math.hypot(p.x - (L - 77 - SR), p.y - (A - 23));
@@ -945,12 +995,13 @@
       if (e.target.closest && e.target.closest("input")) return;
       const k = e.key;
       if (!emJogo()) return;
-      if (k.startsWith("Arrow") || "wasdWASD".includes(k)) { e.preventDefault(); teclas.add(k); }
+      if (k.startsWith("Arrow") || "wasdWASD".includes(k)) { e.preventDefault(); teclas.add(letra(k)); }
       else if (k === " ") { e.preventDefault(); if (!e.repeat) acao(); }
       else if (k === "Shift" || k === "x" || k === "X") { e.preventDefault(); usarTurbo(); }
       else if (k === "Escape" || k === "p" || k === "P") pausar();
     });
-    window.addEventListener("keyup", (e) => teclas.delete(e.key));
+    const letra = (k) => k.length === 1 ? k.toLowerCase() : k;   // com o Shift do turbo apertado, o navegador manda a letra maiúscula
+    window.addEventListener("keyup", (e) => teclas.delete(letra(e.key)));
     function pausar() { if (!emJogo()) return; antesDaPausa = estado; estado = "pausa"; $("pausa").hidden = false; Som.motor(0, 0, 0, false); teclas.clear(); }
     function retomar() { if (estado !== "pausa") return; estado = antesDaPausa; $("pausa").hidden = true; ultimo = 0; }
     document.addEventListener("visibilitychange", () => { if (document.hidden) pausar(); });
@@ -989,7 +1040,7 @@
 
       if (modo === 2 && !menu) transito2(dt); else transito1(dt);
       if (gata.carona && !carros.includes(gata.carona)) soltarCarona();
-      if (modo === 1) { gata.pousou = Math.max(0, (gata.pousou || 0) - dt); if (gata.z <= 0) passada += dt * (1.15 + gata.vx / 240); }
+      if (modo === 1 || menu) { gata.pousou = Math.max(0, (gata.pousou || 0) - dt); if (gata.z <= 0) passada += dt * (1.15 + gata.vx / 240); }
 
       // movimento
       if (gata.grind) {
@@ -1012,8 +1063,8 @@
         gata.vx += Math.sign(alvo - gata.vx) * Math.min(Math.abs(alvo - gata.vx), (alvo > gata.vx ? CONFIG.acelera : CONFIG.freia) * dt);
         gata.face = 1; gata.x += gata.vx * dt;
         if (jogando) placar.metros += gata.vx * dt / CONFIG.pxPorMetro;
-        if (modo === 2) moverDeLado(dt);
-        const ey = modo === 2 ? 0 : Math.abs(entrada.y) > 0.3 ? Math.sign(entrada.y) : 0;
+        if (modo === 2 && !menu) moverDeLado(dt);
+        const ey = modo === 2 && !menu ? 0 : Math.abs(entrada.y) > 0.3 ? Math.sign(entrada.y) : 0;
         if (!gata.rampa) gata.gy = limitar(gata.gy + ey * CONFIG.vLado * (gata.z > 0 ? 0.6 : 1) * dt, GY_MIN, GY_MAX);
       } else if (estado === "ko") gata.vx *= 0.9;
 
@@ -1054,7 +1105,7 @@
             popup("QUASE!", gata.x, gata.gy - 46, "m"); falaGata(FALAS.gataErraManobra, true);
             for (let i = 0; i < 10; i++) part(gata.x + rnd(-12, 12), gata.gy - 2, rnd(-80, 60), rnd(-70, -10), 0.4, pick([COR.m, COR.s]), 1, 200);
           } else if (jogando || menu) {
-            Som.pouso(); for (let i = 0; i < 8; i++) part(gata.x + rnd(-12, 12), gata.gy - 1, rnd(-60, 30), rnd(-40, -5), 0.35, pick([COR.m, COR.s, COR.p]), 1, 120); tremor = Math.max(tremor, 2.5);
+            if (jogando) Som.pouso(); for (let i = 0; i < 8; i++) part(gata.x + rnd(-12, 12), gata.gy - 1, rnd(-60, 30), rnd(-40, -5), 0.35, pick([COR.m, COR.s, COR.p]), 1, 120); tremor = Math.max(tremor, 2.5);
           }
           if (gata.noAr > 0.5 && jogando) { placar.saltos++; placar.pSaltos += CONFIG.pontos.salto; }
           gata.noAr = 0; gata.manobrasNoAr = 0; gata.manobra = 0; gata.doChao = gata.duplo = false;
@@ -1108,7 +1159,7 @@
       if (!gata.carona) for (const c of carros) {
         const perto = Math.abs(gata.gy - FY[c.f]) < 7 && naRua, sobre = dir > c.x + 3 && esq < c.x + c.w - 3;
         if (!c.passou && c.x + c.w < gata.x - 12) { c.passou = true; if (estado === "jogo") Som.vuum(0, c.fr < 0, Math.abs(gata.gy - FY[c.f]) < 18); if (c.sobrevoou) { placar.pulos++; placar.pPulos += CONFIG.pontos.pulo; despistar(CONFIG.fuga.premio.carro); popup("PULOU! +" + CONFIG.pontos.pulo, gata.x, gata.gy - 52, "m g"); Som.pulou(); } }
-        if (!perto || !sobre || c.batido) continue;
+        if (!perto || !sobre || c.batido || c.foi) continue;
         if (gata.z >= 8) { c.sobrevoou = true; continue; }
         if (invenc <= 0 && !c.sobrevoou) { c.batido = true; bater(c); return; }
       }
@@ -1118,6 +1169,7 @@
         const dy = gata.gy - o.gy, perto = o.t === "rampa" ? dy > -16 && dy < 7 : o.t === "lombada" ? dy > -9 && dy < 7 : o.faixa < 0 ? dy > -11 && dy < 10 : Math.abs(dy) < 7.5;
         if (!perto) continue;
         if (o.t === "peixe") { if (dir > o.x && esq < o.x + 14 && Math.abs(gata.z + 6 - (o.z + 4)) < 15) { o.pego = true; pegarPeixe(o); } continue; }
+        if (gata.carona) continue;   // rebocada pelo ônibus: não sobe em nada
         if (o.t === "lombada") { if (dir > o.x + 6 && esq < o.x + 18 && gata.z <= 0 && !o.usou) { o.usou = true; gata.vz = 92; gata.z = 0.5; gata.noAr = 0; Som.lombada(); tremor = Math.max(tremor, 1.5); } continue; }
         if (o.t === "corrimao") {
           if (!gata.grind && !gata.rampa && gata.vz < 0 && gata.z > 3 && gata.z < 18 && gata.x > o.x - 4 && gata.x < o.x + o.w - 12) {
@@ -1126,7 +1178,7 @@
           }
           continue;
         }
-        if (o.t === "rampa" || o.t === "caixote") { if (!gata.rampa && !gata.grind && gata.z <= 3 && gata.vz <= 0 && gata.x > o.x - 2 && gata.x < o.x + 26) { gata.rampa = o; if (o.t === "rampa") gata.gy = limitar(gata.gy, o.gy - 6, o.gy + 1); gata.manobra = 0; gata.vz = 0; Som.lombada(); } continue; }
+        if (o.t === "rampa" || o.t === "caixote") { if (!gata.rampa && !gata.grind && gata.z <= 3 && gata.vz <= 0 && gata.x > o.x - 2 && gata.x < o.x + 26) { gata.rampa = o; gata.doChao = gata.duplo = false; gata.manobrasNoAr = 0; if (o.t === "rampa") gata.gy = limitar(gata.gy, o.gy - 6, o.gy + 1); gata.manobra = 0; gata.vz = 0; Som.lombada(); } continue; }
         const q = OBST[o.t]; if (!q || gata.carona) continue;
         if (dir > o.x + 2 && esq < o.x + q[0]) {
           if (gata.z >= q[1] || gata.grind || gata.rampa) { o.sobre = true; continue; }
@@ -1158,7 +1210,7 @@
       pintarVidas(); const h = $("vidas").children[vidas]; if (h) h.classList.add("perde");
       gata.carona = null; gata.rampa = null; gata.buffer = 0;
       if (vidas <= 0) {
-        estado = "ko"; koT = 0; entrada.x = entrada.y = 0; Som.perdeu(); $("centro").hidden = true;
+        estado = "ko"; koT = 0; gata.grind = null; gata.grindT = 0; entrada.x = entrada.y = 0; Som.perdeu(); $("centro").hidden = true;
         falaGata(FALAS.gataBate, true); atualizarHud(true); return;
       }
       invenc = CONFIG.invencivel + (motivo === "blitz" ? 0.6 : 0); popup("-1 VIDA", gata.x, gata.gy - 50, "m g"); falaGata(FALAS.gataBate, true);
@@ -1377,7 +1429,6 @@
     function iniciarModo2() {
       obs = []; fx2 = []; riscos = []; rastro = []; faixaLivre2 = 2; proxS = gata.x + 720; proxC = [gata.x + 600, gata.x + 930]; cam2 = { lx: 0, dy: 0, vy: 0 }; passada = 0;
       hzt = { de: bairroDe(gata.x + 200), para: bairroDe(gata.x + 200), t: 1 };
-      if (modo === 2 && estado !== "menu") gata.gy = 190;
     }
 
     /* Cada coisa da rua guarda S (onde a gata cruza com ela) e f (velocidade em relação à gata).
@@ -1482,10 +1533,10 @@
         if (o.t === "peixe") {
           if (d < 14 && d > -12 && l < 60 && Math.abs(gata.z + 6 - (o.z + 4)) < 16) { const [x, y] = telaDe(o.lx, M2.zg, o.z * 3.1); o.pego = true; pegarPeixe({ id: "m2", x: gata.x, gy: gata.gy, z: gata.z }); solta(9, x, y - 6, [COR.y, COR.y, COR.b], { v: 110, g: 60, vida: 0.4 }); voarPeixe(x, y - 6); }
         } else if (o.t === "rampa") {
-          if (!gata.rampa && d <= 0 && d > -30 && l < 64 && gata.z <= 3 && gata.vz <= 0) { gata.rampa = o; gata.manobra = 0; gata.vz = 0; Som.lombada(); }
+          if (!gata.rampa && d <= 0 && d > -30 && l < 64 && gata.z <= 3 && gata.vz <= 0) { gata.rampa = o; gata.doChao = gata.duplo = false; gata.manobrasNoAr = 0; gata.manobra = 0; gata.vz = 0; Som.lombada(); }
           if (gata.rampa === o) gata.lx += dl * 0.2;
         } else if (o.t === "carro") {
-          const comp = LONGO[o.modelo] ? 70 : 38;
+          const comp = LONGO[o.modelo] ? 70 : 38, chegou = !(o.dAntes <= 6); o.dAntes = d;   // chegou = acabou de alcançar a gata, mesmo que o aparelho lento tenha pulado o ponto exato
           if (d > 6) continue;
           if (d < -comp) {   // acabou de passar
             if (o.passou) continue; o.passou = true;
@@ -1497,7 +1548,7 @@
           if (l > 68 || invenc > 0) continue;
           if (gata.z >= (LONGO[o.modelo] ? 16 : 10)) { o.sobre = true; continue; }
           if (o.sobre) continue;
-          if (d < -9) {   // encostou de lado: um empurrão, faísca e segue
+          if (d < -9 && !chegou) {   // encostou de lado: um empurrão, faísca e segue
             const p = dl > 0 ? -1 : 1; gata.vl = p * 230; gata.lx += p * 3; gata.preso = 0.16;
             if (!o.raspou) { o.raspou = true; tropecou(16); tremor = Math.max(tremor, 2); Som.raspa(limitar(dl / 120, -1, 1)); vibrar(15); const [x, y] = pePe(); solta(12, x - p * 14, y - 16, [COR.y, COR.b, COR.s], { a: p > 0 ? -0.6 : Math.PI + 0.6, v: 150, g: 260, vida: 0.45 }); }
             continue;
@@ -1848,7 +1899,7 @@
     }
     function voltarInicio() {
       partida++; reiniciarMundo(true); estado = "menu"; botLigado = false; entrada.x = entrada.y = 0; $("centro").hidden = true;
-      mostrar("inicio"); pintarRanking();
+      mostrar("inicio"); pintarRanking(); enviarPendentes();
     }
 
     /* ---------- fim de jogo ---------- */
@@ -1926,15 +1977,19 @@
       const status = $("status-ranking"), id = partida, pts = pontosTotal(), nome = lerNomeGuardado(), naTela = () => id === partida;
       $("btn-salvar").hidden = true; status.textContent = "";
       if (jaSalvou || !nome || pts <= 0) return;
-      const anterior = lerRecordeMes(nome);
       status.textContent = "Salvando no ranking…";
+      const melhor = guardarPendente(nome, pts); gravarRecordeMes(nome, pts);
       try {
-        const pos = await comPrazo(salvarPontuacao(nome, pts), 12000);
-        gravarRecordeMes(nome, pts);
+        const pos = await salvarPontuacao(nome, melhor);
+        tirarPendente(nome, melhor);
         if (!naTela()) return;
         jaSalvou = true; status.textContent = pos ? nome + " na posição " + pos + " do ranking" : "Salvo no ranking!";
-      } catch (e) { console.error(e); if (naTela()) { status.textContent = (e && e.message === "nomeReservado") ? "Esse nome já é de outra pessoa. Troque o nome para entrar no ranking." : "Não deu para salvar agora"; $("btn-salvar").hidden = false; } }
+      } catch (e) {
+        console.error(e); const reservado = e && e.message === "nomeReservado"; if (reservado) tirarPendente(nome, melhor);
+        if (naTela()) { status.textContent = reservado ? "Esse nome já é de outra pessoa. Troque o nome para entrar no ranking." : "Sem conexão. Seus pontos entram quando ela voltar."; $("btn-salvar").hidden = reservado; }
+      }
     }
+    window.addEventListener("online", enviarPendentes);
 
     /* ============================================================
        LOOP
@@ -1946,7 +2001,12 @@
       atualizar(dt); desenhar(); requestAnimationFrame(loop);
     }
 
-    $("btn-jogar").addEventListener("click", () => { if (exigirNome()) comecar(); });
+    let pronto = false, querJogar = false, semImagem = false;   // só começa depois que o jogo carregou
+    $("btn-jogar").addEventListener("click", () => {
+      if (semImagem) { location.reload(); return; }
+      if (!exigirNome()) return;
+      if (pronto) comecar(); else { querJogar = true; $("btn-jogar").textContent = "Carregando…"; }
+    });
     $("btn-de-novo").addEventListener("click", () => { if (lerNomeGuardado()) comecar(); else voltarInicio(); });
     $("btn-inicio").addEventListener("click", voltarInicio);
     $("btn-salvar").addEventListener("click", salvarAutomatico);
@@ -1957,8 +2017,9 @@
     campoNome.addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Enter") { e.preventDefault(); campoNome.blur(); $("btn-jogar").click(); } });
     window.addEventListener("resize", medir);
 
-    // ---- gancho para testes ----
-    window.__gatinete = {
+    // ---- gancho para testes (só no computador de quem desenvolve) ----
+    const LOCAL = ["localhost", "127.0.0.1"].includes(location.hostname);
+    if (LOCAL) window.__gatinete = {
       get estado() { return estado; }, get pontos() { return pontosTotal(); }, get vidas() { return vidas; }, get placar() { return placar; },
       get gata() { return gata; }, get nivel() { return nivel; }, get largura() { return L; }, leve(v) { leve = v; },get blitz() { return blitz; }, get carros() { return carros; },
       bot(b) { botLigado = b; }, get turboResta() { return turbo; }, desenha() { desenhar(); }, fixar(b) { entradaFixa = b; }, acao() { acao(); }, turbo() { turboPronto = true; usarTurbo(); }, chamarBlitz() { iniciarBlitz(); },
@@ -1969,12 +2030,15 @@
 
     (async () => {
       medir();
-      try { await carregarImagens(); } catch (e) { console.error(e); }
       let vg = "patinete"; try { vg = localStorage.getItem("gatinete-veiculo") || vg; } catch (e) { /* ignora */ }
       let mg = 1; try { mg = Number(localStorage.getItem("gatinete-modo")) || 1; } catch (e) { /* ignora */ }
       escolherModo(mg); escolherVeiculo(SPR[vg] ? vg : "patinete");
-      campoNome.value = lerNomeGuardado(); testeBot = /[?&]bot=1/.test(location.search);
-      montarVidas(); reiniciarMundo(true); mostrar("inicio"); pintarRanking();
+      campoNome.value = lerNomeGuardado(); testeBot = LOCAL && /[?&]bot=1/.test(location.search);
+      montarVidas(); reiniciarMundo(true); mostrar("inicio"); pintarRanking(); enviarPendentes();
+      try { await carregarImagens(); } catch (e) {
+        console.error(e); semImagem = true; $("btn-jogar").textContent = "Recarregar"; avisoNome("O jogo não carregou"); return;
+      }
+      pronto = true; $("btn-jogar").textContent = "Jogar"; if (querJogar) comecar();
       requestAnimationFrame(loop);
     })();
   })();
