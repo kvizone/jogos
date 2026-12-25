@@ -227,7 +227,7 @@
       #lista-recados li { break-inside: avoid; margin-bottom: 12px; }
       .topo h2 { font-size: 20px; } .bloco.ranking .topo h2 { font-size: 17px; } @media (max-width: 1240px) { .bloco.ranking .topo { flex-wrap: wrap; gap: 4px 12px; } }
       #hud { left: 50%; right: auto; width: min(760px, 100%); transform: translateX(-50%); padding-top: 18px; }
-      #hud::before { left: -50vw; right: -50vw; }
+      #hud::before { left: -50vw; right: -50vw; background: linear-gradient(rgba(11, 9, 8, .62), rgba(11, 9, 8, 0)); }
       #pe { left: 28px; right: 28px; bottom: 24px; }
       #pe #btn-cheia { display: grid; }
       #painel { place-items: center; } .folha { border-radius: 22px; padding-bottom: 22px; }
@@ -2225,7 +2225,8 @@
     const VS = "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
     const FS = `precision highp float;
     uniform vec2 tam; uniform vec2 centro; uniform float foco; uniform vec3 o,cr,cu,cd; uniform vec4 b[16]; uniform vec3 cor[16]; uniform float tipo[16]; uniform mat3 rot[16];
-    uniform vec3 ta,tb; uniform float temTaco, temMira; uniform vec2 mdir; uniform float temLamp; uniform sampler2D nums;
+    uniform vec3 ta,tb; uniform float temTaco, temMira; uniform vec2 mdir; uniform float temLamp; uniform sampler2D nums, a0, a1, a2, a3;
+    vec3 lz(vec3 x){ return pow(x,vec3(1.3))*.95; }   // cor da imagem antes da luz final
     const float LX=132., LZ=250., R=10., AL=7., NB=11., MAD=21., CH=-150., SALA=700.;
     const vec3 LAMP=vec3(0.,190.,0.);
     // caçapas: canto (raio 16, centro 4 para fora) e meio (raio 15, centro 9 para fora)
@@ -2242,6 +2243,8 @@
     const vec3 M1=vec3(.17,.062,.035), M2=vec3(.40,.17,.095);
     float brilho(vec3 P,vec3 N,vec3 d,float e){ return pow(max(dot(reflect(d,N),normalize(LAMP-P)),0.),e); }
     vec3 pano(vec2 F){ float l=clamp(1.18-length(F/vec2(250.,365.)),0.,1.); l=l*l*(1.5-.5*l); vec3 c=mix(vec3(.008,.085,.058),vec3(.075,.47,.30),l); return c*(.93+.14*rd(F*1.7))*(.97+.06*rd(F*vec2(.05,.6))); }
+    float ret2(vec2 p,vec2 h){ vec2 a=abs(p)-h; return length(max(a,0.))+min(max(a.x,a.y),0.); }
+    bool dentro(vec2 q){ return q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.; }
     float metal(float x){ return .55+.45*sin(x*3.14159); }
     void main(){
       vec2 s=vec2(gl_FragCoord.x,tam.y-gl_FragCoord.y)-centro;
@@ -2252,10 +2255,23 @@
       float tf=(CH-o.y)/d.y; if(d.y<0.&&tf>0.){ vec3 p=o+d*tf; t=tf; float tb=floor(p.x/46.); float l=clamp(1.12-length(p.xz/vec2(470.,570.)),.03,1.); float fx=fract(p.x/46.),fz=fract(p.z/310.+tb*.37);
         c=tora(vec2(p.z+tb*137.,p.x*.6+tb*31.),vec3(.085,.045,.028),vec3(.21,.12,.075))*(.8+.35*hs(vec2(tb,floor(p.z/310.+tb*.37)))); c*=smoothstep(0.,.035,fx)*smoothstep(1.,.97,fx)*.6+.4; c*=.5+.5*smoothstep(0.,.006,fz);
         c*=l*1.25; c+=vec3(.9,.65,.4)*brilho(p,vec3(0,1,0),d,26.)*.09; c*=mix(.16,1.,smoothstep(-40.,95.,ret(p.xz*.95,NB+MAD,40.))); }
-      vec3 tw=(sign(d)*SALA-o)/d; float wl=min(tw.x,tw.z); if(wl<t){ t=wl; vec3 p=o+d*wl; float a=tw.x<tw.z?p.z:p.x,y=p.y; float l=clamp(.95-length(vec2(a/600.,(y-60.)/360.)),.05,1.); float k=floor(a/70.),fa=fract(a/70.);
+      vec3 tw=(sign(d)*SALA-o)/d; float wl=min(tw.x,tw.z);
+      // arte das paredes: quadro ao fundo, mural à esquerda, letreiro à direita
+      bool lado=tw.x<tw.z; vec3 pa=o+d*wl; float ua=lado?(d.x<0.?-pa.z:pa.z):(d.z<0.?pa.x:-pa.x);
+      vec2 q0=vec2(ua/228.+.5,.5-(pa.y-112.)/166.), q1=vec2(ua/290.+.5,.5-(pa.y-116.)/171.), q3=vec2(ua/230.+.5,.5-(pa.y-112.)/161.);
+      vec4 x0=texture2D(a0,q0), x1=texture2D(a1,q1), x3=texture2D(a3,q3);
+      if(wl<t){ t=wl; vec3 p=o+d*wl; float a=tw.x<tw.z?p.z:p.x,y=p.y; float l=clamp(.95-length(vec2(a/600.,(y-60.)/360.)),.05,1.); float k=floor(a/70.),fa=fract(a/70.);
         c=tora(vec2(y+k*91.,a*.5+k*17.),vec3(.06,.032,.022),vec3(.15,.082,.055)); c*=.45+.55*smoothstep(0.,.04,fa)*smoothstep(1.,.96,fa); if(abs(y+20.)<8.) c=tora(vec2(a,y),M1,M2)*(1.1-abs(y+17.)*.07); if(y<-28.) c*=.6;
         if(temLamp<.5&&abs(abs(a)-250.)<74.&&y>38.&&y<194.){ c=tora(vec2(a,y*.7),M1*.7,M2*.7); float w=mod(abs(a)-250.+90.,36.)-18.; if(abs(y-75.)<8.||abs(y-150.)<8.) c=tora(vec2(a,y),M1*1.3,M2*1.35); if(abs(w)<3.6){ vec3 m=y>112.?vec3(.80,.60,.36):(y>108.?vec3(.9,.7,.35):vec3(.30,.07,.06)); c=m*(1.15-.9*pow(abs(w+1.)/4.,2.)); } }
-        c*=l*1.2; }
+        c*=l*1.2;
+        if(temLamp<.5){ vec4 tx=vec4(0.);
+          if(!lado&&d.z<0.){ c+=vec3(.16,.085,.035)*smoothstep(1.2,.2,length(vec2(ua/210.,(y-125.)/150.))); c*=1.-.6*smoothstep(12.,0.,ret2(vec2(ua-3.,y-107.),vec2(114.,83.))); if(dentro(q0)) tx=x0; }
+          else if(lado&&d.x<0.){ c+=vec3(.18,.10,.035)*smoothstep(1.2,.2,length(vec2(ua/250.,(y-150.)/150.))); c*=1.-.6*smoothstep(12.,0.,ret2(vec2(ua-3.,y-111.),vec2(145.,85.5))); if(dentro(q1)) tx=x1; }
+          else if(lado){ c+=vec3(.20,.035,.05)*smoothstep(1.3,.1,length(vec2(ua/220.,(y-105.)/150.))); if(dentro(q3)) tx=vec4(x3.rgb*1.35,x3.a); }
+          c=mix(c,lz(tx.rgb),tx.a); } }
+      // canto: a gata e a mesinha, sempre de frente para a câmera
+      { vec3 Pg=vec3(-520.,-162.,-520.); vec2 nn=normalize(o.xz-Pg.xz); float dn=dot(d.xz,nn), tg=dot(Pg.xz-o.xz,nn)/(abs(dn)<1e-4?1e-4:dn); vec3 p=o+d*tg; vec2 q=vec2(dot(p.xz-Pg.xz,vec2(nn.y,-nn.x))/278.+.5,1.-(p.y-Pg.y)/340.); vec4 tx=texture2D(a2,q);
+        if(temLamp<.5&&tg>0.){ c+=vec3(.30,.14,.045)*smoothstep(.75,0.,length(vec2(q.x-.25,(q.y-.53)*1.2)))*step(t,tg+400.); if(tg<t&&dentro(q)){ c=mix(c,lz(tx.rgb),tx.a); if(tx.a>.6) t=tg; } } }
       vec3 n; for(int i=0;i<4;i++){ vec2 g=vec2(i<2?-1.:1.,(i==0||i==2)?-1.:1.); float k=caixa(o,d,vec3(g.x*(LX+2.),-92.,g.y*(LZ+2.)),vec3(15.,58.,15.),n); if(k>0.&&k<t){ t=k; vec3 p=o+d*k; vec2 u=abs(n.x)>.5?vec2(p.y,p.z):vec2(p.y,p.x); c=tora(u,M1,M2)*(.38+.2*abs(n.z))*(1.+(p.y+92.)*.006); float an=min(abs(p.y+52.),abs(p.y+136.)); c=mix(vec3(.80,.56,.24)*(.3+.6*metal((p.y+54.5)/5.))*(.6+.4*abs(n.z)),c,smoothstep(2.4,2.8,an)); c*=1.-.35*smoothstep(5.,0.,abs(p.y+60.)); c*=.55+.45*smoothstep(CH,CH+40.,p.y); } }
       float k=caixa(o,d,vec3(0.,-16.,0.),vec3(LX+NB+MAD-3.,20.,LZ+NB+MAD-3.),n); if(k>0.&&k<t){ t=k; vec3 p=o+d*k; vec2 u=abs(n.x)>.5?vec2(p.z,p.y):vec2(p.x,p.y); c=tora(u,M1,M2)*(.55+.25*abs(n.z)); float pf=smoothstep(0.,1.5,abs(abs(p.y+15.)-9.)); c*=mix(.45,1.,pf); c*=.6+.4*smoothstep(-36.,-6.,p.y); c*=smoothstep(4.5,-3.,p.y)*.55+.45; float fr=abs(p.y+24.); c=mix(vec3(.80,.56,.24)*(.35+.55*metal((p.y+25.4)/2.8))*(.6+.4*abs(n.z)),c,smoothstep(1.2,1.6+k/foco,fr)); }
       float tt=(AL-o.y)/d.y; vec3 T=o+d*tt; float dr=ret(T.xz,NB+MAD,24.); float px=tt/foco;
@@ -2320,6 +2336,33 @@
     // o celular pode desligar a placa de vídeo com o jogo em segundo plano: monta a cena de novo na volta
     gl3.addEventListener("webglcontextlost", (e) => e.preventDefault());
     gl3.addEventListener("webglcontextrestored", () => { montar3d(); tamanho3d(); });
+    // ---------- arte do salão ----------
+    const ARTE = ["quadro", "mural", "gata", "letreiro"], artes = [], GATA = { q: 96, col: 10, w: 300, h: 368, fps: 12, atual: -1 };
+    const telaGata = document.createElement("canvas"); telaGata.width = GATA.w; telaGata.height = GATA.h; const tg2 = telaGata.getContext("2d");
+    let texArte = [];
+    function filtros(min) { [[gl.TEXTURE_MIN_FILTER, min], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(([k, v]) => gl.texParameteri(gl.TEXTURE_2D, k, v)); }
+    function ligarArte(pr) {
+      texArte = ARTE.map((n, i) => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE1 + i); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); filtros(gl.LINEAR); gl.uniform1i(gl.getUniformLocation(pr, "a" + i), 1 + i); return t; });
+      gl.activeTexture(gl.TEXTURE0); GATA.atual = -1; artes.forEach((im, i) => im && subirArte(i));
+    }
+    // quadro, mural e letreiro vão quadrados e com versões menores, para não tremer de longe
+    function subirArte(i) {
+      if (i === 2) { GATA.atual = -1; cena = ""; return; }
+      const c = document.createElement("canvas"); c.width = c.height = 1024; c.getContext("2d").drawImage(artes[i], 0, 0, 1024, 1024);
+      gl.activeTexture(gl.TEXTURE1 + i); gl.bindTexture(gl.TEXTURE_2D, texArte[i]); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.generateMipmap(gl.TEXTURE_2D); filtros(gl.LINEAR_MIPMAP_LINEAR); gl.activeTexture(gl.TEXTURE0); cena = "";
+    }
+    function carregarArte() { if (gl) ARTE.forEach((n, i) => { const im = new Image(); im.onload = () => { artes[i] = im; if (texArte.length) subirArte(i); }; im.src = "img/" + n + ".webp"; }); }
+    // onde a gata aparece na tela (nulo se estiver fora ou atrás da câmera)
+    function lugarGata() {
+      const dx = CAM.o[0] + 520, dz = CAM.o[2] + 520, n = Math.hypot(dx, dz) || 1, ux = dz / n * 139, uz = -dx / n * 139; let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+      for (const s of [-1, 1]) for (const y of [-162, 178]) { const p = projetar(-520 + ux * s, y, -520 + uz * s); if (!(p.e > 0)) return null; x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y); }
+      x0 = Math.max(0, Math.floor(x0)); y0 = Math.max(0, Math.floor(y0)); x1 = Math.min(CAM.w, Math.ceil(x1)); y1 = Math.min(CAM.h, Math.ceil(y1)); return x1 - x0 > 2 && y1 - y0 > 2 ? [x0, CAM.h - y1, x1 - x0, y1 - y0] : null;
+    }
+    function moverGata(agora) {
+      const im = artes[2], k = Math.floor(agora / 1000 * GATA.fps) % GATA.q; if (!im || k === GATA.atual) return false; GATA.atual = k;
+      tg2.clearRect(0, 0, GATA.w, GATA.h); tg2.drawImage(im, k % GATA.col * GATA.w, Math.floor(k / GATA.col) * GATA.h, GATA.w, GATA.h, 0, 0, GATA.w, GATA.h);
+      gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, texArte[2]); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, telaGata); gl.activeTexture(gl.TEXTURE0); return true;
+    }
     function montar3d() {
       if (!gl) return;
       const sh = (t, src) => { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
@@ -2336,7 +2379,7 @@
       const cores = new Float32Array(48), tipos = new Float32Array(16);
       const PAL = { 0: "#f3ecdc", 1: "#e0a02a", 2: "#2c57b5", 3: "#bd332c", 4: "#5c3a9c", 5: "#d5691f", 6: "#23833f", 7: "#7d2236", 8: "#201e26" };
       for (let i = 0; i < 16; i++) { hexRgb(PAL[i > 8 ? i - 8 : i]).forEach((v, k) => { cores[i * 3 + k] = v / 255; }); tipos[i] = i === 0 ? 0 : i > 8 ? 2 : 1; }
-      gl.uniform3fv(U3.cor, cores); gl.uniform1fv(U3.tipo, tipos); gl.uniform1i(U3.nums, 0);
+      gl.uniform3fv(U3.cor, cores); gl.uniform1fv(U3.tipo, tipos); gl.uniform1i(U3.nums, 0); ligarArte(pr);
     }
     // ---------- câmera ----------
     let HUD_TOPO = 84, HUD_BASE = 62;
@@ -2415,6 +2458,7 @@
       else if (!nitida && agora - mudouEm > 160) { nitida = true; tamanho3d(); atualizarCamera(0); cena = verCena(treme, taco); }
       else pinta = agora - mudouEm < 160 && !nitida;
       if (pinta && !nitida) { if (seguidos++ > 2) medirRitmo(passou); } else seguidos = 0;
+      const ondeGata = lugarGata(), mexeu = !!ondeGata && moverGata(agora);
       if (pinta) {
       gl.uniform2f(U3.tam, CAM.w, CAM.h); gl.uniform2f(U3.centro, CAM.cx + treme[0], CAM.cy + treme[1]); gl.uniform1f(U3.foco, CAM.foco);
       gl.uniform3fv(U3.o, CAM.o); gl.uniform3fv(U3.cr, CAM.r); gl.uniform3fv(U3.cu, CAM.u); gl.uniform3fv(U3.cd, CAM.d);
@@ -2422,6 +2466,8 @@
       gl.uniform1f(U3.temTaco, taco ? 1 : 0); gl.uniform1f(U3.temMira, 0);
       if (taco) { const x = br.x - mesa.midX, z = br.y - mesa.midY, a = 10 + taco.af, q = a + 250, h = taco.d; gl.uniform3f(U3.ta, x - h.dirX * a, 12, z - h.dirY * a); gl.uniform3f(U3.tb, x - h.dirX * q, 44, z - h.dirY * q); gl.uniform2f(U3.mdir, h.dirX, h.dirY); }
       gl.drawArrays(gl.TRIANGLES, 0, 3);
+      } else if (mexeu) {   // mesa parada: redesenha só o pedacinho da gata
+        gl.enable(gl.SCISSOR_TEST); gl.scissor(...ondeGata); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disable(gl.SCISSOR_TEST);
       }
       desenharEfeitos(agora, br, livre); atualizarPlacar();
     }
@@ -2582,6 +2628,7 @@
     function iniciar() {
       medirMesa();
       montar3d();
+      carregarArte();
       carregarImagens();
       aplicarTema();
       ligarEntrada();
