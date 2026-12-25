@@ -111,7 +111,7 @@
     .bl[style*="0d0c10"]:not(.foi) { background: radial-gradient(var(--creme) 0 2.5px, #55505f 2.5px); }
     .dupla { display: flex; gap: 8px; } .dupla > div { flex: 1; min-height: 54px; padding: 9px 11px; background: rgba(48, 34, 28, .88); color: var(--suave-menu); }
     .dupla > .vez { background: var(--marfim); color: var(--noite); } .dupla > #j1.vez { background: var(--vinho); color: var(--creme); }
-    .dupla .cab { display: flex; justify-content: space-between; align-items: baseline; } .dupla small { font: 600 9.5px/1 var(--fonte); opacity: .85; } .dupla p { display: flex; gap: 4px; height: 12px; margin: 9px 0 0; }
+    .dupla .cab { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; white-space: nowrap; } .dupla .cab span { overflow: hidden; text-overflow: ellipsis; min-width: 0; line-height: 1.25; } .dupla .cab small { flex: none; } .dupla > div { min-width: 0; } .dupla small { font: 600 9.5px/1 var(--fonte); opacity: .85; } .dupla p { display: flex; gap: 4px; height: 12px; margin: 9px 0 0; }
     .dupla #j0.vez .bl.foi { background: #cbbd9f; } .dupla #j1.vez .bl.foi { background: #5a1b19; }
     #pe { position: absolute; left: 14px; right: 14px; bottom: calc(env(safe-area-inset-bottom) + 14px); display: flex; justify-content: space-between; pointer-events: none; }
     #pe button { pointer-events: auto; height: 40px; padding: 0 16px; font: 600 12px/1 var(--fonte); color: var(--creme); background: rgba(48, 34, 28, .82); cursor: pointer; touch-action: manipulation; }
@@ -2520,8 +2520,8 @@
         el("n-tacadas").textContent = tacadas; const tr = (n) => [0, 1, 2].map((i) => '<i class="' + (i < n ? "x" : "") + '"></i>').join("");
         el("erros").innerHTML = tr(furadas); el("brancas").innerHTML = tr(brancasCaidas);
         el("fila").innerHTML = [1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15, 8].map((i) => bolinha(i, vivas.includes(i))).join("");
-      } else [0, 1].forEach((j) => { const g = grupos.porJogador[j], c = el("j" + j); c.classList.toggle("vez", jogador === j); c.querySelector("small").textContent = g ? (g === "lisa" ? "Lisas" : "Listradas") : "Mesa aberta";
-        c.querySelector("p").innerHTML = g ? (g === "lisa" ? [1, 2, 3, 4, 5, 6, 7] : [9, 10, 11, 12, 13, 14, 15]).concat(8).map((i) => bolinha(i, vivas.includes(i))).join("") : ""; });
+      } else [0, 1].forEach((j) => { const g = grupos.porJogador[j], c = el("j" + j); c.classList.toggle("vez", jogador === j); c.querySelector("small").textContent = g ? (g === "lisa" ? "Lisas" : "Listradas") : "";
+        c.querySelector("p").innerHTML = g ? (g === "lisa" ? [1, 2, 3, 4, 5, 6, 7] : [9, 10, 11, 12, 13, 14, 15]).concat(8).map((i) => bolinha(i, vivas.includes(i))).join("") : "<small>Mesa aberta</small>"; });
     }
     // ---------- dedos: na branca = tacada; fora dela = girar; dois dedos = aproximar ----------
     const dedos = new Map(); let pinca = 0;
