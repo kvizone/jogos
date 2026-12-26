@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#FFF6E6">
+<title>Stop · PRISMO</title>
+<style>
+@font-face{font-family:Unbounded;font-weight:600;font-display:swap;src:url(fonte/unbounded-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Unbounded;font-weight:800;font-display:swap;src:url(fonte/unbounded-latin-800-normal.woff2) format("woff2")}
+:root{--azul:#0134A7;--creme:#FFF6E6;--bege:#efe3cf;--preto:#171614;--verde:#53D37E;--amarelo:#FFB11F;--rosa:#F8135B;--cinza:#6d665c;--alto:100dvh}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden;background:#dccfb9;overscroll-behavior:none}
+body{font:600 14px/1.25 Unbounded,system-ui,sans-serif;color:var(--preto);-webkit-text-size-adjust:100%}
+button,input{font:inherit;color:inherit;border:0;outline:0;background:none}
+button{cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+b,h1,h2{font-weight:800}
+img{display:block;user-select:none;-webkit-user-drag:none;pointer-events:none}
+#app{position:fixed;left:50%;top:0;width:100%;max-width:460px;height:var(--alto);transform:translateX(-50%);background:var(--creme);overflow:hidden}
+@media (min-width:600px) and (min-height:700px){#app{height:min(100dvh - 32px,900px);top:50%;transform:translate(-50%,-50%);border-radius:34px}}
+.tela{position:absolute;inset:0;display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top)) 16px calc(14px + env(safe-area-inset-bottom));gap:12px}
+.rola{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:12px;margin:0 -16px;padding:0 16px 8px;scrollbar-width:none}
+.rola::-webkit-scrollbar{display:none}
+.bt{position:relative;border-radius:18px;min-height:56px;width:100%;display:flex;align-items:center;justify-content:center;gap:10px;font-weight:800;font-size:18px;background:var(--amarelo);box-shadow:0 5px 0 #d98a00;flex:none;margin-bottom:5px;transition:transform .08s,box-shadow .08s}
+.bt:active{transform:translateY(4px);box-shadow:0 1px 0 #d98a00}
+.bt.az{background:var(--azul);color:var(--creme);box-shadow:0 5px 0 #00226f}.bt.az:active{box-shadow:0 1px 0 #00226f}
+.bt.ro{background:var(--rosa);color:var(--creme);box-shadow:0 6px 0 #ad0439}.bt.ro:active{box-shadow:0 1px 0 #ad0439}
+.bt.cl{background:var(--bege);box-shadow:none;margin-bottom:0}
+.bt.p{min-height:46px;font-size:14px;border-radius:15px}
+.bt:disabled{background:var(--bege);color:#7d7466;box-shadow:none;transform:none;cursor:default}
+:is(button,input,.cod):focus-visible{outline:3px solid var(--azul);outline-offset:2px}
+.campo{height:54px;border-radius:16px;background:#fff;padding:0 18px;font-size:16px;width:100%;font-weight:800;text-transform:uppercase}
+.campo::placeholder{color:#9b9286;font-weight:600;text-transform:none}
+.lb{font-size:13px;font-weight:800}
+.top{display:flex;align-items:center;gap:10px;flex:none;height:44px;justify-content:space-between;font-size:13px}
+.ic{width:44px;height:44px;border-radius:14px;background:var(--bege);display:grid;place-items:center;flex:none}
+.cx{background:var(--bege);border-radius:22px;padding:14px;flex:none}
+.av{border-radius:50%;overflow:hidden;flex:none;display:grid;place-items:center}.av img{width:92%;height:92%}
+.oct{background:var(--rosa);color:var(--creme);display:grid;place-items:center;font-weight:800;clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%);flex:none}
+.erro{color:#c00038;font-size:12.5px;text-align:center;min-height:0}
+.treme{animation:treme .35s}
+@keyframes treme{20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(4px)}}
+.entra{animation:entra .32s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes entra{from{opacity:0;transform:translateY(16px) scale(.96)}}
+
+/* início */
+.capa{position:relative;width:100%;aspect-ratio:720/750;max-height:47vh;border-radius:22px;overflow:hidden;flex:none;background:var(--verde)}
+.capa>.fundo{position:absolute;left:0;bottom:0;width:100%}
+.capa>.palco{position:absolute;right:0;bottom:0;height:100%;aspect-ratio:720/750}
+.palco img{position:absolute;left:0;top:0;width:100%;height:100%}
+.capa .logo{position:absolute;left:16px;top:14px;width:68px;height:auto}
+.palco .placa{transform-origin:69% 86%;animation:placa 2.6s ease-in-out infinite}
+@keyframes placa{0%,62%,100%{transform:rotate(0)}68%{transform:rotate(-5deg)}76%{transform:rotate(3deg)}84%{transform:rotate(-1.5deg)}}
+.palco .cab{transform-origin:79% 78%;animation:cab 2.6s ease-in-out infinite}
+@keyframes cab{0%,55%,100%{transform:rotate(0)}66%{transform:rotate(-2.5deg) translateY(.6%)}80%{transform:rotate(1deg)}}
+.palco .pisca{animation:cab 2.6s ease-in-out infinite,pisca 5.2s steps(1) infinite;transform-origin:79% 78%}
+@keyframes pisca{0%,46%,49%,100%{opacity:0}46.1%,48.9%{opacity:1}}
+.palco .aberta{animation:cab 2.6s ease-in-out infinite,aberta 5.2s steps(1) infinite}
+@keyframes aberta{0%,46%,49%,100%{opacity:1}46.1%,48.9%{opacity:0}}
+.palco .la,.palco .lm{height:auto;transform-origin:50% 88%}
+.palco .lm{width:24.5%;left:.5%;top:64.5%;animation:freia 2.6s ease-in-out infinite}
+.palco .la{width:24.5%;left:23%;top:64.5%;animation:freia 2.6s -.12s ease-in-out infinite}
+@keyframes freia{0%{transform:translateX(-330%) rotate(8deg)}14%{transform:translateX(-90%) rotate(-6deg) translateY(-5%)}26%{transform:translateX(-14%) rotate(9deg)}36%{transform:translateX(0) rotate(14deg)}46%,62%{transform:none}68%{transform:translateY(-7%) rotate(-3deg)}76%,92%{transform:none}100%{transform:translateX(-330%) rotate(8deg)}}
+.cod{display:flex;gap:8px;position:relative;border-radius:14px}
+.cod span{flex:1;height:54px;border-radius:14px;background:#fff;display:grid;place-items:center;font-size:22px;font-weight:800}
+.cod span:empty::after{content:"";width:16px;height:4px;border-radius:2px;background:#d9cdb9}
+.cod span.vez{box-shadow:inset 0 0 0 3px var(--azul)}
+.cod input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;text-transform:uppercase}
+.marca{text-align:center;font-size:12px;margin-top:auto;padding-top:6px;flex:none}.marca a{color:inherit}
+
+/* sala */
+.codigo{background:var(--azul);border-radius:22px;padding:12px 14px 13px;color:var(--creme);text-align:center;flex:none}
+.codigo strong{display:block;font-weight:800;font-size:54px;line-height:1.12;letter-spacing:6px;color:var(--amarelo);padding-left:6px}
+.codigo .bt{color:var(--preto);margin-top:6px}
+.lug{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 4px;margin-top:18px}
+.lug>*{display:flex;flex-direction:column;align-items:center;gap:5px;position:relative;font-size:11.5px;font-weight:800;min-width:0;padding:0}
+.lug .nm{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lug .vaga{width:54px;height:54px;border-radius:50%;background:#e0d2ba;display:grid;place-items:center;font-size:22px;color:#8d8170}
+.lug .coroa{position:absolute;top:-15px;width:28px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.chip{border-radius:12px;padding:9px 9px;font-size:11.5px;background:#fff;color:var(--cinza);min-height:36px}.chip.on{background:var(--verde);color:var(--preto)}
+.seg{display:flex;background:var(--bege);border-radius:14px;padding:4px;gap:2px;margin-top:6px}.seg button{flex:1;border-radius:11px;min-height:38px;font-size:13px}.seg .on{background:var(--azul);color:var(--creme)}
+
+/* roleta */
+.cheia{position:absolute;inset:0;overflow:hidden}
+.raios{position:absolute;left:50%;top:44%;width:260vmax;height:260vmax;margin:-130vmax 0 0 -130vmax;animation:gira 60s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+.rol{position:absolute;left:50%;bottom:0;width:390px;height:844px;transform-origin:50% 100%}
+.rol .tit{position:absolute;left:0;right:0;top:60px;text-align:center;color:var(--creme)}.rol .tit h1{font-size:33px;margin-top:6px}
+.rol img{position:absolute}
+.rol .roda{left:30px;top:200px;width:330px;height:330px;will-change:transform}
+.rol .miolo{left:95px;top:262px;width:205px}
+.rol .seta{left:163px;top:146px;width:64px;transform-origin:50% 10%}
+.rol .lt{position:absolute;left:95px;top:262px;width:200px;height:204px;display:grid;place-items:center;font-weight:800;font-size:116px;color:var(--creme);line-height:1}
+.rol .lt.pop{animation:pop .55s cubic-bezier(.2,1.9,.35,1)}
+@keyframes pop{from{transform:scale(.2) rotate(-25deg)}}
+.rol .corpo{left:0;top:510px;width:390px}
+.rol .br{left:247px;top:448px;width:150px;transform-origin:27% 88%}
+.rol .cb{left:74px;top:494px;width:240px;transform-origin:50% 80%;animation:cab2 2.2s ease-in-out infinite}
+@keyframes cab2{50%{transform:rotate(-2.5deg) translateY(3px)}}
+
+/* rodada */
+.cab{display:flex;align-items:center;gap:12px;flex:none}
+.cab .oct{width:62px;height:62px;font-size:34px}
+.cab .rel{flex:1;min-width:0}.cab .rel>div:first-child{display:flex;justify-content:space-between;align-items:baseline;font-size:12px}
+.cab b{font-size:26px;font-variant-numeric:tabular-nums}
+.barra{height:11px;border-radius:6px;background:var(--bege);margin-top:5px;overflow:hidden}.barra i{display:block;height:100%;width:100%;background:var(--amarelo);border-radius:6px;transform-origin:0 50%}
+.pouco b{color:var(--rosa);animation:bate 1s infinite}.pouco .barra i{background:var(--rosa)}
+@keyframes bate{0%,60%,100%{transform:scale(1)}20%{transform:scale(1.12)}}
+.stopp{background:var(--bege);color:#7d7466;border-radius:16px;height:54px;padding:0 14px;display:none;flex-direction:column;justify-content:center;align-items:center;font-weight:800;font-size:15px}.stopp small{font-size:11px}
+.stopp.vale{background:var(--rosa);color:var(--creme);box-shadow:0 4px 0 #ad0439}.stopp.vale small{display:none}
+.tec .stopp{display:flex}.tec .so-sem{display:none!important}.tec .cab .oct{width:54px;height:54px;font-size:30px}
+.fs{display:flex;flex-direction:column;gap:8px}
+.f{min-height:50px;border-radius:15px;background:#fff;display:flex;align-items:center;flex:none;padding:0 14px;position:relative;cursor:text}
+.f>span{font-size:12px;width:76px;color:var(--cinza);flex:none}
+.f input{flex:1;min-width:0;height:50px;font-size:16px;font-weight:800}
+.f.longa{flex-direction:column;align-items:stretch;padding:9px 14px 2px}.f.longa>span{width:auto}.f.longa input{height:36px;flex:none;padding-right:26px}
+.f:focus-within{box-shadow:0 0 0 3px var(--azul)}.f input:focus-visible{outline:0}
+.f .ok{width:20px;height:20px;flex:none;display:none}.f.longa .ok{position:absolute;right:14px;top:50%;margin-top:-10px}
+.f.bom .ok{display:block;animation:pop .3s cubic-bezier(.2,1.9,.35,1)}
+.f .av2{display:none;font-size:11px;color:#c00038;font-weight:800;flex:none}.f.ruim .av2{display:block}.f.longa .av2{position:absolute;right:14px;top:9px}
+.prog{display:flex;justify-content:center;flex-wrap:wrap;gap:5px 10px;flex:none}.prog>span{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:800}
+#stop{min-height:76px;font-size:32px;border-radius:24px;margin-bottom:6px}
+#stop:not(:disabled){animation:chama 1.1s infinite}
+@keyframes chama{0%,70%,100%{transform:scale(1)}85%{transform:scale(1.025)}}
+#stop:active{animation:none;transform:translateY(5px)}
+
+/* pata */
+.pata .titulo{position:absolute;left:50%;top:9%;width:min(96%,440px);transform:translateX(-50%)}
+.pata .titulo img{width:100%;animation:titulo .5s .12s cubic-bezier(.2,1.8,.35,1) both}
+@keyframes titulo{from{transform:scale(0) rotate(-20deg)}}
+.pata .bra{position:absolute;left:50%;top:36%;width:min(64%,290px);transform:translateX(-50%)}
+.pata .bra img{width:100%;animation:pata .42s cubic-bezier(.15,1.5,.4,1) both}
+@keyframes pata{from{transform:translateY(130%)}}
+.pata.novo{animation:sacode .4s .2s}
+@keyframes sacode{20%{transform:translate(-9px,7px)}40%{transform:translate(8px,-6px)}60%{transform:translate(-5px,4px)}80%{transform:translate(3px,-2px)}}
+.pata .base{position:absolute;left:0;right:0;bottom:calc(26px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:12px}
+.quem{background:var(--creme);border-radius:40px;padding:8px 24px 8px 8px;display:flex;align-items:center;gap:12px;font-weight:800;font-size:19px;max-width:92%}
+.conta{width:88px;height:88px;border-radius:50%;background:var(--amarelo);display:grid;place-items:center;font-size:48px;font-weight:800}
+.conta.b{animation:pop .4s cubic-bezier(.2,1.9,.35,1)}
+
+/* conferir e placar */
+.faixa{background:var(--azul);color:var(--creme);border-radius:22px;padding:11px 16px;display:flex;align-items:center;gap:14px;flex:none}.faixa .oct{width:58px;height:58px;font-size:32px}.faixa b{font-size:26px;line-height:1.1}.faixa b.g{font-size:18px}
+.rs{display:flex;align-items:center;gap:10px;background:#fff;border-radius:20px;padding:9px 10px 9px 11px;flex:none;min-height:62px}
+.rs .m{flex:1;min-width:0}.rs .m small{display:block;font-size:11.5px;color:var(--cinza)}.rs .m b{font-size:17px;overflow-wrap:anywhere;line-height:1.15;display:block}.rs .m b.med{font-size:14px}
+.rs.nao .m b{text-decoration:line-through;color:#857c70}.rs .vz{color:#857c70}
+.rs .pt{font-weight:800;font-size:17px;color:#117a3b;min-width:24px;text-align:right}.rs.nao .pt{color:#857c70}
+.rs .nv{width:84px;border-radius:12px;min-height:42px;font-size:12px;background:var(--bege);line-height:1.2;flex:none}.rs .nv.on{background:var(--rosa);color:#fff}.rs .nv b{display:block}.rs .eu{width:84px;flex:none;text-align:center;font-size:11px;color:var(--cinza)}
+.fala{display:flex;align-items:flex-end;gap:6px;flex:none}.fala .bu{width:88px;height:88px;position:relative;flex:none}.fala .bu img{position:absolute;inset:0;width:100%;height:100%}
+.fala .bu .pisca2{animation:pisca 4.1s steps(1) infinite}.fala .bu .aberta2{animation:aberta 4.1s steps(1) infinite}
+.fala p{background:var(--amarelo);border-radius:18px 18px 18px 4px;padding:12px 14px;font-size:13.5px;margin-bottom:20px}
+.pl{display:flex;align-items:center;gap:11px;border-radius:20px;padding:9px 16px 9px 12px;background:#fff;flex:none}.pl.um{background:var(--amarelo)}
+.pl .n{font-size:17px;width:20px;text-align:center}.pl .q{flex:1;min-width:0;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pl .g{font-size:13.5px;background:var(--verde);border-radius:10px;padding:5px 9px;font-weight:800}.pl .t{font-size:21px;min-width:52px;text-align:right;font-variant-numeric:tabular-nums}
+.fim{background:var(--creme)}
+.podio{position:relative;flex:1 0 330px;margin:calc(-14px - env(safe-area-inset-top)) -16px 0;overflow:hidden;background:var(--verde);padding:0 8px}
+.podio h1{position:absolute;left:12px;right:12px;top:calc(26px + env(safe-area-inset-top));text-align:center;font-size:clamp(26px,8.4vw,34px);line-height:1.05;z-index:3;overflow-wrap:anywhere}
+.podio .bl{position:absolute;bottom:-5px;width:30%;border:5px solid var(--preto);display:flex;flex-direction:column;align-items:center;padding-top:6px;font-weight:800;z-index:1;animation:sobe .6s cubic-bezier(.2,1.25,.4,1) both}
+@keyframes sobe{from{transform:translateY(110%)}}
+.podio .bl b{font-size:32px;line-height:1}.podio .bl span{font-size:14px;max-width:94%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.podio .bl .per{position:absolute;bottom:100%;left:50%;width:104%;max-width:min(128px,14.5vh);transform:translateX(-50%);margin-bottom:-10px}
+.podio .bl .per img{width:100%}.podio .bl.p1 .per{animation:pula .7s 1.2s ease-in-out infinite}
+@keyframes pula{50%{transform:translate(-50%,-9%)}}
+.podio .bl .per .cor{position:absolute;width:46%;left:27%;top:-19%}
+#conf{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+.resto{display:flex;flex-direction:column;gap:7px;flex:0 1 auto;scrollbar-width:none;overflow-y:auto;min-height:0}.resto .pl{padding:6px 16px 6px 12px;border-radius:16px}
+
+/* janela */
+.jan{position:absolute;inset:0;background:#171614b8;display:grid;place-items:center;padding:24px;z-index:20}
+.jan>div{background:var(--creme);border-radius:26px;padding:26px 20px 20px;width:100%;max-width:330px;text-align:center}.jan h2{font-size:22px;margin-bottom:18px}.jan .d{display:flex;gap:10px;align-items:flex-start}.jan .bt{flex:1;width:auto}
+@media (max-height:700px){.codigo strong{font-size:44px}.lug .vaga,.lug .av{width:46px!important;height:46px!important}.capa{max-height:40vh}.fala p{margin-bottom:10px}.fala .bu{width:70px;height:70px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important}.palco .pisca,.fala .pisca2{display:none}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script type="module">
+import { palavrasDe } from "./palavras.js";
+
+/* ============ CONFIG ============ */
+const CONFIG = {
+  nome: "Stop",
+  idDoJogo: "stop",
+  classicas: ["Nome", "Animal", "Cor", "Fruta", "Objeto", "Lugar", "Comida", "Marca"],
+  engracadas: ["Coisa que a gata derruba", "Desculpa para faltar", "Banda que não existe", "Coisa que se ouve no ônibus"],
+  letras: "ABCDEFGIJLMNOPRSTUVZ",        // sem H, K, Q, W, X, Y. A ordem é a mesma da roda em img/roda.webp
+  letrasCodigo: "ABCDEFGHJMNPRSTUVZ",    // sem O, I e L
+  rodadas: [3, 5, 8], segundos: [60, 90, 120],
+  minJogadores: 2, maxJogadores: 8, minCategorias: 3,
+  msRoleta: 3600, msLetra: 1300, msStop: 3300, msTempo: 2000,
+  url: "https://www.prismo.space/jogos/stop/",
+  botsNoComeco: 3                        // jogadores de teste, enquanto o banco não entra
+};
+const FALAS_CONFERIR = ["Vocês inventaram isso agora?", "Eu vi. Não comento.", "Isso existe mesmo?", "Aceito recurso em peixe.", "Já multei por menos.", "Alguém aqui colou.", "Vou fingir que não li."];
+const FALAS_PLACAR = ["O último lugar lava a louça.", "Quem está em último pode culpar o teclado.", "A liderança subiu à cabeça.", "Ainda dá tempo de estudar o alfabeto.", "Anotei tudo na prancheta."];
+const PERS = [["pamonha", "#53D37E"], ["pitu", "#FFB11F"], ["madame", "#ff8fb4"], ["gata", "#8fd3ff"], ["pamonha", "#7a5cff"], ["pitu", "#FF472F"], ["madame", "#8fe0c8"], ["gata", "#F8135B"]];
+const NOMES_TESTE = ["TUCO", "NINA", "LÉO", "DUDA", "GIL", "IARA", "ZECA", "BENTO"];
+
+/* ============ UTIL ============ */
+const $ = (s, p = document) => p.querySelector(s), $$ = (s, p = document) => [...p.querySelectorAll(s)];
+const app = $("#app");
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const norm = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+const sorteia = l => l[Math.floor(Math.random() * l.length)];
+const dado = t => { let h = 2166136261; for (const c of t) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return ((h ^ h >>> 13) >>> 0) % 1000 / 1000; };
+const calmo = matchMedia("(prefers-reduced-motion:reduce)").matches;
+const PRE = "stop:";
+// a resposta vale para a letra da rodada?
+const serve = (t, letra) => { const n = norm(t); return n.length > 1 && n[0] === letra.toLowerCase(); };
+
+/* ============ REDE (versão sem banco) ============
+   Tudo o que o jogo grava passa por aqui. São três tipos de registro por sala:
+   sala, j/<uid> e r/<rodada>_<uid>. Hoje ficam no aparelho (abas do mesmo navegador se enxergam).
+   Quando o Firebase entrar, só este bloco muda. */
+const Rede = (() => {
+  let mem = {}, ls = null, cb = null, cod = null;
+  try { localStorage.setItem(PRE + "t", "1"); localStorage.removeItem(PRE + "t"); ls = localStorage; } catch {}
+  const le = k => { try { return JSON.parse(ls ? ls.getItem(PRE + k) : mem[k] || "null"); } catch { return null; } };
+  const poe = (k, v) => { const s = JSON.stringify(v); try { if (ls) return ls.setItem(PRE + k, s); } catch {} mem[k] = s; };
+  const chaves = p => (ls ? Object.keys(ls).filter(k => k.startsWith(PRE + p)).map(k => k.slice(PRE.length)) : Object.keys(mem).filter(k => k.startsWith(p)));
+  const tira = k => { if (ls) ls.removeItem(PRE + k); delete mem[k]; };
+  addEventListener("storage", e => { if (cod && cb && e.key && e.key.startsWith(PRE + cod + "/")) cb(); });
+  return {
+    limpaVelhas() { for (const k of chaves("")) if (k.endsWith("/sala")) { const s = le(k); if (!s || Date.now() - s.criadaEm > 6 * 3600e3) chaves(k.slice(0, 5)).forEach(tira); } },
+    async existe(c) { const s = le(c + "/sala"); return !!s && Date.now() - s.criadaEm < 6 * 3600e3; },
+    entrar(c, f) { cod = c; cb = f; }, sair() { cod = cb = null; },
+    ler(c) {
+      const o = { sala: le(c + "/sala"), jogadores: [], respostas: [] };
+      for (const k of chaves(c + "/j/")) { const v = le(k); if (v) o.jogadores.push({ ...v, id: k.split("/")[2] }); }
+      for (const k of chaves(c + "/r/")) { const v = le(k); if (v) o.respostas.push(v); }
+      return o;
+    },
+    async gravar(c, k, v) { poe(c + "/" + k, { ...(le(c + "/" + k) || {}), ...v }); if (cb && c === cod) cb(); },
+    async apagar(c, p) { chaves(c + "/" + p).forEach(tira); if (cb && c === cod) cb(); }
+  };
+})();
+Rede.limpaVelhas();
+
+/* ============ SOM ============ */
+const Som = (() => {
+  let c, sai; const liga = () => {
+    try {
+      if (!c) { c = new (window.AudioContext || webkitAudioContext)(); const k = c.createDynamicsCompressor(); sai = c.createGain(); sai.gain.value = .8; sai.connect(k); k.connect(c.destination); }
+      if (c.state !== "running") { c.resume(); const b = c.createBufferSource(); b.buffer = c.createBuffer(1, 1, 22050); b.connect(c.destination); b.start(); }
+    } catch {}
+  };
+  ["pointerdown", "touchend", "click", "keydown"].forEach(e => addEventListener(e, liga, { passive: true, capture: true }));
+  const nota = (f, d = .12, v = .2, tipo = "triangle", q = 0, f2) => { if (!c || c.state !== "running") return; const o = c.createOscillator(), g = c.createGain(), t = c.currentTime + q; o.type = tipo; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .006); g.gain.exponentialRampToValueAtTime(.0008, t + d); o.connect(g); g.connect(sai); o.start(t); o.stop(t + d + .02); };
+  const ruido = (d, v, fr, q = 0) => { if (!c || c.state !== "running") return; const n = c.sampleRate * d | 0, b = c.createBuffer(1, n, c.sampleRate), x = b.getChannelData(0); for (let i = 0; i < n; i++) x[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 2; const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); f.type = "lowpass"; f.frequency.value = fr; g.gain.value = v; s.buffer = b; s.connect(f); f.connect(g); g.connect(sai); s.start(c.currentTime + q); };
+  return {
+    toque: () => nota(520, .07, .14, "triangle", 0, 700), entrou: () => { nota(520, .1, .16); nota(780, .14, .16, "triangle", .08); },
+    tique: () => nota(1500, .03, .1, "square"), letra: () => [523, 659, 784, 1047].forEach((f, i) => nota(f, .22, .2, "triangle", i * .07)),
+    bom: () => nota(880, .09, .12, "triangle", 0, 1180), ruim: () => nota(190, .16, .16, "square", 0, 130),
+    stop: () => { ruido(.35, .9, 900); nota(130, .4, .5, "sine", 0, 45); [392, 370].forEach((f, i) => nota(f, .3, .16, "sawtooth", .16 + i * .02)); },
+    conta: n => nota(n ? 440 : 880, .16, .2, "square"), pressa: () => nota(980, .05, .12, "square"),
+    fim: () => [523, 523, 523, 659, 784, 1047].forEach((f, i) => nota(f, i > 4 ? .6 : .16, .2, "triangle", [0, .12, .24, .38, .52, .68][i]))
+  };
+})();
+const vibra = p => { try { navigator.vibrate && navigator.vibrate(p); } catch {} };
+
+/* ============ ESTADO ============ */
+let uid; try { uid = sessionStorage.getItem("stopUid") || Math.random().toString(36).slice(2, 10); sessionStorage.setItem("stopUid", uid); } catch { uid = Math.random().toString(36).slice(2, 10); }
+const guarda = (k, v) => { try { v === null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v); } catch {} };
+const pega = k => { try { return sessionStorage.getItem(k) || ""; } catch { return ""; } };
+let codigo = null, sala = null, jogadores = [], respostas = [], vista = "", relogio = null, ocupado = false, agendado = false, nJog = 0;
+const vivos = () => jogadores.filter(j => !j.saiu);
+const euSou = () => jogadores.find(j => j.id === uid);
+const mando = () => !!sala && sala.anfitriao === uid;
+const nomeDe = id => (jogadores.find(j => j.id === id) || {}).nome || "";
+const respDe = (id, n = sala.rodada) => respostas.find(r => r.uid === id && r.rodada === n);
+const letraDe = (n = sala.rodada) => sala.letras[n - 1] || "";
+const feitas = (id) => { const r = respDe(id); return r ? sala.categorias.filter(c => serve((r.t || {})[c], letraDe())).length : 0; };
+const poeSala = v => Rede.gravar(codigo, "sala", v);
+
+/* ============ PEÇAS ============ */
+const av = (j, s, feliz, fundo) => { const [p, cor] = PERS[j.av % 8]; return `<span class="av" style="width:${s}px;height:${s}px;background:${fundo || cor}"><img src="img/p-${p}${feliz && p !== "madame" ? "-feliz" : ""}.webp" alt=""></span>`; };
+const OK = '<svg class="ok" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#53d37e"/><path d="M6.5 12.5l3.6 3.6 7.4-7.8" fill="none" stroke="#171614" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const SAIR = '<button class="ic" id="sair" aria-label="Sair da sala"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#171614" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M15 8l4 4-4 4M19 12H10"/></svg></button>';
+const raios = (cor, n = 18) => { let p = ""; for (let i = 0; i < n; i++) { const a = i * 2 * Math.PI / n, b = a + Math.PI / n; p += `M50,50L${50 + Math.cos(a) * 75},${50 + Math.sin(a) * 75}L${50 + Math.cos(b) * 75},${50 + Math.sin(b) * 75}Z`; } return `<svg class="raios" viewBox="0 0 100 100" aria-hidden="true"><path d="${p}" fill="${cor}"/></svg>`; };
+const fala = t => `<div class="fala"><div class="bu"><img class="aberta2" src="img/busto.webp" alt=""><img class="pisca2" src="img/busto-pisca.webp" alt=""></div><p>${esc(t)}</p></div>`;
+const espera = () => `<button class="bt" disabled>Esperando ${esc(nomeDe(sala.anfitriao) || "a sala")}</button>`;
+let ultima = "";
+function troca(html) { if (html === ultima && app.firstChild) return false; const j = $(".jan"); app.innerHTML = ultima = html; if (j) app.append(j); return true; }
+function ligaSair() { const b = $("#sair"); if (b) b.onclick = () => { Som.toque(); pergunta("Sair da sala?", sair); }; }
+function pergunta(t, sim) {
+  if ($(".jan")) return;
+  const d = document.createElement("div"); d.className = "jan"; d.innerHTML = `<div class="entra" role="dialog" aria-modal="true"><h2>${t}</h2><div class="d"><button class="bt" id="nao">Não</button><button class="bt cl" id="sim">Sim</button></div></div>`;
+  app.append(d); const some = () => d.remove(); $("#nao", d).onclick = () => { Som.toque(); some(); }; $("#sim", d).onclick = () => { some(); sim(); }; d.onclick = e => { if (e.target === d) some(); }; $("#nao", d).focus({ preventScroll: true });
+}
+
+/* ============ INÍCIO ============ */
+function telaInicio(erro = "") {
+  vista = "inicio"; const q = (new URLSearchParams(location.search).get("sala") || "").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 4);
+  ultima = ""; app.innerHTML = `<div class="tela"><div class="rola" style="padding-top:2px">
+    <div class="capa"><img class="fundo" src="img/capa-fundo.webp" alt=""><div class="palco" role="img" aria-label="Stop"><img class="lm" src="img/letra-m.webp" alt=""><img class="la" src="img/letra-a.webp" alt=""><img src="img/capa-corpo.webp" alt=""><img class="placa" src="img/capa-placa.webp" alt=""><img class="cab aberta" src="img/capa-cabeca.webp" alt=""><img class="pisca" src="img/capa-pisca.webp" alt=""></div><img class="logo" src="img/prismo-logo.svg" alt="PRISMO"></div>
+    <div><label class="lb" for="nome">Nome</label><input class="campo" id="nome" maxlength="10" placeholder="Digite aqui" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done" style="margin-top:6px"></div>
+    <button class="bt" id="criar">Criar sala</button>
+    <div class="cx" style="background:#dbe3f7;display:flex;flex-direction:column;gap:10px"><label class="lb" for="cod">Recebeu um código?</label>
+      <div class="cod"><span></span><span></span><span></span><span></span><input id="cod" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" aria-label="Código da sala"></div>
+      <button class="bt az p" id="entrar">Entrar na sala</button><p class="erro" id="erro" role="alert" ${erro ? "" : "hidden"}>${esc(erro)}</p></div>
+    <p class="marca">Feito por <a href="https://www.prismo.space">PRISMO</a> · <a href="https://www.instagram.com/prismo_studio" target="_blank" rel="noopener">@prismo_studio</a></p>
+  </div></div>`;
+  const nome = $("#nome"), cod = $("#cod"), casas = $$(".cod span"); nome.value = pega("stopNome");
+  const pinta = () => { cod.value = cod.value.toUpperCase().replace(/[^A-Z]/g, ""); casas.forEach((s, i) => { s.textContent = cod.value[i] || ""; s.classList.toggle("vez", document.activeElement === cod && i === Math.min(3, cod.value.length)); }); };
+  cod.oninput = () => { $("#erro").hidden = true; pinta(); }; cod.onfocus = cod.onblur = pinta; cod.value = q; pinta();
+  const diz = (t, el) => { const e = $("#erro"); if (el === cod) { e.hidden = false; e.textContent = t; setTimeout(() => e.scrollIntoView({ block: "nearest" }), 60); } const x = el === cod ? $(".cod") : el; x.classList.remove("treme"); void x.offsetWidth; x.classList.add("treme"); Som.ruim(); el.focus(); };
+  const lerNome = () => { const n = nome.value.trim().replace(/\s+/g, " ").toUpperCase(); if (!n) { diz("", nome); return null; } guarda("stopNome", n); return n; };
+  $("#criar").onclick = async () => { const n = lerNome(); if (!n || ocupado) return; ocupado = true; Som.toque(); try { await criarSala(n); } finally { ocupado = false; } };
+  $("#entrar").onclick = async () => {
+    const n = lerNome(); if (!n || ocupado) return; const c = cod.value; if (c.length < 4) return diz("O código tem 4 letras.", cod);
+    ocupado = true; try { const e = await entrarNa(c, n); if (e) diz(e, cod); } finally { ocupado = false; }
+  };
+  nome.onkeydown = e => { if (e.key === "Enter") nome.blur(); }; cod.onkeydown = e => { if (e.key === "Enter") { cod.blur(); $("#entrar").click(); } };
+}
+async function criarSala(nome) {
+  let c; do c = Array.from({ length: 4 }, () => sorteia([...CONFIG.letrasCodigo])).join(""); while (await Rede.existe(c));
+  await Rede.gravar(c, "sala", { criadaEm: Date.now(), anfitriao: uid, estado: "espera", partida: 1, categorias: [...CONFIG.classicas], rodadas: 5, segundos: 90, rodada: 0, letras: [], cat: 0 });
+  await Rede.gravar(c, "j/" + uid, { nome, av: 0, entrou: Date.now(), visto: Date.now(), saiu: false });
+  assumir(c); for (let i = 0; i < CONFIG.botsNoComeco; i++) setTimeout(() => { if (codigo === c && sala.estado === "espera") porTeste(); }, 700 + i * 650);
+}
+async function entrarNa(c, nome) {
+  if (!(await Rede.existe(c))) return "Não achei essa sala. Nesta versão de teste, ela só abre no mesmo aparelho de quem criou.";
+  const d = Rede.ler(c), eu = d.jogadores.find(j => j.id === uid), l = d.jogadores.filter(j => !j.saiu);
+  if (!eu || eu.saiu) {
+    if (d.sala.estado !== "espera") return "A partida já começou. Espere a próxima.";
+    if (l.length >= CONFIG.maxJogadores) return "A sala está cheia.";
+    let n = nome, i = 2; while (l.some(j => norm(j.nome) === norm(n))) n = nome.slice(0, 8) + " " + i++;
+    await Rede.gravar(c, "j/" + uid, { nome: n, av: vagaAv(l), entrou: Date.now(), visto: Date.now(), saiu: false });
+  }
+  assumir(c); return "";
+}
+const vagaAv = l => { for (let i = 0; i < 8; i++) if (!l.some(j => j.av === i)) return i; return 0; };
+function assumir(c) { codigo = c; vista = ""; nJog = 0; guarda("stopSala", c); Rede.entrar(c, muda); clearInterval(relogio); relogio = setInterval(tique, 200); muda(); }
+async function sair() {
+  const c = codigo; clearInterval(relogio); Rede.sair(); codigo = null; guarda("stopSala", null); limpaBots();
+  const outro = jogadores.filter(j => !j.saiu && !j.teste && j.id !== uid).sort((a, b) => a.entrou - b.entrou)[0];
+  if (sala && sala.anfitriao === uid && outro) await Rede.gravar(c, "sala", { anfitriao: outro.id });
+  await Rede.gravar(c, "j/" + uid, { saiu: true }); if (!outro) await Rede.apagar(c, "");
+  sala = null; jogadores = []; respostas = []; history.replaceState(null, "", location.pathname); telaInicio();
+}
+
+/* ============ PONTOS ============ */
+// quem pode votar numa resposta: todo mundo que está na sala, menos quem escreveu
+function julga(n, cat) {
+  const L = letraDe(n), out = {}, votos = {}, dela = {};
+  const na = jogadores.filter(j => respostas.some(r => r.uid === j.id && r.rodada === n));
+  respostas.filter(r => r.rodada === n).forEach(r => (r.contra || []).forEach(k => { if (k.endsWith("|" + cat)) (votos[k.split("|")[0]] ||= []).push(r.uid); }));
+  const ok = [];
+  for (const j of na) {
+    const t = ((respDe(j.id, n) || {}).t || {})[cat] || "", v = (votos[j.id] || []).length, eleitores = na.filter(x => x.id !== j.id && !x.saiu).length;
+    let corta = false; if (v && eleitores === 1) { dela[j.id] = dado(codigo + sala.partida + n + cat + j.id) < .5 ? "nao" : "vale"; corta = dela[j.id] === "nao"; } else corta = v * 2 > eleitores;
+    const boa = serve(t, L); out[j.id] = { t, v, pts: 0, boa, corta, gata: dela[j.id] }; if (boa && !corta) ok.push([j.id, norm(t)]);
+  }
+  ok.forEach(([u, t]) => out[u].pts = ok.filter(x => x[1] === t).length > 1 ? 5 : 10);
+  return out;
+}
+function placar() {
+  const fechadas = sala.estado === "placar" || sala.estado === "fim" ? sala.rodada : sala.rodada - 1, tot = {}, ult = {};
+  for (let n = 1; n <= fechadas; n++) for (const c of sala.categorias) { const r = julga(n, c); for (const u in r) { tot[u] = (tot[u] || 0) + r[u].pts; if (n === sala.rodada) ult[u] = (ult[u] || 0) + r[u].pts; } }
+  const l = vivos().map(j => ({ ...j, tot: tot[j.id] || 0, ult: ult[j.id] || 0 })).sort((a, b) => b.tot - a.tot || a.entrou - b.entrou);
+  l.forEach((j, i) => j.pos = i && l[i - 1].tot === j.tot ? l[i - 1].pos : i + 1); return l;
+}
+
+/* ============ ATUALIZA ============ */
+function muda() { if (agendado) return; agendado = true; queueMicrotask(() => { agendado = false; le(); }); }
+function le() {
+  if (!codigo) return; const d = Rede.ler(codigo);
+  if (!d.sala) { clearInterval(relogio); Rede.sair(); codigo = null; guarda("stopSala", null); telaInicio("A sala foi encerrada."); return; }
+  sala = d.sala; jogadores = d.jogadores.sort((a, b) => a.entrou - b.entrou); respostas = d.respostas.filter(r => r.partida === sala.partida);
+  const n = vivos().length; if (sala.estado === "espera" && n > nJog && nJog) Som.entrou(); nJog = n; desenha();
+}
+function fase() { // o que mostrar agora
+  if (sala.estado !== "rodada") return sala.estado; const t = Date.now();
+  if (t < sala.inicioEm) return "roleta"; if (sala.paraEm && t >= sala.paraEm) return "pata"; return "rodada";
+}
+function desenha() {
+  if (!sala) return; const f = fase(), k = f + sala.partida + "-" + sala.rodada + (f === "conferir" ? "-" + sala.cat : "");
+  const nova = k !== vista; vista = k;
+  ({ espera: telaSala, roleta: telaRoleta, rodada: telaRodada, pata: telaPata, conferir: telaConferir, placar: telaPlacar, fim: telaFim })[f](nova);
+}
+function tique() {
+  if (!codigo || !sala) return; const t = Date.now(), eu = euSou();
+  if (!eu || eu.saiu) return; if (t - eu.visto > 6000) Rede.gravar(codigo, "j/" + uid, { visto: t });
+  const f = fase(); if (vista.slice(0, f.length) !== f) desenha(); else if (f === "rodada") pulso(); else if (f === "pata") contagem();
+  // o anfitrião sumiu: o próximo da lista assume
+  if (!mando()) { const h = jogadores.find(j => j.id === sala.anfitriao); if (!h || h.saiu || t - h.visto > 75000) { const p = vivos().filter(j => !j.teste && j.id !== sala.anfitriao && t - j.visto < 75000)[0]; if (p && p.id === uid) poeSala({ anfitriao: uid }); } return; }
+  bots(t);
+  if (sala.estado === "rodada") {
+    if (!sala.paraEm) { const q = respostas.filter(r => r.rodada === sala.rodada && r.stop).sort((a, b) => a.stop - b.stop)[0]; if (q) poeSala({ paraEm: t, por: q.uid }); else if (t >= sala.fimEm) poeSala({ paraEm: t, por: "" }); }
+    else if (t >= sala.paraEm + (sala.por ? CONFIG.msStop : CONFIG.msTempo)) poeSala({ estado: "conferir", cat: 0 });
+  }
+}
+
+/* ============ SALA ============ */
+function telaSala(nova) {
+  const m = mando(), l = vivos(), dono = nomeDe(sala.anfitriao), rolo = $(".rola") ? $(".rola").scrollTop : 0, todas = [...CONFIG.classicas, ...CONFIG.engracadas];
+  const lug = l.map((j, i) => `<${m && j.teste ? "button data-tira='" + j.id + "' aria-label='Tirar " + esc(j.nome) + "'" : "div"} class="${nova || i < l.length - 1 ? "" : "entra"}">${j.id === sala.anfitriao ? '<img class="coroa" src="img/coroa.webp" alt="">' : ""}${av(j, 54)}<span class="nm">${esc(j.nome)}</span></${m && j.teste ? "button" : "div"}>`);
+  for (let i = l.length; i < CONFIG.maxJogadores; i++) lug.push(m ? '<button data-mais aria-label="Pôr jogador de teste"><span class="vaga">+</span></button>' : '<div><span class="vaga"></span></div>');
+  const seg = (n, op, v) => `<div style="flex:1"><div class="lb" style="padding-left:4px">${n}</div><div class="seg">${op.map(x => `<button data-${n.toLowerCase()}="${x}" class="${x === v ? "on" : ""}" ${m ? "" : "disabled"}>${x}</button>`).join("")}</div></div>`;
+  const falta = l.length < CONFIG.minJogadores;
+  if (!troca(`<div class="tela"><div class="top" style="justify-content:flex-start">${SAIR}<h2 style="font-size:17px">Sala de ${esc(dono)}</h2></div><div class="rola">
+    <div class="codigo"><span style="font-size:12px">Código da sala</span><strong>${codigo}</strong><button class="bt p" id="copiar">Copiar convite</button></div>
+    <div class="cx"><div class="lb" style="display:flex;justify-content:space-between"><span>Jogadores</span><span>${l.length} de ${CONFIG.maxJogadores}</span></div><div class="lug">${lug.join("")}</div></div>
+    <div style="display:flex;gap:12px;flex:none">${seg("Rodadas", CONFIG.rodadas, sala.rodadas)}${seg("Segundos", CONFIG.segundos, sala.segundos)}</div>
+    <div class="cx"><div class="lb">Categorias</div><div class="chips">${(m ? todas : sala.categorias).map(c => m ? `<button class="chip ${sala.categorias.includes(c) ? "on" : ""}" aria-pressed="${sala.categorias.includes(c)}" data-cat="${esc(c)}">${esc(c)}</button>` : `<span class="chip on">${esc(c)}</span>`).join("")}</div></div>
+</div>
+    ${m ? `<button class="bt" id="comecar" ${falta ? "disabled" : ""}>${falta ? "Faltam jogadores" : "Começar"}</button>` : espera()}</div>`)) return;
+  $(".rola").scrollTop = nova ? 0 : rolo; ligaSair();
+  $("#copiar").onclick = async e => { const b = e.currentTarget, link = CONFIG.url + "?sala=" + codigo; Som.toque(); try { await navigator.clipboard.writeText(link); } catch { const i = document.createElement("textarea"); i.value = link; document.body.append(i); i.select(); try { document.execCommand("copy"); } catch {} i.remove(); } b.textContent = "Copiado!"; setTimeout(() => { if (b.isConnected) b.textContent = "Copiar convite"; }, 1500); };
+  if (!m) return;
+  $$("[data-cat]").forEach(b => b.onclick = () => { const c = b.dataset.cat, n = todas.filter(x => sala.categorias.includes(x) !== (x === c)); if (n.length < CONFIG.minCategorias) { Som.ruim(); b.classList.add("treme"); return; } Som.toque(); poeSala({ categorias: n }); });
+  $$("[data-rodadas]").forEach(b => b.onclick = () => { Som.toque(); poeSala({ rodadas: +b.dataset.rodadas }); });
+  $$("[data-segundos]").forEach(b => b.onclick = () => { Som.toque(); poeSala({ segundos: +b.dataset.segundos }); });
+  $$("[data-mais]").forEach(b => b.onclick = porTeste);
+  $$("[data-tira]").forEach(b => b.onclick = () => { Som.toque(); Rede.apagar(codigo, "j/" + b.dataset.tira); });
+  $("#comecar").onclick = () => { Som.toque(); proximaRodada(1); };
+}
+async function proximaRodada(n) {
+  if (sala.estado === "rodada") return; const usadas = sala.letras || []; let l = [...CONFIG.letras].filter(x => !usadas.includes(x)); if (!l.length) l = [...CONFIG.letras];
+  const t = Date.now() + 250, ini = t + (calmo ? 700 : CONFIG.msRoleta) + CONFIG.msLetra; limpaBots();
+  await poeSala({ estado: "rodada", rodada: n, letras: [...usadas, sorteia(l)], sorteioEm: t, inicioEm: ini, fimEm: ini + sala.segundos * 1000, paraEm: 0, por: "", cat: 0 });
+}
+
+/* ============ ROLETA ============ */
+function telaRoleta(nova) {
+  if (!nova) return; const L = letraDe(), n = CONFIG.letras.length, passo = 360 / n, i = CONFIG.letras.indexOf(L), fim = -(360 * 5 + i * passo), dur = calmo ? 700 : CONFIG.msRoleta, t0 = sala.sorteioEm;
+  document.activeElement && document.activeElement.blur();
+  ultima = ""; app.innerHTML = `<div class="cheia" style="background:var(--azul)">${raios("#1a50c8", 20)}<div class="rol"><div class="tit"><div style="font-size:15px">Rodada ${sala.rodada} de ${sala.rodadas}</div><h1 id="val" aria-live="polite">Qual vai ser?</h1></div>
+    <img class="roda" src="img/roda.webp" alt=""><img class="seta" src="img/seta.webp" alt=""><img class="miolo" src="img/miolo.webp" alt=""><div class="lt" id="lt">?</div>
+    <img class="br" src="img/guarda-braco.webp" alt=""><img class="corpo" src="img/guarda-corpo.webp" alt=""><img class="cb" src="img/guarda-cabeca.webp" alt=""></div></div>`;
+  const r = $(".rol"), cabe = () => { const e = Math.min(app.clientWidth / 390, app.clientHeight / 720, 1.25); r.style.transform = `translate(-50%,${Math.max(0, 844 * e - app.clientHeight)}px) scale(${e})`; }; cabe();
+  const roda = $(".roda"), seta = $(".seta"), br = $(".br"), k = vista; let ultimo = 0, bate = 0, achou = false;
+  (function anda() {
+    if (vista !== k || !roda.isConnected) return; const u = Math.min(1, Math.max(0, (Date.now() - t0) / dur)), a = fim * (1 - (1 - u) ** 3.4);
+    roda.style.transform = `rotate(${a}deg)`; const s = Math.floor(-a / passo + .5); if (s !== ultimo) { ultimo = s; bate = 1; Som.tique(); } bate *= .82; seta.style.transform = `rotate(${-bate * 16}deg)`;
+    br.style.transform = `rotate(${u < .12 ? 14 * Math.sin(u / .12 * Math.PI) - 10 * u / .12 : -10 * (1 - Math.min(1, (u - .12) / .3))}deg)`;
+    if (u >= 1 && !achou) { achou = true; const lt = $("#lt"); lt.textContent = L; lt.classList.add("pop"); $("#val").textContent = `Valendo ${L}!`; $(".cb").src = "img/guarda-ve.webp"; seta.style.transform = ""; Som.letra(); vibra(40); return; }
+    requestAnimationFrame(anda);
+  })();
+}
+
+/* ============ RODADA ============ */
+let salvaT = 0, segAnt = -1;
+function telaRodada(nova) {
+  if (!nova) return progresso(); const L = letraDe(), meu = (respDe(uid) || {}).t || {}; segAnt = -1;
+  ultima = ""; app.innerHTML = `<div class="tela" id="jogo"><div class="cab"><div class="oct" aria-label="Letra ${L}">${L}</div><div class="rel" id="rel"><div><b id="tempo"></b><span class="so-sem">Rodada ${sala.rodada} de ${sala.rodadas}</span></div><div class="barra"><i id="fio"></i></div></div><button class="stopp" id="stop2" aria-label="Stop">STOP!<small></small></button></div>
+    <div class="rola"><div class="fs" style="padding-top:3px">${sala.categorias.map((c, i) => `<label class="f ${c.length > 8 ? "longa" : ""}"><span>${esc(c)}</span><input data-i="${i}" maxlength="34" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="words" enterkeyhint="next" value="${esc(meu[c] || "")}"><em class="av2" style="font-style:normal">Começa com ${L}</em>${OK}</label>`).join("")}</div></div>
+    <div class="prog so-sem" id="prog"></div><button class="bt ro so-sem" id="stop" disabled>STOP!</button></div>`;
+  const cs = $$(".f input");
+  const marca = i => { const f = i.closest(".f"), b = serve(i.value, L), n = norm(i.value), era = f.classList.contains("bom"); f.classList.toggle("bom", b); f.classList.toggle("ruim", !!n && n[0] !== L.toLowerCase()); if (b && !era) Som.bom(); };
+  cs.forEach((i, x) => {
+    if (i.value) marca(i);
+    i.oninput = () => { marca(i); clearTimeout(salvaT); salvaT = setTimeout(salva, 220); botao(); };
+    i.onblur = salva; i.onfocus = () => setTimeout(() => i.closest(".f").scrollIntoView({ block: "center", behavior: calmo ? "auto" : "smooth" }), 260);
+    i.onkeydown = e => { if (e.key !== "Enter") return; e.preventDefault(); const p = [...cs.slice(x + 1), ...cs.slice(0, x)].find(y => !serve(y.value, L)); p ? p.focus() : i.blur(); };
+  });
+  for (const s of ["#stop", "#stop2"]) { $(s).onpointerdown = e => e.preventDefault(); $(s).onclick = gritaStop; }
+  Rede.gravar(codigo, "r/" + sala.rodada + "_" + uid, { uid, rodada: sala.rodada, partida: sala.partida }); botao(); progresso(); pulso(); teclado();
+  if (matchMedia("(hover:hover) and (pointer:fine)").matches) cs[0].focus();
+}
+const lerCampos = () => Object.fromEntries($$(".f input").map(i => [sala.categorias[+i.dataset.i], i.value.trim()]));
+function salva(extra = {}) { clearTimeout(salvaT); if (!sala || !$("#jogo") || sala.estado !== "rodada") return; if (sala.paraEm && !extra.fecha) return; const { fecha, type, ...x } = extra; return Rede.gravar(codigo, "r/" + sala.rodada + "_" + uid, { uid, rodada: sala.rodada, partida: sala.partida, t: lerCampos(), ...(x.stop ? x : {}) }); }
+function botao() { const L = letraDe(), n = $$(".f input").filter(i => serve(i.value, L)).length, tudo = n === sala.categorias.length; $("#stop").disabled = !tudo; const b = $("#stop2"); b.classList.toggle("vale", tudo); $("small", b).textContent = n + " de " + sala.categorias.length; }
+function gritaStop() { const L = letraDe(); if (sala.paraEm || $$(".f input").some(i => !serve(i.value, L))) return; $("#stop").disabled = true; salva({ stop: Date.now() }); }
+function progresso() { const p = $("#prog"); if (!p) return; const h = vivos().filter(j => j.id !== uid).map(j => `<span>${av(j, vivos().length > 5 ? 28 : 34)}${feitas(j.id)}/${sala.categorias.length}</span>`).join(""); if (p.dataset.h !== h) { p.dataset.h = h; p.innerHTML = h; } }
+function pulso() {
+  const t = $("#tempo"); if (!t) return; const ms = Math.max(0, sala.fimEm - Date.now()), s = Math.ceil(ms / 1000); $("#fio").style.transform = `scaleX(${ms / sala.segundos / 1000})`;
+  if (s === segAnt) return; segAnt = s; t.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; $("#rel").classList.toggle("pouco", s <= 10); if (s <= 10 && s > 0) Som.pressa();
+}
+
+/* ============ STOP ============ */
+let contaAnt = null;
+function telaPata(nova) {
+  if (!nova) return; if ($("#jogo")) salva({ fecha: 1 }); document.activeElement && document.activeElement.blur(); contaAnt = null;
+  const q = jogadores.find(j => j.id === sala.por);
+  ultima = ""; app.innerHTML = `<div class="cheia pata novo" style="background:var(--rosa)">${raios("#ff4a82")}<div class="bra"><img src="img/pata.webp" alt=""></div><div class="titulo"><img src="img/t-${q ? "stop" : "tempo"}.webp" alt="${q ? "Stop!" : "Tempo!"}"></div><div class="base">${q ? `<div class="quem">${av(q, 54, true)}<span>${esc(q.nome)} parou!</span></div><div class="conta" id="conta"></div>` : ""}</div></div>`;
+  Som.stop(); vibra([90, 40, 140]); contagem();
+}
+function contagem() { const c = $("#conta"); if (!c) return; const n = Math.max(1, Math.ceil((sala.paraEm + CONFIG.msStop - 300 - Date.now()) / 1000)); if (n === contaAnt) return; if (contaAnt !== null) Som.conta(n); contaAnt = n; c.textContent = n; c.classList.remove("b"); void c.offsetWidth; c.classList.add("b"); }
+
+/* ============ CONFERIR ============ */
+function telaConferir(nova) {
+  const i = Math.min(sala.cat, sala.categorias.length - 1), cat = sala.categorias[i], r = julga(sala.rodada, cat), meu = (respDe(uid) || {}).contra || [], ult = i === sala.categorias.length - 1, rolo = $(".rola") && !nova ? $(".rola").scrollTop : 0;
+  const l = jogadores.filter(j => r[j.id]), g = l.map(j => r[j.id].gata && [j.nome, r[j.id]]).filter(Boolean).pop();
+  const frase = g ? (g[1].gata === "vale" ? `A gata decidiu: ${g[1].t} vale!` : `A gata decidiu: ${g[1].t} não vale!`) : FALAS_CONFERIR[Math.floor(dado(codigo + sala.rodada) * 7 + i) % FALAS_CONFERIR.length];
+  if (!troca(`<div class="tela"><div class="top">${SAIR}<span>${i + 1} de ${sala.categorias.length}</span></div><div class="faixa"><div class="oct">${letraDe()}</div><b class="${cat.length > 12 ? "g" : ""}">${esc(cat)}</b></div>
+    <div class="rola"><div class="fs">${l.map((j, x) => { const a = r[j.id], k = j.id + "|" + cat, on = meu.includes(k), nao = !a.pts;
+      return `<div class="rs ${nao ? "nao" : ""} ${nova ? "entra" : ""}" style="animation-delay:${x * 60}ms">${av(j, 42)}<div class="m"><small>${esc(j.nome)}</small>${a.t ? `<b class="${a.t.length > 13 ? "med" : ""}">${esc(a.t)}</b>` : '<span class="vz">Em branco</span>'}</div><span class="pt">${a.pts}</span>${j.id === uid ? `<span class="eu">${a.v ? a.v + (a.v > 1 ? " votos" : " voto") : "Você"}</span>` : a.boa ? `<button class="nv ${on ? "on" : ""}" aria-pressed="${on}" data-k="${esc(k)}">Não vale${a.v ? `<b>${a.v} ${a.v > 1 ? "votos" : "voto"}</b>` : ""}</button>` : '<span class="eu"></span>'}</div>`; }).join("")}</div></div>
+    ${fala(frase)}${mando() ? `<button class="bt" id="prox">${ult ? "Ver placar" : "Próxima"}</button>` : espera()}</div>`)) return;
+  $(".rola").scrollTop = rolo; ligaSair(); if (nova) Som.toque();
+  $$("[data-k]").forEach(b => b.onclick = () => { const k = b.dataset.k, tem = meu.includes(k); tem ? Som.toque() : Som.ruim(); Rede.gravar(codigo, "r/" + sala.rodada + "_" + uid, { contra: tem ? meu.filter(x => x !== k) : [...meu, k] }); });
+  if (mando()) $("#prox").onclick = () => poeSala(ult ? { estado: "placar" } : { cat: i + 1 });
+}
+
+/* ============ PLACAR E FIM ============ */
+const linha = (j, s, um) => `<div class="pl ${um ? "um" : ""}"><b class="n">${j.pos}</b>${av(j, s, um, um ? "#FFF6E6" : "")}<b class="q">${esc(j.nome)}</b>${s > 40 ? `<span class="g">+${j.ult}</span>` : ""}<b class="t">${j.tot}</b></div>`;
+function telaPlacar(nova) {
+  const p = placar(), ult = sala.rodada >= sala.rodadas;
+  if (!troca(`<div class="tela"><div class="top">${SAIR}<span>Rodada ${sala.rodada} de ${sala.rodadas}</span></div><h1 style="font-size:32px;padding-left:4px">Placar</h1><div class="rola"><div class="fs">${p.map((j, i) => `<div class="${nova ? "entra" : ""}" style="animation-delay:${(p.length - i) * 90}ms">${linha(j, 46, j.pos === 1 && j.tot > 0)}</div>`).join("")}</div></div>
+    ${fala(FALAS_PLACAR[Math.floor(dado(codigo) * 5 + sala.rodada) % FALAS_PLACAR.length])}${mando() ? `<button class="bt" id="prox">${ult ? "Ver o pódio" : "Próxima rodada"}</button>` : espera()}</div>`)) return;
+  ligaSair(); if (nova) Som.entrou(); if (mando()) $("#prox").onclick = () => { Som.toque(); ult ? poeSala({ estado: "fim" }) : proximaRodada(sala.rodada + 1); };
+}
+function telaFim(nova) {
+  const p = placar(), topo = p.filter(j => j.pos === 1), cores = ["#FFB11F", "#8fd3ff", "#ff8fb4"], alt = [46, 37, 29], lado = ["35%", "4%", "66%"];
+  const chave = p.map(j => j.id).join() + sala.anfitriao; if (!nova && $("#podio") && $("#podio").dataset.k === chave) return;
+  ultima = ""; app.innerHTML = `<div class="tela fim"><div class="podio" id="podio" data-k="${chave}">${raios("#7fe39f").replace('class="raios"', 'class="raios" style="top:60%"')}<h1>${topo.length > 1 ? "Empate!" : esc(topo[0] ? topo[0].nome : "") + " venceu!"}</h1>${p.slice(0, 3).map((j, i) => `<div class="bl ${j.pos === 1 ? "p1" : ""}" style="left:${lado[i]};height:${alt[j.pos - 1] || 31}%;background:${cores[j.pos - 1]};animation-delay:${[.5, .25, 0][i]}s"><div class="per"><img src="img/p-${PERS[j.av][0]}${j.pos === 1 && PERS[j.av][0] !== "madame" ? "-feliz" : ""}.webp" alt="">${j.pos === 1 ? '<img class="cor" style="top:${{ gata: -5, pitu: -8, pamonha: -19, madame: -20 }[PERS[j.av][0]]}%" src="img/coroa.webp" alt="">' : ""}</div><b>${j.pos}</b><span>${esc(j.nome)}</span><span>${j.tot}</span></div>`).join("")}<canvas id="conf"></canvas></div>
+    <div class="resto">${p.slice(3).map(j => linha(j, 34)).join("")}</div>${mando() ? '<button class="bt" id="denovo">Jogar de novo</button>' : espera()}<button class="bt cl p" id="sai">Sair</button></div>`;
+  $("#sai").onclick = () => { Som.toque(); sair(); }; if (mando()) $("#denovo").onclick = async () => { Som.toque(); limpaBots(); await poeSala({ estado: "espera", partida: sala.partida + 1, rodada: 0, letras: [], cat: 0 }); Rede.apagar(codigo, "r/"); };
+  if (nova) { Som.fim(); vibra([60, 60, 120]); } confete();
+}
+function confete() {
+  const c = $("#conf"); if (!c || calmo) return; const w = c.width = c.clientWidth, h = c.height = c.clientHeight, x = c.getContext("2d"), cs = ["#FFB11F", "#F8135B", "#FFF6E6", "#8fd3ff", "#FF472F"];
+  const p = Array.from({ length: 70 }, () => ({ x: Math.random() * w, y: -Math.random() * h * 1.4, v: 60 + Math.random() * 90, r: Math.random() * 6, g: 2 + Math.random() * 5, s: 6 + Math.random() * 6, c: sorteia(cs) })); let a = performance.now(); const t0 = a;
+  (function anda(t) { if (!c.isConnected) return; const d = Math.min(.05, (t - a) / 1000); a = t; x.clearRect(0, 0, w, h); for (const q of p) { q.y += q.v * d; q.r += q.g * d; if (q.y > h + 10 && t - t0 < 9000) { q.y = -12; q.x = Math.random() * w; } x.save(); x.translate(q.x + Math.sin(q.r) * 8, q.y); x.rotate(q.r); x.fillStyle = q.c; x.fillRect(-q.s / 2, -q.s * .3, q.s, q.s * .6); x.restore(); } if (t - t0 < 16000) requestAnimationFrame(anda); })(a);
+}
+
+/* ============ JOGADORES DE TESTE (saem quando o banco entrar) ============ */
+let plano = {}, votou = new Set();
+function limpaBots() { plano = {}; votou = new Set(); }
+function porTeste() { const l = vivos(); if (l.length >= CONFIG.maxJogadores) return; const n = NOMES_TESTE.find(x => !l.some(j => norm(j.nome) === norm(x))) || "TESTE"; Rede.gravar(codigo, "j/t" + Math.random().toString(36).slice(2, 8), { nome: n, av: vagaAv(l), entrou: Date.now(), visto: Date.now(), saiu: false, teste: true }); }
+function bots(t) {
+  const l = vivos().filter(j => j.teste); if (!l.length) return; const n = sala.rodada, L = letraDe(), chave = sala.partida + "-" + n;
+  if (sala.estado === "rodada" && t >= sala.inicioEm && !sala.paraEm) for (const j of l) {
+    const p = plano[j.id + chave] ||= (() => { // cada um tem um ritmo e às vezes erra ou deixa em branco
+      const fim = sala.segundos * (.62 + Math.random() * .75) * 1000, cs = sala.categorias.slice().sort(() => Math.random() - .5);
+      return cs.map((c, i) => { const ops = palavrasDe(L, c), erra = Math.random() < .07; let w = Math.random() < .06 ? "" : sorteia(ops.length ? ops : [""]); if (erra) w = sorteia(palavrasDe(L, sorteia(CONFIG.classicas))) || w; return { c, w, em: sala.inicioEm + fim * (i + 1) / cs.length }; }); })();
+    const pronto = p.filter(x => x.em <= t && !x.foi); if (!pronto.length) continue; pronto.forEach(x => x.foi = true);
+    const at = Object.fromEntries(p.filter(x => x.foi).map(x => [x.c, x.w])), tudo = sala.categorias.every(c => serve(at[c], L));
+    Rede.gravar(codigo, "r/" + n + "_" + j.id, { uid: j.id, rodada: n, partida: sala.partida, t: at, ...(tudo ? { stop: t } : {}) });
+  }
+  if (sala.estado === "conferir") { // acompanham parte dos votos de quem está jogando
+    const cat = sala.categorias[sala.cat], gente = respostas.filter(r => r.rodada === n && !l.some(j => j.id === r.uid));
+    for (const j of l) { if (!respDe(j.id)) { Rede.gravar(codigo, "r/" + n + "_" + j.id, { uid: j.id, rodada: n, partida: sala.partida, t: {} }); continue; }
+      for (const k of gente.flatMap(r => r.contra || [])) { const id = chave + j.id + k; if (!k.endsWith("|" + cat) || k.startsWith(j.id + "|") || votou.has(id)) continue; votou.add(id); if (Math.random() < .65) { const c = codigo; setTimeout(() => { if (codigo !== c || sala.estado !== "conferir") return; const r = respDe(j.id, n); if (r && !(r.contra || []).includes(k)) Rede.gravar(c, "r/" + n + "_" + j.id, { contra: [...(r.contra || []), k] }); }, 400 + Math.random() * 1100); } }
+    }
+  }
+}
+
+/* ============ TECLADO DO CELULAR ============ */
+const vv = window.visualViewport; let maior = 0, larg = 0;
+function teclado() {
+  const w = innerWidth, h = vv ? vv.height : innerHeight; if (w !== larg) { larg = w; maior = 0; } maior = Math.max(maior, h, innerHeight);
+  const ed = document.activeElement && document.activeElement.tagName === "INPUT", ab = ed && maior - h > 130 && (!vv || vv.scale < 1.05);
+  document.documentElement.style.setProperty("--alto", ab ? Math.round(h) + "px" : "100dvh"); app.style.top = ab && vv && w < 600 ? vv.offsetTop + "px" : ""; const j = $("#jogo"); if (j) j.classList.toggle("tec", !!ab);
+}
+if (vv) { vv.addEventListener("resize", teclado); vv.addEventListener("scroll", teclado); } addEventListener("resize", teclado);
+addEventListener("focusout", () => setTimeout(teclado, 60));
+
+/* ============ COMEÇO ============ */
+["roda", "miolo", "seta", "guarda-corpo", "guarda-braco", "guarda-cabeca", "guarda-ve", "pata", "t-stop", "t-tempo", "busto", "busto-pisca", "coroa", "p-gata", "p-pitu", "p-pamonha", "p-madame", "p-gata-feliz", "p-pitu-feliz", "p-pamonha-feliz"].forEach(n => { new Image().src = `img/${n}.webp`; });
+const volta = pega("stopSala"), dv = volta && Rede.ler(volta), ev = dv && dv.sala && dv.jogadores.find(j => j.id === uid && !j.saiu);
+if (ev) assumir(volta); else { guarda("stopSala", null); telaInicio(); }
+</script>
+</body>
+</html>
