@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1B0F0C">
+<title>Karaokê da Lhama</title>
+<link rel="stylesheet" href="../comum.css">
+<style>
+body{min-height:100svh}
+main{max-width:560px;margin:auto;padding:0 max(14px,env(safe-area-inset-right)) calc(92px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+/* entrar */
+#entrar{min-height:100svh;display:grid;align-content:center;gap:18px;max-width:420px;margin:auto;padding:24px 20px calc(24px + env(safe-area-inset-bottom))}
+#entrar .lhama{width:112px;margin:0 auto}#entrar h1{font-size:32px;text-align:center;color:var(--destaque)}
+/* topo */
+#topo{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 0 10px}
+#topo h1{font-size:21px;color:var(--destaque)}#conta{display:flex;align-items:center;gap:8px;min-height:44px;font-weight:750;max-width:52%}#conta span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#conta i{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--principal);color:var(--tinta);font:400 18px/1 Lilita}
+/* agora */
+#agora{border-radius:20px;background:linear-gradient(100deg,var(--palco1),var(--palco2));color:var(--tinta);padding:14px 14px 14px 10px;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:center}
+#agora .lhama{width:58px}#agora b{display:block;font:400 21px/1.12 Lilita;overflow-wrap:anywhere}#agora p{font-weight:650;font-size:15px;line-height:1.3;margin-top:3px}
+#reagir{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px;padding-left:4px}#reagir button{height:54px;border-radius:14px;background:var(--tinta);display:grid;place-items:center}#reagir button:active{transform:scale(.93)}#reagir svg{width:29px;height:29px}
+#lugar{margin-top:8px;background:var(--mesa);border-radius:14px;padding:11px 14px;font-weight:700}
+.voa{position:fixed;width:30px;height:30px;pointer-events:none;z-index:40;animation:voa .8s ease-out forwards}@keyframes voa{to{transform:translateY(-120px) scale(1.4);opacity:0}}
+/* cantar */
+.aba{margin-top:18px;display:grid;gap:12px}
+#caixa{position:relative}#caixa svg{position:absolute;left:15px;top:16px;width:22px;height:22px;color:var(--apoio);pointer-events:none}#caixa input{padding-left:46px}
+#filtro{display:grid;grid-template-columns:1fr 1fr;background:var(--mesa);border-radius:13px;padding:4px}#filtro button{min-height:44px;border-radius:10px;font-weight:750;color:var(--apoio)}#filtro [aria-pressed=true]{background:var(--mesa2);color:var(--texto)}
+section h2{margin-top:8px}
+.linha{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#numeros{display:grid;grid-template-columns:1fr 1fr;gap:8px}#numeros div{background:var(--mesa);border-radius:15px;padding:14px}#numeros b{display:block;font:400 30px/1 Lilita;color:var(--destaque)}#numeros span{font-size:14px;color:var(--apoio);display:block;margin-top:5px;line-height:1.25}
+/* menu */
+#menu{position:fixed;z-index:20;left:0;right:0;bottom:0;background:var(--mesa);padding:6px 10px calc(6px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(3,minmax(0,170px));justify-content:center}
+#menu button{min-height:56px;border-radius:14px;color:var(--apoio);font-weight:700;font-size:14px;display:grid;justify-items:center;align-content:center;gap:2px}#menu svg{width:24px;height:24px}#menu [aria-current]{color:var(--destaque)}
+#aviso{position:fixed;z-index:60;left:14px;right:14px;bottom:calc(84px + env(safe-area-inset-bottom));max-width:460px;margin:auto;background:var(--texto);color:var(--tinta);border-radius:14px;padding:13px 16px;font-weight:750;text-align:center}
+/* minha vez */
+#vez{position:fixed;inset:0;z-index:50;background:linear-gradient(150deg,var(--palco1),var(--palco2));color:var(--tinta);display:grid;align-content:center;justify-items:center;gap:12px;padding:20px;text-align:center;overflow:auto}
+#vez .lhama{width:min(124px,24svh)}#vez .titulo{font-size:36px}#vez p{font-weight:700;font-size:18px}#vez .btn{width:min(340px,100%)}#vez .btn.vai{background:var(--tinta);color:var(--destaque);min-height:62px;font-size:20px}#vez .btn.nao{background:rgba(42,19,12,.16);color:var(--tinta)}
+</style>
+</head>
+<body>
+<form id="entrar" novalidate hidden>
+  <div class="lhama" data-lhama></div><h1 data-bar></h1>
+  <label>Nome<input type="text" id="e-nome" maxlength="14" autocomplete="given-name" autocapitalize="words"></label>
+  <label>WhatsApp<input type="tel" id="e-zap" maxlength="17" autocomplete="tel-national" placeholder="(41) 90000-0000"></label>
+  <label class="aceite"><input type="checkbox" id="e-promo"><span>Quero receber promoções do bar</span></label>
+  <p class="erro" id="e-erro" role="alert" hidden></p>
+  <button class="btn largo">Entrar</button>
+</form>
+<main id="app" hidden>
+  <header id="topo"><h1 data-bar></h1><button id="conta" type="button" aria-label="Abrir minha conta"><span></span><i></i></button></header>
+  <div id="agora"><div class="lhama" data-lhama></div><div><b></b><p></p></div><div id="reagir" hidden></div></div>
+  <p id="lugar" role="status" hidden></p>
+  <section class="aba" id="aba-cantar" aria-label="Cantar">
+    <div id="caixa"><input type="search" id="busca" placeholder="Música ou artista" aria-label="Busque por música ou artista" autocomplete="off" enterkeyhint="search"></div>
+    <div id="filtro"><button type="button" data-f="todas" aria-pressed="true">Todas</button><button type="button" data-f="favoritas" aria-pressed="false">Favoritas</button></div>
+    <ul class="lista" id="musicas"></ul><div id="nada" class="vazio" hidden></div>
+  </section>
+  <section class="aba" id="aba-fila" aria-label="Fila" hidden><h2>Quem canta depois</h2><ol class="lista" id="fila"></ol><p class="vazio" id="fila-vazia"></p></section>
+  <section class="aba" id="aba-eu" aria-label="Minha conta" hidden>
+    <div id="numeros"></div>
+    <h2 id="rank-t"></h2><ol class="lista" id="ranking"></ol>
+    <h2>O que você já cantou</h2><ul class="lista" id="historico"></ul><p class="vazio" id="hist-vazio">Suas músicas aparecem aqui depois que você cantar.</p>
+    <button class="btn claro largo" id="sair" type="button">Sair da conta</button>
+  </section>
+</main>
+<nav id="menu" hidden><button type="button" data-a="cantar"></button><button type="button" data-a="fila"></button><button type="button" data-a="eu"></button></nav>
+<div id="vez" role="alertdialog" aria-labelledby="vez-t" hidden></div>
+<p id="aviso" role="status" hidden></p>
+<script src="../config.js"></script><script src="../musicas.js"></script><script src="../comum.js"></script><script src="../lhama.js"></script>
+<script>
+"use strict";
+const SESSAO = "karaoke-lhama-conta" + (new URLSearchParams(location.search).get("p") || "");
+let eu = null, aba = "cantar", filtro = "todas", D = null, tAviso = 0, sessaoMem = null;
+const guardar = (v) => { sessaoMem = v; try { v ? localStorage.setItem(SESSAO, v) : localStorage.removeItem(SESSAO); } catch (e) { /* vale só enquanto a página estiver aberta */ } };
+const lerSessao = () => { try { return localStorage.getItem(SESSAO) || sessaoMem; } catch (e) { return sessaoMem; } };
+const perfil = () => D.pessoas[eu];
+function avisar(t) { $("aviso").textContent = t; $("aviso").hidden = false; clearTimeout(tAviso); tAviso = setTimeout(() => { $("aviso").hidden = true; }, 3200); }
+
+/* ===== entrar ===== */
+$("e-zap").addEventListener("input", (e) => { const n = e.target.value.replace(/\D/g, "").replace(/^55(?=\d{10,11}$)/, "").slice(0, 11); e.target.value = n.length > 6 ? `(${n.slice(0, 2)}) ${n.slice(2, n.length > 10 ? 7 : 6)}-${n.slice(n.length > 10 ? 7 : 6)}` : n.length > 2 ? `(${n.slice(0, 2)}) ${n.slice(2)}` : n; });
+$("entrar").addEventListener("submit", (e) => {
+  e.preventDefault(); const nome = $("e-nome").value.trim().replace(/\s+/g, " "), zap = $("e-zap").value.replace(/\D/g, "");
+  const erro = !nome ? ["Escreva seu nome.", "e-nome"] : !/^[1-9]\d9?\d{8}$/.test(zap) ? ["Confira o WhatsApp, com DDD.", "e-zap"] : null;
+  $("e-erro").hidden = !erro; if (erro) { $("e-erro").textContent = erro[0]; $(erro[1]).focus(); return; }
+  const id = "w" + zap, volta = Banco.mudar((d) => { const ja = d.pessoas[id]; d.pessoas[id] = { favoritas: [], ...ja, nome, zap, promo: $("e-promo").checked || !!(ja && ja.promo), entrou: ja ? ja.entrou : Date.now() }; return !!ja; });
+  eu = id; guardar(id); aba = "cantar"; pintar(); if (volta) avisar("Que bom ver você de novo, " + nome + "!");
+});
+$("sair").addEventListener("click", () => { guardar(null); eu = null; $("e-nome").value = $("e-zap").value = ""; $("e-promo").checked = false; pintar(); scrollTo(0, 0); });
+
+/* ===== ações ===== */
+function pedir(m) {
+  const r = Festa.pedir(eu, perfil().nome, m.id);
+  if (r === "ok") { const i = D.festa.fila.findIndex((x) => x.p === eu && x.musica === m.id); if (i >= 0) avisar(`${m.nome} entrou na fila. Você é o nº ${i + 1}`); }
+  else avisar({ fechada: "A festa ainda não abriu. Salve nas favoritas!", repetida: "Essa já está na sua fila", limite: `Dá para deixar ${CONFIG.maxPorPessoa} músicas na fila por vez` }[r]);
+}
+function favoritar(id) { Banco.mudar((d) => { const f = d.pessoas[eu].favoritas, i = f.indexOf(id); if (i < 0) f.push(id); else f.splice(i, 1); }); }
+let ultimaReacao = 0;
+$("reagir").append(...Object.keys(REACOES).map((t) => h("button", { type: "button", "aria-label": REACOES[t].nome, html: desenhoReacao(t), clique: (e) => {
+  const agora = Date.now(); if (agora - ultimaReacao < 120) return; ultimaReacao = agora; Banco.reagir({ t, n: D.festa.atual && D.festa.atual.n });
+  const r = e.currentTarget.getBoundingClientRect(), v = h("div", { classe: "voa", html: desenhoReacao(t) }); v.style.left = r.left + r.width / 2 - 15 + (Math.random() - .5) * 30 + "px"; v.style.top = r.top + "px"; v.addEventListener("animationend", () => v.remove()); document.body.append(v); if (navigator.vibrate) navigator.vibrate(10);
+} })));
+
+/* ===== telas ===== */
+function linhaMusica(m, extra) {
+  const fav = perfil().favoritas.includes(m.id), naFila = D.festa.fila.some((x) => x.p === eu && x.musica === m.id), ult = D.historico.filter((x) => x.p === eu && x.musica === m.id).pop();
+  return h("li", {}, h("div", { classe: "t" }, h("b", {}, m.nome), h("span", {}, m.quem), extra ? h("span", { classe: "ja" }, extra) : ult ? h("span", { classe: "ja" }, "Você cantou " + (diaDe(ult.quando) === "hoje" ? "hoje" : "em " + diaDe(ult.quando))) : null),
+    h("button", { type: "button", classe: "ico fav", "aria-pressed": String(fav), "aria-label": (fav ? "Tirar das favoritas: " : "Salvar nas favoritas: ") + m.nome, html: ICONE.coracao, clique: () => favoritar(m.id) }),
+    naFila ? h("span", { classe: "ico feito", role: "img", "aria-label": "Na fila", html: ICONE.certo }) : h("button", { type: "button", classe: "ico cheio", "aria-label": "Entrar na fila com " + m.nome, html: ICONE.mais, clique: () => pedir(m) }));
+}
+function pintarMusicas() {
+  const t = $("busca").value.trim(); let l = buscar(t); if (filtro === "favoritas") l = l.filter((m) => perfil().favoritas.includes(m.id));
+  $("musicas").replaceChildren(...l.slice(0, 60).map((m) => linhaMusica(m)));
+  const n = $("nada"); n.hidden = !!l.length;
+  if (!l.length) {
+    if (filtro === "favoritas") n.replaceChildren(t ? "Nenhuma favorita com esse nome." : "Toque no coração de uma música para guardar aqui.");
+    else { const ja = D.pedidos.some((x) => x.p === eu && limpo(x.texto) === limpo(t)); n.replaceChildren(h("p", {}, `Ainda não temos “${t}” na lista.`), ja ? h("p", { classe: "ja", style: "margin-top:10px;font-weight:700;color:var(--destaque)" }, "Pedido enviado ao bar") : h("button", { type: "button", classe: "btn menor", style: "margin-top:12px", clique: () => { Banco.mudar((d) => { d.pedidos.push({ p: eu, nome: d.pessoas[eu].nome, texto: t, quando: Date.now() }); }); } }, "Pedir para o bar")); }
+  }
+}
+function pintar() {
+  const dentro = eu && D && D.pessoas[eu]; $("entrar").hidden = !!dentro; $("app").hidden = $("menu").hidden = !dentro; $("vez").hidden = true; if (!dentro) { eu = null; return; }
+  const f = D.festa, p = perfil(), a = f.atual, m = a && musicaDe(a.musica);
+  $("conta").firstElementChild.textContent = p.nome; $("conta").lastElementChild.textContent = p.nome[0].toUpperCase();
+  // agora
+  const [b, s] = $("agora").children[1].children, cantando = f.aberta && f.fase === "tocando";
+  if (!f.aberta) { b.textContent = "A festa ainda não abriu"; s.textContent = "Escolha suas favoritas enquanto isso"; }
+  else if (f.fase === "livre") { b.textContent = "O palco está livre"; s.textContent = "Escolha uma música para começar"; }
+  else if (f.fase === "nota") { b.textContent = a.p === eu ? `Você fez ${f.fogo} de fogo!` : `${a.nome} fez ${f.fogo} de fogo`; s.textContent = m.nome; }
+  else { b.textContent = f.fase === "chamada" ? a.nome + " vai cantar" : a.p === eu ? "Você está cantando" : a.nome + " está cantando"; s.textContent = m.nome; }
+  $("agora").querySelector(".lhama").classList.toggle("cantando", cantando); $("reagir").hidden = !cantando || a.p === eu;
+  const i = f.fila.findIndex((x) => x.p === eu); $("lugar").hidden = i < 0; if (i >= 0) $("lugar").textContent = i ? `Você é o nº ${i + 1} da fila, em uns ${(i + 1) * CONFIG.minutosPorMusica} min` : "Você é a próxima pessoa a cantar!";
+  // abas
+  for (const x of ["cantar", "fila", "eu"]) $("aba-" + x).hidden = aba !== x;
+  $("menu").querySelectorAll("button").forEach((x) => aba === x.dataset.a ? x.setAttribute("aria-current", "page") : x.removeAttribute("aria-current"));
+  if (aba === "cantar") pintarMusicas();
+  if (aba === "fila") {
+    $("fila").replaceChildren(...f.fila.map((x, k) => h("li", { classe: x.p === eu ? "meu" : "" }, h("i", {}, String(k + 1)), h("div", { classe: "t" }, h("b", {}, x.p === eu ? "Você" : x.nome), h("span", {}, musicaDe(x.musica).nome)), x.p === eu ? h("button", { type: "button", classe: "ico", "aria-label": "Tirar da fila", html: ICONE.tirar, clique: () => Festa.tirar(x.n) }) : h("span", { classe: "apoio", style: "padding-right:8px" }, `~${(k + 1) * CONFIG.minutosPorMusica} min`))));
+    $("fila-vazia").hidden = !!f.fila.length; $("fila-vazia").textContent = f.aberta ? "Ninguém na fila. Quer cantar?" : "A fila abre junto com a festa.";
+  }
+  if (aba === "eu") {
+    const r = Festa.ranking(D), pos = r.findIndex((x) => x.p === eu), meu = D.historico.filter((x) => x.p === eu).reverse(), mes = mesDe(Date.now());
+    $("numeros").replaceChildren(h("div", {}, h("b", {}, String(pos < 0 ? 0 : r[pos].n)), h("span", {}, `${pos >= 0 && r[pos].n === 1 ? "música" : "músicas"} em ${mes}`)), h("div", {}, h("b", {}, pos < 0 ? "–" : pos + 1 + "º"), h("span", {}, "lugar no ranking")));
+    $("rank-t").textContent = "Quem mais cantou em " + mes;
+    $("ranking").replaceChildren(...r.slice(0, 10).map((x, k) => h("li", { classe: x.p === eu ? "meu" : "" }, h("i", {}, String(k + 1)), h("div", { classe: "t" }, h("b", {}, x.p === eu ? "Você" : x.nome)), h("em", {}, String(x.n)))));
+    $("historico").replaceChildren(...meu.slice(0, 50).map((x) => linhaMusica(musicaDe(x.musica), `${diaDe(x.quando)[0].toUpperCase() + diaDe(x.quando).slice(1)} · fogo ${x.fogo}`))); $("hist-vazio").hidden = !!meu.length;
+  }
+  // minha vez
+  if (f.aberta && f.fase === "chamada" && a.p === eu) {
+    $("vez").hidden = false; $("aviso").hidden = true;
+    if ($("vez").dataset.n !== String(a.n) + a.faltou) { $("vez").dataset.n = String(a.n) + a.faltou; $("vez").replaceChildren(lhama(), h("div", { classe: "titulo", id: "vez-t" }, "É a sua vez!"), h("p", {}, m.nome), h("p", { id: "vez-conta" }), h("button", { type: "button", classe: "btn vai", clique: () => Festa.comecar(a.n) }, "Já estou no palco"), h("button", { type: "button", classe: "btn nao", clique: () => Festa.naoVeio(a.n, true) }, "Não vou cantar agora")); if (navigator.vibrate) navigator.vibrate([180, 90, 180]); }
+    contar();
+  }
+}
+function contar() { const c = $("vez-conta"); if (c && !$("vez").hidden) c.textContent = `Suba em ${Math.max(0, Math.ceil(CONFIG.segundosParaSubir - (Date.now() - D.festa.desde) / 1000))} s`; }
+setInterval(contar, 500);
+$("caixa").insertAdjacentHTML("afterbegin", ICONE.busca);
+$("busca").addEventListener("input", pintarMusicas);
+$("filtro").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; filtro = b.dataset.f; $("filtro").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b)); pintarMusicas(); });
+[["cantar", ICONE.mic, "Cantar"], ["fila", ICONE.lista, "Fila"], ["eu", ICONE.eu, "Eu"]].forEach(([a, i, t], k) => { const b = $("menu").children[k]; b.innerHTML = i; b.append(h("span", {}, t)); b.addEventListener("click", () => { aba = a; pintar(); scrollTo(0, 0); }); });
+$("conta").addEventListener("click", () => { aba = "eu"; pintar(); scrollTo(0, 0); });
+eu = lerSessao(); Banco.ouvir((d) => { D = d; pintar(); });
+</script>
+</body>
+</html>

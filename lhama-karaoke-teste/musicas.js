@@ -1,0 +1,23 @@
+/* id nosso, nome, artista, vídeos do YouTube (se um não tocar, tenta o próximo) */
+window.MUSICAS = [
+  ["evidencias", "Evidências", "Chitãozinho & Xororó", "c-u_OWSGNV8 VJ34zhontgg hVknqGXluoo"],
+  ["anna-julia", "Anna Júlia", "Los Hermanos", "ehpfIkpKtfc 0lnjAxPq_u8 d_sQIBh01GQ"],
+  ["i-want-it", "I Want It That Way", "Backstreet Boys", "M1N9eC5Zokg SBDzGZmQ1H0"],
+  ["tempo-perdido", "Tempo Perdido", "Legião Urbana", "oPEsF8Rj0w8 NsUog-hn0Q8 Rjyx8wyeD3I"],
+  ["exagerado", "Exagerado", "Cazuza", "0sXPSndsfWs"],
+  ["cheia-de-manias", "Cheia de Manias", "Raça Negra", "qbCUViw6-5I fElH7Z5uqN8 wUUKK_5peyY"],
+  ["dancing-queen", "Dancing Queen", "ABBA", "yB7Ee_dknS0 Tiaby1lXiVU"],
+  ["livin-on-a-prayer", "Livin' on a Prayer", "Bon Jovi", "6VyDDwoInZc 9xupUJCpVm0 hzScwAhJY7s"],
+  ["dona-de-mim", "Dona de Mim", "Ana Castela", "LfHSrwtNX3A"],
+  ["motel-afrodite", "Motel Afrodite", "Marília Mendonça e Maiara & Maraisa", "ycFlrtSl66M"],
+  ["garcom", "Garçom", "Reginaldo Rossi", "paEuuY8hyXs OyFtv8DBF6w CSVzA0UmOO8"],
+  ["fogo-e-paixao", "Fogo e Paixão", "Wando", "jlvxQJfdYLI g15y2MglBPU HM917fRxrsw"],
+  ["infiel", "Infiel", "Marília Mendonça", "B5gZqJH79HQ l3Jib3TZQzI 0AmyQJpPYWQ"],
+  ["bebi-liguei", "Bebi Liguei", "Marília Mendonça", "_-rfI_nUQO4"],
+  ["mulher-de-fases", "Mulher de Fases", "Raimundos", "bYHODtXnuqo X5n1xVb0_pM"],
+  ["boate-azul", "Boate Azul", "Bruno & Marrone", "CCSeIhntmBA FeF-mNa97YI hdTBDZlPj2o"],
+  ["modao", "Boate Azul, Página de Amigos e Evidências", "Sequência modão", "By61UBsFUJI"],
+  ["zombie", "Zombie", "The Cranberries", "fMfHg3mN1YY gxRLz062jIg"],
+  ["so-os-loucos", "Só os Loucos Sabem", "Charlie Brown Jr.", "920HGv3vVjM lKxLxfyBhGE"],
+  ["whisky-a-go-go", "Whisky a Go Go", "Roupa Nova", "D0rNKAEgh28 _s6fhK22AbM yLi0bxyvJuI"],
+].map(([id, nome, quem, v]) => ({ id, nome, quem, videos: v.split(" ") })).sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
