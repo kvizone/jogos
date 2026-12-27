@@ -8,6 +8,7 @@ Cada jogo fica numa pasta própria, com um `index.html` que roda sozinho no nave
 | Stop (em teste, fora do site e sem banco: as salas só funcionam no mesmo aparelho, com jogadores de teste) | `stop/` | https://www.prismo.space/jogos/stop/ |
 | Ladrilho (desafio do dia: cobrir a grade com retângulos do tamanho certo; em teste, fora do site) | `ladrilho/` | https://www.prismo.space/jogos/ladrilho/ |
 | Linguiça (desafio do dia: ligar os números em ordem e preencher a grade; em teste, fora do site) | `linguica/` | https://www.prismo.space/jogos/linguica/ |
+| Queeeeen! (desafio do dia: uma rainha por linha, coluna e cor, sem encostar; em teste, fora do site) | `queeeeen/` | https://www.prismo.space/jogos/queeeeen/ |
 | Chora, Hermano! (futebol estilo Arkanoid) | `chora-hermano/` | https://www.prismo.space/jogos/chora-hermano/ |
 | Flechinha (Pitú arqueira, balões) | `flechinha/` | https://www.prismo.space/jogos/flechinha/ |
 | Torre de Lanche (empilhar hambúrguer) | `torre-de-lanche/` | https://www.prismo.space/jogos/torre-de-lanche/ |
@@ -38,6 +39,8 @@ O Miaudoku, o Campo Minado e o Campo Miado têm os níveis fácil, médio e dif�
 O Linguiça tem um desafio por dia (horário de Brasília) e ranking diário em `jogos/linguica-AAAA-MM-DD/ranking` (`pontos` = 90000 menos os segundos; o campo `semana` guarda a data). Os desafios ficam em `linguica/desafios.js` (730, todos com solução única, feitos com `linguica/ferramentas/gerador.c`). Para testar sem mexer no banco e jogar quantas vezes quiser: `linguica/?demo`.
 
 O Ladrilho funciona igual: `jogos/ladrilho-AAAA-MM-DD/ranking`, desafios em `ladrilho/desafios.js` (730, feitos com `ladrilho/ferramentas/gerador.py`) e teste em `ladrilho/?demo`.
+
+O Queeeeen! funciona igual ao Linguiça: ranking diário em `jogos/queeeeen-AAAA-MM-DD/ranking` e desafios em `queeeeen/desafios.js` (730, nível médio, todos com solução única, feitos com `queeeeen/ferramentas/gerador.c`). Para testar sem mexer no banco: `queeeeen/?demo`.
 
 Ranking leve (desde 15/12/2026): cada nome tem um registro por período, que é sobrescrito a cada partida, então vale a última pontuação. O jogo lê só as 20 melhores e guarda a lista por 2 minutos no aparelho. Os rankings semanais e o da Tacada usam o índice composto `semana` + `pontos` da coleção `ranking`, criado no console do Firebase.
 
