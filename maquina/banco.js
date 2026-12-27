@@ -136,7 +136,7 @@ export async function bancoFirebase(opcoes = {}) {
         if (!nomeConferido && eu.apelido) { nomeConferido = true; reservarNome(eu.apelido, '').catch(() => {}); }
       }
       ouvintesEu.forEach(f => f(eu));
-    });
+    }, e => { falha = e?.code || 'erro'; });
   }
   const conta = () => {
     const u = auth.currentUser;
@@ -145,14 +145,17 @@ export async function bancoFirebase(opcoes = {}) {
 
   await new Promise(ok => { const pare = authM.onAuthStateChanged(auth, () => { pare(); ok(); }); });
   if (!auth.currentUser && anonimo) await authM.signInAnonymously(auth);
-  if (auth.currentUser) { await garantirPessoa(); ouvirEu(); }
+  // sessão antiga ou ficha que não abre não pode travar o login: segue em frente e deixa a pessoa entrar de novo
+  let falha = '';
+  const fichaPronta = async () => { try { await Promise.race([garantirPessoa(), new Promise((_, n) => setTimeout(() => n(Object.assign(new Error('demorou'), { code: 'demorou' })), 6000))]); falha = ''; } catch (e) { falha = e?.code || e?.message || 'erro'; console.warn('ficha da conta:', falha); } };
+  if (auth.currentUser) { await fichaPronta(); ouvirEu(); }
   authM.onAuthStateChanged(auth, async u => {
     if (!u) {
       paraDeOuvirEu?.(); paraDeOuvirEu = null; eu = null; ouvintesEu.forEach(f => f(null)); ouvintesConta.forEach(f => f(null));
       if (anonimo) await authM.signInAnonymously(auth);
       return;
     }
-    await garantirPessoa(); ouvirEu(); ouvintesConta.forEach(f => f(conta()));
+    await fichaPronta(); if (!auth.currentUser) return; ouvirEu(); ouvintesConta.forEach(f => f(conta()));
   });
 
   // bichinhos novos: quem abrir a máquina primeiro coloca os que ainda não chegaram
@@ -165,6 +168,7 @@ export async function bancoFirebase(opcoes = {}) {
   return {
     demo: false,
     conta,
+    falha: () => falha,
     aoMudarEu(f) { ouvintesEu.add(f); f(eu); return () => ouvintesEu.delete(f); },
     eu: () => eu,
     aoMudarConta(f) { ouvintesConta.add(f); f(conta()); return () => ouvintesConta.delete(f); },
@@ -220,7 +224,7 @@ export async function bancoFirebase(opcoes = {}) {
         const cred = authM.EmailAuthProvider.credential(email, senha);
         if (auth.currentUser?.isAnonymous) await authM.linkWithCredential(auth.currentUser, cred);   // mantém a coleção
         else await authM.createUserWithEmailAndPassword(auth, email, senha);
-        await garantirPessoa();
+        await fichaPronta();
       } catch (e) { throw new Recusa(traduzErroAuth(e)); }
       if (apelido) {
         await auth.currentUser.getIdToken(true).catch(() => {});   // o crachá novo já diz que a conta tem e-mail
@@ -335,6 +339,6 @@ export function abrirBanco(opcoes = {}) {
   if (aberto) return aberto;
   const oficial = /(^|\.)prismo\.space$|^kvizone\.github\.io$/.test(location.hostname);
   const demo = new URLSearchParams(location.search).has('demo') || !oficial;
-  aberto = demo ? bancoDemo() : bancoFirebase(opcoes);
+  aberto = (demo ? bancoDemo() : bancoFirebase(opcoes)).catch(e => { aberto = null; throw e; });   // falhou? a próxima tentativa começa do zero
   return aberto;
 }
