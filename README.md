@@ -42,7 +42,7 @@ O Ladrilho funciona igual: `jogos/ladrilho-dia-AAAA-MM-DD/ranking`, desafios em 
 
 O Queeeeen! funciona igual ao Linguiça: ranking diário em `jogos/queeeeen-dia-AAAA-MM-DD/ranking` e desafios em `queeeeen/desafios.js` (730, nível médio, todos com solução única, feitos com `queeeeen/ferramentas/gerador.c`). Para testar sem mexer no banco: `queeeeen/?demo`.
 
-Linguiça, Ladrilho e Queeeeen! dão 3 dicas por desafio (`dicasPorDia` no `CONFIG`) e cada uma soma 30 segundos.
+Linguiça, Ladrilho e Queeeeen! dão 4 dicas por desafio (`dicasPorDia` no `CONFIG`) e cada uma soma 30 segundos. Quem desiste vê a solução e o ranking, mas não entra nele.
 
 Ranking leve (desde 15/12/2026): cada nome tem um registro por período, que é sobrescrito a cada partida, então vale a última pontuação. O jogo lê só as 20 melhores e guarda a lista por 2 minutos no aparelho. Os rankings semanais e o da Tacada usam o índice composto `semana` + `pontos` da coleção `ranking`, criado no console do Firebase.
 

@@ -74,6 +74,8 @@
     #grade:focus-visible { outline: calc(var(--u) * 3) solid var(--azul); outline-offset: calc(var(--u) * 4); border-radius: 12px; }
     .acoes { flex: none; width: 100%; display: flex; gap: calc(var(--u) * 12); margin-top: calc(var(--u) * 40); }
     .baixo .acoes { margin-top: calc(var(--u) * 24); }
+    #btn-desistir { flex: none; margin-top: calc(var(--u) * 12); height: calc(var(--u) * 44); padding: 0 calc(var(--u) * 20); font-size: calc(var(--u) * 13); }
+    #btn-desistir.certeza { font-weight: 800; color: #c00540; }
     #multa { position: absolute; left: 50%; top: calc(env(safe-area-inset-top) + var(--u) * 64); margin-left: calc(var(--u) * 62); font-size: calc(var(--u) * 15); line-height: calc(var(--u) * 36); font-weight: 800; color: #c00540; opacity: 0; pointer-events: none; }
     .baixo #multa { top: calc(env(safe-area-inset-top) + var(--u) * 12); }
     #multa.vai { animation: multa 1.4s ease-out; }
@@ -130,13 +132,14 @@
       <div class="folga"></div>
       <svg id="grade" viewBox="0 0 339 339" tabindex="0" role="application" aria-label="Tabuleiro. Um toque marca x, dois toques colocam a rainha. No teclado, use as setas e a barra de espaço."></svg>
       <div class="acoes"><button id="btn-desfazer" class="btn2" type="button">Desfazer</button><button id="btn-dica" class="btn2" type="button">Dica</button></div>
+      <button id="btn-desistir" type="button"></button>
       <div class="folga"></div>
       <p class="marca"><img src="img/prismo.svg" alt="prismo" width="104" height="24" /></p>
     </section>
 
     <section id="tela-fim" class="tela" hidden>
       <button class="voltar" type="button" data-voltar aria-label="Voltar"></button>
-      <div class="topo"><b>Queeeeen!</b></div>
+      <div class="topo"><b id="titulo-fim"></b></div>
       <svg id="quadro" viewBox="0 0 339 339" aria-hidden="true"></svg>
       <p id="tempo-final"></p>
       <ol id="ranking" aria-live="polite"></ol>
@@ -155,7 +158,7 @@
        ============================================================ */
     const CONFIG = {
       idDoJogo: "queeeeen-dia",
-      dicasPorDia: 3,          // quantas dicas cada pessoa tem por desafio
+      dicasPorDia: 4,          // quantas dicas cada pessoa tem por desafio
       segundosDaDica: 30,      // quanto cada dica soma no tempo
       // Botão do final (null esconde)
       proximoJogo: { texto: "Jogar Ladrilho", link: "../ladrilho/" },
@@ -164,6 +167,8 @@
         passos: [["1 toque: ×", "2 toques:", "rainha"], ["Uma por", "linha, coluna", "e cor"], ["Rainhas", "nunca se", "encostam"]],
         desafio: "Desafio do dia, ",
         jogar: "Jogar", continuar: "Continuar", resultado: "Ver resultado",
+        fechou: "Queeeeen!", desistiu: "Até amanhã!",
+        desistir: "Desistir", certeza: "Desistir mesmo?", ninguem: "Ninguém terminou hoje ainda",
         semNome: "Escreva seu nome para jogar",
         nomeReservado: "Esse nome já é de outra pessoa. Escolha outro.",
         carregando: "Carregando o ranking...",
@@ -361,12 +366,13 @@
       const nome = hoje.nome, meus = pontosDe(hoje.seg);
       if (DEMO) {
         const lista = [["BIA", 48], ["TOMAS", 55], ["NINA", 63], ["LEO", 70], ["RAFA", 81], ["DUDA", 95], ["IVO", 110]].map(([n, s]) => ({ nome: n, pontos: TETO - s })).filter((x) => x.nome !== nome);
+        if (hoje.desistiu) return { lista: lista.slice(0, 5), eu: null };
         lista.push({ nome, pontos: meus }); lista.sort((a, b) => b.pontos - a.pontos);
         return { lista: lista.slice(0, 5), eu: { nome, pontos: meus, pos: lista.findIndex((x) => x.nome === nome) + 1 } };
       }
       if (rankingLido && Date.now() - rankingLido.t < 120000) return rankingLido;
       const b = await conectarBanco(), f = b.fs, col = f.collection(b.db, "jogos", CONFIG.idDoJogo + "-" + dataISO(), "ranking");
-      if (!hoje.salvo) {
+      if (!hoje.salvo && !hoje.desistiu) {
         if (window.PRISMO_NOMES && !(await window.PRISMO_NOMES.checar(nome)).livre) throw new Error("nomeReservado");
         const ref = f.doc(col, nome), antes = await f.getDoc(ref);
         if (!antes.exists() || Number(antes.data().pontos) < meus) await f.setDoc(ref, { nome, pontos: meus, semana: dataISO(), quando: f.serverTimestamp() });
@@ -375,6 +381,7 @@
       const snap = await f.getDocs(f.query(col, f.orderBy("pontos", "desc"), f.limit(20)));
       const lista = snap.docs.map((d) => { const x = d.data({ serverTimestamps: "estimate" }); return { nome: String(x.nome || ""), pontos: Number(x.pontos) || 0, quando: x.quando && x.quando.toMillis ? x.quando.toMillis() : 0 }; })
         .sort((a, c) => (c.pontos - a.pontos) || (a.quando - c.quando)); // empate: fica na frente quem fez primeiro
+      if (hoje.desistiu) return rankingLido = { t: Date.now(), lista: lista.slice(0, 5), eu: null };
       const i = lista.findIndex((x) => x.nome === nome);
       const eu = i >= 0 ? { ...lista[i], pos: i + 1 } : { nome, pontos: meus, pos: (await f.getCountFromServer(f.query(col, f.where("pontos", ">", meus)))).data().count + 1 };
       return rankingLido = { t: Date.now(), lista: lista.slice(0, 5), eu };
@@ -416,7 +423,7 @@
     function comecar(nome) {
       if (!hoje) hoje = { dia, casas: Array(T).fill(0), seg: 0, fim: false, nome, salvo: false };
       casas = hoje.casas; historico = []; travado = false; nova = cursor = -1;
-      guardarHoje(); $("relogio").textContent = tempoTexto(Math.floor(hoje.seg)); $("btn-desfazer").disabled = false; pintarDica();
+      guardarHoje(); $("relogio").textContent = tempoTexto(Math.floor(hoje.seg)); $("btn-desfazer").disabled = false; pintarDica(); pintarDesistir();
       desenharTabuleiro(); mostrar("jogo");
     }
     function trocarCasas(novas) { casas.splice(0, T, ...novas); }
@@ -483,6 +490,15 @@
       trocarCasas(historico.pop()); Som.tira(); desenharGrade(); guardarHoje();
     }
     // tira as rainhas erradas, coloca uma certa (na menor cor que falta) e soma o tempo
+    // desistir pede um segundo toque, porque só tem um desafio por dia
+    let certeza = 0;
+    function pintarDesistir(perguntar = false) { clearTimeout(certeza); certeza = perguntar ? setTimeout(pintarDesistir, 3500) : 0; const b = $("btn-desistir"); b.textContent = CONFIG.textos[perguntar ? "certeza" : "desistir"]; b.classList.toggle("certeza", perguntar); }
+    function desistir() {
+      if (travado) return;
+      if (!certeza) { Som.botao(); pintarDesistir(true); return; }
+      travado = true; pintarDesistir(); relogio(); hoje.fim = hoje.desistiu = true; hoje.seg = Math.max(1, Math.round(hoje.seg)); guardarHoje();
+      Som.botao(); mostrarFim();
+    }
     const dicasRestantes = () => Math.max(0, CONFIG.dicasPorDia - (hoje.dicas || 0));
     function pintarDica() { const n = dicasRestantes(), b = $("btn-dica"); b.textContent = `Dica (${n})`; b.disabled = !n; b.classList.toggle("acabou", !n); }
     function dica() {
@@ -504,7 +520,8 @@
     let pedido = 0;
     function mostrarFim() {
       $("quadro").innerHTML = fundo(regiao, N, CORES, PASSO, VAO, 8) + solucao.map((c, i) => rainha(...xy(c), LADO, tinta(CORES[regiao[c]]), i % 3 === 2 ? { fechado: true } : { classe: "pisca", atraso: i * .7 })).join("");
-      $("tempo-final").textContent = tempoTexto(hoje.seg);
+      $("titulo-fim").textContent = CONFIG.textos[hoje.desistiu ? "desistiu" : "fechou"];
+      $("tempo-final").textContent = tempoTexto(hoje.seg); $("tempo-final").hidden = !!hoje.desistiu;
       const p = CONFIG.proximoJogo, b = $("btn-proximo"); b.hidden = !p; if (p) { b.textContent = p.texto; b.href = p.link; }
       mostrar("fim"); pintarRanking();
     }
@@ -522,9 +539,9 @@
       const id = ++pedido; if (!rankingLido && !DEMO) recado(CONFIG.textos.carregando);
       try {
         const { lista, eu } = await comPrazo(buscarRanking(), 12000); if (id !== pedido) return;
-        const li = lista.map((x, i) => linha({ ...x, pos: i + 1 }, x.nome === eu.nome));
-        if (eu.pos > 5) li.push(linha(eu, true, true));
-        $("ranking").replaceChildren(...li);
+        const li = lista.map((x, i) => linha({ ...x, pos: i + 1 }, eu && x.nome === eu.nome));
+        if (eu && !lista.some((x) => x.nome === eu.nome)) li.push(linha(eu, true, true));
+        if (li.length) $("ranking").replaceChildren(...li); else recado(CONFIG.textos.ninguem);
       } catch (e) {
         console.error(e); if (id !== pedido) return;
         if (e && e.message === "nomeReservado") recado(CONFIG.textos.nomeReservado); else recado(CONFIG.textos.semRanking, true);
@@ -554,6 +571,7 @@
     $("btn-jogar").addEventListener("click", jogar);
     $("btn-desfazer").addEventListener("click", desfazer);
     $("btn-dica").addEventListener("click", dica);
+    $("btn-desistir").addEventListener("click", desistir);
     campo.addEventListener("input", () => avisoNome(""));
     campo.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); jogar(); } });
     campo.addEventListener("blur", () => setTimeout(() => { window.scrollTo(0, 0); medir(); }, 120));
