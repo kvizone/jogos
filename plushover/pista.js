@@ -160,21 +160,24 @@ export function chaoEm(x, d, quem) {
 }
 
 // ---------- física das peças ----------
+// sorteio com semente: na sala, todos os aparelhos sorteiam a mesma coisa
+let sem = 1; export const semeia = (n) => { sem = n >>> 0 || 1; }; const acaso = () => { sem = (sem + 0x6d2b79f5) >>> 0; let t = sem; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 export function mexer(tempo, dt, gente) {
   for (const g of giros) { g.w += (g.w0 - g.w) * Math.min(1, 1.3 * dt); g.a += g.w * dt; }                       // perde velocidade quando bate em alguém e recupera
   for (const a of almofadas) { const n = a.x0 + Math.sin(tempo * 1.2) * a.anda; a.vx = (n - a.x) / dt; a.x = n; a.vy += (-46 * a.y - 5 * a.vy) * dt; a.y += a.vy * dt; }   // mola
   for (const g of gangorras) { let f = 0; for (const c of gente) if (c.em === g && c.chao) f += c.x - g.x; g.w += (-1.5 * f - 3.2 * g.a - 2.2 * g.w) * dt; g.a += g.w * dt; if (Math.abs(g.a) > 0.3) { g.a = Math.sign(g.a) * 0.3; g.w *= -0.2; } }   // inclina com o peso
   for (const p of pendulos) { p.w += -p.w0 * p.w0 * Math.sin(p.a) * dt; const A = Math.hypot(p.a, p.w / p.w0); p.w *= 1 + (p.amp - A) * 0.9 * dt; p.a += p.w * dt; const x = p.px + Math.sin(p.a) * COMP; p.vx = p.w * COMP * Math.cos(p.a); p.x = x; p.y = ALT - Math.cos(p.a) * COMP; }
   for (let i = 0; i < bolas.length; i++) { const b = bolas[i];
-    if (b.espera > 0) { b.espera -= dt; b.s = 0; if (b.espera <= 0) { b.x = (Math.random() * 2 - 1) * 5; b.d = 69.6; b.y = 7; b.vy = 0; b.vx = (Math.random() - 0.5) * 3; b.vd = 1.5; } continue; }
+    if (b.espera > 0) { b.espera -= dt; b.s = 0; if (b.espera <= 0) { b.x = (acaso() * 2 - 1) * 5; b.d = 69.6; b.y = 7; b.vy = 0; b.vx = (acaso() - 0.5) * 3; b.vd = 1.5; } continue; }
     b.s = Math.min(1, b.s + dt * 5); b.vy -= 22 * dt; b.y += b.vy * dt; const y = (b.d < RAMPA.d1 ? yRampa(b.d) : -4) + b.r; if (b.y <= y) { b.vy = b.vy < -4 ? -b.vy * 0.45 : 0; b.y = y; b.vd = Math.min(8, b.vd + 3.6 * dt); }
     b.x += b.vx * dt; b.d += b.vd * dt; const m = L / 2 - 0.4 - b.r; if (Math.abs(b.x) > m) { b.x = Math.sign(b.x) * m; b.vx *= -0.8; }
     for (let j = i + 1; j < bolas.length; j++) { const c = bolas[j]; if (c.espera > 0) continue; const dx = c.x - b.x, dd = c.d - b.d, q = Math.hypot(dx, dd) || 1, s = b.r + c.r; if (q < s && Math.abs(b.y - c.y) < s) { const nx = dx / q, nd = dd / q, k = (s - q) / 2; b.x -= nx * k; b.d -= nd * k; c.x += nx * k; c.d += nd * k; const v = (b.vx - c.vx) * nx + (b.vd - c.vd) * nd; if (v > 0) { b.vx -= v * nx; b.vd -= v * nd; c.vx += v * nx; c.vd += v * nd; } } }
-    if (b.d > RAMPA.d1 - 0.6) { b.s -= dt * 9; if (b.s <= 0) b.espera = 0.6 + Math.random() * 1.2; }
+    if (b.d > RAMPA.d1 - 0.6) { b.s -= dt * 9; if (b.s <= 0) b.espera = 0.6 + acaso() * 1.2; }
   }
   for (const c of cogumelos) { c.v += (-260 * c.p - 13 * c.v) * dt; c.p += c.v * dt; }
 }
-export function zerarPista() { giros.forEach((g, i) => { g.w = g.w0; g.a = i ? 1.3 : 0.5; }); gangorras.forEach((g, i) => { g.a = i ? -0.1 : 0.1; g.w = 0; }); pendulos.forEach((p, i) => { p.a = p.amp * (i % 2 ? 1 : 0.9); p.w = 0; }); garras.forEach((g, i) => { g.est = 'espera'; g.t = 0.5 + i * 0.7; g.presa = null; g.h = 10; g.x = g.x0; g.d = g.d00; }); }
+const BOLAS0 = bolas.map((b) => [b.x, b.d]);
+export function zerarPista() { bolas.forEach((b, i) => Object.assign(b, { x: BOLAS0[i][0], d: BOLAS0[i][1], y: 0, vy: 0, vx: 0, vd: 2, s: 1, espera: 0 })); almofadas.forEach((a) => { a.x = a.x0; a.y = a.vy = 0; }); cogumelos.forEach((c) => { c.p = c.v = 0; }); giros.forEach((g, i) => { g.w = g.w0; g.a = i ? 1.3 : 0.5; }); gangorras.forEach((g, i) => { g.a = i ? -0.1 : 0.1; g.w = 0; }); pendulos.forEach((p, i) => { p.a = p.amp * (i % 2 ? 1 : 0.9); p.w = 0; }); garras.forEach((g, i) => { g.est = 'espera'; g.t = 0.5 + i * 0.7; g.presa = null; g.minha = false; g.abre = 1; g.h = 10; g.x = g.x0; g.d = g.d00; }); }
 
 // ---------- desenho das peças ----------
 // foco: onde a câmera está olhando. O que fica entre a câmera e a personagem encolhe até sumir, sem piscar.
