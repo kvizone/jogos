@@ -173,25 +173,6 @@ allow update: if request.auth != null && request.auth.uid == uid && (
 (so(['avatar']) && (request.resource.data.avatar == '' || tipoOk(request.resource.data.avatar)))
 );
 }
-// ===== SAC do site =====
-// Qualquer pessoa manda um pedido, mas só a dona lê, marca como resolvido e apaga (página prismo.space/sac).
-// O UID entra sozinho no lugar do texto quando as regras são copiadas em prismo.space/sac/?instalar
-function souDona() { return request.auth != null && request.auth.uid == 'UID_DA_DONA'; }
-match /sac/{id} {
-allow create: if request.resource.data.keys().hasOnly(['nome', 'msg', 'zap', 'feito', 'quando'])
-&& request.resource.data.nome is string
-&& request.resource.data.nome.size() > 0
-&& request.resource.data.nome.size() <= 40
-&& request.resource.data.msg is string
-&& request.resource.data.msg.size() > 0
-&& request.resource.data.msg.size() <= 600
-&& request.resource.data.zap is string
-&& request.resource.data.zap.matches('[1-9][0-9]{9,10}')
-&& request.resource.data.feito == false
-&& request.resource.data.quando == request.time;
-allow update: if souDona() && so(['feito']) && request.resource.data.feito is bool;
-allow read, delete: if souDona();
-}
 match /{document=**} {
 allow read, write: if false;
 }
