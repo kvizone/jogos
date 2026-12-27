@@ -154,6 +154,52 @@ dialog#colecao { width: min(480px, 100vw); height: 100dvh; max-height: 100dvh; m
 .avisoc .btn { background: var(--c); color: var(--k); height: 46px; margin-top: 10px; }
 .vaziac { text-align: center; font-weight: 800; font-size: 14px; margin: 16px 0 0; }
 
+/* Bicharada: "Deu...", figurinha com a sorte da Madame Ratô e aba na coleção */
+.deu, .bc { background: #0b7a4b repeating-conic-gradient(from 0deg at 50% 44%, #0f8c58 0 9deg, transparent 9deg 18deg); color: var(--c); text-align: center; }
+.deu { position: fixed; inset: 0; z-index: 30; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 34px; padding-bottom: 24vh; animation: aparece .2s; cursor: pointer; }
+@keyframes aparece { from { opacity: 0; } }
+.deu h2 { margin: 0; font-size: 42px; font-weight: 800; }
+.rolos { display: flex; gap: 14px; }
+.rolo { position: relative; width: 126px; height: 200px; border-radius: 26px; overflow: hidden; background: var(--c); }
+.rolo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(23,22,20,.35), transparent 26%, transparent 74%, rgba(23,22,20,.35)); }
+.rolo b { display: grid; place-items: center; height: 200px; font-size: 112px; line-height: 1; font-weight: 800; color: #c4003f; }
+.deu img { position: absolute; bottom: -4vh; left: 50%; translate: -50% 0; width: min(280px, 34vh); filter: brightness(0); opacity: .28; }
+dialog#bicho { padding: 0; border: 0; margin: auto; width: min(440px, 100vw); max-width: 100vw; height: 100dvh; max-height: 100dvh; background: none; overflow: hidden; }
+dialog#bicho::backdrop { background: rgba(15,10,45,.6); }
+dialog#bicho[open] { animation: aparece .25s; }
+.bc { position: relative; height: 100%; display: flex; flex-direction: column; align-items: center; }
+.bc .x { background: rgba(255,246,230,.16); color: var(--c); top: calc(14px + env(safe-area-inset-top)); right: 14px; z-index: 2; }
+.bc h2 { margin: calc(3.6vh + env(safe-area-inset-top)) 56px 0; font-size: clamp(24px, 8vw, 36px); line-height: 1.1; font-weight: 800; }
+.bc h2:focus { outline: none; }
+.bc .tr { margin: 8px 40px 0; font-size: 12px; line-height: 1.4; }
+.fig { flex: 1; min-height: 0; aspect-ratio: 261 / 356; margin: 2.6vh 0 4vh; padding: 13px; border-radius: 28px; background: #ffc93b; rotate: -3deg; box-shadow: 0 12px 0 rgba(0,0,0,.2); max-height: 420px; container-type: size; }
+#bicho[open] .fig { animation: figura .7s cubic-bezier(.2,1.4,.4,1) backwards; }
+@keyframes figura { from { scale: .3; rotate: -40deg; opacity: 0; } }
+.fig > div { position: relative; height: 100%; border-radius: 18px; color: var(--k); background: var(--c) radial-gradient(circle at 50% 45%, #ffe9a8 0 31cqh, transparent 31.3cqh); }
+.fig i { position: absolute; left: 5cqw; top: 3cqh; font-style: normal; font-weight: 800; font-size: 11cqh; line-height: 1; color: #c4003f; }
+.fig .qtd { position: absolute; right: 5cqw; top: 4cqh; padding: 4px 11px; border-radius: 99px; background: var(--r); color: var(--c); font-size: 13px; font-weight: 800; }
+.fig img { position: absolute; left: 50%; top: 11cqh; translate: -50% 0; width: 66cqh; height: 66cqh; object-fit: contain; }
+.fig b { position: absolute; left: 0; right: 0; bottom: 12cqh; font-weight: 800; font-size: 7.4cqh; line-height: 1; }
+.fig small { position: absolute; left: 0; right: 0; bottom: 5.5cqh; font-size: max(10px, 3.2cqh); line-height: 1; color: #7a5b00; }
+.mesa { flex: none; width: 100%; display: grid; grid-template-columns: 38% 1fr; align-items: center; gap: 0 10px; padding: 18px 20px calc(20px + env(safe-area-inset-bottom)); border-radius: 34px 34px 0 0; background: #2a1c6e repeating-conic-gradient(from 0deg at 22% 40%, rgba(185,163,255,.1) 0 10deg, transparent 10deg 20deg); }
+.rt svg { display: block; width: 100%; max-height: 180px; }
+.bl { position: relative; min-height: 118px; display: flex; flex-direction: column; justify-content: center; padding: 14px 16px; border-radius: 24px; background: var(--c); color: var(--k); text-align: left; font-size: 14px; line-height: 1.45; }
+.bl::before { content: ""; position: absolute; left: -13px; top: 50%; translate: 0 -50%; border: 10px solid transparent; border-right: 15px solid var(--c); border-left: 0; }
+.bl em { margin-bottom: 6px; font-style: normal; font-weight: 800; font-size: 11px; color: #6a49f2; }
+.mesa .btn { grid-column: 1 / -1; margin-top: 16px; }
+.btn.am { background: #ffc93b; color: var(--k); }
+.abas { display: flex; gap: 8px; margin-top: 14px; }
+.abas button { flex: 1; min-height: 46px; padding: 0 6px; border-radius: 99px; font-weight: 800; font-size: 13px; color: var(--c); background: #1c4cc0; }
+.abas [aria-selected="true"] { background: #ffc93b; color: var(--k); }
+.gradec.num { grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.num .slot { background: #ffe9a8; border-radius: 16px; padding: 14px 3px 10px; }
+.num .slot b { font-size: 10px; font-weight: 800; }
+.num .slot i { position: absolute; left: 8px; top: 7px; z-index: 1; font-style: normal; font-weight: 800; font-size: 11px; color: #c4003f; }
+.num .slot.nao { background: #f1e6d4; } .num .slot.nao i { color: #6f6658; }
+.num .slot .qtd { top: 5px; right: 5px; padding: 3px 7px; font-size: 10px; }
+.num .slot .nova { display: none; }
+.quem .coroa { position: absolute; left: 32px; top: calc(5px + env(safe-area-inset-top)); width: 32px; rotate: -8deg; }
+
 /* demonstração */
 .demo { position: fixed; left: 50%; translate: -50% 0; top: 4px; z-index: 20; display: flex; gap: 6px; align-items: center; padding: 6px 8px; font-size: 10px; font-weight: 800; color: var(--k); background: #8fd3ff; border-radius: 12px; opacity: .92; }
 .demo button { padding: 4px 8px; font-size: 10px; font-weight: 800; color: var(--k); background: var(--c); border-radius: 99px; }
@@ -230,20 +276,32 @@ dialog#colecao { width: min(480px, 100vw); height: 100dvh; max-height: 100dvh; m
   <button class="btn cl" type="button" id="p-fechar" style="margin-top:10px">FECHAR</button>
 </div></dialog>
 
+<div class="deu" id="deu" role="status" hidden><h2>Deu...</h2><div class="rolos"><div class="rolo"><div></div></div><div class="rolo"><div></div></div></div><img id="deu-img" alt=""></div>
+
+<dialog id="bicho" aria-labelledby="bicho-tt"><div class="bc">
+  <button class="x" type="button" id="bc-x" aria-label="Fechar">✕</button>
+  <h2 id="bicho-tt" tabindex="-1" autofocus></h2><p class="tr" id="bc-tr" hidden>O que você pegou acabou de sair para outra pessoa, então você levou este.</p>
+  <div class="fig"><div><i id="bc-n"></i><span class="qtd" id="bc-q" hidden></span><img id="bc-img" alt=""><b id="bc-nome"></b><small>Edição da Bicharada</small></div></div>
+  <div class="mesa"><div class="rt" aria-hidden="true"><svg viewBox="-110 -150 220 260" overflow="visible"> <defs><radialGradient id="bola-b" cx=".35" cy=".3"><stop offset="0" stop-color="#fff6e6"/><stop offset=".35" stop-color="#c9b6ff"/><stop offset="1" stop-color="#7b5cff"/></radialGradient></defs> <path d="M40 70 C90 80 100 40 80 20 C70 10 80 -6 92 -4" fill="none" stroke="#171614" stroke-width="10" stroke-linecap="round"/> <path d="M40 70 C90 80 100 40 80 20 C70 10 80 -6 92 -4" fill="none" stroke="#ffb3c7" stroke-width="4.5" stroke-linecap="round"/> <path d="M-52 100 Q-58 20 0 10 Q58 20 52 100 Z" fill="#53d37e" stroke="#171614" stroke-width="5" stroke-linejoin="round"/> <path d="M-30 30 l8 10 l8 -10 l8 10 l8 -10 l8 10 l8 -10" fill="none" stroke="#ffb11f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/> <circle cx="-44" cy="-62" r="25" fill="#fffdf8" stroke="#171614" stroke-width="5"/><circle cx="-44" cy="-60" r="14" fill="#ffb3c7"/> <circle cx="44" cy="-62" r="25" fill="#fffdf8" stroke="#171614" stroke-width="5"/><circle cx="44" cy="-60" r="14" fill="#ffb3c7"/> <ellipse cx="0" cy="-22" rx="50" ry="44" fill="#fffdf8" stroke="#171614" stroke-width="5"/> <path d="M-46 -42 Q-50 -100 0 -104 Q50 -100 46 -42 Q24 -56 0 -54 Q-24 -56 -46 -42 Z" fill="#7b5cff" stroke="#171614" stroke-width="5" stroke-linejoin="round"/> <path d="M-40 -60 Q0 -84 40 -60 M-34 -82 Q4 -100 38 -78" fill="none" stroke="#5a3fd6" stroke-width="4" stroke-linecap="round"/> <path d="M0 -104 Q-6 -130 12 -142 Q26 -124 6 -104 Z" fill="#53d37e" stroke="#171614" stroke-width="4" stroke-linejoin="round"/><path d="M4 -106 Q6 -122 12 -134" fill="none" stroke="#2a9d5c" stroke-width="2.5"/> <path d="M0 -76 l9 10 l-9 10 l-9 -10 z" fill="#ffb11f" stroke="#171614" stroke-width="3.5" stroke-linejoin="round"/> <path d="M-30 -22 q10 8 20 0" fill="none" stroke="#171614" stroke-width="4.5" stroke-linecap="round"/> <path d="M10 -22 q10 8 20 0" fill="none" stroke="#171614" stroke-width="4.5" stroke-linecap="round"/> <path d="M-28 -16 l-6 4 M28 -16 l6 4" stroke="#171614" stroke-width="3" stroke-linecap="round"/> <ellipse cx="-34" cy="-6" rx="7" ry="4" fill="#ffb3c7"/><ellipse cx="34" cy="-6" rx="7" ry="4" fill="#ffb3c7"/> <ellipse cx="0" cy="-6" rx="7" ry="5.5" fill="#f8135b" stroke="#171614" stroke-width="3"/> <path d="M-7 4 q7 6 14 0" fill="none" stroke="#171614" stroke-width="3" stroke-linecap="round"/> <path d="M-12 -4 l-30 -5 M-12 0 l-30 4 M12 -4 l30 -5 M12 0 l30 4" stroke="#171614" stroke-width="2" stroke-linecap="round"/> <ellipse cx="0" cy="104" rx="46" ry="10" fill="#171614" opacity=".25"/> <path d="M-30 96 h60 l-8 -14 h-44 z" fill="#ffb11f" stroke="#171614" stroke-width="5" stroke-linejoin="round"/> <circle cx="0" cy="52" r="38" fill="url(#bola-b)" stroke="#171614" stroke-width="5"/> <path d="M-18 36 q8 -12 22 -12" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".9"/> <path d="M8 56 l2.5 6 6 2.5 -6 2.5 -2.5 6 -2.5 -6 -6 -2.5 6 -2.5z" fill="#fff6e6"/> <ellipse cx="-34" cy="60" rx="11" ry="9" fill="#fffdf8" stroke="#171614" stroke-width="4"/> <ellipse cx="34" cy="60" rx="11" ry="9" fill="#fffdf8" stroke="#171614" stroke-width="4"/> </svg></div><div class="bl"><em>Madame Ratô</em><span id="bc-sorte"></span></div>
+  <button class="btn am" type="button" id="bc-ver">VER A BICHARADA</button></div>
+</div></dialog>
+
 <dialog class="folha" id="colecao" aria-labelledby="col-tt"><div class="f">
   <div class="colhead">
     <button class="x" type="button" data-fecha aria-label="Fechar">✕</button>
     <div class="quem"><button class="av" id="col-av" type="button" aria-label="Trocar avatar" hidden><img alt=""></button><div><p id="col-nome" hidden></p><h2 id="col-tt">Minha coleção</h2></div></div>
     <div class="nums" id="col-nums"></div>
+    <div class="abas" role="tablist"><button type="button" role="tab" id="aba-b" data-aba="bichinhos">Bichinhos</button><button type="button" role="tab" id="aba-e" data-aba="bicharada">Bicharada</button></div>
   </div>
   <div class="colcorpo"><div class="gradec" id="col-grade"></div><div id="col-pe"></div></div>
 </div></dialog>
 
 <script type="module">
-import { criarCena } from './cena.js';
+import { criarCena } from './cena.js?v=25';
 import { tocar, motorLigado, vibrar } from './som.js';
-import { REGRAS, Recusa, hoje, proximaMeiaNoite, TIPOS_VALIDOS, NOMES, ARTIGO, limiteDoDia, pegasHoje, fechadaHoje } from './banco.js';
-import { iniciarConta, contaLembrada, imgBichinho, avatarDe, corAvatar, tempoBonito } from './conta.js';
+import { REGRAS, Recusa, hoje, proximaMeiaNoite, TIPOS_VALIDOS, NOMES, ARTIGO, limiteDoDia, pegasHoje, fechadaHoje, BICHARADA, numeroDe } from './banco.js?v=25';
+import { sorteDe } from './sortes.js?v=25';
+import { iniciarConta, contaLembrada, imgBichinho, avatarDe, corAvatar, tempoBonito, temCoroa, COROA } from './conta.js?v=25';
 
 const $ = id => document.getElementById(id);
 const q = new URLSearchParams(location.search);
@@ -279,10 +337,13 @@ setInterval(() => {   // zumbido enquanto a garra anda
 addEventListener('pointerdown', () => cena.acordarMaquina(), { passive: true });
 addEventListener('keydown', () => cena.acordarMaquina());
 
+const CABEM = 36;   // mais do que isso não cabe na caixa. O resto aparece conforme os da frente saem
+const misturar = (l, s) => { for (let i = l.length - 1; i > 0; i--) { s = (s * 1103515245 + 12345) >>> 0; const j = s % (i + 1); [l[i], l[j]] = [l[j], l[i]]; } return l; };
 function listaDoEstoque(e) {
-  const l = []; for (const t of TIPOS_VALIDOS) for (let i = 0; i < (e?.[t] || 0); i++) l.push(t);
-  let s = 12345; for (let i = l.length - 1; i > 0; i--) { s = (s * 1103515245 + 12345) >>> 0; const j = s % (i + 1); [l[i], l[j]] = [l[j], l[i]]; }
-  return l;
+  const frente = BICHARADA.filter(t => e?.[t] > 0), resto = [];
+  for (const t of TIPOS_VALIDOS) for (let i = frente.includes(t) ? 1 : 0; i < (e?.[t] || 0); i++) resto.push(t);
+  misturar(resto, 12345 + hoje());   // muda a cada dia, mas é igual para todo mundo
+  return misturar([...frente, ...resto].slice(0, CABEM), 777);
 }
 const totalNaMaquina = () => (maquina ? TIPOS_VALIDOS.reduce((a, t) => a + (maquina.estoque?.[t] || 0), 0) : 0);
 B.aoMudarMaquina(m => {
@@ -290,7 +351,8 @@ B.aoMudarMaquina(m => {
   const antes = maquina; maquina = m;
   const total = totalNaMaquina();
   const local = cena.contagem(), somaLocal = Object.values(local).reduce((a, b) => a + b, 0);
-  if (!antes || total > somaLocal) cena.encher(listaDoEstoque(m.estoque), total);
+  const entrou = antes && TIPOS_VALIDOS.some(t => (m.estoque?.[t] || 0) > (antes.estoque?.[t] || 0));
+  if (!antes || entrou || (fase === 'pronto' && somaLocal < 12 && total > somaLocal)) cena.encher(listaDoEstoque(m.estoque), total);
   else for (const t of TIPOS_VALIDOS) for (let i = (local[t] || 0) - (m.estoque?.[t] || 0); i > 0; i--) cena.remover(t);
   atualizar();
 });
@@ -372,7 +434,7 @@ function mostrarFechada(motivo) {
   if (motivo === 'fechada') f.innerHTML = `<h2>${limiteDoDia() > 1 ? `Já pegou os ${limiteDoDia()} de hoje!` : 'Já pegou o de hoje!'}</h2><p>Próximo bichinho em</p><div class="contagem" id="hora"></div>${verCol}`;
   else if (motivo === 'semFicha') f.innerHTML = `<div class="fichas" style="margin:0 0 6px">${'<i class="g">P</i>'.repeat(5)}<em>0 fichas</em></div><h2>Acabaram as fichas</h2><p>À meia-noite você volta a ter ${REGRAS.fichasDia}. Faltam</p><div class="contagem" id="hora"></div>${verCol.replace('btn az', 'btn cl')}`;
   else f.innerHTML = `<h2>A máquina está vazia!</h2><p>Todo mundo levou tudo. Logo enchemos de novo.</p>${verCol.replace('btn az', 'btn cl')}`;
-  f.querySelector('[data-col]').onclick = abrirColecao;
+  f.querySelector('[data-col]').onclick = () => abrirColecao();
   relogio(); tiqueTampa = setInterval(relogio, 1000);
 }
 
@@ -537,6 +599,7 @@ function celebrar(tipo, trocou) {
 }
 // o bichinho pula da portinha para a frente da tela, girando, com o selo de novo ou repetido
 function revelar(tipo, qtd, depois) {
+  if (BICHARADA.includes(tipo)) { deu(tipo, depois); return; }
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) { depois(); return; }
   const rv = $('revela'), img = $('rv-img'), selo = $('rv-selo'), palco = $('palco').getBoundingClientRect(), tela = $('tela').getBoundingClientRect();
   img.src = imgBichinho(tipo); img.alt = NOMES[tipo];
@@ -556,7 +619,33 @@ function revelar(tipo, qtd, depois) {
   const t = setTimeout(fim, 2300);
   rv.onclick = fim;
 }
+// Bicharada: os números giram e param no número do bicho que a pessoa já pegou (é só suspense)
+function deu(tipo, depois) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { depois(); return; }
+  const d = $('deu'), n = numeroDe(tipo);
+  $('deu-img').src = imgBichinho(tipo); d.hidden = false;
+  d.querySelectorAll('.rolo > div').forEach((r, i) => {
+    const voltas = 14 + i * 7, alvo = Number(n[i]);
+    r.innerHTML = Array.from({ length: voltas + 1 }, (_, k) => `<b>${(alvo + voltas - k) % 10}</b>`).join('');
+    r.animate([{ transform: 'translateY(0)' }, { transform: `translateY(-${voltas * 200}px)` }], { duration: 1100 + i * 600, easing: 'cubic-bezier(.15,.6,.25,1)', fill: 'both' });
+    setTimeout(() => { if (!d.hidden) { tocar('fechou'); vibrar(25); } }, 1000 + i * 600);
+  });
+  let foi = false;
+  const fim = () => { if (foi) return; foi = true; clearTimeout(t); d.hidden = true; confete(); depois(); };
+  const t = setTimeout(fim, 2300);
+  d.onclick = fim;
+}
+function mostrarBicho(tipo, trocou) {
+  const qtd = eu?.colecao?.[tipo] || 1;
+  $('bicho-tt').textContent = `Deu ${NOMES[tipo]}!`; $('bc-n').textContent = numeroDe(tipo); $('bc-nome').textContent = NOMES[tipo];
+  $('bc-img').src = imgBichinho(tipo); $('bc-q').hidden = qtd < 2; $('bc-q').textContent = `${qtd}x`;
+  $('bc-sorte').textContent = sorteDe(tipo); $('bc-tr').hidden = !trocou;
+  $('bicho').showModal();
+}
+$('bc-ver').onclick = () => { $('bicho').close(); abrirColecao('bicharada'); };
+$('bc-x').onclick = () => $('bicho').close();
 function mostrarPremio(tipo, trocou) {
+  if (BICHARADA.includes(tipo)) { mostrarBicho(tipo, trocou); return; }
   const qtd = eu?.colecao?.[tipo] || 1;
   $('p-img').src = imgBichinho(tipo); $('p-img').alt = NOMES[tipo];
   $('p-selo').textContent = qtd > 1 ? `REPETIDO · ${qtd}x` : 'NOVO NA COLEÇÃO'; $('p-selo').classList.toggle('rosa', qtd > 1);
@@ -581,30 +670,37 @@ $('p-colecao').onclick = () => { $('premio').close(); abrirColecao(); };
 $('p-fechar').onclick = () => $('premio').close();
 
 // ---------- coleção ----------
-function abrirColecao() { desenharColecao(); if (!$('colecao').open) $('colecao').showModal(); }
+let aba = 'bichinhos';
+function abrirColecao(qual) { aba = qual === 'bicharada' ? qual : 'bichinhos'; desenharColecao(); if (!$('colecao').open) $('colecao').showModal(); }
 $('col-av').onclick = () => { $('colecao').close(); C.abrir('avatar'); };
+document.querySelectorAll('[data-aba]').forEach(b => b.onclick = () => { aba = b.dataset.aba; desenharColecao(); $('col-grade').parentElement.scrollTop = 0; });
 function desenharColecao() {
-  const col = eu?.colecao || {}, tem = TIPOS_VALIDOS.filter(t => col[t]).length, total = Object.values(col).reduce((a, b) => a + b, 0);
+  const especial = aba === 'bicharada', lista = especial ? BICHARADA : TIPOS_VALIDOS.filter(t => !BICHARADA.includes(t));
+  const col = eu?.colecao || {}, tem = lista.filter(t => col[t]).length, total = Object.values(col).reduce((a, b) => a + b, 0);
   const logado = conta && !conta.anonima;
   $('col-av').hidden = !logado; $('col-nome').hidden = !logado;
   if (logado) { const a = avatarDe(eu); $('col-av').style.background = corAvatar(a); $('col-av').querySelector('img').src = imgBichinho(a); $('col-nome').textContent = eu?.apelido || 'Sem nome'; }
+  document.querySelectorAll('[data-aba]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.aba === aba)));
+  $('aba-e').textContent = `Bicharada ${BICHARADA.filter(t => col[t]).length}/${BICHARADA.length}`;
+  const quem = $('col-av').parentElement; quem.querySelector('.coroa')?.remove(); if (logado && temCoroa(eu)) quem.insertAdjacentHTML('beforeend', COROA);
   $('col-nums').hidden = !total;
   $('col-nums').innerHTML = `<div><b>${total}</b><span>${total === 1 ? 'bichinho' : 'bichinhos'}</span></div><div><b>${eu?.jogadas || 0}</b><span>jogadas</span></div><div><b>${tempoBonito(eu?.tempo)}</b><span>de máquina</span></div>`;
-  const grade = $('col-grade'); grade.innerHTML = '';
-  for (const t of TIPOS_VALIDOS) {
+  const grade = $('col-grade'); grade.innerHTML = ''; grade.classList.toggle('num', especial);
+  for (const t of lista) {
     const n = col[t] || 0, s = document.createElement('div');
     s.className = 'slot' + (n ? '' : ' nao');
     const img = new Image(); img.src = imgBichinho(t); img.alt = n ? NOMES[t] : 'Bichinho que falta';
     const b = document.createElement('b'); b.textContent = n ? NOMES[t] : '???';
     s.append(img, b);
+    if (especial) { const nu = document.createElement('i'); nu.textContent = numeroDe(t); s.append(nu); }
     if (n > 1) { const qd = document.createElement('span'); qd.className = 'qtd'; qd.textContent = n + 'x'; s.append(qd); }
     if (n && eu?.ultimo === t) { const nv = document.createElement('span'); nv.className = 'nova'; nv.textContent = 'NOVO'; s.append(nv); }
     grade.append(s);
   }
-  const pe = $('col-pe'), faltam = TIPOS_VALIDOS.length - tem;
+  const pe = $('col-pe'), faltam = lista.length - tem;
   if (!total) pe.innerHTML = '<p class="vaziac">Sua coleção está vazia... por enquanto.</p><button class="btn" type="button" data-fecha>IR PARA A MÁQUINA</button>';
   else if (!logado) pe.innerHTML = `<div class="avisoc rosa">${total === 1 ? 'Seu bichinho não está' : 'Seus bichinhos não estão'} na sua coleção, crie uma conta para salvar.<button class="btn" type="button" id="col-criar">CRIAR CONTA</button></div>`;
-  else pe.innerHTML = faltam ? '' : '<div class="avisoc">Coleção completa! Você é lenda.</div>';
+  else pe.innerHTML = faltam ? '' : `<div class="avisoc">${especial ? 'Bicharada completa! A coroa é sua.' : 'Coleção completa! Você é lenda.'}</div>`;
   pe.querySelector('[data-fecha]')?.addEventListener('click', () => $('colecao').close());
   $('col-criar')?.addEventListener('click', () => { $('colecao').close(); C.abrir('salvar', { tipo: eu?.ultimo }); });
 }

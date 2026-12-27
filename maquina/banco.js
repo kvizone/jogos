@@ -12,15 +12,21 @@ export const REGRAS = {
   porDia: 1,
   segundoMinuto: 60,      // de quanto em quanto tempo soma o tempo de máquina
 };
+// Bicharada: coleção especial numerada (a ordem é o número da figurinha). Quem completa ganha a coroa no avatar.
+export const BICHARADA = ['avestruz', 'aguia', 'burro', 'borboleta', 'cachorro', 'cabra', 'carneiro', 'camelo', 'cobra', 'coelho', 'cavalo', 'elefante', 'galo', 'gato', 'jacare', 'leao', 'macaco', 'porco', 'pavao', 'peru', 'touro', 'tigre', 'urso_pardo', 'veado', 'vaca'];
+export const numeroDe = t => String(BICHARADA.indexOf(t) + 1).padStart(2, '0');
+export const bicharadaCompleta = p => BICHARADA.every(t => p?.colecao?.[t] > 0);
 export const TIPOS_VALIDOS = ['madame', 'gata', 'capuz', 'pitu', 'urso', 'gata_natal', 'pitu_natal', 'madame_natal', 'capuz_natal', 'urso_natal',
-  'capivara', 'sapo', 'raposa', 'pinguim', 'polvo', 'axolote', 'abelha', 'dino', 'tubarao', 'caranguejo', 'coruja', 'tartaruga', 'preguica'];
+  'capivara', 'sapo', 'raposa', 'pinguim', 'polvo', 'axolote', 'abelha', 'dino', 'tubarao', 'caranguejo', 'coruja', 'tartaruga', 'preguica', ...BICHARADA];
 // bichinhos que entram sozinhos na máquina, uma vez só, com 2 de cada (as regras do Firebase conferem a quantidade)
-export const CHEGANDO = ['capivara', 'sapo', 'raposa', 'pinguim', 'polvo', 'axolote', 'abelha', 'dino', 'tubarao', 'caranguejo', 'coruja', 'tartaruga', 'preguica'];
+export const CHEGANDO = ['capivara', 'sapo', 'raposa', 'pinguim', 'polvo', 'axolote', 'abelha', 'dino', 'tubarao', 'caranguejo', 'coruja', 'tartaruga', 'preguica', ...BICHARADA];
 const POR_CHEGADA = 2;
 export const NOMES = { madame: 'Madame Ratô', gata: 'Gata', capuz: 'Pamonha', pitu: 'Pitú', urso: 'Ursinho', gata_natal: 'Gata Noel', pitu_natal: 'Pitú Noel', madame_natal: 'Madame Natalina', capuz_natal: 'Pamonha Noel', urso_natal: 'Ursinho Noel',
-  capivara: 'Paçoca', sapo: 'Quiabo', raposa: 'Páprica', pinguim: 'Picolé', polvo: 'Jujuba', axolote: 'Chiclete', abelha: 'Melado', dino: 'Pistache', tubarao: 'Sardinha', caranguejo: 'Pimentinha', coruja: 'Rapadura', tartaruga: 'Brócolis', preguica: 'Mingau' };
+  capivara: 'Paçoca', sapo: 'Quiabo', raposa: 'Páprica', pinguim: 'Picolé', polvo: 'Jujuba', axolote: 'Chiclete', abelha: 'Melado', dino: 'Pistache', tubarao: 'Sardinha', caranguejo: 'Pimentinha', coruja: 'Rapadura', tartaruga: 'Brócolis', preguica: 'Mingau',
+  avestruz: 'Avestruz', aguia: 'Águia', burro: 'Burro', borboleta: 'Borboleta', cachorro: 'Cachorro', cabra: 'Cabra', carneiro: 'Carneiro', camelo: 'Camelo', cobra: 'Cobra', coelho: 'Coelho', cavalo: 'Cavalo', elefante: 'Elefante', galo: 'Galo', gato: 'Gato', jacare: 'Jacaré', leao: 'Leão', macaco: 'Macaco', porco: 'Porco', pavao: 'Pavão', peru: 'Peru', touro: 'Touro', tigre: 'Tigre', urso_pardo: 'Urso', veado: 'Veado', vaca: 'Vaca' };
 export const ARTIGO = { madame: 'a', gata: 'a', capuz: 'a', pitu: 'a', urso: 'o', gata_natal: 'a', pitu_natal: 'a', madame_natal: 'a', capuz_natal: 'a', urso_natal: 'o',
-  capivara: 'a', sapo: 'o', raposa: 'a', pinguim: 'o', polvo: 'a', axolote: 'o', abelha: 'o', dino: 'o', tubarao: 'a', caranguejo: 'a', coruja: 'a', tartaruga: 'o', preguica: 'o' };
+  capivara: 'a', sapo: 'o', raposa: 'a', pinguim: 'o', polvo: 'a', axolote: 'o', abelha: 'o', dino: 'o', tubarao: 'a', caranguejo: 'a', coruja: 'a', tartaruga: 'o', preguica: 'o',
+  avestruz: 'a', aguia: 'a', burro: 'o', borboleta: 'a', cachorro: 'o', cabra: 'a', carneiro: 'o', camelo: 'o', cobra: 'a', coelho: 'o', cavalo: 'o', elefante: 'o', galo: 'o', gato: 'o', jacare: 'o', leao: 'o', macaco: 'o', porco: 'o', pavao: 'o', peru: 'o', touro: 'o', tigre: 'o', urso_pardo: 'o', veado: 'o', vaca: 'a' };
 
 // dia no horário de Brasília (UTC-3), como número inteiro. A meia-noite vira o dia.
 export const hoje = (ms = Date.now()) => Math.floor((ms - 3 * 3600e3) / 86400e3);
@@ -245,8 +251,8 @@ export async function bancoFirebase(opcoes = {}) {
 // Demonstração: mesmas regras, guardado no navegador
 // ======================================================================
 export async function bancoDemo() {
-  const CH = 'maquina-demo-v3';
-  const base = () => ({ maquina: { estoque: { gata: 5, madame: 4, pitu: 5, urso: 2, capivara: 2, sapo: 2, raposa: 2, pinguim: 2, polvo: 2, axolote: 2, abelha: 2, dino: 2, tubarao: 2, caranguejo: 2, coruja: 2, tartaruga: 2, preguica: 2 }, jogadas: 0 }, pessoas: {}, contas: {}, atual: 'anon-1', pegadas: [{ apelido: 'Bia', tipo: 'gata', quando: Date.now() - 180e3 }] });
+  const CH = 'maquina-demo-v4';
+  const base = () => ({ maquina: { estoque: { gata: 5, madame: 4, pitu: 5, urso: 2, capivara: 2, sapo: 2, raposa: 2, pinguim: 2, polvo: 2, axolote: 2, abelha: 2, dino: 2, tubarao: 2, caranguejo: 2, coruja: 2, tartaruga: 2, preguica: 2, ...Object.fromEntries(BICHARADA.map(k => [k, 2])) }, jogadas: 0 }, pessoas: {}, contas: {}, atual: 'anon-1', pegadas: [{ apelido: 'Bia', tipo: 'gata', quando: Date.now() - 180e3 }] });
   let D; try { D = JSON.parse(localStorage.getItem(CH)) || base(); } catch { D = base(); }
   const salvar = () => { try { localStorage.setItem(CH, JSON.stringify(D)); } catch {} };
   const ouvEu = new Set(), ouvConta = new Set(), ouvMaq = new Set(), ouvPeg = new Set();

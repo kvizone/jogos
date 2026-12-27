@@ -1,12 +1,16 @@
 // Máquina PRISMO: telas de conta (cadastro, login, senha, minha conta, avatar, privacidade).
 // Usado pela máquina e pelo site, pra quem entra num estar logado no outro também.
-import { abrirBanco, Recusa, TIPOS_VALIDOS, NOMES } from './banco.js';
+import { abrirBanco, Recusa, TIPOS_VALIDOS, NOMES, BICHARADA, bicharadaCompleta } from './banco.js?v=25';
 
 const BASE = new URL('.', import.meta.url).href;
 export const imgBichinho = t => `${BASE}img/${t}.webp`;
 export const avatarDe = eu => (eu?.avatar && TIPOS_VALIDOS.includes(eu.avatar) ? eu.avatar : 'gata');
 const COR_AVATAR = { gata: '#ffb11f', pitu: '#c9f1ff', madame: '#b9a3ff', capuz: '#53d37e', urso: '#ffb3c7', gata_natal: '#53d37e', pitu_natal: '#ffb3c7', madame_natal: '#c9f1ff', capuz_natal: '#ff8f8f', urso_natal: '#53d37e',
-  capivara: '#c9f1ff', sapo: '#ffb3c7', raposa: '#8fd9f2', pinguim: '#ffb11f', polvo: '#c8f2a8', axolote: '#b9a3ff', abelha: '#ff8fc0', dino: '#ffb11f', tubarao: '#ffb3c7', caranguejo: '#8fd9f2', coruja: '#b9a3ff', tartaruga: '#ffd9b8', preguica: '#c8f2a8' };
+  capivara: '#c9f1ff', sapo: '#ffb3c7', raposa: '#8fd9f2', pinguim: '#ffb11f', polvo: '#c8f2a8', axolote: '#b9a3ff', abelha: '#ff8fc0', dino: '#ffb11f', tubarao: '#ffb3c7', caranguejo: '#8fd9f2', coruja: '#b9a3ff', tartaruga: '#ffd9b8', preguica: '#c8f2a8',
+  avestruz: '#ffb3c7', aguia: '#8fd9f2', burro: '#ffe08a', borboleta: '#c8f2a8', cachorro: '#8fd9f2', cabra: '#c8f2a8', carneiro: '#b9a3ff', camelo: '#8fd9f2', cobra: '#ffb3c7', coelho: '#c8f2a8', cavalo: '#c9f1ff', elefante: '#ffe08a', galo: '#8fd9f2', gato: '#b9a3ff', jacare: '#ffe08a', leao: '#8fd9f2', macaco: '#c8f2a8', porco: '#c9f1ff', pavao: '#ffe08a', peru: '#c9f1ff', touro: '#ffb3c7', tigre: '#c9f1ff', urso_pardo: '#c8f2a8', veado: '#8fd9f2', vaca: '#ffb3c7' };
+// coroa de quem completou a Bicharada (fica por cima do avatar)
+export const temCoroa = eu => bicharadaCompleta(eu);
+export const COROA = '<svg class="coroa" viewBox="0 0 60 42" aria-label="Bicharada completa" role="img"><path d="M6 36 L3 11 L17 21 L30 4 L43 21 L57 11 L54 36 Z" fill="#ffc93b" stroke="#171614" stroke-width="4.5" stroke-linejoin="round"/><circle cx="30" cy="27" r="4" fill="#f8135b"/><circle cx="16" cy="29" r="2.8" fill="#0134a7"/><circle cx="44" cy="29" r="2.8" fill="#0134a7"/></svg>';
 export const corAvatar = t => COR_AVATAR[t] || '#ffb11f';
 
 const CSS = `
@@ -55,6 +59,7 @@ const CSS = `
 .pc-av { position: relative; flex: none; width: 72px; height: 72px; padding: 0; border: 0; border-radius: 50%; cursor: pointer; }
 .pc-av span { display: block; width: 100%; height: 100%; border-radius: 50%; overflow: hidden; }
 .pc-av img { display: block; width: 100% !important; height: 100% !important; max-width: none; object-fit: contain; transform: scale(1.5); transform-origin: 50% 36%; margin: 0 !important; }   /* bichinho centralizado e maior, igual em qualquer aparelho */
+.pc-av .coroa { position: absolute; left: 50%; top: -20px; width: 42px; translate: -50% 0; rotate: -8deg; }
 .pc-av i { position: absolute; right: -2px; bottom: -2px; width: 26px; height: 26px; border-radius: 50%; background: #fff; display: grid; place-items: center; box-shadow: 0 2px 8px rgba(23, 22, 20, .18); }
 .pc-av i svg { width: 13px; height: 13px; }
 .pc-topo h2 { margin: 0; word-break: break-word; }
@@ -67,9 +72,9 @@ const CSS = `
 .pc-nomel { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .pc-nomel h2 { min-width: 0; }
 .pc-nomel input { height: 38px; padding: 0 10px; font-size: 16px; font-weight: 800; min-width: 0; flex: 1; }
-.pc-mini { flex: none; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%; background: #fff; display: grid; place-items: center; box-shadow: 0 2px 8px rgba(23, 22, 20, .18); cursor: pointer; }
-.pc-mini svg { width: 14px; height: 14px; }
-.pc-mini:disabled { opacity: .5; }
+.pc-lapis { flex: none; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%; background: #fff; display: grid; place-items: center; box-shadow: 0 2px 8px rgba(23, 22, 20, .18); cursor: pointer; }
+.pc-lapis svg { width: 14px; height: 14px; }
+.pc-lapis:disabled { opacity: .5; }
 .pc-grade { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 14px; }
 .pc-op { padding: 10px 6px; border: 0; border-radius: 20px; background: #fff; font: 800 12px Unbounded, U, system-ui, sans-serif; color: #171614; cursor: pointer; }
 .pc-op span { display: block; width: 96px; height: 96px; margin: 0 auto 6px; border-radius: 50%; overflow: hidden; }
@@ -230,8 +235,8 @@ export async function iniciarConta(opcoes = {}) {
     } else if (tela === 'conta') {
       if (!conta || conta.anonima) return abrir('entrar');
       const av = avatarDe(eu);
-      montar(`<div class="pc-topo"><button type="button" class="pc-av" data-ir="avatar" aria-label="Trocar avatar"><span style="background:${corAvatar(av)}"><img src="${imgBichinho(av)}" alt=""></span><i>${ICONE_LAPIS}</i></button>
-        <div style="min-width:0;flex:1"><div class="pc-nomel"><h2 id="pc-nome-t"></h2><input id="pc-nome" type="text" maxlength="12" autocomplete="nickname" aria-label="Nome de usuário" hidden><button type="button" class="pc-mini" id="pc-nome-b" aria-label="Editar nome">${ICONE_LAPIS}</button></div><p id="pc-email-t"></p></div></div>
+      montar(`<div class="pc-topo"><button type="button" class="pc-av" data-ir="avatar" aria-label="Trocar avatar"><span style="background:${corAvatar(av)}"><img src="${imgBichinho(av)}" alt=""></span>${temCoroa(eu) ? COROA : ''}<i>${ICONE_LAPIS}</i></button>
+        <div style="min-width:0;flex:1"><div class="pc-nomel"><h2 id="pc-nome-t"></h2><input id="pc-nome" type="text" maxlength="12" autocomplete="nickname" aria-label="Nome de usuário" hidden><button type="button" class="pc-lapis" id="pc-nome-b" aria-label="Editar nome">${ICONE_LAPIS}</button></div><p id="pc-email-t"></p></div></div>
         <p class="pc-erro" role="status"></p>
         <button class="pc-btn cl" type="button" id="pc-sair" style="margin-top:20px">SAIR DA CONTA</button>
         <button type="button" class="pc-discreto" data-ir="privacidade">Privacidade</button>
@@ -255,7 +260,7 @@ export async function iniciarConta(opcoes = {}) {
       $('#pc-sair').addEventListener('click', async () => { await B.sair(); d.close(); opcoes.aviso?.('Você saiu da conta.'); });
     } else if (tela === 'avatar') {
       let esc = avatarDe(eu);
-      montar(`<h2>Escolha seu avatar</h2><div class="pc-grade">${TIPOS_VALIDOS.map(t => `<button type="button" class="pc-op" data-t="${t}" aria-pressed="${t === esc}"><span style="background:${corAvatar(t)}"><img src="${imgBichinho(t)}" alt=""></span>${NOMES[t]}</button>`).join('')}</div>
+      montar(`<h2>Escolha seu avatar</h2><div class="pc-grade">${TIPOS_VALIDOS.filter(t => !BICHARADA.includes(t) || eu?.colecao?.[t]).map(t => `<button type="button" class="pc-op" data-t="${t}" aria-pressed="${t === esc}"><span style="background:${corAvatar(t)}"><img src="${imgBichinho(t)}" alt=""></span>${NOMES[t]}</button>`).join('')}</div>
         <p class="pc-erro" role="status"></p><button class="pc-btn az" type="button" id="pc-salvar-av">SALVAR</button>`);
       d.querySelectorAll('.pc-op').forEach(b => b.addEventListener('click', () => { esc = b.dataset.t; d.querySelectorAll('.pc-op').forEach(o => o.setAttribute('aria-pressed', o === b)); }));
       $('#pc-salvar-av').addEventListener('click', async () => { if (await enviar($('#pc-salvar-av'), () => B.mudarAvatar(esc))) abrir('conta'); });

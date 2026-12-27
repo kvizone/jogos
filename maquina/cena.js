@@ -405,6 +405,254 @@ const NOVOS = {
 };
 Object.assign(FABRICA, NOVOS);
 
+// ---------- Bicharada: 25 bichos numerados, coleção especial ----------
+const BICHARADA_3D = {
+  avestruz() {
+    const g = novo(), c = 0x2b2733, r = 0xffb59c;
+    par((s) => { tubo(g, r, [[s * 0.07, -0.2, 0.02], [s * 0.075, -0.27, 0.03]], 0.026, 0.024); bola(g, r, [s * 0.08, -0.3, 0.08], [0.05, 0.026, 0.075], 0.018); });
+    for (const [a, b, q] of [[-.1, -.02, -.5], [.02, .02, 0], [.12, -.02, .5]]) bola(g, 0xfffdf8, [a * 1.5, b, -0.17], [0.06, 0.1, 0.05], 0.02, [0, 0, -q]);
+    bola(g, c, [0, -0.12, 0], [0.2, 0.135, 0.17], 0.026); par((s) => { bola(g, c, [s * 0.19, -0.11, 0.02], [0.06, 0.1, 0.1], 0.022, [0, 0, s * 0.35]); bola(g, 0xfffdf8, [s * 0.225, -0.185, 0.02], [0.05, 0.045, 0.075], 0.02); });
+    tubo(g, r, [[0, -0.06, 0.09], [0.015, 0.03, 0.12], [-0.01, 0.12, 0.08], [0, 0.2, 0.05]], 0.05, 0.042); const go = malha(new THREE.TorusGeometry(0.055, 0.028, 10, 24), toon(0xfffdf8), [0, -0.012, 0.1], [1, 1, 1], 0.014); go.rotation.x = Math.PI / 2 - .2; g.add(go);
+    const h = cabeca(g, r, [0, 0.245, 0.05], [0.15, 0.12, 0.13], 0.024); h.add(casca((x, w, hh) => { const cy = hh * .4; par((s) => { oval(x, 256 + s * 92, cy, 60, 64, '#fff', 12); olho(x, 256 + s * 84, cy + 4, 32); }); cilios(x, cy - 8, 110, 46); }));
+    bola(g, 0xff9a1f, [0, 0.215, 0.19], [0.085, 0.034, 0.06], 0.016); for (const q of [-.5, 0, .5]) bola(g, c, [q * 0.07, 0.385, 0.04], [0.013, 0.045, 0.013], 0.011, [0, 0, -q]);
+    return g;
+  },
+  aguia() {
+    const g = novo(), c = 0x7a4a2e, e = 0x5c3520, b = 0xfffdf8;
+    par((s) => { bola(g, 0xffb11f, [s * 0.08, -0.29, 0.08], [0.06, 0.028, 0.07], 0.018); for (const [a, d, q, l] of [[.29, .1, .75, .13], [.31, .01, 1.15, .125], [.28, -.075, 1.6, .11]]) bola(g, e, [s * a, d - 0.02, -0.04], [0.05, l, 0.035], 0.02, [0, 0, -s * q]); bola(g, c, [s * 0.19, -0.02, -0.02], [0.09, 0.085, 0.06], 0.022, [0, 0, -s * .8]); });
+    bola(g, b, [0, -0.25, -0.15], [0.09, 0.07, 0.05]); corpo(g, c, [0, -0.13, 0], [0.18, 0.17, 0.16]); pinta(g, [0, -0.13, 0], [0.18, 0.17, 0.16], (x) => { for (let l = 0; l < 3; l++) for (let i = -2; i <= 2; i++) linhaCurva(x, [[256 + i * 62 - 18 + l % 2 * 30, 200 + l * 62], [256 + i * 62 + l % 2 * 30, 226 + l * 62], [256 + i * 62 + 18 + l % 2 * 30, 200 + l * 62]], 9, '#5c3520'); });
+    for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283; bola(g, b, [Math.sin(a) * 0.15, -0.015, Math.cos(a) * 0.14], [0.055, 0.05, 0.05], 0.016); }
+    const h = cabeca(g, b, [0, 0.13, 0], [0.215, 0.19, 0.19]); par((s) => bola(g, b, [s * 0.05, 0.32, -0.04], [0.035, 0.05, 0.03], 0.018, [0, 0, -s * .5]));
+    h.add(casca((x, w, hh) => { const cy = hh * .44; par((s) => { const cx = 256 + s * 96; oval(x, cx, cy, 42, 42, '#ffd23f', 9); oval(x, cx - s * 6, cy, 19, 21, tinta); oval(x, cx - s * 6 + 7, cy - 8, 7, 7, '#fff'); x.fillStyle = '#fffdf8'; x.beginPath(); x.moveTo(cx - 60, cy - 70); x.lineTo(cx + 60, cy - 70); x.lineTo(cx + s * 56, cy - 40); x.lineTo(cx - s * 56, cy - 10); x.closePath(); x.fill(); linhaCurva(x, [[cx + s * 58, cy - 42], [cx - s * 54, cy - 12]], 14); }); }));
+    tubo(g, 0xffb11f, [[0, 0.115, 0.14], [0, 0.12, 0.2], [0, 0.108, 0.235], [0, 0.088, 0.248]], 0.056, 0.024, 0.013);
+    return g;
+  },
+  burro() {
+    const g = novo(), c = 0x9d9bb0, b = 0xf4ead8, k = 0x4a4658;
+    tubo(g, c, [[0.1, -0.2, -0.12], [0.21, -0.2, -0.15], [0.25, -0.12, -0.13]], 0.018, 0.016); bola(g, k, [0.255, -0.08, -0.13], [0.035, 0.055, 0.03], 0.016); base(g, c, k); barriga(g, '#f4ead8');
+    par((s) => { bola(g, c, [s * 0.13, 0.355, -0.02], [0.055, 0.145, 0.04], 0.024, [0, 0, -s * 0.28]); bola(g, 0xffb3cc, [s * 0.132, 0.35, 0.016], [0.03, 0.105, 0.012], 0, [0, 0, -s * 0.28]); });
+    for (const [a, y, z, q] of [[0, .3, .08, .055], [-.035, .335, .02, .05], [.03, .345, .0, .05]]) bola(g, k, [a, y, z], [q, q, q], 0.018);
+    const h = cabeca(g, c, [0, 0.12, 0], [0.205, 0.195, 0.18]); h.add(casca((x, w, hh) => { const cy = hh * .37; olhos(x, cy, 104, 23); }));
+    focinho(g, b, [0, 0.035, 0.125], [0.135, 0.095, 0.1], (x, w, hh) => { par((s) => oval(x, 256 + s * 70, hh * .24, 18, 24, tinta)); x.beginPath(); x.roundRect(172, hh * .5, 168, 74, 34); x.fillStyle = '#fff'; x.fill(); x.lineWidth = 12; x.strokeStyle = tinta; x.stroke(); for (const d of [214, 256, 298]) linhaCurva(x, [[d, hh * .5], [d, hh * .5 + 74]], 8); });
+    return g;
+  },
+  borboleta() {
+    const g = novo(), c = 0x5b2a9e, p = 0xffcf9c;
+    par((s) => { bola(g, 0xff5fa2, [s * 0.235, 0.12, -0.08], [0.155, 0.17, 0.022], 0.026, [0, 0, -s * 0.55]); bola(g, 0xffb11f, [s * 0.25, 0.135, -0.055], [0.1, 0.115, 0.012], 0.012, [0, 0, -s * 0.55]); bola(g, 0xfffdf8, [s * 0.275, 0.16, -0.04], [0.042, 0.048, 0.01], 0.01);
+      bola(g, 0x8fd9f2, [s * 0.2, -0.13, -0.08], [0.115, 0.125, 0.022], 0.024, [0, 0, s * 0.5]); bola(g, 0xff5fa2, [s * 0.215, -0.14, -0.055], [0.06, 0.068, 0.012], 0.012, [0, 0, s * 0.5]);
+      tubo(g, c, [[s * 0.05, 0.22, 0.03], [s * 0.08, 0.32, 0.03], [s * 0.15, 0.345, 0.03]], 0.012, 0.012, 0.01); bola(g, 0xffb11f, [s * 0.165, 0.34, 0.03], [0.03, 0.03, 0.03], 0.013); });
+    bola(g, c, [0, -0.13, 0], [0.1, 0.165, 0.1], 0.024); pinta(g, [0, -0.13, 0], [0.1, 0.165, 0.1], (x, w, h) => { for (const y of [.35, .55, .75]) { x.fillStyle = '#b9a3ff'; x.fillRect(0, h * y, 512, 34); } }, 3.1, 2);
+    const h = cabeca(g, p, [0, 0.09, 0.02], [0.17, 0.155, 0.155]); h.add(casca((x, w, hh) => { const cy = hh * .47; olhos(x, cy, 92, 27); cilios(x, cy, 92, 27); rosado(x, cy + 62, 138); sorriso(x, cy + 54, 32, 28); }));
+    return g;
+  },
+  cachorro() {
+    const g = novo(), c = 0xe6a95a, e = 0xb06a2a, b = 0xfff0d4;
+    tubo(g, c, [[0.1, -0.2, -0.12], [0.2, -0.17, -0.15], [0.26, -0.06, -0.14], [0.24, 0.02, -0.12]], 0.032, 0.026);
+    base(g, c, b); barriga(g, '#fff0d4', 105, 160);
+    const col = malha(new THREE.TorusGeometry(0.135, 0.026, 10, 28), toon(0xf8135b), [0, -0.035, 0.01], [1, 1, 1], 0.016); col.rotation.x = Math.PI / 2; g.add(col); bola(g, 0xffd23f, [0, -0.085, 0.165], [0.034, 0.034, 0.015], 0.014);
+    const h = cabeca(g, c, [0, 0.13, 0], [0.22, 0.19, 0.19]);
+    // orelhas caídas, uma de cada lado
+    par((s) => { bola(g, e, [s * 0.225, 0.15, 0.01], [0.062, 0.145, 0.05], 0.022, [0, 0, s * 0.28]); bola(g, e, [s * 0.165, 0.275, 0], [0.07, 0.04, 0.05], 0.016, [0, 0, -s * 0.6]); });
+    h.add(casca((x, w, hh) => { const cy = hh * .4; olhos(x, cy, 96, 23); par((s) => linhaCurva(x, [[256 + s * 82, cy - 52], [256 + s * 100, cy - 60], [256 + s * 118, cy - 48]], 9, '#b06a2a')); }));
+    focinho(g, b, [0, 0.075, 0.155], [0.1, 0.075, 0.065], (x, w, hh) => { x.fillStyle = '#ff6f9a'; x.strokeStyle = tinta; x.lineWidth = 12; x.beginPath(); x.roundRect(218, hh * .64, 76, 118, 36); x.fill(); x.stroke(); oval(x, 256, hh * .26, 78, 50, tinta); oval(x, 232, hh * .2, 22, 12, 'rgba(255,255,255,.75)'); bocaW(x, hh * .52, 48, 15); });
+    return g;
+  },
+  cabra() {
+    const g = novo(), c = 0xfff3e2, m = 0xb98a62, k = 0x5a463c;
+    base(g, c, k); bola(g, c, [0, -0.18, -0.16], [0.05, 0.06, 0.04]);
+    par((s) => { tubo(g, m, [[s * 0.075, 0.26, 0.02], [s * 0.1, 0.37, -0.01], [s * 0.16, 0.42, -0.06], [s * 0.21, 0.39, -0.1]], 0.036, 0.014); bola(g, c, [s * 0.25, 0.14, -0.01], [0.09, 0.042, 0.035], 0.022, [0, 0, -s * 0.3]); bola(g, 0xffb3cc, [s * 0.26, 0.135, 0.02], [0.055, 0.02, 0.012], 0, [0, 0, -s * 0.3]); });
+    const h = cabeca(g, c, [0, 0.13, 0], [0.205, 0.19, 0.18]); h.add(casca((x, w, hh) => { const cy = hh * .42; oval(x, 170, hh * .22, 80, 60, '#d8a878'); par((s) => { oval(x, 256 + s * 100, cy, 36, 32, '#ffd23f', 9); x.fillStyle = tinta; x.beginPath(); x.roundRect(256 + s * 100 - 22, cy - 9, 44, 18, 8); x.fill(); oval(x, 256 + s * 100 + 10, cy - 14, 7, 7, '#fff'); }); }));
+    bola(g, c, [0, -0.045, 0.17], [0.034, 0.075, 0.03], 0.018, [-0.1, 0, 0]);
+    focinho(g, 0xffe0c4, [0, 0.055, 0.135], [0.105, 0.075, 0.08], (x, w, hh) => { oval(x, 256, hh * .26, 60, 34, '#d9788f', 10); linhaCurva(x, [[256, hh * .34], [256, hh * .52]], 12); bocaW(x, hh * .52, 44, 14); });
+    return g;
+  },
+  carneiro() {
+    const g = novo(), l = 0xfffdf8, f = 0x5a4a55, m = 0xe3b878;
+    corpo(g, l, [0, -0.13, 0], [0.18, 0.15, 0.15]); for (let i = 0; i < 9; i++) for (const [y, r, q] of [[-0.19, 0.165, 0], [-0.08, 0.17, .35]]) { const a = i / 9 * 6.283 + q; bola(g, l, [Math.sin(a) * r, y, Math.cos(a) * r * .85], [0.068, 0.062, 0.06], 0.02); }
+    par((s) => bola(g, f, [s * 0.085, -0.285, 0.08], [0.055, 0.035, 0.07], 0.02));
+    for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283; bola(g, l, [Math.sin(a) * 0.17, 0.15 + Math.cos(a) * 0.155, -0.04], [0.08, 0.08, 0.08], 0.024); }
+    const h = cabeca(g, f, [0, 0.11, 0.04], [0.165, 0.165, 0.155], 0.022); h.add(casca((x, w, hh) => { const cy = hh * .46; par((s) => { oval(x, 256 + s * 92, cy, 40, 44, '#fff'); olho(x, 256 + s * 86, cy + 2, 25); }); oval(x, 256, cy + 72, 24, 15, '#ffb3cc'); bocaW(x, cy + 100, 20, 8); }));
+    for (const [a, y, r] of [[-0.075, .27, .06], [0.0, .29, .066], [0.075, .27, .06]]) bola(g, l, [a, y, 0.1], [r, r * .9, r * .8], 0.02);
+    par((s) => { tubo(g, m, [[s * 0.12, 0.25, 0.06], [s * 0.2, 0.29, 0.05], [s * 0.285, 0.235, 0.05], [s * 0.295, 0.13, 0.07], [s * 0.23, 0.06, 0.1], [s * 0.165, 0.085, 0.13]], 0.055, 0.018, 0.013); });
+    return g;
+  },
+  camelo() {
+    // corpo de lado, para as duas corcovas aparecerem, e a cara virada para a frente
+    const g = novo(), c = 0xe6b86c, e = 0xb98446, v = 0xf8135b;
+    tubo(g, c, [[0.27, -0.1, -0.05], [0.33, -0.12, -0.05], [0.345, -0.18, -0.04]], 0.016, 0.014); bola(g, e, [0.347, -0.21, -0.04], [0.026, 0.04, 0.024], 0.014);
+    for (const [a, z] of [[-0.09, -0.1], [0.2, -0.1], [-0.12, 0.06], [0.2, 0.06]]) { bola(g, c, [a, -0.2, z], [0.052, 0.085, 0.052], 0.022); bola(g, e, [a, -0.285, z + .015], [0.056, 0.033, 0.062], 0.02); }
+    for (const a of [-0.01, 0.185]) { bola(g, c, [a, 0.03, -0.03], [0.085, 0.13, 0.085], 0.024); bola(g, e, [a, 0.105, -0.03], [0.06, 0.066, 0.064], 0.014); }
+    bola(g, c, [0.06, -0.09, -0.02], [0.24, 0.125, 0.14], 0.026);
+    pinta(g, [0.06, -0.09, -0.02], [0.242, 0.127, 0.142], (x, w, h) => { x.fillStyle = '#f8135b'; x.strokeStyle = tinta; x.lineWidth = 10; x.beginPath(); x.moveTo(214, 0); x.lineTo(352, 0); x.lineTo(352, h * .62); x.lineTo(283, h * .74); x.lineTo(214, h * .62); x.closePath(); x.fill(); x.stroke(); linhaCurva(x, [[222, h * .3], [344, h * .3]], 16, '#ffd23f'); linhaCurva(x, [[222, h * .44], [344, h * .44]], 9, '#fff6e6'); }, 2, 2.2);
+    tubo(g, c, [[-0.13, -0.1, 0.03], [-0.165, 0.0, 0.07], [-0.15, 0.1, 0.07]], 0.085, 0.07, 0.014);
+    const X = -0.14; par((s) => bola(g, c, [X + s * 0.125, 0.31, 0.03], [0.034, 0.042, 0.026], 0.018, [0, 0, -s * .6])); for (const [a, y, z] of [[0, .345, .07], [-.045, .33, .04], [.045, .33, .04]]) bola(g, e, [X + a, y, z], [0.044, 0.038, 0.044], 0.016);
+    const h = cabeca(g, c, [X, 0.225, 0.08], [0.155, 0.135, 0.14], 0.024); h.add(casca((x, w, hh) => { const cy = hh * .34; par((s) => olho(x, 256 + s * 112, cy, 29)); cilios(x, cy, 112, 29); }));
+    focinho(g, 0xf7dfb0, [X, 0.165, 0.175], [0.112, 0.076, 0.085], (x, w, hh) => { par((s) => linhaCurva(x, [[256 + s * 40, hh * .2], [256 + s * 70, hh * .28]], 17)); linhaCurva(x, [[256, hh * .36], [256, hh * .56]], 14); linhaCurva(x, [[140, hh * .5], [198, hh * .76], [256, hh * .56]], 15); linhaCurva(x, [[256, hh * .56], [314, hh * .76], [372, hh * .5]], 15); });
+    return g;
+  },
+  cobra() {
+    const g = novo(), c = 0x8fdc4a, e = 0x3fa34d, b = 0xfff0a8;
+    for (const [y, r, t] of [[-0.255, 0.18, 0.062], [-0.155, 0.14, 0.06], [-0.065, 0.095, 0.055]]) { const a = malha(new THREE.TorusGeometry(r, t, 12, 34), toon(c), [0, y, 0], [1, 1, 1], 0.022); a.rotation.x = Math.PI / 2; g.add(a); for (let i = 0; i < 9; i++) { const q = i / 9 * 6.283 + y * 9; bola(g, e, [Math.sin(q) * (r + t * .55), y + t * .55, Math.cos(q) * (r + t * .55)], [0.026, 0.018, 0.026], 0); } }
+    tubo(g, c, [[0.17, -0.27, -0.06], [0.26, -0.28, -0.04], [0.32, -0.22, 0.0], [0.31, -0.15, 0.02]], 0.045, 0.014);
+    tubo(g, c, [[0, -0.08, 0.02], [0, 0.0, 0.03], [0, 0.1, 0.0]], 0.075, 0.07);
+    const h = cabeca(g, c, [0, 0.17, 0.02], [0.205, 0.155, 0.175]); h.add(casca((x, w, hh) => { const cy = hh * .4; par((s) => { oval(x, 256 + s * 106, cy, 42, 48, '#fff', 9); olho(x, 256 + s * 100, cy + 2, 27); }); rosado(x, cy + 74, 158); par((s) => oval(x, 256 + s * 18, cy + 52, 6, 8, tinta)); for (const [w, cc] of [[27, tinta], [14, '#f8135b']]) { linhaCurva(x, [[256, cy + 108], [256, cy + 150]], w, cc); linhaCurva(x, [[256, cy + 148], [238, cy + 170]], w, cc); linhaCurva(x, [[256, cy + 148], [274, cy + 170]], w, cc); } linhaCurva(x, [[166, cy + 82], [256, cy + 140], [346, cy + 82]], 10); for (const [a, d, r] of [[256, 24, 24], [200, 40, 15], [312, 40, 15]]) oval(x, a, d, r, r * .8, '#3fa34d'); }));
+    return g;
+  },
+  coelho() {
+    const g = novo(), c = 0xfff3f0, r = 0xff9fbf;
+    corpo(g, c, [0, -0.15, 0], [0.165, 0.15, 0.145]); patas(g, c, -0.27, 0.085, 0.08); bola(g, c, [0, -0.2, -0.15], [0.065, 0.065, 0.06]);
+    // orelha caída de um lado
+    bola(g, c, [-0.09, 0.36, -0.02], [0.055, 0.15, 0.035], 0.024, [0, 0, 0.12]); bola(g, r, [-0.09, 0.36, 0.012], [0.03, 0.105, 0.012], 0, [0, 0, 0.12]);
+    bola(g, c, [0.1, 0.31, -0.02], [0.055, 0.1, 0.035], 0.024, [0, 0, -0.2]); bola(g, c, [0.175, 0.35, 0.02], [0.05, 0.095, 0.035], 0.024, [0, 0, -2.2]); bola(g, r, [0.18, 0.345, 0.05], [0.026, 0.062, 0.012], 0, [0, 0, -2.2]);
+    const h = cabeca(g, c, [0, 0.08, 0], [0.22, 0.185, 0.19]);
+    h.add(casca((x, w, hh) => { const cy = hh * .48; olhos(x, cy, 86, 19); rosado(x, cy + 46); oval(x, 256, cy + 38, 17, 12, '#f8135b', 6); x.fillStyle = '#fff'; x.strokeStyle = tinta; x.lineWidth = 6; x.beginPath(); x.roundRect(240, cy + 74, 32, 26, 5); x.fill(); x.stroke(); linhaCurva(x, [[256, cy + 74], [256, cy + 98]], 5); linhaCurva(x, [[224, cy + 66], [240, cy + 80], [256, cy + 62]], 7); linhaCurva(x, [[256, cy + 62], [272, cy + 80], [288, cy + 66]], 7); }));
+    bracos(g, c, 0.155);
+    return g;
+  },
+  cavalo() {
+    const g = novo(), c = 0xb5693a, k = 0x3a2626, b = 0xf6dfc4;
+    tubo(g, k, [[0.1, -0.15, -0.12], [0.19, -0.13, -0.13], [0.235, -0.18, -0.12], [0.24, -0.235, -0.11]], 0.034, 0.014);
+    base(g, c, k); par((s) => orelhaT(g, c, 0xffc9b0, [s * 0.12, 0.33, -0.01], [0.05, 0.085, 0.03], [0, 0, -s * 0.2]));
+    for (const [a, y, z, r] of [[0, .33, .03, .062], [-.03, .3, .1, .056], [.02, .345, -.05, .062], [.1, .3, -.09, .07], [.17, .23, -.11, .07], [.2, .14, -.11, .068], [.2, .05, -.1, .06]]) bola(g, k, [a, y, z], [r, r, r], 0.02);
+    const h = cabeca(g, c, [0, 0.12, 0], [0.195, 0.195, 0.18]); h.add(casca((x, w, hh) => { const cy = hh * .37; x.beginPath(); x.moveTo(256, hh * .06); x.quadraticCurveTo(306, hh * .4, 300, hh); x.lineTo(212, hh); x.quadraticCurveTo(206, hh * .4, 256, hh * .06); x.fillStyle = '#fff6e6'; x.fill(); olhos(x, cy, 108, 24); cilios(x, cy, 108, 24); }));
+    focinho(g, b, [0, 0.03, 0.125], [0.125, 0.095, 0.1], (x, w, hh) => { par((s) => oval(x, 256 + s * 74, hh * .3, 18, 25, tinta)); linhaCurva(x, [[150, hh * .58], [256, hh * .84], [362, hh * .58]], 14); });
+    return g;
+  },
+  elefante() {
+    const g = novo(), c = 0x8fb9ec, r = 0xffb3cc;
+    par((s) => { bola(g, c, [s * 0.27, 0.13, -0.05], [0.145, 0.17, 0.04], 0.026, [0, s * -0.2, 0]); bola(g, r, [s * 0.28, 0.125, -0.012], [0.095, 0.12, 0.02], 0, [0, s * -0.2, 0]); });
+    base(g, c); par((s) => { for (const d of [-.028, 0, .028]) bola(g, 0xfff6e6, [s * 0.092 + d, -0.28, 0.145], [0.013, 0.013, 0.01], 0); });
+    const h = cabeca(g, c, [0, 0.13, 0], [0.22, 0.2, 0.19]);
+    h.add(casca((x, w, hh) => { const cy = hh * .47; olhos(x, cy, 112, 22); rosado(x, cy + 54, 160); }));
+    // tromba descendo e virando para o lado, com a pontinha para cima
+    tubo(g, c, [[0, 0.115, 0.16], [0, 0.055, 0.222], [0.005, -0.015, 0.236], [0.045, -0.075, 0.236], [0.11, -0.078, 0.232], [0.15, -0.03, 0.23]], 0.056, 0.032, 0.013);
+    for (const [y, z, l] of [[0.06, 0.277, 0.03], [0.025, 0.283, 0.028], [-0.01, 0.283, 0.026]]) bola(g, 0x5f8cc4, [0.002, y, z], [l, 0.005, 0.006], 0);
+    return g;
+  },
+  galo() {
+    const g = novo(), c = 0xfffaf0, v = 0xf0283c, a = 0xffb11f;
+    for (const [q, k, l] of [[.3, 0x1f9d58, .3], [.72, 0x2f6bff, .31], [1.1, 0xff7a2f, .28], [1.48, 0x7b5cff, .23]]) tubo(g, k, [[0.08, -0.14, -0.1], [0.1 + Math.sin(q) * l * .75, -0.12 + Math.cos(q) * l * .95, -0.14], [0.13 + Math.sin(q) * l, -0.13 + Math.cos(q) * l * .72, -0.13]], 0.034, 0.022);
+    par((s) => bola(g, a, [s * 0.075, -0.29, 0.07], [0.055, 0.025, 0.07], 0.018)); corpo(g, c, [0, -0.13, 0], [0.19, 0.17, 0.165]); par((s) => bola(g, 0xff7a2f, [s * 0.19, -0.12, 0.02], [0.045, 0.105, 0.085], 0.022, [0, 0, s * 0.35]));
+    for (let i = 0; i < 9; i++) { const q = i / 9 * 6.283; bola(g, 0xffcf5a, [Math.sin(q) * 0.135, -0.01, Math.cos(q) * 0.13], [0.05, 0.055, 0.045], 0.016); }
+    for (const [a, y, t] of [[-.065, .315, .05], [0, .345, .062], [.065, .315, .05]]) bola(g, v, [a, y, 0.01], [t * .85, t, t * .7], 0.02);
+    const h = cabeca(g, c, [0, 0.14, 0], [0.19, 0.175, 0.175]); h.add(casca((x, w, hh) => { const cy = hh * .4; olhos(x, cy, 96, 25); par((s) => linhaCurva(x, [[256 + s * 66, cy - 40], [256 + s * 122, cy - 56]], 11)); rosado(x, cy + 60, 146, 'rgba(240,40,60,.45)'); }));
+    cone(g, a, [0, 0.13, 0.215], 0.052, 0.1, [1, 1, .8], [Math.PI / 2 + .1, 0, 0], 0.016); par((s) => bola(g, v, [s * 0.025, 0.05, 0.17], [0.028, 0.05, 0.024], 0.016));
+    return g;
+  },
+  gato() {
+    const g = novo(), c = 0xff9f45, e = '#d96a14', b = 0xfff3dc;
+    tubo(g, c, [[0.1, -0.21, -0.11], [0.22, -0.2, -0.14], [0.28, -0.08, -0.12], [0.25, 0.04, -0.1], [0.29, 0.1, -0.09]], 0.034, 0.03, 0.013, b); base(g, c, b); barriga(g, '#fff3dc');
+    par((s) => orelhaT(g, c, 0xffb3a0, [s * 0.15, 0.3, 0], [0.075, 0.1, 0.045], [0, 0, -s * 0.28]));
+    const h = cabeca(g, c, [0, 0.12, 0], [0.235, 0.195, 0.195]); h.add(casca((x, w, hh) => { const cy = hh * .46; for (const [d, l] of [[0, 74], [-46, 56], [46, 56]]) linhaCurva(x, [[256 + d, 0], [256 + d * .8, l]], 20, e); par((s) => { for (const y of [40, 76]) linhaCurva(x, [[256 + s * 236, cy + y - 20], [256 + s * 184, cy + y - 12]], 14, e); }); oval(x, 256, cy + 64, 74, 46, '#fff3dc'); par((s) => { oval(x, 256 + s * 92, cy, 38, 42, '#8fe06a', 9); oval(x, 256 + s * 90, cy + 2, 18, 30, tinta); oval(x, 256 + s * 90 + 8, cy - 12, 8, 9, '#fff'); }); oval(x, 256, cy + 42, 17, 12, '#ff6f9a', 6); bocaW(x, cy + 62, 17, 7); bigodes(x, 256, cy + 62, tinta, 5); }));
+    return g;
+  },
+  jacare() {
+    const g = novo(), c = 0x3f9e4d, e = 0x2b7a3a, b = 0xf2eeb0;
+    tubo(g, c, [[0.08, -0.2, -0.1], [0.2, -0.24, -0.13], [0.3, -0.2, -0.1], [0.36, -0.11, -0.08]], 0.075, 0.018); for (const [a, y] of [[.17, -.15], [.235, -.145], [.3, -.115]]) cone(g, e, [a, y, -0.12], 0.03, 0.06, [1, 1, .7], [0, 0, -.2], 0.013);
+    base(g, c); barriga(g, '#f2eeb0', 128, 180); pinta(g, [0, -0.14, 0], [0.181, 0.161, 0.156], (x) => { for (const y of [170, 240, 310]) linhaCurva(x, [[146, y], [256, y + 16], [366, y]], 6, '#cfc97e'); });
+    const h = cabeca(g, c, [0, 0.15, -0.02], [0.2, 0.15, 0.17]); h.add(casca(() => {}));
+    par((s) => { const o = bola(g, c, [s * 0.1, 0.27, 0.03], [0.068, 0.07, 0.065], 0.022); o.add(casca((x, w, hh) => { oval(x, 256 - s * 8, hh * .52, 150, 150, '#fff', 16); oval(x, 256 - s * 26, hh * .56, 74, 92, tinta); oval(x, 256 - s * 26 + 24, hh * .56 - 36, 28, 28, '#fff'); })); });
+    bola(g, b, [0, 0.035, 0.13], [0.15, 0.05, 0.15], 0.02); const f = bola(g, c, [0, 0.105, 0.15], [0.165, 0.062, 0.16], 0.022); f.add(casca((x, w, hh) => par((s) => oval(x, 256 + s * 40, hh * .24, 15, 20, tinta))));
+    for (const q of [-1.15, -.75, -.36, 0, .36, .75, 1.15]) cone(g, 0xffffff, [Math.sin(q) * 0.15, 0.056, 0.14 + Math.cos(q) * 0.147], 0.02, 0.042, [1, 1, 1], [Math.PI, 0, 0], 0.01);
+    return g;
+  },
+  leao() {
+    const g = novo(), c = 0xffc64a, j = 0xe0701f;
+    for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; bola(g, j, [Math.sin(a) * 0.235, 0.12 + Math.cos(a) * 0.205, -0.05], [0.085, 0.085, 0.07], 0.024); }
+    corpo(g, c, [0, -0.15, 0], [0.165, 0.15, 0.145]); pinta(g, [0, -0.15, 0], [0.165, 0.15, 0.145], (x) => oval(x, 256, 280, 110, 140, '#fff0c4')); patas(g, c, -0.27, 0.085, 0.08);
+    rabo(g, c, [[0.1, -0.22, -0.1], [0.22, -0.24, -0.14], [0.29, -0.15, -0.12]], 0.02); bola(g, j, [0.3, -0.12, -0.12], [0.045, 0.055, 0.04]);
+    par((s) => bola(g, c, [s * 0.165, 0.28, 0.02], [0.055, 0.055, 0.03], 0.02));
+    const h = cabeca(g, c, [0, 0.12, 0.02], [0.205, 0.185, 0.18]);
+    h.add(casca((x, w, hh) => { const cy = hh * .44; oval(x, 256, cy + 66, 88, 56, '#fff0c4'); olhos(x, cy, 88, 19); x.fillStyle = '#7a2f1a'; x.beginPath(); x.moveTo(230, cy + 32); x.lineTo(282, cy + 32); x.lineTo(256, cy + 58); x.closePath(); x.fill(); x.lineWidth = 7; x.strokeStyle = tinta; x.stroke(); linhaCurva(x, [[222, cy + 76], [239, cy + 94], [256, cy + 72]], 7); linhaCurva(x, [[256, cy + 72], [273, cy + 94], [290, cy + 76]], 7); par((s) => { for (const [a, b] of [[44, 60], [62, 74]]) oval(x, 256 + s * a, cy + b, 4, 4, tinta); }); }));
+    // coroinha
+    const cr = malha(new THREE.CylinderGeometry(0.07, 0.06, 0.045, 18), toon(0xffe14d), [0, 0.36, 0.05], [1, 1, 1], 0.016); g.add(cr); for (const d of [-0.05, 0, 0.05]) cone(g, 0xffe14d, [d, 0.4, 0.085], 0.022, 0.05, [1, 1, 1], [0, 0, 0], 0.014);
+    return g;
+  },
+  macaco() {
+    const g = novo(), c = 0x8a5230, b = 0xffdcb4;
+    tubo(g, c, [[0.1, -0.21, -0.12], [0.24, -0.23, -0.14], [0.32, -0.12, -0.12], [0.27, -0.03, -0.1], [0.22, -0.08, -0.1], [0.255, -0.12, -0.09]], 0.022, 0.018); base(g, c, b); barriga(g, '#ffdcb4');
+    par((s) => { bola(g, c, [s * 0.235, 0.12, -0.01], [0.08, 0.085, 0.035], 0.022); bola(g, b, [s * 0.24, 0.118, 0.02], [0.05, 0.055, 0.015], 0); });
+    for (const q of [-.4, 0, .4]) bola(g, c, [q * 0.08, 0.32, 0.02], [0.02, 0.05, 0.02], 0.016, [0, 0, -q]);
+    const h = cabeca(g, c, [0, 0.12, 0], [0.21, 0.19, 0.185]); h.add(casca((x, w, hh) => { par((s) => oval(x, 256 + s * 66, hh * .42, 92, 100, '#ffdcb4')); oval(x, 256, hh * .7, 160, 112, '#ffdcb4'); const cy = hh * .42; olhos(x, cy, 76, 24); par((s) => oval(x, 256 + s * 16, cy + 50, 6, 8, tinta)); rosado(x, cy + 66, 128); x.beginPath(); x.moveTo(176, cy + 80); x.quadraticCurveTo(256, cy + 98, 336, cy + 80); x.quadraticCurveTo(312, cy + 150, 256, cy + 150); x.quadraticCurveTo(200, cy + 150, 176, cy + 80); x.closePath(); x.fillStyle = '#c4003f'; x.fill(); x.lineWidth = 9; x.strokeStyle = tinta; x.stroke(); }));
+    return g;
+  },
+  porco() {
+    const g = novo(), c = 0xffa9c6, e = 0xff7fa9;
+    corpo(g, c, [0, -0.13, 0], [0.2, 0.17, 0.165]); par((s) => bola(g, e, [s * 0.1, -0.28, 0.08], [0.06, 0.04, 0.065], 0.02)); bracos(g, c, 0.185);
+    tubo(g, e, [[0.12, -0.14, -0.12], [0.2, -0.12, -0.14], [0.235, -0.07, -0.12], [0.2, -0.045, -0.12], [0.195, -0.09, -0.13], [0.255, -0.1, -0.13]], 0.016, 0.012);
+    const h = cabeca(g, c, [0, 0.1, 0], [0.24, 0.2, 0.2]);
+    // orelhinhas dobradas para a frente
+    par((s) => { orelhaT(g, c, null, [s * 0.155, 0.285, 0.0], [0.08, 0.075, 0.04], [0, 0, -s * 0.55]); orelhaT(g, e, null, [s * 0.185, 0.27, 0.055], [0.066, 0.07, 0.025], [2.5, 0, -s * 0.35]); });
+    h.add(casca((x, w, hh) => { const cy = hh * .36; olhos(x, cy, 112, 21); rosado(x, cy + 74, 168, 'rgba(248,19,91,.4)'); sorriso(x, cy + 168, 34, 26); }));
+    const f = bola(g, e, [0, 0.09, 0.19], [0.078, 0.057, 0.035], 0.016); f.add(casca((x, w, hh) => par((s) => oval(x, 256 + s * 82, hh * .5, 34, 60, '#8f2b50'))));
+    return g;
+  },
+  pavao() {
+    const g = novo(), c = 0x1f5fd6, v = 0x17a689;
+    for (let i = 0; i < 9; i++) { const q = (i - 4) * .37, L = .33; const p = new THREE.Group(); p.position.set(0, -0.08, -0.12); p.rotation.z = -q; g.add(p); bola(p, i % 2 ? 0x2cc4a0 : v, [0, L * .62, i % 2 * .02], [0.072, 0.21, 0.02], 0.022); bola(p, 0xffc93b, [0, L * .86, .022 + i % 2 * .02], [0.046, 0.058, 0.012], 0.01); bola(p, 0x3b2a9e, [0, L * .85, .036 + i % 2 * .02], [0.026, 0.034, 0.01], 0); }
+    par((s) => bola(g, 0xffb11f, [s * 0.07, -0.29, 0.07], [0.05, 0.025, 0.065], 0.018)); corpo(g, c, [0, -0.13, 0], [0.165, 0.165, 0.15]); pinta(g, [0, -0.13, 0], [0.165, 0.165, 0.15], (x) => oval(x, 256, 280, 120, 150, '#6fc3ff')); par((s) => bola(g, 0x174ab0, [s * 0.165, -0.13, 0.02], [0.04, 0.1, 0.07], 0.02, [0, 0, s * 0.3]));
+    for (const q of [-.45, 0, .45]) { tubo(g, c, [[q * .03, 0.24, 0.02], [q * .17, 0.33, 0.02]], 0.009, 0.009, 0.009); bola(g, 0xffc93b, [q * .185, 0.345, 0.02], [0.024, 0.024, 0.02], 0.012); }
+    const h = cabeca(g, c, [0, 0.1, 0.02], [0.165, 0.155, 0.155]); h.add(casca((x, w, hh) => { const cy = hh * .42; par((s) => { oval(x, 256 + s * 98, cy, 56, 46, '#fff'); olho(x, 256 + s * 92, cy, 26); }); cilios(x, cy - 6, 104, 36); rosado(x, cy + 72, 146); })); cone(g, 0xffb11f, [0, 0.075, 0.2], 0.036, 0.075, [1, 1, .8], [Math.PI / 2 + .15, 0, 0], 0.014);
+    return g;
+  },
+  peru() {
+    const g = novo(), c = 0x6e4128, r = 0xf0283c;
+    for (let i = 0; i < 9; i++) { const q = (i - 4) * .36; const p = new THREE.Group(); p.position.set(0, -0.09, -0.12); p.rotation.z = -q; g.add(p); const z = i % 2 * .02; bola(p, i % 2 ? 0xe0701f : 0xb84a1e, [0, .2, z], [0.07, 0.2, 0.02], 0.022); bola(p, 0xffc64a, [0, .315, z + .014], [0.05, 0.05, 0.014], 0.0); bola(p, 0xfff0d0, [0, .345, z + .022], [0.036, 0.028, 0.012], 0); }
+    par((s) => bola(g, 0xffb11f, [s * 0.08, -0.29, 0.08], [0.055, 0.026, 0.07], 0.018)); corpo(g, c, [0, -0.12, 0.01], [0.205, 0.175, 0.175]); pinta(g, [0, -0.12, 0.01], [0.205, 0.175, 0.175], (x) => { for (let l = 0; l < 3; l++) for (let i = -2; i <= 2; i++) linhaCurva(x, [[256 + i * 58 - 18 + l % 2 * 28, 190 + l * 66], [256 + i * 58 + l % 2 * 28, 216 + l * 66], [256 + i * 58 + 18 + l % 2 * 28, 190 + l * 66]], 9, '#b07548'); }); par((s) => bola(g, 0x8a5230, [s * 0.205, -0.11, 0.03], [0.045, 0.11, 0.08], 0.02, [0, 0, s * 0.3]));
+    const h = cabeca(g, 0x8fc7f0, [0, 0.12, 0.05], [0.15, 0.15, 0.145]); h.add(casca((x, w, hh) => { const cy = hh * .34; olhos(x, cy, 118, 28); par((s) => linhaCurva(x, [[256 + s * 94, cy - 50], [256 + s * 130, cy - 58], [256 + s * 156, cy - 42]], 9)); }));
+    par((s) => bola(g, r, [s * 0.024, -0.005, 0.18], [0.032, 0.06, 0.026], 0.016));
+    tubo(g, 0xffb11f, [[0, 0.1, 0.16], [0, 0.1, 0.215], [0, 0.088, 0.25], [0, 0.068, 0.262]], 0.05, 0.018, 0.013);
+    tubo(g, r, [[0.0, 0.152, 0.2], [0.03, 0.152, 0.24], [0.052, 0.115, 0.252], [0.055, 0.07, 0.245]], 0.012, 0.016, 0.012);
+    return g;
+  },
+  touro() {
+    const g = novo(), c = 0x5a3a34, k = 0x2f1f1e, b = 0xe0b59a;
+    tubo(g, c, [[0.1, -0.18, -0.12], [0.23, -0.2, -0.14], [0.28, -0.1, -0.12]], 0.016, 0.014); bola(g, k, [0.285, -0.06, -0.12], [0.035, 0.05, 0.03], 0.016);
+    corpo(g, c, [0, -0.13, 0], [0.205, 0.17, 0.17]); patas(g, k, -0.275, 0.1, 0.08); bracos(g, c, 0.195);
+    par((s) => { tubo(g, 0xfff0d4, [[s * 0.13, 0.26, 0], [s * 0.24, 0.275, 0.01], [s * 0.305, 0.34, 0.02], [s * 0.29, 0.42, 0.02]], 0.045, 0.013); bola(g, c, [s * 0.235, 0.16, -0.02], [0.075, 0.038, 0.03], 0.02, [0, 0, -s * 0.35]); });
+    for (const [a, y, z] of [[-.05, .3, .06], [.05, .3, .06], [0, .325, .02], [0, .28, .11]]) bola(g, k, [a, y, z], [0.058, 0.05, 0.05], 0.018);
+    const h = cabeca(g, c, [0, 0.12, 0], [0.22, 0.19, 0.185]); h.add(casca((x, w, hh) => { const cy = hh * .41; olhos(x, cy, 112, 24); par((s) => linhaCurva(x, [[256 + s * 66, cy - 26], [256 + s * 152, cy - 52]], 15)); }));
+    focinho(g, b, [0, 0.04, 0.13], [0.145, 0.088, 0.09], (x, w, hh) => { par((s) => oval(x, 256 + s * 76, hh * .38, 24, 28, '#5a2a24')); linhaCurva(x, [[190, hh * .82], [256, hh * .74], [322, hh * .82]], 13); });
+    tubo(g, 0xffc93b, [[-0.028, 0.035, 0.215], [-0.036, 0.0, 0.232], [0, -0.034, 0.236], [0.036, 0.0, 0.232], [0.028, 0.035, 0.215]], 0.009, 0.009, 0.008);
+    return g;
+  },
+  tigre() {
+    const g = novo(), c = 0xff8f2e, b = 0xfffaf0;
+    tubo(g, c, [[0.1, -0.2, -0.12], [0.22, -0.21, -0.14], [0.29, -0.1, -0.12], [0.26, 0.03, -0.1]], 0.034, 0.03, 0.013, 0x171614); base(g, c, b); barriga(g, '#fffaf0', 110, 150);
+    par((s) => orelhaRedonda(g, c, 0xfffaf0, s * 0.175, 0.285, 0.075));
+    const h = cabeca(g, c, [0, 0.12, 0], [0.24, 0.2, 0.2]); h.add(casca((x, w, hh) => { const cy = hh * .44; for (const [y, l] of [[18, 60], [50, 42], [80, 26]]) linhaCurva(x, [[256 - l, y - 8], [256, y + 14], [256 + l, y - 8]], 15); par((s) => { for (const y of [0, 42, 84]) linhaCurva(x, [[256 + s * 250, cy + y - 6], [256 + s * 206, cy + y + 6], [256 + s * 168, cy + y]], 17); oval(x, 256 + s * 92, cy - 30, 32, 18, '#fffaf0'); oval(x, 256 + s * 46, cy + 74, 60, 44, '#fffaf0'); }); olhos(x, cy + 4, 92, 24); x.fillStyle = '#ff6f9a'; x.beginPath(); x.moveTo(228, cy + 40); x.lineTo(284, cy + 40); x.lineTo(256, cy + 66); x.closePath(); x.fill(); x.lineWidth = 7; x.strokeStyle = tinta; x.stroke(); bocaW(x, cy + 78, 19, 8); par((s) => { x.fillStyle = '#fff'; x.beginPath(); x.moveTo(256 + s * 14, cy + 90); x.lineTo(256 + s * 32, cy + 92); x.lineTo(256 + s * 22, cy + 114); x.closePath(); x.fill(); x.lineWidth = 5; x.stroke(); }); }));
+    return g;
+  },
+  urso_pardo() {
+    const g = novo(), c = 0x6f452c, e = 0x4f2f1e, b = 0xe9c79a;
+    corpo(g, c, [0, -0.13, 0], [0.205, 0.175, 0.17]); pinta(g, [0, -0.13, 0], [0.205, 0.175, 0.17], (x) => { x.fillStyle = '#e9c79a'; x.beginPath(); x.moveTo(150, 60); x.quadraticCurveTo(256, 190, 362, 60); x.quadraticCurveTo(340, 250, 256, 250); x.quadraticCurveTo(172, 250, 150, 60); x.closePath(); x.fill(); });
+    patas(g, e, -0.275, 0.105, 0.08); par((s) => { bola(g, c, [s * 0.2, -0.1, 0.045], [0.066, 0.1, 0.066], 0.022, [0, 0, s * 0.35]); for (const d of [-.026, 0, .026]) bola(g, 0xfff6e6, [s * 0.105 + d, -0.285, 0.147], [0.01, 0.014, 0.014], 0.007); });
+    par((s) => orelhaRedonda(g, c, b, s * 0.175, 0.285, 0.078));
+    const h = cabeca(g, c, [0, 0.12, 0], [0.245, 0.2, 0.2]); h.add(casca((x, w, hh) => { const cy = hh * .4; olhos(x, cy, 100, 21); par((s) => linhaCurva(x, [[256 + s * 74, cy - 40], [256 + s * 100, cy - 50], [256 + s * 126, cy - 38]], 12, '#4f2f1e')); }));
+    focinho(g, b, [0, 0.07, 0.155], [0.105, 0.078, 0.07], (x, w, hh) => { oval(x, 256, hh * .27, 84, 52, tinta); oval(x, 230, hh * .2, 22, 12, 'rgba(255,255,255,.75)'); linhaCurva(x, [[256, hh * .38], [256, hh * .56]], 14); bocaW(x, hh * .56, 44, 15); });
+    return g;
+  },
+  veado() {
+    const g = novo(), c = 0xc98549, b = 0xfff3dc, m = 0x7d5230;
+    bola(g, b, [0, -0.19, -0.16], [0.05, 0.05, 0.04]); base(g, c, m); barriga(g, '#fff3dc');
+    par((s) => { tubo(g, m, [[s * 0.07, 0.27, 0], [s * 0.1, 0.36, 0], [s * 0.18, 0.41, 0], [s * 0.19, 0.49, 0]], 0.022, 0.014); tubo(g, m, [[s * 0.11, 0.37, 0], [s * 0.09, 0.44, 0.01], [s * 0.1, 0.48, 0.01]], 0.017, 0.013); tubo(g, m, [[s * 0.16, 0.4, 0], [s * 0.23, 0.41, 0], [s * 0.26, 0.45, 0]], 0.016, 0.012); bola(g, c, [s * 0.235, 0.2, -0.02], [0.085, 0.045, 0.03], 0.022, [0, 0, s * 0.35]); bola(g, 0xffc9b0, [s * 0.24, 0.2, 0.006], [0.052, 0.024, 0.012], 0, [0, 0, s * 0.35]); });
+    const h = cabeca(g, c, [0, 0.12, 0], [0.205, 0.185, 0.18]); h.add(casca((x, w, hh) => { const cy = hh * .45; for (const [a, y] of [[256, 34], [214, 52], [298, 52], [236, 84], [276, 84]]) oval(x, a, y, 10, 9, '#fff3dc'); olhos(x, cy, 104, 29); cilios(x, cy, 104, 29); rosado(x, cy + 64, 158); }));
+    focinho(g, b, [0, 0.06, 0.14], [0.095, 0.068, 0.065], (x, w, hh) => { oval(x, 256, hh * .26, 74, 46, tinta); oval(x, 234, hh * .2, 20, 11, 'rgba(255,255,255,.75)'); linhaCurva(x, [[256, hh * .36], [256, hh * .56]], 13); bocaW(x, hh * .56, 40, 15); });
+    return g;
+  },
+  vaca() {
+    const g = novo(), c = 0xfffdf8, k = '#2b2733';
+    corpo(g, c, [0, -0.13, 0], [0.19, 0.165, 0.16]); pinta(g, [0, -0.13, 0], [0.19, 0.165, 0.16], (x) => { oval(x, 90, 150, 85, 75, k); oval(x, 420, 330, 80, 90, k); oval(x, 330, 90, 40, 30, k); }, 2.4, 1.7); par((s) => bola(g, 0x5a4a55, [s * 0.09, -0.28, 0.08], [0.06, 0.04, 0.07], 0.02)); bracos(g, c, 0.18);
+    par((s) => { bola(g, s < 0 ? 0x2b2733 : c, [s * 0.255, 0.18, -0.02], [0.085, 0.045, 0.03], 0.022, [0, 0, s * -0.25]); cone(g, 0xf2d8a0, [s * 0.1, 0.32, 0], 0.035, 0.1, [1, 1, 1], [0, 0, -s * 0.35], 0.018); });
+    const h = cabeca(g, c, [0, 0.12, 0], [0.225, 0.195, 0.19]);
+    h.add(casca((x, w, hh) => { oval(x, 130, hh * .3, 104, 112, k); const cy = hh * .42; par((s) => { if (s < 0) oval(x, 256 - 92, cy, 37, 43, '#fff'); olho(x, 256 + s * 92, cy, 22); }); }));
+    const f = bola(g, 0xffa9c6, [0, 0.045, 0.14], [0.145, 0.085, 0.085], 0.022); f.add(casca((x, w, hh) => { par((s) => oval(x, 256 + s * 84, hh * .4, 20, 26, '#8f2b50')); linhaCurva(x, [[180, hh * .68], [256, hh * .86], [332, hh * .68]], 13); }));
+    bola(g, 0xffd23f, [0, -0.075, 0.175], [0.045, 0.045, 0.035], 0.018); bola(g, K, [0, -0.1, 0.2], [0.012, 0.014, 0.01], 0);
+    return g;
+  },
+};
+Object.assign(FABRICA, BICHARADA_3D);
+
 // ---------- versões de Natal ----------
 // Cada bichinho de Natal é o mesmo bichinho com um enfeite: gorro de Papai Noel, cachecol ou azevinho.
 const VERMELHO = 0xe8253f, NEVE = 0xfffdf8, FOLHA = 0x2fa35a;
@@ -508,6 +756,31 @@ export const TIPOS = {
   coruja: { nome: 'Rapadura', fazer: () => pronta('coruja') },
   tartaruga: { nome: 'Brócolis', fazer: () => pronta('tartaruga') },
   preguica: { nome: 'Mingau', fazer: () => pronta('preguica') },
+  avestruz: { nome: 'Avestruz', fazer: () => pronta('avestruz') },
+  aguia: { nome: 'Águia', fazer: () => pronta('aguia') },
+  burro: { nome: 'Burro', fazer: () => pronta('burro') },
+  borboleta: { nome: 'Borboleta', fazer: () => pronta('borboleta') },
+  cachorro: { nome: 'Cachorro', fazer: () => pronta('cachorro') },
+  cabra: { nome: 'Cabra', fazer: () => pronta('cabra') },
+  carneiro: { nome: 'Carneiro', fazer: () => pronta('carneiro') },
+  camelo: { nome: 'Camelo', fazer: () => pronta('camelo') },
+  cobra: { nome: 'Cobra', fazer: () => pronta('cobra') },
+  coelho: { nome: 'Coelho', fazer: () => pronta('coelho') },
+  cavalo: { nome: 'Cavalo', fazer: () => pronta('cavalo') },
+  elefante: { nome: 'Elefante', fazer: () => pronta('elefante') },
+  galo: { nome: 'Galo', fazer: () => pronta('galo') },
+  gato: { nome: 'Gato', fazer: () => pronta('gato') },
+  jacare: { nome: 'Jacaré', fazer: () => pronta('jacare') },
+  leao: { nome: 'Leão', fazer: () => pronta('leao') },
+  macaco: { nome: 'Macaco', fazer: () => pronta('macaco') },
+  porco: { nome: 'Porco', fazer: () => pronta('porco') },
+  pavao: { nome: 'Pavão', fazer: () => pronta('pavao') },
+  peru: { nome: 'Peru', fazer: () => pronta('peru') },
+  touro: { nome: 'Touro', fazer: () => pronta('touro') },
+  tigre: { nome: 'Tigre', fazer: () => pronta('tigre') },
+  urso_pardo: { nome: 'Urso', fazer: () => pronta('urso_pardo') },
+  veado: { nome: 'Veado', fazer: () => pronta('veado') },
+  vaca: { nome: 'Vaca', fazer: () => pronta('vaca') },
 };
 
 
