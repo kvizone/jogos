@@ -9,9 +9,9 @@ Cada jogo fica numa pasta própria, com um `index.html` que roda sozinho no nave
 | Ladrilho (desafio do dia: cobrir a grade com retângulos do tamanho certo; em teste, fora do site) | `ladrilho/` | https://www.prismo.space/jogos/ladrilho/ |
 | Linguiça (desafio do dia: ligar os números em ordem e preencher a grade; em teste, fora do site) | `linguica/` | https://www.prismo.space/jogos/linguica/ |
 | Queeeeen! (desafio do dia: uma rainha por linha, coluna e cor, sem encostar; em teste, fora do site) | `queeeeen/` | https://www.prismo.space/jogos/queeeeen/ |
-| Soneca (desafio do dia: tocar muda o quadradinho e os vizinhos, até todos dormirem; em teste, fora do site) | `soneca/` | https://www.prismo.space/jogos/soneca/ |
-| Jujuba (desafio do dia: trocar de cor e grudar nos vizinhos até cobrir a grade, em poucas jogadas; em teste, fora do site) | `jujuba/` | https://www.prismo.space/jogos/jujuba/ |
-| Borboleta (desafio do dia: descobrir as peças que ficam iguais de cabeça para baixo; em teste, fora do site) | `borboleta/` | https://www.prismo.space/jogos/borboleta/ |
+| Soneca (jogo livre: tocar muda o quadradinho e os vizinhos, até todos dormirem; em teste, fora do site) | `soneca/` | https://www.prismo.space/jogos/soneca/ |
+| Jujuba (jogo livre: trocar de cor e grudar nos vizinhos até cobrir a grade, em poucas jogadas; em teste, fora do site) | `jujuba/` | https://www.prismo.space/jogos/jujuba/ |
+| Borboleta (jogo livre: descobrir as peças que ficam iguais de cabeça para baixo; em teste, fora do site) | `borboleta/` | https://www.prismo.space/jogos/borboleta/ |
 | Chiclete (ligar bolinhas da mesma cor, à vontade: com tempo, que vale ranking, ou sem tempo; em teste, fora do site) | `chiclete/` | https://www.prismo.space/jogos/chiclete/ |
 | Chora, Hermano! (futebol estilo Arkanoid) | `chora-hermano/` | https://www.prismo.space/jogos/chora-hermano/ |
 | Flechinha (Pitú arqueira, balões) | `flechinha/` | https://www.prismo.space/jogos/flechinha/ |
@@ -48,17 +48,17 @@ O Queeeeen! funciona igual ao Linguiça: ranking diário em `jogos/queeeeen-dia-
 
 Linguiça, Ladrilho e Queeeeen! dão 4 dicas por desafio (`dicasPorDia` no `CONFIG`) e cada uma soma 30 segundos. Quem desiste vê a solução e o ranking, mas não entra nele.
 
-Soneca, Jujuba e Borboleta seguem o mesmo esquema (`jogos/<jogo>-dia-AAAA-MM-DD/ranking`, `<jogo>/desafios.js`, `<jogo>/ferramentas/gerador.c` e `<jogo>/?demo`), com estas diferenças:
+Soneca, Jujuba e Borboleta são só de jogo livre: sem desafio do dia, sem nome e sem ranking. Cada partida sorteia um tabuleiro de `<jogo>/desafios.js` (feito com `<jogo>/ferramentas/gerador.c`). Para abrir um tabuleiro certo: `<jogo>/?tabuleiro=5`.
 
-- **Soneca:** 728 desafios (104 semanas certinhas), que ficam mais difíceis de segunda a domingo. A lista precisa começar em um domingo.
-- **Jujuba:** ganha quem usa menos jogadas e, no empate, quem foi mais rápido (`pontos` = 90000 - jogadas x 1000 - segundos, até 999). Não tem Dica nem Desfazer. Quem desiste vê até onde chegou, porque não existe uma solução só.
-- **Borboleta:** 730 desafios, todos com solução única. As 4 dicas montam uma peça inteira cada.
+- **Soneca:** 728 tabuleiros, fáceis e difíceis misturados, com 4 dicas por partida.
+- **Jujuba:** 730 tabuleiros. O placar é o número de jogadas. Não tem Dica nem Desfazer. Quem desiste vê até onde chegou, porque não existe uma solução só.
+- **Borboleta:** 730 tabuleiros, todos com solução única. As 4 dicas montam uma peça inteira cada.
 
 O Chiclete tem o visual dos desafios do dia, mas pode ser jogado quantas vezes quiser. Só o modo com tempo (60 segundos, em `CONFIG.segundos`) vale ranking, que é mensal: `jogos/chiclete-AAAA-MM/ranking`, com a melhor pontuação de cada nome. A partida sem tempo fica guardada no aparelho. Para testar sem mexer no banco: `chiclete/?demo`.
 
 Nesses sete jogos (Linguiça, Ladrilho, Queeeeen!, Soneca, Jujuba, Borboleta e Chiclete), nenhum leva para o outro: a seta e o botão Sair voltam para a página principal dos minijogos. O endereço dela fica em um lugar só, no `easy.js` (`pagina`). Por enquanto é a home do site; troque quando a Easy Prismy estiver no ar.
 
-Os seis de desafio do dia têm dois endereços: `<jogo>/` abre o desafio do dia, que termina com o ranking em uma janelinha, e `<jogo>/?livre` abre o jogo livre, sem nome e sem ranking, com quantas partidas a pessoa quiser. O jogo livre não sorteia desafios que ainda vão cair no próximo ano.
+Os três de desafio do dia (Linguiça, Ladrilho e Queeeeen!) têm dois endereços: `<jogo>/` abre o desafio do dia, que termina com o ranking em uma janelinha, e `<jogo>/?livre` abre o jogo livre, sem nome e sem ranking, com quantas partidas a pessoa quiser. O jogo livre não sorteia desafios que ainda vão cair no próximo ano.
 
 Ranking leve (desde 15/12/2026): cada nome tem um registro por período, que é sobrescrito a cada partida, então vale a última pontuação. O jogo lê só as 20 melhores e guarda a lista por 2 minutos no aparelho. Os rankings semanais e o da Tacada usam o índice composto `semana` + `pontos` da coleção `ranking`, criado no console do Firebase.
 

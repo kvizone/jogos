@@ -1,5 +1,5 @@
-// Um desafio por linha, um por dia a partir de CONFIG.primeiroDia (728 = 2 anos; depois recomeça).
-// Fica mais difícil de segunda a domingo (a primeira linha é um domingo). Todos têm solução. Feitos com ferramentas/gerador.c
+// Um tabuleiro por linha. Cada partida sorteia um.
+// Misturam fáceis e difíceis. Todos têm solução. Feitos com ferramentas/gerador.c
 const DESAFIOS = `
 1563000
 0001050

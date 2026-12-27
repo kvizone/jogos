@@ -1,4 +1,4 @@
-// Um desafio por linha, um por dia a partir de CONFIG.primeiroDia (730 = 2 anos; depois recomeça).
+// Um tabuleiro por linha. Cada partida sorteia um.
 // Todos fecham em 11 a 14 jogadas numa busca boa. Feitos com ferramentas/gerador.c
 const DESAFIOS = `
 2322320423142142030302012323442401033241043102014110343322042144
