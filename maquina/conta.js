@@ -5,7 +5,8 @@ import { abrirBanco, Recusa, TIPOS_VALIDOS, NOMES } from './banco.js';
 const BASE = new URL('.', import.meta.url).href;
 export const imgBichinho = t => `${BASE}img/${t}.webp`;
 export const avatarDe = eu => (eu?.avatar && TIPOS_VALIDOS.includes(eu.avatar) ? eu.avatar : 'gata');
-const COR_AVATAR = { gata: '#ffb11f', pitu: '#c9f1ff', madame: '#b9a3ff', capuz: '#53d37e', urso: '#ffb3c7', gata_natal: '#53d37e', pitu_natal: '#ffb3c7', madame_natal: '#c9f1ff', capuz_natal: '#ff8f8f', urso_natal: '#53d37e' };
+const COR_AVATAR = { gata: '#ffb11f', pitu: '#c9f1ff', madame: '#b9a3ff', capuz: '#53d37e', urso: '#ffb3c7', gata_natal: '#53d37e', pitu_natal: '#ffb3c7', madame_natal: '#c9f1ff', capuz_natal: '#ff8f8f', urso_natal: '#53d37e',
+  capivara: '#c9f1ff', sapo: '#ffb3c7', raposa: '#8fd9f2', pinguim: '#ffb11f', polvo: '#c8f2a8', axolote: '#b9a3ff', abelha: '#ff8fc0', dino: '#ffb11f', tubarao: '#ffb3c7', caranguejo: '#8fd9f2', coruja: '#b9a3ff', tartaruga: '#ffd9b8', preguica: '#c8f2a8' };
 export const corAvatar = t => COR_AVATAR[t] || '#ffb11f';
 
 const CSS = `

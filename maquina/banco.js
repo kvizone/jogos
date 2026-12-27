@@ -12,9 +12,15 @@ export const REGRAS = {
   porDia: 1,
   segundoMinuto: 60,      // de quanto em quanto tempo soma o tempo de máquina
 };
-export const TIPOS_VALIDOS = ['madame', 'gata', 'capuz', 'pitu', 'urso', 'gata_natal', 'pitu_natal', 'madame_natal', 'capuz_natal', 'urso_natal'];
-export const NOMES = { madame: 'Madame Ratô', gata: 'Gata', capuz: 'Pamonha', pitu: 'Pitú', urso: 'Ursinho', gata_natal: 'Gata Noel', pitu_natal: 'Pitú Noel', madame_natal: 'Madame Natalina', capuz_natal: 'Pamonha Noel', urso_natal: 'Ursinho Noel' };
-export const ARTIGO = { madame: 'a', gata: 'a', capuz: 'a', pitu: 'a', urso: 'o', gata_natal: 'a', pitu_natal: 'a', madame_natal: 'a', capuz_natal: 'a', urso_natal: 'o' };
+export const TIPOS_VALIDOS = ['madame', 'gata', 'capuz', 'pitu', 'urso', 'gata_natal', 'pitu_natal', 'madame_natal', 'capuz_natal', 'urso_natal',
+  'capivara', 'sapo', 'raposa', 'pinguim', 'polvo', 'axolote', 'abelha', 'dino', 'tubarao', 'caranguejo', 'coruja', 'tartaruga', 'preguica'];
+// bichinhos que entram sozinhos na máquina, uma vez só, com 2 de cada (as regras do Firebase conferem a quantidade)
+export const CHEGANDO = ['capivara', 'sapo', 'raposa', 'pinguim', 'polvo', 'axolote', 'abelha', 'dino', 'tubarao', 'caranguejo', 'coruja', 'tartaruga', 'preguica'];
+const POR_CHEGADA = 2;
+export const NOMES = { madame: 'Madame Ratô', gata: 'Gata', capuz: 'Pamonha', pitu: 'Pitú', urso: 'Ursinho', gata_natal: 'Gata Noel', pitu_natal: 'Pitú Noel', madame_natal: 'Madame Natalina', capuz_natal: 'Pamonha Noel', urso_natal: 'Ursinho Noel',
+  capivara: 'Paçoca', sapo: 'Quiabo', raposa: 'Páprica', pinguim: 'Picolé', polvo: 'Jujuba', axolote: 'Chiclete', abelha: 'Melado', dino: 'Pistache', tubarao: 'Sardinha', caranguejo: 'Pimentinha', coruja: 'Rapadura', tartaruga: 'Brócolis', preguica: 'Mingau' };
+export const ARTIGO = { madame: 'a', gata: 'a', capuz: 'a', pitu: 'a', urso: 'o', gata_natal: 'a', pitu_natal: 'a', madame_natal: 'a', capuz_natal: 'a', urso_natal: 'o',
+  capivara: 'a', sapo: 'o', raposa: 'a', pinguim: 'o', polvo: 'a', axolote: 'o', abelha: 'o', dino: 'o', tubarao: 'a', caranguejo: 'a', coruja: 'a', tartaruga: 'o', preguica: 'o' };
 
 // dia no horário de Brasília (UTC-3), como número inteiro. A meia-noite vira o dia.
 export const hoje = (ms = Date.now()) => Math.floor((ms - 3 * 3600e3) / 86400e3);
@@ -143,6 +149,13 @@ export async function bancoFirebase(opcoes = {}) {
     await garantirPessoa(); ouvirEu(); ouvintesConta.forEach(f => f(conta()));
   });
 
+  // bichinhos novos: quem abrir a máquina primeiro coloca os que ainda não chegaram
+  if (anonimo) fs.runTransaction(db, async t => {
+    const s = await t.get(refMaq); if (!s.exists()) return;
+    const faltam = CHEGANDO.filter(k => !(k in (s.data().estoque || {})));
+    if (faltam.length) t.update(refMaq, Object.fromEntries(faltam.map(k => [`estoque.${k}`, POR_CHEGADA])));
+  }).catch(() => {});
+
   return {
     demo: false,
     conta,
@@ -232,8 +245,8 @@ export async function bancoFirebase(opcoes = {}) {
 // Demonstração: mesmas regras, guardado no navegador
 // ======================================================================
 export async function bancoDemo() {
-  const CH = 'maquina-demo-v2';
-  const base = () => ({ maquina: { estoque: { gata_natal: 8, pitu_natal: 8, madame_natal: 8, capuz_natal: 8, urso_natal: 8 }, jogadas: 0 }, pessoas: {}, contas: {}, atual: 'anon-1', pegadas: [{ apelido: 'Bia', tipo: 'gata', quando: Date.now() - 180e3 }] });
+  const CH = 'maquina-demo-v3';
+  const base = () => ({ maquina: { estoque: { gata: 5, madame: 4, pitu: 5, urso: 2, capivara: 2, sapo: 2, raposa: 2, pinguim: 2, polvo: 2, axolote: 2, abelha: 2, dino: 2, tubarao: 2, caranguejo: 2, coruja: 2, tartaruga: 2, preguica: 2 }, jogadas: 0 }, pessoas: {}, contas: {}, atual: 'anon-1', pegadas: [{ apelido: 'Bia', tipo: 'gata', quando: Date.now() - 180e3 }] });
   let D; try { D = JSON.parse(localStorage.getItem(CH)) || base(); } catch { D = base(); }
   const salvar = () => { try { localStorage.setItem(CH, JSON.stringify(D)); } catch {} };
   const ouvEu = new Set(), ouvConta = new Set(), ouvMaq = new Set(), ouvPeg = new Set();
