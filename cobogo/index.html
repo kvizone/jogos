@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#fff6e6" />
   <meta name="description" content="Encaixe triângulos, quadrados e paralelogramos e feche linhas e colunas." />
-  <title>retalho</title>
+  <title>cobogó</title>
   <link rel="icon" href="img/icone.svg" type="image/svg+xml" />
   <link rel="preload" href="fonte/unbounded-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin />
   <style>
@@ -101,7 +101,7 @@
     <section id="tela-inicio" class="tela">
       <button class="voltar" type="button" data-voltar aria-label="Sair"></button>
       <div class="capa" aria-hidden="true"><svg id="capa" viewBox="0 0 390 243"></svg></div>
-      <h1>retalho</h1>
+      <h1>cobogó</h1>
       <ol class="passos" id="passos"></ol>
       <div class="folga"></div>
       <button id="btn-jogar" class="btn" type="button">Jogar</button>
@@ -326,7 +326,7 @@
     /* ============================================================
        O QUE FICA GUARDADO NO APARELHO (a partida em andamento)
        ============================================================ */
-    const CHAVE = "retalho_prismo_partida";
+    const CHAVE = "cobogo_prismo_partida";
     function guardar() { try { if (jogo.fim) localStorage.removeItem(CHAVE); else localStorage.setItem(CHAVE, JSON.stringify(jogo)); } catch (e) { /* ignora */ } }
     function ler() {
       try { const j = JSON.parse(localStorage.getItem(CHAVE) || "null"); return j && !j.fim && j.q.length === T * 4 && j.tres.length === 3 && j.tres.some(Boolean) ? j : null; } catch (e) { return null; }
