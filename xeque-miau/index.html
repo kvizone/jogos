@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#ff472f" />
+<meta name="description" content="Jogue xadrez contra a gata mais julgadora da PRISMO." />
+<title>Xeque Miau</title>
+<link rel="icon" href="img/bk.webp" />
+<link rel="preload" href="fonte/unbounded-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin />
+<style>
+@font-face { font-family: "Unbounded"; font-weight: 600; font-display: swap; src: url(fonte/unbounded-latin-600-normal.woff2) format("woff2"); }
+@font-face { font-family: "Unbounded"; font-weight: 800; font-display: swap; src: url(fonte/unbounded-latin-800-normal.woff2) format("woff2"); }
+:root { --azul: #0134a7; --bege: #dfd5cd; --preto: #171614; --verde: #53d37e; --amarelo: #ffb11f; --rosa: #f8135b; --laranja: #ff472f; --creme: #fff6e6; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+html, body { position: fixed; inset: 0; overflow: hidden; overscroll-behavior: none; background: var(--creme); color: var(--preto); font: 600 13px/1.38 "Unbounded", system-ui, sans-serif; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+button { font: inherit; color: var(--preto); cursor: pointer; touch-action: manipulation; }
+button:focus-visible, a:focus-visible { outline: 3px solid var(--rosa); outline-offset: 3px; }
+.btn { width: 100%; height: 56px; font-size: 18px; font-weight: 800; background: var(--creme); border: 3.5px solid var(--preto); border-radius: 14px 17px 13px 18px; box-shadow: 0 4px 0 var(--preto); transition: transform .09s, box-shadow .09s; }
+.btn:active { transform: translateY(4px); box-shadow: 0 0 0 var(--preto); }
+.btn.principal { background: var(--amarelo); }
+.btn.menor { height: 48px; font-size: 13px; }
+.raios { position: absolute; left: 50%; width: 2400px; height: 2400px; margin: -1200px; border-radius: 50%; background: repeating-conic-gradient(#ff6a50 0 12.86deg, #ff472f 12.86deg 25.71deg); animation: gira 90s linear infinite; }
+@keyframes gira { to { transform: rotate(1turn); } }
+
+/* INÍCIO */
+#inicio { position: absolute; inset: 0; overflow: hidden auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; }
+.coluna { width: 390px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 11px) 15px 18px; display: flex; flex-direction: column; gap: 14px; }
+.capa { position: relative; height: 360px; border: 4px solid var(--preto); border-radius: 6px; background: var(--laranja); overflow: hidden; }
+.capa .raios { top: 66%; }
+.capa > img, .capa h1 { position: absolute; }
+.capa .logo { left: 14px; top: 14px; width: 68px; }
+.capa h1 { left: 50px; top: 42px; width: 252px; animation: balanca 4s ease-in-out infinite; }
+.capa h1 img { display: block; width: 100%; }
+.capa .gata { left: 0; bottom: 48px; width: 148px; transform-origin: 30% 100%; animation: espia 3.2s ease-in-out infinite; }
+.capa .medo { right: -16px; bottom: 34px; width: 140px; scale: -1 1; animation: treme .3s linear infinite; }
+.capa .mesa { position: absolute; left: -6px; right: -6px; bottom: -4px; height: 56px; background: var(--azul); border-top: 4px solid var(--preto); }
+.capa .rp { left: 92px; bottom: 16px; width: 72px; }
+.capa .rb { left: 184px; bottom: 26px; width: 76px; transform-origin: 40% 90%; animation: tomba 3.2s ease-in-out infinite; }
+@keyframes balanca { 0%, 100% { transform: rotate(-.8deg); } 50% { transform: rotate(1deg) translateY(-3px); } }
+@keyframes espia { 0%, 60%, 100% { transform: none; } 30% { transform: rotate(2.5deg); } }
+@keyframes tomba { 0%, 60%, 100% { transform: rotate(30deg); } 34% { transform: rotate(42deg); } }
+@keyframes treme { 25% { transform: translate(1px, 0); } 75% { transform: translate(-1px, 1px); } }
+.nome { display: flex; flex-direction: column; gap: 5px; text-align: center; }
+.nome label { font-size: 11px; font-weight: 800; }
+.nome input { width: 100%; height: 48px; padding: 0 12px; text-align: center; text-transform: uppercase; font: 800 16px "Unbounded", system-ui, sans-serif; color: var(--preto); background: #fff; border: 3.5px solid var(--preto); border-radius: 15px 12px 16px 13px; outline: none; user-select: text; -webkit-user-select: text; }
+.nome input::placeholder { color: #6f685f; opacity: 1; }
+.nome input:focus { box-shadow: 0 0 0 3px var(--amarelo); }
+.nome input.treme { animation: nao .4s; border-color: var(--rosa); }
+@keyframes nao { 15%, 55% { transform: translateX(-7px); } 35%, 75% { transform: translateX(7px); } }
+#nome-aviso { font-size: 11px; font-weight: 800; color: #c00540; }
+#btn-jogar { height: 58px; font-size: 23px; }
+.ranking { margin-top: 4px; padding: 12px 10px 10px; background: var(--azul); border-radius: 18px; }
+.ranking header { display: flex; justify-content: space-between; align-items: center; padding: 0 6px 9px; }
+.ranking h2 { font-size: 13px; font-weight: 800; color: var(--creme); }
+.ranking header span { font-size: 10px; color: var(--amarelo); }
+.ranking ol { list-style: none; display: flex; flex-direction: column; gap: 4px; }
+.ranking li { display: flex; align-items: center; gap: 10px; height: 31px; padding: 0 12px 0 6px; border-radius: 10px; background: var(--creme); font-size: 12px; }
+.ranking li b { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 10px; font-weight: 800; }
+.ranking li:nth-child(1) b { background: var(--amarelo); } .ranking li:nth-child(2) b { background: var(--bege); } .ranking li:nth-child(3) b { background: #ff8a75; }
+.ranking li em { flex: 1; font-style: normal; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } .ranking li span { font-weight: 800; }
+.ranking li.eu { background: var(--verde); }
+#vazio { text-wrap: balance; padding: 14px 20px 18px; text-align: center; color: var(--creme); }
+#vazio button { display: block; margin: 12px auto 0; padding: 11px 18px; border: 0; border-radius: 99px; background: var(--amarelo); font-size: 11px; font-weight: 800; }
+.rodape { text-align: center; font-size: 10px; } .rodape a { color: inherit; display: inline-block; padding: 6px 0; }
+
+/* JOGO: tudo em medidas de 390 de largura, ampliado para caber na tela */
+#jogo { position: absolute; left: 0; top: 0; transform-origin: 0 0; overflow: hidden; background: var(--laranja); touch-action: none; }
+#jogo .raios { top: 210px; }
+#cena { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+.col { position: absolute; left: 50%; width: 390px; margin-left: -195px; }
+#topo { top: calc(14px + var(--st, 0px)); height: 46px; padding: 0 15px; display: flex; align-items: center; justify-content: space-between; z-index: 5; pointer-events: none; }
+#topo button { width: 46px; height: 46px; border: 0; border-radius: 50%; background: var(--creme); display: grid; place-items: center; pointer-events: auto; transition: scale .1s, opacity .2s; }
+#topo button:active { scale: .9; } #topo button:disabled { opacity: .45; }
+#vez { padding: 11px 20px; border-radius: 15px; background: var(--azul); color: var(--creme); font-size: 15px; font-weight: 800; line-height: 1.3; }
+.curto .falou #vez { visibility: hidden; }
+#fala { position: absolute; left: 50%; z-index: 6; width: 318px; padding: 12px 16px 13px; background: var(--creme); border: 3.5px solid var(--preto); border-radius: 18px 22px 17px 23px; text-align: center; text-wrap: balance; font-size: 14px; transform: translateX(-50%); transform-origin: 40% 100%; }
+#fala.on { animation: balao .35s cubic-bezier(.2, 1.7, .4, 1); }
+#fala svg { position: absolute; left: 118px; top: 100%; margin-top: -1px; }
+@keyframes balao { from { opacity: 0; transform: translateX(-50%) scale(.6) translateY(16px); } }
+.curto #fala:not(.fim) { width: 252px; padding: 9px 12px 10px; font-size: 12px; line-height: 1.32; } .curto #fala:not(.fim) svg { left: 86px; scale: .8; transform-origin: 50% 0; }
+#tab { left: 50%; margin-left: -180px; position: absolute; width: 360px; height: 360px; border: 4px solid var(--preto); border-radius: 8px; background: conic-gradient(var(--amarelo) 25%, var(--creme) 0 50%, var(--amarelo) 0 75%, var(--creme) 0) 0 0 / 88px 88px; z-index: 2; touch-action: none; cursor: pointer; }
+#tab .marca { position: absolute; width: 44px; height: 44px; background: #ff8a75; }
+#tab .marca.xq { background: var(--rosa); }
+#tab img { position: absolute; left: 1px; top: 1px; width: 42px; height: 42px; pointer-events: none; -webkit-user-drag: none; transition: transform .28s cubic-bezier(.3, .1, .3, 1); will-change: transform; }
+#tab img.solta { transition: none; z-index: 5; filter: drop-shadow(0 6px 0 rgba(23, 22, 20, .28)); }
+#tab img.eleita { z-index: 4; } #tab img.anda { z-index: 6; }
+#tab.nega { animation: nao2 .3s; } @keyframes nao2 { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+#delas { height: 26px; padding: 0 20px; display: flex; justify-content: flex-end; z-index: 2; pointer-events: none; }
+#delas img, #minhas img { width: 24px; height: 24px; margin-left: -9px; }
+#rodape { height: 48px; padding: 0 15px; display: flex; align-items: center; justify-content: space-between; color: var(--creme); font-size: 14px; font-weight: 800; z-index: 2; }
+#rodape > div { display: flex; align-items: center; } #minhas { padding-left: 16px; display: flex; }
+#desistir { height: 48px; padding: 0 4px; border: 0; background: none; color: var(--creme); font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+#voo { position: absolute; inset: 0; pointer-events: none; z-index: 4; } #voo img { position: absolute; left: -21px; top: -21px; width: 42px; height: 42px; }
+#jogo.treme { animation: tremor .45s; } @keyframes tremor { 0%, 100% { translate: 0 0; } 15% { translate: -7px 6px; } 32% { translate: 6px -5px; } 50% { translate: -4px 3px; } 70% { translate: 3px -2px; } }
+.jogando, #topo, #rodape, #delas { transition: opacity .3s; } .acabou #topo, .acabou #rodape, .acabou #delas { opacity: 0; pointer-events: none; } .acabou #topo button { pointer-events: none; }
+#painel { left: 50%; margin-left: -165px; position: absolute; width: 330px; padding: 20px 20px 24px; background: var(--creme); border-radius: 24px; text-align: center; display: flex; flex-direction: column; gap: 13px; z-index: 5; animation: sobe .5s cubic-bezier(.2, 1.3, .4, 1); }
+@keyframes sobe { from { transform: translateY(120%); } }
+#painel h2 { font-size: 27px; line-height: 1.15; font-weight: 800; } #painel p { font-size: 15px; } #painel p#status { font-size: 11px; color: #c00540; font-weight: 800; } #status:empty { display: none; }
+dialog { margin: auto; width: 320px; padding: 24px 20px; border: 0; border-radius: 24px; background: var(--creme); color: var(--preto); text-align: center; } dialog::backdrop { background: rgba(23, 22, 20, .55); }
+dialog h2 { font-size: 19px; line-height: 1.25; font-weight: 800; margin-bottom: 18px; } .dois { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.quatro { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; } .quatro button { height: 68px; border: 0; border-radius: 16px; background: var(--amarelo); display: grid; place-items: center; } .quatro img { width: 50px; }
+@media (prefers-reduced-motion: reduce) { .raios, .capa *, #painel, #fala, #jogo.treme { animation: none !important; } }
+</style>
+</head>
+<body>
+<main id="inicio"><div class="coluna">
+  <div class="capa">
+    <div class="raios"></div>
+    <img class="logo" src="img/prismo.svg" alt="prismo" />
+    <h1><img src="img/titulo.webp" alt="Xeque Miau" /></h1>
+    <img class="gata" src="img/gato-pata.webp" alt="A gata preta empurrando uma peça de xadrez" /><img class="medo" src="img/medo.webp" alt="Pamonha, de capuz amarelo, em pânico" />
+    <div class="mesa"></div><img class="rp" src="img/bk.webp" alt="" /><img class="rb" src="img/wk.webp" alt="" />
+  </div>
+  <div class="nome"><label for="nome">Nome</label><input id="nome" type="text" maxlength="12" placeholder="DIGITE AQUI" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" /><p id="nome-aviso" role="alert" hidden></p></div>
+  <button id="btn-jogar" class="btn principal" type="button">JOGAR</button>
+  <section class="ranking"><header><h2>Ranking do mês</h2><span>Menos lances ganha</span></header><ol id="lista" hidden></ol><div id="vazio">Carregando...</div></section>
+  <p class="rodape">Feito por <a href="https://www.prismo.space/">PRISMO</a> 💜 <a href="https://www.instagram.com/prismo_studio/" target="_blank" rel="noopener">@prismo_studio</a></p>
+</div></main>
+
+<main id="jogo" hidden>
+  <div class="raios"></div>
+  <canvas id="cena" aria-hidden="true"></canvas>
+  <div id="topo" class="col">
+    <button id="btn-casa" type="button" aria-label="Início"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#171614" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M4 11 L12 4 L20 11 V20 H4Z"/></svg></button>
+    <div id="vez" role="status">Sua vez</div>
+    <button id="btn-volta" type="button" aria-label="Desfazer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#171614" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M9 5 L4 10 L9 15 M4 10 H14 A5 5 0 0 1 14 20 H10"/></svg></button>
+  </div>
+  <div id="fala" role="status" hidden><span id="fala-texto"></span><svg aria-hidden="true" width="34" height="26" viewBox="0 0 34 26"><path d="M2 0 L14 23 L32 0" fill="#fff6e6" stroke="#171614" stroke-width="3.5" stroke-linejoin="round"/><path d="M1 -2 H33 V1 H1Z" fill="#fff6e6"/></svg></div>
+  <div id="delas" class="col" aria-hidden="true"></div>
+  <div id="tab" role="application" aria-label="Tabuleiro de xadrez. Toque na peça e depois na casa."></div>
+  <div id="rodape" class="col"><div><span id="quem"></span><span id="minhas" aria-hidden="true"></span></div><button id="desistir" type="button">Desistir</button></div>
+  <div id="voo" aria-hidden="true"></div>
+  <section id="painel" hidden><h2 id="p-titulo"></h2><p id="p-lances"></p><p id="status" role="status"></p><button id="btn-denovo" class="btn principal" type="button">JOGAR DE NOVO</button><button id="btn-inicio" class="btn menor" type="button">INÍCIO</button></section>
+</main>
+
+<dialog id="d-sair"><h2 id="d-pergunta"></h2><div class="dois"><button id="d-nao" class="btn menor principal" type="button">CONTINUAR</button><button id="d-sim" class="btn menor" type="button">SAIR</button></div></dialog>
+<dialog id="d-promo"><h2>O peão vira o quê?</h2><div class="quatro"><button type="button" data-p="q" aria-label="Rainha"><img src="img/wq.webp" alt="" /></button><button type="button" data-p="r" aria-label="Torre"><img src="img/wr.webp" alt="" /></button><button type="button" data-p="b" aria-label="Bispo"><img src="img/wb.webp" alt="" /></button><button type="button" data-p="n" aria-label="Cavalo"><img src="img/wn.webp" alt="" /></button></div></dialog>
+
+<script src="/jogos/nomes.js"></script>
+<script src="chess.js"></script>
+<script src="gata.js"></script>
+<script src="falas.js"></script>
+<script>
+"use strict";
+/* ===== CONFIG: o que dá para mudar sem mexer no resto. As falas ficam em falas.js ===== */
+const CONFIG = {
+  idDoJogo: "xeque-miau",
+  demora: 50,            // segundos parado até ela derrubar um peão (depois devolve)
+  derrubadas: 2,         // no máximo por partida
+  chanceDeFalar: 0.45,   // nos lances comuns
+  textos: { semNome: "Escreva seu nome para jogar", nomeReservado: "Esse nome já é de outra pessoa. Troque o nome para entrar no ranking.", falha: "Não deu para salvar no ranking.", erro: "Não deu para carregar o ranking", tentar: "TENTAR DE NOVO", vazio: "Ninguém ganhou dela este mês. Ainda.", suaVez: "Sua vez", vezDela: "Vez da gata", desistir: "Desistir da partida?", sair: "Sair da partida?", ganhou: "Você ganhou", perdeu: "Ela ganhou", empate: "Empate", mate: "Xeque-mate", fim: "Fim de jogo" },
+};
+const TESTE = new URLSearchParams(location.search).has("demo"); // ?demo joga sem gravar no banco
+const $ = (i) => document.getElementById(i), espera = (ms) => new Promise((r) => setTimeout(r, ms)), lim = (v, a, b) => Math.max(a, Math.min(b, v));
+const calmo = !!window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+function vibrar(p) { if (!calmo && navigator.vibrate) try { navigator.vibrate(p); } catch (e) { /* ignora */ } }
+
+/* ===== RANKING DO MÊS: pontos = 90000 - lances x 100 - minutos (até 99). Mais pontos = menos lances ===== */
+const FIREBASE = { apiKey: "AIzaSyCWDUfZ_1tgsIdJMxrP-di5BKiy0IPPHO0", authDomain: "prismo-jogos.firebaseapp.com", projectId: "prismo-jogos", storageBucket: "prismo-jogos.firebasestorage.app", messagingSenderId: "490223082751", appId: "1:490223082751:web:ece7be688abff928a840ca" };
+const Rank = (() => {
+  let banco = null; const mes = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); }, CH = "rk:" + CONFIG.idDoJogo, LOCAL = "xeque_miau_demo";
+  const prazo = (p, ms) => Promise.race([p, new Promise((_, n) => setTimeout(() => n(new Error("tempo")), ms))]);
+  function conectar() {
+    if (!banco) banco = (async () => { const v = "10.12.2", a = await import(`https://www.gstatic.com/firebasejs/${v}/firebase-app.js`), fs = await import(`https://www.gstatic.com/firebasejs/${v}/firebase-firestore.js`); return { fs, db: fs.getFirestore(a.initializeApp(FIREBASE)) }; })().catch((e) => { banco = null; throw e; });
+    return banco;
+  }
+  const col = (b) => b.fs.collection(b.db, "jogos", CONFIG.idDoJogo + "-" + mes(), "ranking");
+  const guardado = () => { try { const c = JSON.parse(sessionStorage.getItem(CH) || "null"); return c && c.mes === mes() && Date.now() - c.t < 120000 ? c.lista : null; } catch (e) { return null; } };
+  const guardar = (lista) => { try { sessionStorage.setItem(CH, JSON.stringify({ t: Date.now(), mes: mes(), lista })); } catch (e) { /* ignora */ } };
+  const local = () => { try { return JSON.parse(localStorage.getItem(LOCAL) || "[]"); } catch (e) { return []; } };
+  async function ler() {
+    if (TESTE) return local().sort((a, b) => b.pontos - a.pontos).slice(0, 10);
+    const g = guardado(); if (g) return g;
+    return prazo((async () => { const b = await conectar(), { query, orderBy, limit, getDocs } = b.fs, s = await getDocs(query(col(b), orderBy("pontos", "desc"), limit(20))); const l = s.docs.map((d) => ({ nome: String(d.data().nome || ""), pontos: Number(d.data().pontos) || 0 })).slice(0, 10); guardar(l); return l; })(), 9000);
+  }
+  async function salvar(nome, pontos) {
+    if (TESTE) { const l = local(), i = l.findIndex((x) => x.nome === nome); if (i < 0) l.push({ nome, pontos }); else l[i].pontos = Math.max(l[i].pontos, pontos); localStorage.setItem(LOCAL, JSON.stringify(l)); return; }
+    if (window.PRISMO_NOMES && !(await window.PRISMO_NOMES.checar(nome)).livre) throw new Error("nomeReservado");
+    await prazo((async () => { const b = await conectar(), { doc, getDoc, setDoc, serverTimestamp } = b.fs, r = doc(col(b), nome), a = await getDoc(r); if (!a.exists() || Number(a.data().pontos) < pontos) await setDoc(r, { nome, pontos, semana: mes() + "-01", quando: serverTimestamp() }); })(), 12000);
+    try { sessionStorage.removeItem(CH); } catch (e) { /* ignora */ }
+  }
+  return { ler, salvar, pontos: (l, min) => Math.max(1, 90000 - l * 100 - Math.min(99, Math.floor(min))), lances: (p) => Math.floor((90000 - p) / 100) };
+})();
+let pedido = 0;
+async function pintarRanking() {
+  const id = ++pedido, ol = $("lista"), v = $("vazio"); if (!ol.children.length) { v.hidden = false; v.textContent = "Carregando..."; }
+  let r; try { r = await Rank.ler(); } catch (e) { if (id !== pedido) return; ol.hidden = true; ol.replaceChildren(); v.hidden = false; v.textContent = CONFIG.textos.erro; const b = document.createElement("button"); b.type = "button"; b.textContent = CONFIG.textos.tentar; b.onclick = pintarRanking; v.append(b); return; }
+  if (id !== pedido) return; ol.replaceChildren(); v.hidden = r.length > 0; ol.hidden = !r.length; if (!r.length) v.textContent = CONFIG.textos.vazio; const eu = lerNome();
+  r.forEach((x, i) => { const li = document.createElement("li"), b = document.createElement("b"), em = document.createElement("em"), s = document.createElement("span"); b.textContent = i + 1; em.textContent = x.nome; s.textContent = Rank.lances(x.pontos); if (x.nome === eu) li.className = "eu"; li.append(b, em, s); ol.append(li); });
+}
+function lerNome() { try { return localStorage.getItem("prismo-nome") || ""; } catch (e) { return ""; } }
+const limparNome = (n) => String(n || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().replace(/[^A-Z0-9 ]/g, "").replace(/\s+/g, " ").trim().slice(0, 12);
+
+/* ===== SOM: feito no código, sempre ligado ===== */
+const Som = (() => {
+  let ac = null, saida = null;
+  function ok() { try { const A = window.AudioContext || window.webkitAudioContext; if (!A) return null; if (!ac) { ac = new A(); const k = ac.createDynamicsCompressor(); saida = ac.createGain(); saida.gain.value = 0.5; saida.connect(k); k.connect(ac.destination); } if (ac.state !== "running") ac.resume(); return ac; } catch (e) { return null; } }
+  function tom(f, d, tipo, vol, fim, at = 0) { const c = ok(); if (!c) return; const t = c.currentTime + at, o = c.createOscillator(), g = c.createGain(); o.type = tipo; o.frequency.setValueAtTime(f, t); if (fim) o.frequency.exponentialRampToValueAtTime(fim, t + d); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.008); g.gain.exponentialRampToValueAtTime(0.001, t + d); o.connect(g); g.connect(saida); o.start(t); o.stop(t + d + 0.03); }
+  function chiado(d, vol, f, tipo = "bandpass", at = 0) { const c = ok(); if (!c) return; const n = Math.floor(c.sampleRate * d), b = c.createBuffer(1, n, c.sampleRate), x = b.getChannelData(0); for (let i = 0; i < n; i++) x[i] = Math.random() * 2 - 1; const s = c.createBufferSource(), q = c.createBiquadFilter(), g = c.createGain(), t = c.currentTime + at; s.buffer = b; q.type = tipo; q.frequency.value = f; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + d); s.connect(q); q.connect(g); g.connect(saida); s.start(t); }
+  // voz de gata: duas ondas passando por um filtro que abre e fecha como boca
+  function voz(notas, vol, aspera = 0, at = 0) { const c = ok(); if (!c) return; const t = c.currentTime + at, fim = notas[notas.length - 1][0], g = c.createGain(), q = c.createBiquadFilter(); q.type = "bandpass"; q.Q.value = 1.6; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.03); g.gain.setValueAtTime(vol, t + fim * 0.6); g.gain.exponentialRampToValueAtTime(0.001, t + fim); q.connect(g); g.connect(saida);
+    for (const [k, tp] of [[1, "sawtooth"], [1.008, "triangle"]]) { const o = c.createOscillator(); o.type = tp; notas.forEach(([s, f], i) => (i ? o.frequency.linearRampToValueAtTime(f * k, t + s) : o.frequency.setValueAtTime(f * k, t))); if (aspera) { const l = c.createOscillator(), lg = c.createGain(); l.frequency.value = 34; lg.gain.value = aspera; l.connect(lg); lg.connect(o.frequency); l.start(t); l.stop(t + fim); } o.connect(q); o.start(t); o.stop(t + fim + 0.03); }
+    notas.forEach(([s, f, a], i) => { const v = a || f * 2.2; i ? q.frequency.linearRampToValueAtTime(v, t + s) : q.frequency.setValueAtTime(v, t); }); }
+  return {
+    ok, botao() { tom(420, 0.07, "triangle", 0.3, 620); }, pega() { tom(330, 0.05, "triangle", 0.2, 420); }, poe() { tom(200, 0.09, "sine", 0.6, 90); chiado(0.05, 0.4, 1400); }, come() { tom(150, 0.13, "sine", 0.7, 60); chiado(0.09, 0.5, 900); tom(520, 0.09, "triangle", 0.18, 260, 0.03); },
+    nao() { tom(190, 0.12, "triangle", 0.3, 120); }, xeque() { tom(660, 0.1, "square", 0.08); tom(880, 0.2, "square", 0.08, 0, 0.1); }, sobe() { [523, 659, 784].forEach((f, i) => tom(f, 0.14, "triangle", 0.25, 0, i * 0.08)); },
+    miau() { const b = 520 + Math.random() * 90; voz([[0, b, 900], [0.09, b * 1.35, 2000], [0.2, b * 1.25, 1700], [0.36, b * 0.8, 700]], 0.32); }, urro() { voz([[0, 300, 800], [0.1, 560, 2100], [0.34, 610, 2300], [0.62, 260, 800]], 0.6, 60); chiado(0.5, 0.22, 3400, "highpass"); },
+    ha(n = 6) { for (let i = 0; i < n; i++) { const b = 640 - i * 26 + Math.random() * 30; voz([[0, b, 1900], [0.05, b * 1.12, 2300], [0.13, b * 0.72, 1000]], 0.3, 0, i * 0.19); } }, bufa() { chiado(0.4, 0.3, 2600, "highpass"); }, tapa() { tom(120, 0.12, "sine", 0.7, 50); chiado(0.06, 0.4, 700); }, cutuca() { tom(300, 0.05, "triangle", 0.25, 220); },
+    baque() { tom(95, 0.35, "sine", 1, 32); chiado(0.3, 0.8, 500, "lowpass"); for (let i = 0; i < 12; i++) { const a = 0.15 + Math.random() * 0.9; tom(250 + Math.random() * 500, 0.05, "triangle", 0.22, 160, a); chiado(0.03, 0.2, 1800, "bandpass", a); } }, cai() { tom(700, 0.4, "sine", 0.18, 180); tom(220, 0.07, "triangle", 0.3, 120, 0.42); tom(200, 0.05, "triangle", 0.18, 120, 0.53); },
+  };
+})();
+for (const e of ["touchend", "click"]) document.addEventListener(e, () => Som.ok(), { passive: true });
+
+/* ===== MOTOR no worker ===== */
+const Motor = (() => {
+  let w = null, id = 0; const esp = new Map();
+  try { w = new Worker("motor.js"); w.onmessage = (e) => { const f = esp.get(e.data.id); esp.delete(e.data.id); if (f) f(e.data.r); }; w.onerror = () => { w = null; esp.forEach((f) => f(null)); esp.clear(); }; } catch (e) { w = null; }
+  return (m) => new Promise((ok) => { if (!w) { ok(null); return; } const i = ++id; esp.set(i, ok); w.postMessage({ ...m, id: i }); setTimeout(() => { if (esp.delete(i)) ok(null); }, 12000); });
+})();
+
+/* ===== PALCO ===== */
+const jogoEl = $("jogo"), tab = $("tab"), cv = $("cena"), cx = cv.getContext("2d"), gata = new Gata();
+let L = {}, cena = { mesa: 0, k: 0 }, alvoCena = null, escala = 1, larg = 390, fimDeJogo = false;
+function medir() {
+  const vw = innerWidth, vh = innerHeight; $("inicio").firstElementChild.style.zoom = vw < 500 ? vw / 390 : lim(vh / 844, 0.8, 1.5);
+  if (jogoEl.hidden) return;
+  escala = Math.min(vw / 390, vh / (vw < 500 ? 620 : 800)); // celular usa a largura toda; tablet e computador usam a altura
+  larg = vw / escala; const H = vh / escala, st = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sat")) || 0;
+  jogoEl.style.width = larg + "px"; jogoEl.style.height = H + "px"; jogoEl.style.transform = `scale(${escala})`; jogoEl.style.setProperty("--st", st / escala + "px");
+  const curto = H < 780, bt = Math.round(curto ? H - 360 - 58 : H - 448), gap = lim(34 + (bt - 246) * 0.27, 34, 74), mesa = bt - gap, tetoGata = (curto ? 82 : 150) + st / escala;
+  L = { H, curto, bt, mesa, k: lim((mesa - tetoGata) / 454, 0.2, 0.4), cx: larg / 2 }; jogoEl.classList.toggle("curto", curto);
+  tab.style.top = bt + "px"; $("rodape").style.top = bt + 360 + (curto ? 6 : 16) + "px"; $("delas").style.top = mesa + gap / 2 - 9 + "px"; $("fala").style.top = (curto ? 8 : 74) + st / escala + "px";
+  const ph = 236, pt = H - ph - (curto ? 18 : 48); L.painel = pt; L.mesaF = pt - (curto ? 62 : 118); L.falaF = curto ? 14 : 44; L.kF = lim((L.mesaF - L.falaF - 84) / 454, 0.25, 0.54); $("painel").style.top = pt + "px";
+  if (fimDeJogo) { $("fala").style.top = L.falaF + "px"; cena = { mesa: L.mesaF, k: L.kF }; } else cena = { mesa: L.mesa, k: L.k };
+  const d = Math.min(2, devicePixelRatio || 1) * escala; cv.width = Math.round(larg * d); cv.height = Math.round(H * d); cv.dataset.d = d;
+}
+{ const s = document.createElement("div"); s.style.cssText = "position:fixed;top:0;height:env(safe-area-inset-top);visibility:hidden"; document.body.append(s); document.documentElement.style.setProperty("--sat", s.offsetHeight + "px"); s.remove(); }
+addEventListener("resize", () => { if (document.activeElement !== $("nome")) medir(); });
+const naTela = (x, y) => [L.cx - 22 + (x - 180) * cena.k, cena.mesa + (y - 478) * cena.k]; // espaço da gata -> tela
+let peoes = [], enfeites = [], brasas = [];
+const IMG = {}; for (const c of "wb") for (const p of "prbnqk") { IMG[c + p] = new Image(); IMG[c + p].src = `img/${c}${p}.webp`; }
+function desenhar() {
+  const d = +cv.dataset.d; cx.setTransform(d, 0, 0, d, 0, 0); cx.clearRect(0, 0, larg, L.H); const k = cena.k, ox = L.cx - 22 - 180 * k, oy = cena.mesa - 478 * k;
+  cx.save(); cx.translate(ox, oy); cx.scale(k, k); gata.desenhar(cx, false); cx.restore();
+  const rx = Math.max(285, larg * 0.73); cx.beginPath(); cx.ellipse(L.cx, cena.mesa + 46, rx, 46, 0, Math.PI, 0); cx.lineTo(L.cx + rx, L.H + 9); cx.lineTo(L.cx - rx, L.H + 9); cx.closePath(); cx.fillStyle = "#0134a7"; cx.fill(); cx.lineWidth = 4; cx.strokeStyle = "#171614"; cx.stroke();
+  for (const e of enfeites) { const y = -Math.abs(e.h || 0); cx.save(); cx.translate(L.cx + e.x, cena.mesa + e.y + y); cx.rotate(e.r); cx.drawImage(IMG[e.p], -e.t / 2, -e.t * (e.r > 1 ? 0.5 : 0.92), e.t, e.t); cx.restore(); }
+  cx.save(); cx.translate(ox, oy); cx.scale(k, k); gata.desenhar(cx, true); cx.restore();
+}
+let ult = 0, parado = 0;
+function quadro(t) {
+  requestAnimationFrame(quadro); if (jogoEl.hidden) { ult = t; return; }
+  avancar(Math.min(0.05, (t - (ult || t)) / 1000)); ult = t;
+}
+function avancar(dt) {
+  if (alvoCena) { alvoCena.t = Math.min(1, alvoCena.t + dt / 0.7); const u = alvoCena.t, e = u * u * (3 - 2 * u); cena.mesa = alvoCena.de.mesa + (L.mesaF - alvoCena.de.mesa) * e; cena.k = alvoCena.de.k + (L.kF - alvoCena.de.k) * e; if (u >= 1) alvoCena = null; }
+  gata.passo(dt); for (const e of enfeites) if (e.v || e.h) { e.h = (e.h || 0) + e.v * dt; e.v -= 900 * dt; if (e.h < 0) { e.h = 0; e.v = 0; } }
+  for (const p of peoes) { p.t += dt; if (p.t < 0) continue; p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.vr * dt; p.el.style.transform = `translate(${p.x}px,${p.y}px) rotate(${p.r}deg) scale(${p.s})`; if (p.y > L.H + 90 || p.t > 6) { p.el.remove(); p.fora = true; } } peoes = peoes.filter((p) => !p.fora);
+  if (falaResta > 0 && (falaResta -= dt) <= 0) calar();
+  if (S && S.minha && !S.ocupado && !document.querySelector("dialog[open]")) { parado += dt; S.tempo += dt; if (parado > CONFIG.demora && S.derrubou < CONFIG.derrubadas) derrubarPeao(); } else if (S && !S.acabou) S.tempo += dt;
+  desenhar();
+}
+
+/* ===== FALAS ===== */
+const sacola = {}; let falaResta = 0, desdeFala = 0;
+function sortear(tema) { const l = FALAS[tema]; if (!l) return ""; if (!sacola[tema] || !sacola[tema].length) { sacola[tema] = l.slice(); for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [sacola[tema][i], sacola[tema][j]] = [sacola[tema][j], sacola[tema][i]]; } } return sacola[tema].pop().replace("{nome}", S.nome.charAt(0) + S.nome.slice(1).toLowerCase()).replace("{min}", Math.max(2, Math.floor(S.tempo / 60))); }
+function falar(tema, seg) { const t = sortear(tema); if (!t) return; const f = $("fala"); $("fala-texto").textContent = t; f.hidden = false; f.classList.remove("on"); void f.offsetWidth; f.classList.add("on"); jogoEl.classList.add("falou"); $("topo").classList.add("falou"); falaResta = seg === undefined ? 2.6 + t.length * 0.055 : seg; desdeFala = 0; gata.fale(Math.min(2, 0.5 + t.length * 0.028)); Som.miau(); }
+function calar() { falaResta = 0; $("fala").hidden = true; $("topo").classList.remove("falou"); gata.fale(0); }
+
+/* ===== PARTIDA ===== */
+let S = null; const V = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 }, COL = "abcdefgh", NOMEP = { p: "Peao", n: "Cavalo", b: "Bispo", r: "Torre", q: "Rainha" };
+const xy = (c) => [COL.indexOf(c[0]) * 44, (8 - +c[1]) * 44], casaDe = (x, y) => (x < 0 || y < 0 || x >= 352 || y >= 352 ? null : COL[Math.floor(x / 44)] + (8 - Math.floor(y / 44)));
+const chaveFen = (f) => f.split(" ").slice(0, 4).join(" ");
+function por(el, c) { const [x, y] = xy(c); el.style.transform = `translate(${x}px,${y}px)`; }
+function novaPeca(c, tipo) { const e = document.createElement("img"); e.src = `img/${tipo}.webp`; e.alt = ""; e.draggable = false; por(e, c); tab.append(e); S.el[c] = e; return e; }
+function montar() { tab.replaceChildren(); S.el = {}; for (const l of S.g.board()) for (const p of l) if (p) novaPeca(p.square, p.color + p.type); marcas(); capturadas(); }
+function marcas() {
+  tab.querySelectorAll(".marca").forEach((m) => m.remove()); const poe = (c, k) => { const d = document.createElement("div"), [x, y] = xy(c); d.className = "marca" + (k ? " " + k : ""); d.style.left = x + "px"; d.style.top = y + "px"; tab.prepend(d); };
+  if (S.eleita) poe(S.eleita); else if (S.ultimo) S.ultimo.forEach((c) => poe(c)); if (S.g.inCheck()) for (const l of S.g.board()) for (const p of l) if (p && p.type === "k" && p.color === S.g.turn()) poe(p.square, "xq");
+}
+function capturadas() { for (const [id, l] of [["minhas", S.comi], ["delas", S.elaComeu]]) $(id).replaceChildren(...l.slice().sort((a, b) => V[b[1]] - V[a[1]]).map((t) => { const e = document.createElement("img"); e.src = `img/${t}.webp`; e.alt = ""; return e; })); }
+function vez(minha) { S.minha = minha; $("vez").textContent = minha ? CONFIG.textos.suaVez : CONFIG.textos.vezDela; $("btn-volta").disabled = !minha || !S.pilha.length; parado = 0; }
+function comecar() {
+  S = { id: Math.random(), nome: lerNome(), g: new Chess(), el: {}, pilha: [], fens: [], ultimo: null, eleita: null, comi: [], elaComeu: [], lances: 0, tempo: 0, minha: true, ocupado: false, acabou: false, derrubou: 0, mesma: ["", 0], humor: "" };
+  S.fens.push(S.g.fen()); fimDeJogo = false; alvoCena = null; enfeites = []; peoes = []; $("voo").replaceChildren(); gata.parar(); gata.estado({}); gata.olhe(0, 0); calar();
+  $("inicio").hidden = true; jogoEl.hidden = false; jogoEl.classList.remove("acabou"); $("painel").hidden = true; $("fala").classList.remove("fim"); tab.style.cssText = ""; $("quem").textContent = S.nome.charAt(0) + S.nome.slice(1).toLowerCase(); $("desistir").disabled = false; medir(); montar(); vez(true); const id = S.id; setTimeout(() => { if (S.id === id && !S.lances) falar("inicio"); }, 500);
+}
+function mover(m, minha) { // só a parte visual: recebe o lance do chess.js
+  const e = S.el[m.from]; let alvo = m.to; if (m.isEnPassant && m.isEnPassant()) alvo = m.to[0] + m.from[1]; const c = m.captured ? S.el[alvo] : null; if (c) { delete S.el[alvo]; const t = (minha ? "b" : "w") + m.captured; (minha ? S.comi : S.elaComeu).push(t); setTimeout(() => { c.remove(); capturadas(); }, 200); }
+  delete S.el[m.from]; S.el[m.to] = e; e.classList.remove("solta", "eleita"); e.classList.add("anda"); por(e, m.to); setTimeout(() => e.classList.remove("anda"), 320);
+  if (m.promotion) setTimeout(() => { e.src = `img/${m.color}${m.promotion}.webp`; Som.sobe(); }, 260);
+  if (/^O-O/.test(m.san)) { const f = m.from[1], lado = m.san.startsWith("O-O-O"), a = (lado ? "a" : "h") + f, b = (lado ? "d" : "f") + f, r = S.el[a]; delete S.el[a]; S.el[b] = r; por(r, b); }
+  S.ultimo = [m.from, m.to]; S.eleita = null; marcas(); setTimeout(() => { c ? Som.come() : Som.poe(); vibrar(c ? 25 : 8); }, 180); const [x, y] = xy(m.to); gata.olhe((x - 154) / 154, 0.4 + y / 352);
+}
+function material() { let s = 0; for (const l of S.g.board()) for (const p of l) if (p) s += p.color === "w" ? V[p.type] : -V[p.type]; return s; }
+const repetiu3 = () => { const k = chaveFen(S.g.fen()); return S.fens.filter((f) => chaveFen(f) === k).length >= 3; };
+const empatou = () => S.g.isStalemate() || S.g.isInsufficientMaterial() || repetiu3() || +S.g.fen().split(" ")[4] >= 100;
+
+async function jogarMeu(de, para, promo) {
+  const antes = S.g.fen(), foto = { fen: antes, ultimo: S.ultimo, comi: S.comi.slice(), elaComeu: S.elaComeu.slice(), fens: S.fens.slice() }; let m;
+  try { m = S.g.move({ from: de, to: para, promotion: promo }); } catch (e) { return false; }
+  const id = S.id; S.pilha.push(foto); S.lances++; S.fens.push(S.g.fen()); vez(false); mover(m, true); S.mesma = S.mesma[0] === m.from ? [m.to, S.mesma[1] + 1] : [m.to, 1];
+  const ini = Date.now(); if (S.g.isCheckmate()) { fim("ganhou"); return true; } if (empatou()) { fim("empate"); return true; }
+  if (S.g.inCheck()) setTimeout(() => Som.xeque(), 260);
+  const j = await Motor({ tipo: "julgar", fen: antes, de, para, promo }); if (S.id !== id || S.acabou) return true;
+  await espera(Math.max(0, 330 - (Date.now() - ini))); if (S.id !== id || S.acabou) return true; comentar(m, j);
+  let r = await Motor({ tipo: "jogar", fen: S.g.fen(), anteriores: S.fens }); if (S.id !== id || S.acabou) return true;
+  if (!r) { const l = S.g.moves({ verbose: true }); r = l[Math.floor(Math.random() * l.length)]; }
+  await espera(Math.max(0, (falaResta > 0 ? 1500 : 850) + Math.random() * 450 - (Date.now() - ini))); if (S.id !== id || S.acabou) return true; jogarDela(r); return true;
+}
+function comentar(m, j) { // ela julga o lance de verdade, com a conta do motor
+  desdeFala++; const p = j ? j.perda : 0, q = S.lances; let t = "";
+  if (S.g.inCheck()) t = "xequeNela"; else if (m.promotion) t = "promoveu"; else if (p >= 280) { t = Math.random() < 0.85 ? "errouFeio" : ""; } else if (m.captured && (m.captured !== "p" || Math.random() < 0.4)) t = "perdeu" + NOMEP[m.captured]; else if (/^O-O/.test(m.san)) t = "roque";
+  else if (q === 1) t = m.to === "e4" || m.to === "e3" ? "aberturaRei" : m.to === "d4" || m.to === "d3" ? "aberturaRainha" : "aberturaOutra"; else if (m.piece === "q" && q <= 4) t = "rainhaCedo"; else if (S.mesma[1] === 3 && Math.random() < 0.7) t = "repetiu"; else if (p >= 110 && Math.random() < 0.6) t = "errou"; else if (j && q > 4 && p <= 5 && j.folga > 90 && Math.random() < 0.7) t = "boa";
+  if (!t && desdeFala >= 2 && Math.random() < CONFIG.chanceDeFalar) { const d = material(); t = d <= -5 && Math.random() < 0.5 ? "ganhando" : d >= 5 && Math.random() < 0.5 ? "perdendo" : "geral"; }
+  if (t.startsWith("perdeuR") || t === "perdeuTorre") gata.tocar("susto"); else if (t === "errouFeio") gata.tocar("comemora"); if (t) falar(t);
+}
+function jogarDela(r) {
+  let m; try { m = S.g.move({ from: r.from, to: r.to, promotion: r.promotion }); } catch (e) { const l = S.g.moves({ verbose: true }); m = S.g.move(l[0].san); }
+  S.fens.push(S.g.fen()); mover(m, false); if (m.captured) gata.tocar("pega"); if (S.g.isCheckmate()) { fim("perdeu"); return; } if (empatou()) { fim("empate"); return; }
+  desdeFala++; let t = ""; const xq = S.g.inCheck(); if (xq) { setTimeout(() => Som.xeque(), 260); vibrar([20, 40, 20]); }
+  if (m.promotion) t = "promoveuDela"; else if (m.captured && m.captured !== "p") t = "comeu" + NOMEP[m.captured]; else if (xq) t = "xequeDela"; else if (/^O-O/.test(m.san)) t = "roqueDela"; else if (m.captured && Math.random() < 0.6) t = "comeuPeao"; if (t) { const id = S.id; setTimeout(() => { if (S.id === id && !S.acabou) falar(t); }, 420); }
+  vez(true); setTimeout(() => gata.olhe(0, 0.15), 900);
+}
+function desfazer() { if (!S.minha || S.ocupado || !S.pilha.length) return; const f = S.pilha.pop(); S.g = new Chess(f.fen); S.ultimo = f.ultimo; S.comi = f.comi; S.elaComeu = f.elaComeu; S.fens = f.fens; S.eleita = null; S.mesma = ["", 0]; montar(); vez(true); Som.botao(); if (Math.random() < 0.6) falar("desfez"); }
+
+/* toque: escolhe a peça e depois a casa, ou arrasta */
+let dedo = null;
+const local = (e) => { const r = tab.getBoundingClientRect(), k = r.width / 360; return [(e.clientX - r.left) / k - 4, (e.clientY - r.top) / k - 4]; };
+function soltarPeca() { if (dedo && dedo.el) { dedo.el.classList.remove("solta"); por(dedo.el, dedo.casa); } dedo = null; }
+tab.addEventListener("pointerdown", (e) => {
+  if (!S || !S.minha || S.ocupado || S.acabou) return; e.preventDefault(); parado = 0; const [x, y] = local(e), c = casaDe(x, y); if (!c) return; const p = S.g.get(c), meu = p && p.color === "w";
+  if (S.eleita && !meu) { tentar(S.eleita, c); return; }
+  if (meu) { const era = S.eleita === c; S.eleita = c; marcas(); S.el[c].classList.add("eleita"); if (!era) Som.pega(); dedo = { casa: c, x, y, el: S.el[c], era, id: e.pointerId, andou: false }; try { tab.setPointerCapture(e.pointerId); } catch (x) { /* ignora */ } const [a, b] = xy(c); gata.olhe((a - 154) / 154, 0.3 + b / 352); }
+});
+tab.addEventListener("pointermove", (e) => { if (!dedo || e.pointerId !== dedo.id) return; const [x, y] = local(e); if (!dedo.andou && Math.hypot(x - dedo.x, y - dedo.y) > 7) { dedo.andou = true; dedo.el.classList.add("solta"); } if (dedo.andou) dedo.el.style.transform = `translate(${x - 21}px,${y - 30}px) scale(1.25)`; });
+tab.addEventListener("pointerup", (e) => { if (!dedo || e.pointerId !== dedo.id) return; const d = dedo, [x, y] = local(e), c = casaDe(x, y); soltarPeca(); if (d.andou) { if (c && c !== d.casa) tentar(d.casa, c); } else if (d.era) { S.eleita = null; marcas(); } });
+tab.addEventListener("pointercancel", soltarPeca);
+async function tentar(de, para) {
+  const ops = S.g.moves({ square: de, verbose: true }).filter((m) => m.to === para);
+  if (!ops.length) { S.eleita = null; marcas(); Som.nao(); vibrar(20); tab.classList.remove("nega"); void tab.offsetWidth; tab.classList.add("nega"); if (S.g.inCheck()) falar("emXeque"); else if (Math.random() < 0.55) falar("naoPode"); return; }
+  if (ops[0].promotion) { S.ocupado = true; const p = await escolherPromo(); S.ocupado = false; if (!p) { S.eleita = null; marcas(); return; } jogarMeu(de, para, p); } else jogarMeu(de, para);
+}
+function escolherPromo() { return new Promise((ok) => { const d = $("d-promo"); let r = null; d.querySelectorAll("button").forEach((b) => { b.onclick = () => { r = b.dataset.p; d.close(); }; }); d.onclose = () => ok(r); d.showModal(); }); }
+
+/* demorou: ela empurra um peão da mesa e depois devolve */
+async function derrubarPeao() {
+  const ps = Object.keys(S.el).filter((c) => { const p = S.g.get(c); return p && p.color === "w" && p.type === "p"; }); S.derrubou++; if (!ps.length || calmo) { falar("demora"); parado = 0; return; }
+  const id = S.id, vivo = () => S.id === id && !S.acabou; S.ocupado = true; S.eleita = null; soltarPeca(); marcas(); const c = ps[Math.floor(Math.random() * ps.length)], e = S.el[c]; e.style.transition = "transform .6s cubic-bezier(.4,0,.2,1)"; e.classList.add("anda"); const [x0, y0] = xy(c), t0 = tab.getBoundingClientRect(), leva = (x, y, r = 0) => { const [a, b] = naTela(x, y); e.style.transform = `translate(${a - (L.cx - 176) - 21}px,${b - L.bt - 4 - 36}px) rotate(${r}deg)`; };
+  tab.style.zIndex = 4; leva(392, 480); await espera(650); if (!vivo()) return; e.style.transition = "transform .12s"; gata.aoEvento = (ev) => { eventos(ev); if (!vivo()) return; if (ev === "cutuca") { e.dataset.n = +(e.dataset.n || 0) + 1; leva(392 + 6 * e.dataset.n, 480, 7); setTimeout(() => leva(392 + 6 * e.dataset.n, 480), 130); Som.cutuca(); } if (ev === "derruba") { e.style.transition = "transform .75s cubic-bezier(.45,0,.9,.6)"; leva(500, 2900, 420); Som.cai(); } };
+  gata.tocar("empurra"); await espera(2800); if (!vivo()) return; falar("derrubou"); await espera(3300); if (!vivo()) return; gata.tocar("devolve"); await espera(400); if (!vivo()) return; e.style.transition = "none"; leva(330, 520); void e.offsetWidth; e.style.transition = "transform .55s cubic-bezier(.3,0,.2,1)"; por(e, c); Som.pega(); await espera(600); if (!vivo()) return; Som.poe(); e.style.transition = ""; e.classList.remove("anda"); delete e.dataset.n; tab.style.zIndex = ""; gata.aoEvento = eventos; falar("devolveu"); S.ocupado = false; parado = -30;
+}
+
+/* ===== FINAIS ===== */
+function lancarPecas(filtro, forca) {
+  const v = $("voo"); for (const c of Object.keys(S.el)) { if (!filtro(c)) continue; const e = S.el[c]; delete S.el[c]; const [x, y] = xy(c), X = L.cx - 176 + x + 22, Y = L.bt + 4 + y + 22, n = document.createElement("img"); n.src = e.src; n.alt = ""; e.remove(); v.append(n); n.style.transform = `translate(${X}px,${Y}px)`;
+    peoes.push({ el: n, x: X, y: Y, r: 0, s: 1, t: -Math.random() * 0.06, g: 1500, vx: (X - L.cx) * (1.2 + Math.random()) * forca + (Math.random() - 0.5) * 160, vy: -(420 + Math.random() * 520) * forca, vr: (Math.random() - 0.5) * 900 }); }
+}
+function eventos(e) {
+  if (e === "bufa") { gata.bufar(); Som.bufa(); } else if (e === "urra") Som.urro(); else if (e === "ha") Som.ha(); else if (e === "tapa") { Som.tapa(); vibrar(12); for (const x of enfeites) x.v = 130 + Math.random() * 60; if (!calmo && !fimDeJogo) { tab.classList.remove("nega"); } }
+  else if (e === "baque") { Som.baque(); vibrar([60, 40, 90]); tremer(); lancarPecas(() => Math.random() < 0.72, 1); tab.style.transition = "transform .55s cubic-bezier(.2,.8,.4,1)"; tab.style.transform = "translateY(-46px) rotate(-11deg)"; tab.querySelectorAll(".marca").forEach((m) => m.remove()); setTimeout(() => { if (S.acabou) { tab.style.transition = "transform .3s ease-in"; tab.style.transform = "translateY(6px) rotate(-7deg)"; } }, 330); }
+  else if (e === "varre") { Som.baque(); vibrar(50); tremer(); lancarPecas(() => true, 1.15); tab.style.transition = "transform .85s cubic-bezier(.5,-.2,.8,.5)"; tab.style.transform = `translate(${larg * 0.5}px, ${L.H}px) rotate(74deg)`; }
+}
+gata.aoEvento = eventos;
+function tremer() { if (calmo) return; jogoEl.classList.remove("treme"); void jogoEl.offsetWidth; jogoEl.classList.add("treme"); }
+async function fim(como) {
+  const id = S.id, vivo = () => S.id === id; S.acabou = true; S.minha = false; S.ocupado = true; S.como = como; gata.aoEvento = eventos; tab.style.zIndex = ""; $("btn-volta").disabled = true; $("desistir").disabled = true; soltarPeca(); $("vez").textContent = como === "empate" ? CONFIG.textos.empate : como === "desistiu" ? CONFIG.textos.fim : CONFIG.textos.mate; await espera(560); if (!vivo()) return; calar(); gata.olhe(0, 0);
+  if (como === "ganhou") {
+    salvar(); if (calmo) { gata.tocar("emburrada"); tab.style.opacity = 0; abrirFim(); return; }
+    gata.tocar("furia", "emburrada"); await espera(4250); if (!vivo()) return; abrirFim();
+  } else if (como === "empate") { gata.tocar("tedio"); await espera(900); if (!vivo()) return; descerTab(); abrirFim(); }
+  else {
+    const r = Object.keys(S.el).find((c) => { const p = S.g.get(c); return p && p.type === "k" && p.color === "w"; }); if (r) { const e = S.el[r], [x, y] = xy(r); e.style.transition = "transform .55s cubic-bezier(.5,0,.6,1.6)"; e.style.transform = `translate(${x}px,${y + 6}px) rotate(84deg)`; setTimeout(() => Som.poe(), 380); }
+    gata.tocar(calmo ? "risinho" : "gargalhada"); await espera(calmo ? 900 : 1750); if (!vivo()) return; descerTab(); abrirFim();
+  }
+}
+function descerTab() { tab.style.transition = "transform .6s cubic-bezier(.5,0,.9,.6)"; tab.style.transform = `translateY(${L.H}px)`; }
+function abrirFim() {
+  const c = S.como, t = CONFIG.textos; fimDeJogo = true; jogoEl.classList.add("acabou"); alvoCena = { t: 0, de: { ...cena } }; if (c === "perdeu" || c === "desistiu") enfeites = L.curto ? [{ p: "bk", x: -118, y: 50, r: -0.1, t: 58 }, { p: "wk", x: 128, y: 32, r: 1.43, t: 58 }] : [{ p: "bk", x: -108, y: 78, r: -0.1, t: 88 }, { p: "wk", x: 122, y: 62, r: 1.43, t: 88 }];
+  $("p-titulo").textContent = c === "ganhou" ? t.ganhou : c === "empate" ? t.empate : t.perdeu; $("p-lances").textContent = S.lances + (S.lances === 1 ? " lance" : " lances"); $("status").textContent = ""; $("painel").hidden = false;
+  const id = S.id; setTimeout(() => { if (S.id !== id) return; const f = $("fala"); f.classList.add("fim"); f.style.top = L.falaF + "px"; falar({ ganhou: "fimVoceGanhou", perdeu: "fimElaGanhou", empate: "fimEmpate", desistiu: "fimDesistiu" }[c], 1e9); if (c === "perdeu" || c === "desistiu") gata.fale(0); }, 700);
+}
+async function salvar() { const id = S.id; try { await Rank.salvar(S.nome, Rank.pontos(S.lances, S.tempo / 60)); } catch (e) { const m = e && e.message === "nomeReservado" ? CONFIG.textos.nomeReservado : CONFIG.textos.falha; setTimeout(() => { if (S.id === id) $("status").textContent = m; }, 4600); } }
+
+/* ===== BOTÕES ===== */
+function perguntar(t, sim, acao) { $("d-pergunta").textContent = t; $("d-sim").textContent = sim; const d = $("d-sair"); $("d-sim").onclick = () => { d.close(); acao(); }; d.showModal(); Som.botao(); }
+document.querySelectorAll("dialog").forEach((d) => d.addEventListener("click", (e) => { if (e.target === d) d.close(); }));
+$("d-nao").onclick = () => { $("d-sair").close(); Som.botao(); };
+function irInicio() { if (S) { S.id = 0; S.acabou = true; S.minha = false; } calar(); gata.parar(); jogoEl.hidden = true; $("inicio").hidden = false; medir(); pintarRanking(); }
+$("btn-casa").onclick = () => { if (S.lances && !S.acabou) perguntar(CONFIG.textos.sair, "SAIR", irInicio); else { Som.botao(); irInicio(); } };
+$("desistir").onclick = () => { if (S.acabou) return; if (!S.lances) { Som.botao(); irInicio(); return; } perguntar(CONFIG.textos.desistir, "DESISTIR", () => { if (!S.acabou) fim("desistiu"); }); };
+$("btn-volta").onclick = desfazer; $("btn-inicio").onclick = () => { Som.botao(); irInicio(); }; $("btn-denovo").onclick = () => { Som.botao(); comecar(); };
+$("fala").addEventListener("click", () => { if (!fimDeJogo) calar(); });
+jogoEl.addEventListener("click", (e) => { if (!S || S.acabou || S.ocupado || e.target.closest("button, #tab, #fala, #painel")) return; const r = jogoEl.getBoundingClientRect(), x = (e.clientX - r.left) / escala, y = (e.clientY - r.top) / escala, [ax, ay] = naTela(40, 20), [bx, by] = naTela(320, 480); if (x > ax && x < bx && y > ay && y < by && !gata.clipe) { gata.tocar("carinho"); falar("carinho"); } });
+const campo = $("nome"); function avisoNome(t) { $("nome-aviso").hidden = !t; $("nome-aviso").textContent = t || ""; if (t) { campo.classList.remove("treme"); void campo.offsetWidth; campo.classList.add("treme"); vibrar(40); campo.focus(); } }
+let indo = false;
+async function jogar() { if (indo) return; const n = limparNome(campo.value); if (!n) { avisoNome(CONFIG.textos.semNome); return; } campo.value = n; avisoNome(""); campo.blur(); Som.botao(); indo = true; let livre = true; try { if (window.PRISMO_NOMES && !TESTE) livre = (await Promise.race([window.PRISMO_NOMES.checar(n), espera(2500).then(() => ({ livre: true }))])).livre; } catch (e) { /* segue */ } indo = false; if (!livre) { avisoNome(CONFIG.textos.nomeReservado); return; } try { localStorage.setItem("prismo-nome", n); } catch (e) { /* ignora */ } if (!lerNome()) window.NOME_TMP = n; comecar(); if (!S.nome) { S.nome = n; $("quem").textContent = n; } }
+$("btn-jogar").onclick = jogar; campo.addEventListener("keydown", (e) => { if (e.key === "Enter") jogar(); }); campo.addEventListener("input", () => { campo.classList.remove("treme"); $("nome-aviso").hidden = true; });
+document.addEventListener("contextmenu", (e) => e.preventDefault()); document.addEventListener("gesturestart", (e) => e.preventDefault());
+campo.value = lerNome(); medir(); pintarRanking(); requestAnimationFrame(quadro);
+if (TESTE) window.__xm = { get S() { return S; }, gata, fim, mudar(fen) { S.g = new Chess(fen); S.fens = [fen]; montar(); vez(true); }, tentar, falar, derrubarPeao, get L() { return L; }, set parado(v) { parado = v; } };
+</script>
+</body>
+</html>
