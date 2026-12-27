@@ -12,7 +12,7 @@ await document.fonts?.load?.('800 40px Unbounded').catch(() => {});
 // ---------- o que fica guardado neste aparelho ----------
 const CH = 'plushover-1'; let eu = { nome: '', bicho: 'gata', roupa: {} };
 try { Object.assign(eu, JSON.parse(localStorage.getItem(CH) || '{}')); } catch {} if (!IDS.includes(eu.bicho)) eu.bicho = 'gata'; for (const l in eu.roupa) if (!LISTA.includes(eu.roupa[l])) delete eu.roupa[l];
-const guarda = () => { try { localStorage.setItem(CH, JSON.stringify({ bicho: eu.bicho, roupa: eu.roupa })); } catch {} };
+const guarda = () => { try { localStorage.setItem(CH, JSON.stringify({ nome: eu.nome, bicho: eu.bicho, roupa: eu.roupa })); } catch {} };
 
 // ---------- desenho ----------
 const rend = new THREE.WebGLRenderer({ canvas: $('tela'), antialias: true, alpha: true }); let nitidez = Math.min(devicePixelRatio || 1, 1.5); rend.setPixelRatio(nitidez); rend.shadowMap.enabled = true; rend.shadowMap.type = THREE.PCFShadowMap;
@@ -207,9 +207,9 @@ const FUNDO = { azul: M.ceu('#8fd9f2', '#a4e2f7', 0.36), roxo: M.ceu('#7b5cff', 
 const poePalco = (id, roupa, x, y, z, rumo, pose) => { const b = criarBoneco(id, roupa); b.raiz.position.set(x, y, z); b.raiz.rotation.y = rumo; palco.add(b.raiz); const s = sombra(); s.position.set(x, y + 0.03, z); palco.add(s); bonecos.push({ b, pose, rumo, i: bonecos.length, passo: Math.random() * 6 }); return b; };
 function armaPalco(novo) {
   const pe = innerWidth < innerHeight, est = innerHeight / innerWidth; if (novo) { limpa(); bonecos = []; garraP = null; girando = 0; giroV = 0; confetes.forEach((c) => { c.m.visible = false; }); }
-  if (tela === 'inicio' || tela === 'login') {
+  if (tela === 'inicio') {
     if (novo) { palco.background = FUNDO.azul; { M.bloco(60, 1.4, 34, AMARELO, [0, -0.7, 4], 0.4, palco); [['gata', 0, 4.3, -0.05], ['madame', -1.8, 2.2, 0.15], ['pitu', 1.8, 2, -0.2], ['pacoca', 2.5, -1.4, -0.25], ['quiabo', -2.4, -1.6, 0.25]].forEach(([id, x, z, r]) => poePalco(id, {}, x, 0, z, r, 'correndo')); garraP = M.desenhaGarra(); garraP.g.scale.setScalar(1.15); palco.add(garraP.g); } }
-    C.cameraPalco(pe ? [0, 3.4, 15.6] : [0, 3, 13], pe ? [0, 1.9, 0] : [0, 2, 0], pe ? 48 : 38, pe ? { sobe: tela === 'login' ? 0.205 : 0.03 } : { lado: -0.2 });
+    C.cameraPalco(pe ? [0, 3.4, 15.6] : [0, 3, 13], pe ? [0, 1.9, 0] : [0, 2, 0], pe ? 48 : 38, pe ? { sobe: 0.13 } : { lado: -0.2 });
   } else if (tela === 'bicho') {
     if (novo) { palco.background = FUNDO.azul; M.peca(M.cil(0.98, 1.02, 0.16, 48), AZUL, [0, -0.08, 0], 0.07, palco); poePalco(eu.bicho, eu.roupa, 0, 0, 0, 0, 'festa'); }
     C.cameraPalco([0, 1.55, 7], [0, 0.72, 0], pe ? Math.max(38, 21 * est) : 30, pe ? { sobe: 0.285 } : { lado: 0.2, sobe: 0.02 });
@@ -234,30 +234,19 @@ const buraco = $('iris'); function iris(meio) {   // a tela fecha em círculo, t
 function abre(t) { timers.forEach(clearTimeout); timers = []; tela = t; for (const s of document.querySelectorAll('.tl')) s.hidden = s.id !== 't-' + t; $('hud').hidden = t !== 'corrida'; if (t === 'corrida') { C.soltaPalco(); return; } armaPalco(true); if (t === 'bicho') { aba = 'bichos'; pintaBicho(); } if (t === 'sala') { deRede(); desenhaSala(); pintaSala(); meuLugar(); } }
 const vai = (t) => { SOM.toque(); iris(() => abre(t)); };
 for (const b of document.querySelectorAll('.vol')) b.onclick = () => { if (!b.dataset.v) return; if (tela === 'sala') sairDaSala(); vai(b.dataset.v); };
-// ---------- conta PRISMO: a mesma da Máquina de Bichinhos ----------
-let CP = null, contaM = null, pedida = ''; const aviso = (id, t) => { $(id).textContent = t; };
-async function ligaConta() { return CP || Promise.race([ligaMesmo(), new Promise((_, n) => setTimeout(() => n(new Error('demorou')), 15000))]); }
-async function ligaMesmo() { if (CP) return CP; const base = location.hostname === 'prismo.space' ? '/jogos/maquina/' : 'https://prismo.space/jogos/maquina/'; contaM = await import(window.__contaTeste || base + 'conta.js?v=27'); CP = await contaM.iniciarConta({ anonimo: false }); CP.B.aoMudarConta(quemSou); CP.B.aoMudarEu(quemSou); return CP; }
-const logada = () => { const c = CP?.B.conta ? CP.B.conta() : CP?.conta; return !!c && !c.anonima; };
-function quemSou() { if (!CP) return; if (!logada()) { eu.nome = ''; if (tela !== 'login' && tela !== '') { sairDaSala(); vai('login'); } return; } const p = CP.eu; let lembrado = ''; try { lembrado = localStorage.getItem('prismo-nome') || ''; } catch {} if (lembrado) lembrado = lembrado[0] + lembrado.slice(1).toLowerCase(); eu.nome = String(p?.apelido || lembrado).trim().slice(0, 14) || 'Pelúcia'; const b = $('b-conta'), a = contaM.avatarDe(p); b.querySelector('b').textContent = eu.nome; b.querySelector('img').src = contaM.imgBichinho(a); b.querySelector('span').style.background = contaM.corAvatar(a); if (tela === 'login' && !ocupado) comemora(); }
-// senha errada: os campos dizem não com a cabeça, e a turma leva um tombo junto
-function negou(texto) { const f = $('f-login'), t = $('tela'); aviso('l-erro', texto); f.classList.remove('nao'); t.classList.remove('treme'); void f.offsetWidth; f.classList.add('nao'); t.classList.add('treme'); setTimeout(() => f.classList.remove('nao'), 1500); SOM.nao(); try { navigator.vibrate?.([40, 50, 70]); } catch {} bonecos.forEach((q, i) => { q.susto = -i * 0.07; q.lado = i % 2 ? 1 : -1; }); }
-// entrou: botão verde com o nome, todo mundo pulando e confete
-let festejando = false; async function comemora() { if (festejando) return; festejando = true; const b = $('b-login'); document.activeElement?.blur(); for (let n = 0; n < 12 && !CP.eu?.apelido; n++) await new Promise((ok) => setTimeout(ok, 100)); const nome = String(CP.eu?.apelido || '').trim(); b.disabled = true; b.textContent = nome ? `OI, ${nome.toUpperCase()}!` : 'OI!'; b.classList.add('oi'); SOM.fim(); try { navigator.vibrate?.(30); } catch {} bonecos.forEach((q, i) => { q.pulo = -i * 0.09; }); chover(palco, 0, 5.4, 2, 7); setTimeout(() => { entrou(); setTimeout(() => { b.classList.remove('oi'); b.disabled = false; b.textContent = 'ENTRAR'; festejando = false; }, 500); }, 1500); }
-function entrou() { document.activeElement?.blur(); vai('inicio'); if (pedida) { $('s-cod').value = pedida; pedida = ''; setTimeout(() => entrarNa(), 700); } }
-$('f-login').addEventListener('submit', async (e) => { e.preventDefault(); const b = $('b-login'), m = $('l-email').value.trim(), q = $('l-senha').value; aviso('l-erro', ''); if (!m || !q) { negou('Escreva o e-mail e a senha.'); return; } b.disabled = true; b.textContent = 'ENTRANDO'; try { await (await ligaConta()).B.entrar(m, q); $('l-senha').value = ''; } catch (x) { b.disabled = false; b.textContent = 'ENTRAR'; const t = x?.motivo || semLiga(x); negou(/não batem/.test(t) ? 'E-mail ou senha não batem. Toque no olho para conferir.' : t); return; } if (logada()) quemSou(); else { b.disabled = false; b.textContent = 'ENTRAR'; } });
-$('b-olho').onclick = () => { const i = $('l-senha'), b = $('b-olho'), ver = i.type === 'password'; i.type = ver ? 'text' : 'password'; b.setAttribute('aria-pressed', String(ver)); b.setAttribute('aria-label', ver ? 'Esconder senha' : 'Mostrar senha'); };
-const semLiga = (x) => `Não deu para conectar. Tente de novo. (${String(x?.code || x?.message || 'sem resposta').slice(0, 60)})`;
-const abreConta = (qual) => async () => { SOM.toque(); aviso('l-erro', ''); try { const c = await ligaConta(); if (qual !== 'conta' && logada()) { quemSou(); return; } c.abrir(qual, { email: $('l-email').value.trim() }); } catch (x) { aviso('l-erro', semLiga(x)); } };
-$('b-nova').onclick = abreConta('criar'); $('b-esqueci').onclick = abreConta('esqueci'); $('b-conta').onclick = abreConta('conta');
+// algo faltou ou deu errado: os campos dizem não com a cabeça, e a turma leva um tombo junto
+let pedida = ''; const aviso = (id, t) => { $(id).textContent = t; };
+function negou(texto) { const f = $('f-sala'), t = $('tela'); aviso('s-erro', texto); f.classList.remove('nao'); t.classList.remove('treme'); void f.offsetWidth; f.classList.add('nao'); t.classList.add('treme'); setTimeout(() => f.classList.remove('nao'), 1500); SOM.nao(); try { navigator.vibrate?.([40, 50, 70]); } catch {} bonecos.forEach((q, i) => { q.susto = -i * 0.07; q.lado = i % 2 ? 1 : -1; }); }
+function temNome() { eu.nome = $('s-nome').value.trim().replace(/\s+/g, ' ').slice(0, 12); if (eu.nome) { guarda(); return true; } negou('Escreva o seu nome.'); $('s-nome').focus(); return false; }
+$('s-nome').value = eu.nome; $('s-nome').addEventListener('input', () => aviso('s-erro', '')); $('s-nome').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('s-nome').blur(); } });
 // ---------- criar sala ou entrar com código ----------
 let online = false; const FRASE = { nao: 'Não achei essa sala. Confira o código.', cheia: 'Essa sala já está cheia.', fora: 'Não deu para conectar. Tente de novo.' };
 const cartao = () => ({ nome: eu.nome, bicho: eu.bicho, roupa: { ...eu.roupa } }), novoCod = () => Array.from({ length: 4 }, () => sorte([...'BCDFGHJLMNPRSTVZAEIOU'])).join('');
 function sairDaSala() { clearTimeout(semDona); semDona = 0; N.sai(); online = false; rede = null; sala = []; fase = 'fora'; }
-async function conecta(b, texto, faz) { const t = b.querySelector('span') || b, antes = t.textContent; aviso('s-erro', ''); for (const q of [$('b-criar'), $('b-entrar')]) q.disabled = true; t.textContent = texto; let q; try { q = await faz(); } catch { N.sai(); q = 'fora'; } t.textContent = antes; for (const k of [$('b-criar'), $('b-entrar')]) k.disabled = false; if (q !== 'ok') { aviso('s-erro', FRASE[q]); return; } online = true; codSala = N.R.cod; $('s-cod').value = ''; deRede(); vai('sala'); }
-$('b-criar').onclick = () => { SOM.toque(); conecta($('b-criar'), 'CRIANDO', async () => { await N.cria(novoCod, cartao()); return 'ok'; }); };
+async function conecta(b, texto, faz) { const t = b.querySelector('span') || b, antes = t.textContent; aviso('s-erro', ''); for (const q of [$('b-criar'), $('b-entrar')]) q.disabled = true; t.textContent = texto; let q; try { q = await faz(); } catch { N.sai(); q = 'fora'; } t.textContent = antes; for (const k of [$('b-criar'), $('b-entrar')]) k.disabled = false; if (q !== 'ok') { negou(FRASE[q]); return; } online = true; codSala = N.R.cod; $('s-cod').value = ''; deRede(); vai('sala'); }
+$('b-criar').onclick = () => { if (!temNome()) return; document.activeElement?.blur(); SOM.toque(); conecta($('b-criar'), 'CRIANDO', async () => { await N.cria(novoCod, cartao()); return 'ok'; }); };
 $('s-cod').addEventListener('input', (e) => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4); aviso('s-erro', ''); });
-function entrarNa() { const c = $('s-cod').value; if (c.length < 4) { aviso('s-erro', 'O código tem 4 letras.'); $('s-cod').focus(); return; } document.activeElement?.blur(); SOM.toque(); conecta($('b-entrar'), '...', async () => { const q = await N.olha(c); if (q !== 'ok') return q; if (N.R.vistos.includes(eu.bicho)) { const livres = IDS.filter((x) => !N.R.vistos.includes(x)); if (livres.length) { eu.bicho = sorte(livres); guarda(); } } return await N.entra(c, cartao()) ? 'ok' : 'cheia'; }); }
+function entrarNa() { if (!temNome()) return; const c = $('s-cod').value; if (c.length < 4) { negou('O código tem 4 letras.'); $('s-cod').focus(); return; } document.activeElement?.blur(); SOM.toque(); conecta($('b-entrar'), '...', async () => { const q = await N.olha(c); if (q !== 'ok') return q; if (N.R.vistos.includes(eu.bicho)) { const livres = IDS.filter((x) => !N.R.vistos.includes(x)); if (livres.length) { eu.bicho = sorte(livres); guarda(); } } return await N.entra(c, cartao()) ? 'ok' : 'cheia'; }); }
 $('f-sala').addEventListener('submit', (e) => { e.preventDefault(); if (!$('b-entrar').disabled) entrarNa(); });
 $('b-meu').onclick = () => vai('bicho');
 // personagem e guarda-roupa
@@ -328,6 +317,6 @@ function desenhaPalco(dt) {
   if (garraP) { const pe = innerWidth < innerHeight; garraP.g.position.set(Math.sin(tempo * 0.7) * 1.5 + 0.2, (pe ? 3.5 : 3.2) + Math.sin(tempo * 1.4) * 0.35, -1.8); garraP.g.rotation.z = Math.cos(tempo * 0.7) * 0.05; M.poseGarra(garraP.dedos, 0.6 + Math.sin(tempo * 1.4) * 0.4); } confete(dt, 0); rend.render(palco, C.cam);
 }
 rend.compile(M.mundo, C.cam); addEventListener('resize', tamanho); fotografa(); tamanho(); { const q = (new URLSearchParams(location.search).get('sala') || '').toUpperCase(); if (/^[A-Z]{4}$/.test(q)) { pedida = q; try { history.replaceState(null, '', location.pathname); } catch {} } }
-await Promise.race([ligaConta().catch(() => {}), new Promise((ok) => setTimeout(ok, 5000))]); abre(logada() ? 'inicio' : 'login'); if (logada()) { quemSou(); if (pedida) { $('s-cod').value = pedida; pedida = ''; entrarNa(); } } { const c = $('carrega'); requestAnimationFrame(() => { c.classList.add('foi'); setTimeout(() => c.remove(), 280); }); }
+abre('inicio'); if (pedida) { $('s-cod').value = pedida; pedida = ''; if (eu.nome) entrarNa(); else aviso('s-erro', 'Escreva o seu nome para entrar.'); } { const c = $('carrega'); requestAnimationFrame(() => { c.classList.add('foi'); setTimeout(() => c.remove(), 280); }); }
 window.__jogo = { get gente() { return gente; }, ent, passo, cena, C, M, aperta, larga, get fase() { return fase; }, set voo(v) { voo = v; }, get relogio() { return relogio; }, get tela() { return tela; }, get rede() { return rede; }, get sala() { return sala; }, N, rend, eu };
 requestAnimationFrame(quadro);
