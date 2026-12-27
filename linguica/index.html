@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#fff6e6" />
+  <meta name="description" content="Um desafio novo por dia: ligue os números em ordem e preencha a grade inteira." />
+  <title>linguiça</title>
+  <link rel="icon" href="img/icone.svg" type="image/svg+xml" />
+  <link rel="preload" href="fonte/unbounded-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <style>
+    @font-face { font-family: "Unbounded"; font-weight: 600; font-display: swap; src: url(fonte/unbounded-latin-600-normal.woff2) format("woff2"); }
+    @font-face { font-family: "Unbounded"; font-weight: 800; font-display: swap; src: url(fonte/unbounded-latin-800-normal.woff2) format("woff2"); }
+    :root {
+      --u: 1px; /* 1 unidade da arte. A arte tem 390 unidades de largura. */
+      --azul: #0134a7; --preto: #171614; --verde: #53d37e; --amarelo: #ffb11f;
+      --rosa: #f8135b; --laranja: #ff472f; --creme: #fff6e6; --vazio: #f0e6d9;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      position: fixed; inset: 0; overflow: hidden; overscroll-behavior: none;
+      background: var(--creme); color: var(--preto); font: 600 12px/1.3 "Unbounded", system-ui, sans-serif;
+      touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+    }
+    [hidden] { display: none !important; }
+    svg { display: block; }
+    svg text { font-family: "Unbounded", system-ui, sans-serif; font-weight: 800; text-anchor: middle; }
+    #palco { position: absolute; top: 0; bottom: 0; left: 50%; width: calc(var(--u) * 390); transform: translateX(-50%); }
+    .tela { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; padding: 0 calc(var(--u) * 24) calc(env(safe-area-inset-bottom) + var(--u) * 24); }
+    .folga { flex: 1 1 0; min-height: 0; }
+
+    button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; touch-action: manipulation; }
+    .btn { flex: none; width: 100%; height: calc(var(--u) * 58); border-radius: 99px; background: var(--amarelo); font-weight: 800; font-size: calc(var(--u) * 19); transition: scale .1s; }
+    .btn2 { flex: 1; height: calc(var(--u) * 52); border-radius: 99px; background: var(--vazio); font-weight: 800; font-size: calc(var(--u) * 15); transition: scale .1s; }
+    .btn:active, .btn2:active, .voltar:active { scale: .96; }
+    button:focus-visible { outline: calc(var(--u) * 3) solid var(--azul); outline-offset: calc(var(--u) * 2); }
+    .dia { flex: none; font-size: calc(var(--u) * 13); }
+    .marca { flex: none; margin-top: calc(var(--u) * 20); }
+    .marca img { display: block; width: calc(var(--u) * 104); height: auto; }
+
+    /* INÍCIO */
+    .capa { flex: 0 1 calc(var(--u) * 230); min-height: calc(var(--u) * 70); width: calc(var(--u) * 390); position: relative; }
+    .capa svg { position: absolute; left: 0; bottom: 0; width: 100%; height: calc(var(--u) * 230); overflow: visible; }
+    #tela-inicio .dia { margin-top: calc(var(--u) * 27); }
+    h1 { flex: none; font-size: calc(var(--u) * 57); font-weight: 800; line-height: 1; margin-top: calc(var(--u) * 13); }
+    .passos { flex: none; width: 100%; display: flex; justify-content: space-between; margin-top: calc(var(--u) * 26); }
+    .passos li { list-style: none; width: calc(var(--u) * 90); display: flex; flex-direction: column; align-items: center; }
+    .passos svg { width: calc(var(--u) * 90); height: calc(var(--u) * 90); }
+    .passos p { margin-top: calc(var(--u) * 10); font-size: calc(var(--u) * 12.5); line-height: calc(var(--u) * 18); text-align: center; white-space: nowrap; }
+    input {
+      flex: none; width: 100%; height: calc(var(--u) * 58); border: 0; border-radius: 99px; background: #fff; text-align: center;
+      font: 600 max(16px, calc(var(--u) * 16)) "Unbounded", system-ui, sans-serif; color: var(--preto); outline: none;
+      touch-action: auto; user-select: text; -webkit-user-select: text;
+    }
+    input::placeholder { color: #6f685f; opacity: 1; }
+    input:focus { box-shadow: 0 0 0 calc(var(--u) * 3) var(--amarelo); }
+    input.treme { animation: treme .4s; box-shadow: 0 0 0 calc(var(--u) * 3) var(--rosa); }
+    @keyframes treme { 15%, 55% { transform: translateX(calc(var(--u) * -7)); } 35%, 75% { transform: translateX(calc(var(--u) * 7)); } }
+    .aviso-nome { flex: none; margin-top: calc(var(--u) * 6); font-size: calc(var(--u) * 11); text-align: center; color: #c00540; }
+    #tela-inicio .passos + .folga { min-height: calc(var(--u) * 20); }
+    #btn-jogar { margin-top: calc(var(--u) * 12); }
+
+    /* JOGO */
+    .voltar { position: absolute; left: calc(var(--u) * 9); top: calc(env(safe-area-inset-top) + var(--u) * 60); width: calc(var(--u) * 44); height: calc(var(--u) * 44); display: grid; place-items: center; }
+    .voltar svg { width: calc(var(--u) * 16); height: calc(var(--u) * 26); }
+    .baixo .voltar { top: calc(env(safe-area-inset-top) + var(--u) * 8); }
+    .topo { flex: none; padding-top: calc(env(safe-area-inset-top) + var(--u) * 64); text-align: center; }
+    .baixo .topo { padding-top: calc(env(safe-area-inset-top) + var(--u) * 12); }
+    .topo b { display: block; font-size: calc(var(--u) * 28); font-weight: 800; line-height: calc(var(--u) * 36); font-variant-numeric: tabular-nums; }
+    .topo .dia { margin-top: calc(var(--u) * 10); }
+    #grade { flex: none; width: calc(var(--u) * 342); height: calc(var(--u) * 342); touch-action: none; cursor: pointer; overflow: visible; outline: none; }
+    #grade:focus-visible { outline: calc(var(--u) * 3) solid var(--azul); outline-offset: calc(var(--u) * 4); border-radius: 12px; }
+    .acoes { flex: none; width: 100%; display: flex; gap: calc(var(--u) * 12); margin-top: calc(var(--u) * 40); }
+    .baixo .acoes { margin-top: calc(var(--u) * 24); }
+    #multa { position: absolute; left: 50%; top: calc(env(safe-area-inset-top) + var(--u) * 64); margin-left: calc(var(--u) * 62); font-size: calc(var(--u) * 15); line-height: calc(var(--u) * 36); font-weight: 800; color: #c00540; opacity: 0; pointer-events: none; }
+    .baixo #multa { top: calc(env(safe-area-inset-top) + var(--u) * 12); }
+    #multa.vai { animation: multa 1.4s ease-out; }
+    @keyframes multa { 0% { opacity: 0; transform: translateY(40%); } 20%, 70% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-40%); } }
+    .olhos { transform-box: fill-box; transform-origin: center; }
+    .olhos.pisca { animation: pisca 4s infinite; }
+    @keyframes pisca { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }
+    .olhos.abre { animation: abre .35s cubic-bezier(.3, 1.6, .5, 1) backwards; }
+    @keyframes abre { from { transform: scaleY(0); } }
+    .falta { animation: falta .5s 2; }
+    @keyframes falta { 50% { fill: #ffd98f; } }
+    .pulo { transform-box: fill-box; transform-origin: center; animation: pulo .4s; }
+    @keyframes pulo { 40% { transform: scale(1.5); } }
+    #grade.nao { animation: nao .25s; }
+    @keyframes nao { 25% { transform: translateX(calc(var(--u) * -4)); } 75% { transform: translateX(calc(var(--u) * 4)); } }
+
+    /* FINAL */
+    #quadro { flex: 0 1 calc(var(--u) * 228); min-height: calc(var(--u) * 120); width: calc(var(--u) * 228); margin-top: calc(var(--u) * 12); }
+    #tempo-final { flex: none; font-size: calc(var(--u) * 50); font-weight: 800; line-height: 1; margin-top: calc(var(--u) * 24); }
+    #ranking { flex: none; width: 100%; list-style: none; margin-top: calc(var(--u) * 20); min-height: calc(var(--u) * 236); }
+    .baixo #tempo-final, .baixo #ranking { margin-top: calc(var(--u) * 14); }
+    #ranking li { display: flex; align-items: center; height: calc(var(--u) * 36); margin-bottom: calc(var(--u) * 2); padding: 0 calc(var(--u) * 16); border-radius: 99px; font-size: calc(var(--u) * 15); }
+    #ranking li b { flex: none; width: calc(var(--u) * 52); font-weight: 800; white-space: nowrap; }
+    #ranking li span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #ranking li.eu { background: var(--verde); font-weight: 800; }
+    #ranking li.fora { margin-top: calc(var(--u) * 12); }
+    #ranking li.fora b.longo { width: auto; margin-right: calc(var(--u) * 14); }
+    #ranking .recado { height: auto; display: block; text-align: center; padding-top: calc(var(--u) * 40); font-size: calc(var(--u) * 13); }
+    #ranking .recado button { display: block; margin: calc(var(--u) * 14) auto 0; padding: calc(var(--u) * 13) calc(var(--u) * 22); border-radius: 99px; background: var(--vazio); font-weight: 800; font-size: calc(var(--u) * 13); }
+    #btn-proximo { margin-top: calc(var(--u) * 12); text-decoration: none; color: inherit; display: grid; place-items: center; }
+
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+  </style>
+</head>
+<body>
+  <main id="palco">
+    <section id="tela-inicio" class="tela">
+      <div class="capa" aria-hidden="true"><svg id="capa" viewBox="0 0 390 230"></svg></div>
+      <p class="dia" data-dia></p>
+      <h1>linguiça</h1>
+      <ol class="passos" id="passos"></ol>
+      <div class="folga"></div>
+      <input id="nome" maxlength="12" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" placeholder="Nome" aria-label="Nome" enterkeyhint="go" />
+      <p id="aviso-nome" class="aviso-nome" role="status" hidden></p>
+      <button id="btn-jogar" class="btn" type="button">Jogar</button>
+      <div class="folga"></div>
+      <p class="marca"><a href="https://www.prismo.space/"><img src="img/prismo.svg" alt="prismo" width="104" height="24" /></a></p>
+    </section>
+
+    <section id="tela-jogo" class="tela" hidden>
+      <button class="voltar" type="button" data-voltar aria-label="Voltar"></button>
+      <div class="topo"><b id="relogio">0:00</b><p class="dia" data-dia></p></div>
+      <span id="multa" aria-hidden="true"></span>
+      <div class="folga"></div>
+      <svg id="grade" viewBox="0 0 342 342" tabindex="0" role="application" aria-label="Grade do jogo. Arraste a partir do 1 ou use as setas do teclado."></svg>
+      <div class="acoes"><button id="btn-desfazer" class="btn2" type="button">Desfazer</button><button id="btn-dica" class="btn2" type="button">Dica</button></div>
+      <div class="folga"></div>
+      <p class="marca"><img src="img/prismo.svg" alt="prismo" width="104" height="24" /></p>
+    </section>
+
+    <section id="tela-fim" class="tela" hidden>
+      <button class="voltar" type="button" data-voltar aria-label="Voltar"></button>
+      <div class="topo"><b>Fechou!</b></div>
+      <svg id="quadro" viewBox="0 0 342 342" aria-hidden="true"></svg>
+      <p id="tempo-final"></p>
+      <ol id="ranking" aria-live="polite"></ol>
+      <a id="btn-proximo" class="btn" hidden></a>
+      <div class="folga"></div>
+      <p class="marca"><a href="https://www.prismo.space/"><img src="img/prismo.svg" alt="prismo" width="104" height="24" /></a></p>
+    </section>
+  </main>
+
+  <script src="/jogos/nomes.js"></script>
+  <script src="desafios.js"></script>
+  <script>
+    "use strict";
+    /* ============================================================
+       CONFIG: textos e regras. É só mexer aqui.
+       ============================================================ */
+    const CONFIG = {
+      idDoJogo: "linguica",
+      segundosDaDica: 30,      // quanto cada dica soma no tempo
+      casasDaDica: 3,          // quantas casas a dica anda
+      // Botão do final. Quando o ladrilho estiver no ar: { texto: "Jogar ladrilho", link: "../ladrilho/" }
+      proximoJogo: null,
+      primeiroDia: "2026-12-27", // dia do primeiro desafio da lista (desafios.js)
+      textos: {
+        passos: [["Arraste", "a partir", "do 1"], ["Passe pelos", "números", "em ordem"], ["Preencha", "a grade", "inteira"]],
+        desafio: "Desafio do dia, ",
+        jogar: "Jogar", continuar: "Continuar", resultado: "Ver resultado",
+        semNome: "Escreva seu nome para jogar",
+        nomeReservado: "Esse nome já é de outra pessoa. Escolha outro.",
+        carregando: "Carregando o ranking...",
+        semRanking: "Não deu para carregar o ranking", tentar: "Tentar de novo",
+      },
+    };
+    /* ?demo no endereço: joga quantas vezes quiser e não mexe no banco. ?demo&dia=5 abre o desafio 5. */
+    const BUSCA = new URLSearchParams(location.search), DEMO = BUSCA.has("demo");
+
+    const C = { azul: "#0134a7", preto: "#171614", verde: "#53d37e", amarelo: "#ffb11f", rosa: "#f8135b", laranja: "#ff472f", creme: "#fff6e6", vazio: "#f0e6d9" };
+    const CORES = [C.rosa, C.amarelo, C.azul, C.verde, C.laranja, C.azul, C.amarelo, C.verde, C.rosa];
+    const N = 6, T = N * N, CASA = 57, MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+    const $ = (id) => document.getElementById(id);
+    const tinta = (cor) => cor === C.azul ? C.creme : C.preto;
+
+    /* ============================================================
+       O DESAFIO DO DIA (horário de Brasília, igual para todo mundo)
+       Cada linha de DESAFIOS: casa do 1 (base 36), 35 passos
+       (0 direita, 1 baixo, 2 esquerda, 3 cima) e a posição dos números do meio.
+       ============================================================ */
+    const diaAgora = () => Math.floor((Date.now() - 10800000) / 86400000);
+    const DIA0 = Date.parse(CONFIG.primeiroDia + "T00:00:00Z") / 86400000;
+    let dia = diaAgora(), numero = dia - DIA0;
+    if (DEMO) numero = Number(BUSCA.get("dia")) || Math.floor(Math.random() * DESAFIOS.length);
+    const dataISO = () => new Date(dia * 86400000).toISOString().slice(0, 10);
+    let solucao, marcos, valor;
+    function abrirDesafio() {
+      const s = DESAFIOS[((numero % DESAFIOS.length) + DESAFIOS.length) % DESAFIOS.length];
+      solucao = [parseInt(s[0], 36)];
+      for (let i = 1; i < T; i++) solucao.push(solucao[i - 1] + [1, N, -1, -N][+s[i]]);
+      marcos = [0, ...[...s.slice(T)].map((c) => parseInt(c, 36)), T - 1].map((i) => solucao[i]);
+      valor = new Map(marcos.map((c, i) => [c, i + 1]));
+    }
+
+    /* ============================================================
+       DESENHO
+       ============================================================ */
+    const XY = (c, n = N, t = CASA) => [((c % n) + .5) * t, (Math.floor(c / n) + .5) * t];
+    const traco = (pts, cor, larg) => `<path d="M${(pts.length > 1 ? pts : [pts[0], pts[0]]).map((p) => p.join(" ")).join("L")}" fill="none" stroke="${cor}" stroke-width="${larg}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    const numero_ = (x, y, n, t, cor = C.preto, extra = "") => `<text x="${x}" y="${y + t * .36}" font-size="${t}" fill="${cor}" ${extra}>${n}</text>`;
+    function olhos(x, y, s, cor, { dx = 0, dy = 0, fechado = false, classe = "", atraso = 0 } = {}) {
+      const st = atraso ? ` style="animation-delay:${atraso}s"` : "";
+      return `<g class="olhos ${classe}"${st}>` + [-1, 1].map((k) => fechado
+        ? `<path d="M${x + k * s - s * .45} ${y}q${s * .45} ${s * .55} ${s * .9} 0" fill="none" stroke="${cor}" stroke-width="${s * .3}" stroke-linecap="round"/>`
+        : `<ellipse cx="${x + k * s + dx}" cy="${y + dy}" rx="${s * .46}" ry="${s * .82}" fill="${cor}"/>`).join("") + "</g>";
+    }
+    function fundo(n, t, r, vazias) {
+      let o = "";
+      for (let c = 0; c < n * n; c++) o += `<rect x="${(c % n) * t + 2}" y="${Math.floor(c / n) * t + 2}" width="${t - 4}" height="${t - 4}" rx="${r}" fill="${C.vazio}"${vazias && vazias.has(c) ? ' class="falta"' : ""}/>`;
+      return o;
+    }
+    // a linguiça: um gomo de cada cor, trocando a cada número
+    function corpo(cam, val, n, t, larg) {
+      const gomos = [];
+      cam.forEach((c, i) => { if (val.has(c)) { if (gomos.length) gomos[gomos.length - 1].push(XY(c, n, t)); gomos.push([]); } gomos[gomos.length - 1].push(XY(c, n, t)); });
+      return gomos.map((g, k) => traco(g, CORES[k], larg)).join("");
+    }
+    function numeros(cam, val, n, t, tam, pulsa) {
+      const tem = new Set(cam);
+      return [...val].map(([c, v]) => numero_(...XY(c, n, t), v, tam, tem.has(c) ? tinta(CORES[v - 1]) : C.preto, v === pulsa ? 'class="pulo"' : "")).join("");
+    }
+
+    function desenharInicio() {
+      const l = 72;
+      $("capa").innerHTML = `<g transform="translate(0 -7)">` +
+        traco([[-3000, 38], [205, 38]], C.rosa, l) + traco([[205, 38], [350, 38], [350, 119], [262, 119]], C.amarelo, l) +
+        traco([[262, 119], [118, 119]], C.azul, l) + traco([[118, 119], [40, 119], [40, 200], [180, 200]], C.laranja, l) + traco([[180, 200], [318, 200]], C.verde, l) +
+        olhos(205, 38, 11, C.preto, { fechado: true }) + olhos(262, 119, 11, C.creme, { classe: "pisca", atraso: 1.3 }) + olhos(118, 119, 11, C.preto, { classe: "pisca", atraso: 2.4 }) + olhos(313, 200, 17, C.preto, { classe: "pisca" }) + "</g>";
+      const cam = [0, 1, 2, 5, 4, 3, 6, 7, 8], val = new Map([[0, 1], [4, 2], [8, 3]]);
+      $("passos").innerHTML = [2, 7, 9].map((q, k) => {
+        const c = cam.slice(0, q);
+        return `<li><svg viewBox="0 0 90 90" aria-hidden="true">${fundo(3, 30, 6)}${corpo(c, val, 3, 30, 20)}${k ? "" : `<circle cx="48" cy="15" r="12" fill="${C.rosa}"/>`}${numeros(c, val, 3, 30, 14)}</svg><p>${CONFIG.textos.passos[k].join("<br>")}</p></li>`;
+      }).join("");
+    }
+
+    let caminho = [], pulsa = 0, faltam = null;
+    function desenharGrade(fim = false) {
+      const cabeca = caminho[caminho.length - 1], ant = caminho[caminho.length - 2];
+      let o = fundo(N, CASA, 10, faltam) + corpo(caminho, valor, N, CASA, 40);
+      if (fim) o += rostos(true);
+      else {
+        o += numeros(caminho, valor, N, CASA, 22, pulsa);
+        if (!valor.has(cabeca)) {
+          const d = cabeca - ant, k = marcos.filter((c) => caminho.includes(c)).length - 1;
+          o += olhos(...XY(cabeca), 9.5, tinta(CORES[k]), { dx: d === 1 ? 3 : d === -1 ? -3 : 0, dy: d === N ? 3 : d === -N ? -3 : 0 });
+        }
+      }
+      $("grade").innerHTML = o;
+    }
+    const rostos = (abre) => marcos.map((c, k) => olhos(...XY(c), 9.5, tinta(CORES[k]), { fechado: k % 3 === 1, classe: abre ? "abre" : k % 3 === 1 ? "" : "pisca", atraso: abre ? k * .09 : k * .7 })).join("");
+
+    /* ============================================================
+       SOM (Web Audio, sempre ligado)
+       ============================================================ */
+    const Som = (() => {
+      let ac = null, mestre = null, mudoSolto = false;
+      function garantir() {
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
+          if (!ac || ac.state === "closed") {
+            ac = new AC(); mestre = ac.createGain(); mestre.gain.value = .5;
+            const comp = ac.createDynamicsCompressor(); mestre.connect(comp); comp.connect(ac.destination);
+          }
+          if (ac.state !== "running") { const p = ac.resume(); if (p) p.catch(() => {}); }
+          return ac;
+        } catch (e) { return null; }
+      }
+      function tom(freq, dur, tipo, vol, fim, atraso = 0) {
+        const c = garantir(); if (!c) return;
+        const t = c.currentTime + atraso, o = c.createOscillator(), g = c.createGain();
+        o.type = tipo; o.frequency.setValueAtTime(freq, t);
+        if (fim) o.frequency.exponentialRampToValueAtTime(fim, t + dur);
+        g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol, t + .008); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+        o.connect(g); g.connect(mestre); o.start(t); o.stop(t + dur + .02);
+      }
+      const penta = [0, 2, 4, 7, 9], nota = (i) => 262 * Math.pow(2, (penta[i % 5] + 12 * Math.floor(i / 5)) / 12);
+      return {
+        // o iPhone só libera o som dentro de um toque: toca um som mudo na primeira vez
+        destravar() { const c = garantir(); if (c && !mudoSolto) { mudoSolto = true; const s = c.createBufferSource(); s.buffer = c.createBuffer(1, 1, 22050); s.connect(c.destination); s.start(0); } },
+        botao() { tom(420, .07, "triangle", .25, 620); },
+        passo(i) { tom(nota(Math.floor(i / 3)), .08, "triangle", .2); },
+        volta() { tom(300, .06, "triangle", .14, 220); },
+        numero(v) { tom(nota(v + 4), .18, "triangle", .3); tom(nota(v + 6), .2, "sine", .2, 0, .06); },
+        nao() { tom(170, .14, "triangle", .3, 110); },
+        dica() { [784, 988, 1175].forEach((f, i) => tom(f, .12, "sine", .2, 0, i * .06)); },
+        fechou(n) { for (let i = 0; i < n; i++) tom(nota(i + 5), .22, "triangle", .28, 0, i * .09); [0, 4, 7, 12].forEach((s) => tom(523 * Math.pow(2, s / 12), .7, "triangle", .14, 0, n * .09 + .05)); },
+      };
+    })();
+    ["touchend", "click", "pointerdown"].forEach((e) => window.addEventListener(e, () => Som.destravar(), { passive: true }));
+    function vibrar(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) { /* ignora */ } }
+
+    /* ============================================================
+       O QUE FICA GUARDADO NO APARELHO (a partida de hoje e o nome)
+       ============================================================ */
+    const CHAVE = "linguica_prismo_hoje";
+    let hoje = null; // { dia, caminho, seg, fim, nome, salvo }
+    function lerHoje() {
+      if (DEMO) return null;
+      try { const h = JSON.parse(localStorage.getItem(CHAVE) || "null"); return h && h.dia === dia ? h : null; } catch (e) { return null; }
+    }
+    function guardarHoje() { if (!DEMO) try { localStorage.setItem(CHAVE, JSON.stringify(hoje)); } catch (e) { /* ignora */ } }
+    const lerNome = () => { try { return localStorage.getItem("prismo-nome") || ""; } catch (e) { return ""; } };
+    const guardarNome = (n) => { try { localStorage.setItem("prismo-nome", n); } catch (e) { /* ignora */ } };
+    // o ranking guarda KARLA; na tela aparece Karla
+    const limparNome = (n) => String(n || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().replace(/[^A-Z0-9 ]/g, "").replace(/\s+/g, " ").trim().slice(0, 12);
+    const bonito = (n) => n.toLowerCase().replace(/(^|\s)\S/g, (l) => l.toUpperCase());
+
+    /* ============================================================
+       RANKING DO DIA (Firebase, projeto prismo-jogos)
+         jogos/linguica-AAAA-MM-DD/ranking/<NOME> { nome, pontos, semana, quando }
+       Cada dia tem a sua pasta. pontos = 90000 menos os segundos.
+       O campo "semana" guarda a data porque as regras do banco pedem esse nome.
+       ============================================================ */
+    const TETO = 90000;
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyCWDUfZ_1tgsIdJMxrP-di5BKiy0IPPHO0",
+      authDomain: "prismo-jogos.firebaseapp.com",
+      projectId: "prismo-jogos",
+      storageBucket: "prismo-jogos.firebasestorage.app",
+      messagingSenderId: "490223082751",
+      appId: "1:490223082751:web:ece7be688abff928a840ca"
+    };
+    const banco = { fs: null, db: null, pronto: null };
+    function conectarBanco() {
+      if (banco.pronto) return banco.pronto;
+      banco.pronto = (async () => {
+        const v = "10.12.2";
+        const app = await import(`https://www.gstatic.com/firebasejs/${v}/firebase-app.js`);
+        const fs = await import(`https://www.gstatic.com/firebasejs/${v}/firebase-firestore.js`);
+        banco.fs = fs; banco.db = fs.getFirestore(app.initializeApp(FIREBASE_CONFIG));
+        return banco;
+      })().catch((e) => { banco.pronto = null; throw e; });
+      return banco.pronto;
+    }
+    const comPrazo = (p, ms) => Promise.race([p, new Promise((_, nao) => setTimeout(() => nao(new Error("tempo esgotado")), ms))]);
+    const pontosDe = (seg) => Math.max(1, TETO - Math.round(seg));
+    let rankingLido = null; // { t, lista, pos }
+    // devolve { lista: os 5 primeiros, eu: { pos, nome, pontos } }
+    async function buscarRanking() {
+      const nome = hoje.nome, meus = pontosDe(hoje.seg);
+      if (DEMO) {
+        const lista = [["NINA", 22], ["RAFA", 31], ["BIA", 36], ["TOMAS", 44], ["LEO", 52], ["DUDA", 61], ["IVO", 75]].map(([n, s]) => ({ nome: n, pontos: TETO - s })).filter((x) => x.nome !== nome);
+        lista.push({ nome, pontos: meus }); lista.sort((a, b) => b.pontos - a.pontos);
+        return { lista: lista.slice(0, 5), eu: { nome, pontos: meus, pos: lista.findIndex((x) => x.nome === nome) + 1 } };
+      }
+      if (rankingLido && Date.now() - rankingLido.t < 120000) return rankingLido;
+      const b = await conectarBanco(), f = b.fs, col = f.collection(b.db, "jogos", CONFIG.idDoJogo + "-" + dataISO(), "ranking");
+      if (!hoje.salvo) {
+        if (window.PRISMO_NOMES && !(await window.PRISMO_NOMES.checar(nome)).livre) throw new Error("nomeReservado");
+        const ref = f.doc(col, nome), antes = await f.getDoc(ref);
+        if (!antes.exists() || Number(antes.data().pontos) < meus) await f.setDoc(ref, { nome, pontos: meus, semana: dataISO(), quando: f.serverTimestamp() });
+        hoje.salvo = true; guardarHoje();
+      }
+      const snap = await f.getDocs(f.query(col, f.orderBy("pontos", "desc"), f.limit(20)));
+      const lista = snap.docs.map((d) => { const x = d.data({ serverTimestamps: "estimate" }); return { nome: String(x.nome || ""), pontos: Number(x.pontos) || 0, quando: x.quando && x.quando.toMillis ? x.quando.toMillis() : 0 }; })
+        .sort((a, c) => (c.pontos - a.pontos) || (a.quando - c.quando)); // empate: fica na frente quem fez primeiro
+      const i = lista.findIndex((x) => x.nome === nome);
+      const eu = i >= 0 ? { ...lista[i], pos: i + 1 } : { nome, pontos: meus, pos: (await f.getCountFromServer(f.query(col, f.where("pontos", ">", meus)))).data().count + 1 };
+      return rankingLido = { t: Date.now(), lista: lista.slice(0, 5), eu };
+    }
+
+    /* ============================================================
+       TELAS
+       ============================================================ */
+    let tela = "inicio";
+    function mostrar(t) {
+      tela = t;
+      for (const k of ["inicio", "jogo", "fim"]) $("tela-" + k).hidden = k !== t;
+      if (t === "inicio") {
+        $("btn-jogar").textContent = CONFIG.textos[hoje && hoje.fim ? "resultado" : hoje ? "continuar" : "jogar"];
+        $("nome").readOnly = !!hoje;
+        if (hoje) $("nome").value = bonito(hoje.nome);
+      }
+    }
+    const tempoTexto = (s) => { s = Math.round(s); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(s % 60).padStart(2, "0"); };
+    function medir() {
+      const w = innerWidth, h = innerHeight, u = Math.min(w / 390, h / (w > 500 ? 740 : 640));
+      document.documentElement.style.setProperty("--u", u + "px");
+      document.body.classList.toggle("baixo", h / u < 760);
+    }
+    function pintarDia() { const d = new Date(dia * 86400000); document.querySelectorAll("[data-dia]").forEach((e) => { e.textContent = CONFIG.textos.desafio + d.getUTCDate() + " " + MESES[d.getUTCMonth()]; }); }
+
+    /* ============================================================
+       PARTIDA
+       ============================================================ */
+    let historico = [], ultimo = 0, travado = false;
+    const segundos = () => hoje ? hoje.seg : 0;
+    function relogio() {
+      const a = performance.now();
+      if (tela === "jogo" && hoje && !hoje.fim && !document.hidden && ultimo) { hoje.seg += Math.min(2, (a - ultimo) / 1000); $("relogio").textContent = tempoTexto(Math.floor(segundos())); }
+      ultimo = a;
+    }
+    setInterval(relogio, 200); setInterval(() => { if (tela === "jogo" && hoje && !hoje.fim) guardarHoje(); }, 2000);
+
+    function comecar(nome) {
+      if (!hoje) hoje = { dia, caminho: [marcos[0]], seg: 0, fim: false, nome, salvo: false };
+      caminho = hoje.caminho; historico = []; travado = false; faltam = null; pulsa = 0;
+      guardarHoje(); $("relogio").textContent = tempoTexto(Math.floor(hoje.seg)); $("btn-desfazer").disabled = $("btn-dica").disabled = false;
+      desenharGrade(); mostrar("jogo");
+    }
+    const vizinhas = (a, b) => (Math.abs(a - b) === N) || (Math.abs(a - b) === 1 && Math.floor(a / N) === Math.floor(b / N));
+    const proximoNumero = () => marcos.filter((c) => caminho.includes(c)).length + 1;
+    // tenta andar uma casa; devolve false se não der
+    function andar(c) {
+      const cab = caminho[caminho.length - 1];
+      if (!vizinhas(cab, c) || caminho.includes(c)) return false;
+      const v = valor.get(c), prox = proximoNumero();
+      if (prox > marcos.length || (v && v !== prox)) { negar(prox); return false; }
+      caminho.push(c); faltam = null; pulsa = 0;
+      if (v) { pulsa = v; Som.numero(v); vibrar(18); } else { Som.passo(caminho.length); vibrar(6); }
+      if (v === marcos.length && caminho.length < T) { faltam = new Set(); for (let i = 0; i < T; i++) if (!caminho.includes(i)) faltam.add(i); Som.nao(); }
+      return true;
+    }
+    let negouEm = 0;
+    function negar(prox) {
+      if (performance.now() - negouEm < 450) return; negouEm = performance.now();
+      pulsa = prox <= marcos.length ? prox : 0; Som.nao(); vibrar(30);
+      const g = $("grade"); g.classList.remove("nao"); void g.getBoundingClientRect(); g.classList.add("nao"); desenharGrade();
+    }
+    function cortar(i) { if (i < caminho.length - 1) { caminho.length = i + 1; faltam = null; pulsa = 0; Som.volta(); return true; } return false; }
+    function conferir() {
+      guardarHoje();
+      if (caminho.length < T) return;
+      travado = true; arrasto = null; relogio(); hoje.fim = true; hoje.seg = Math.max(1, Math.round(hoje.seg)); guardarHoje();
+      $("relogio").textContent = tempoTexto(hoje.seg); $("btn-desfazer").disabled = $("btn-dica").disabled = true;
+      desenharGrade(true); Som.fechou(marcos.length); vibrar([20, 40, 20, 40, 60]);
+      setTimeout(() => { if (tela === "jogo") mostrarFim(); }, 1900);
+    }
+
+    /* toque: arrastar anda casa por casa; tocar numa casa da linha corta ali; tocar na mesma fileira da ponta estica até lá */
+    let arrasto = null;
+    function casaDo(e, solto) {
+      const r = $("grade").getBoundingClientRect(), x = (e.clientX - r.left) / r.width * N, y = (e.clientY - r.top) / r.height * N;
+      if (!solto && (x < 0 || y < 0 || x >= N || y >= N)) return -1;
+      const p = (v) => Math.max(0, Math.min(N - 1, Math.floor(v))); return p(y) * N + p(x);
+    }
+    function irAte(c) {
+      let mudou = false;
+      for (let g = 0; g < T; g++) {
+        const cab = caminho[caminho.length - 1]; if (cab === c) break;
+        const i = caminho.indexOf(c);
+        if (i >= 0) { if (i >= caminho.length - 4 && cortar(i)) mudou = true; break; } // voltar o dedo desfaz
+        const dl = Math.floor(c / N) - Math.floor(cab / N), dc = c % N - cab % N;
+        const op = [[Math.abs(dc), Math.sign(dc)], [Math.abs(dl), Math.sign(dl) * N]].filter((o) => o[0]).sort((a, b) => b[0] - a[0]).map((o) => cab + o[1]);
+        const livre = op.find((n) => !caminho.includes(n) && (!valor.has(n) || valor.get(n) === proximoNumero()));
+        if (livre === undefined) { if (vizinhas(cab, c)) andar(c); break; }
+        if (!andar(livre)) break;
+        mudou = true;
+      }
+      return mudou;
+    }
+    const grade = $("grade");
+    grade.addEventListener("pointerdown", (e) => {
+      if (travado || tela !== "jogo" || (arrasto && arrasto.id !== e.pointerId)) return;
+      e.preventDefault(); const c = casaDo(e); if (c < 0) return;
+      try { grade.setPointerCapture(e.pointerId); } catch (x) { /* ignora */ }
+      const antes = caminho.slice(), cab = caminho[caminho.length - 1], i = caminho.indexOf(c);
+      let mudou = false;
+      if (i >= 0) mudou = cortar(i);
+      else if (Math.floor(c / N) === Math.floor(cab / N) || c % N === cab % N) mudou = irAte(c);
+      arrasto = { id: e.pointerId, antes, casa: c };
+      if (mudou) { desenharGrade(); conferir(); }
+    });
+    grade.addEventListener("pointermove", (e) => {
+      if (!arrasto || arrasto.id !== e.pointerId || travado) return;
+      const c = casaDo(e, true); if (c === arrasto.casa) return; arrasto.casa = c;
+      if (irAte(c)) { desenharGrade(); conferir(); }
+    });
+    function soltar(e) {
+      if (!arrasto || arrasto.id !== e.pointerId) return;
+      if (arrasto.antes.join() !== caminho.join()) historico.push(arrasto.antes);
+      arrasto = null; guardarHoje();
+    }
+    grade.addEventListener("pointerup", soltar); grade.addEventListener("pointercancel", soltar);
+    window.addEventListener("keydown", (e) => {
+      if (tela !== "jogo" || travado || e.target.closest("button, input")) return;
+      const d = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: N, ArrowUp: -N }[e.key];
+      if (d) {
+        e.preventDefault(); const cab = caminho[caminho.length - 1], c = cab + d, antes = caminho.slice();
+        if (c < 0 || c >= T || !vizinhas(cab, c)) return;
+        if (c === caminho[caminho.length - 2] ? cortar(caminho.length - 2) : andar(c)) { historico.push(antes); desenharGrade(); conferir(); }
+      } else if (e.key === "Backspace") { e.preventDefault(); desfazer(); }
+    });
+    function trocarCaminho(novo) { caminho.length = 0; caminho.push(...novo); }
+    function desfazer() {
+      if (travado) return;
+      if (historico.length) trocarCaminho(historico.pop());
+      else if (caminho.length > 1) caminho.pop(); // depois de recarregar a página, volta casa por casa
+      else return;
+      faltam = null; pulsa = 0; Som.volta(); desenharGrade(); guardarHoje();
+    }
+    // volta até onde estava certo, anda algumas casas e soma o tempo
+    function dica() {
+      if (travado) return;
+      historico.push(caminho.slice());
+      let i = 0; while (i < caminho.length && caminho[i] === solucao[i]) i++;
+      trocarCaminho(solucao.slice(0, Math.min(T, i + CONFIG.casasDaDica)));
+      hoje.seg += CONFIG.segundosDaDica; $("relogio").textContent = tempoTexto(Math.floor(hoje.seg));
+      const m = $("multa"); m.textContent = "+" + tempoTexto(CONFIG.segundosDaDica); m.classList.remove("vai"); void m.offsetWidth; m.classList.add("vai");
+      faltam = null; pulsa = 0; Som.dica(); vibrar(20); desenharGrade(); conferir();
+    }
+
+    /* ============================================================
+       FINAL
+       ============================================================ */
+    let pedido = 0;
+    function mostrarFim() {
+      caminho = hoje.caminho;
+      $("quadro").innerHTML = `<g>${corpo(solucao, valor, N, CASA, 43)}${rostos(false)}</g>`;
+      $("tempo-final").textContent = tempoTexto(hoje.seg);
+      const p = CONFIG.proximoJogo, b = $("btn-proximo"); b.hidden = !p; if (p) { b.textContent = p.texto; b.href = p.link; }
+      mostrar("fim"); pintarRanking();
+    }
+    function linha({ pos, nome, pontos }, eu, fora) {
+      const li = document.createElement("li"), b = document.createElement("b"), n = document.createElement("span"), t = document.createElement("i");
+      b.textContent = pos + "º"; if (pos > 99) b.className = "longo"; n.textContent = bonito(nome); t.textContent = tempoTexto(TETO - pontos); t.style.fontStyle = "normal";
+      li.append(b, n, t); if (eu) li.classList.add("eu"); if (fora) li.classList.add("fora"); return li;
+    }
+    function recado(texto, tentar) {
+      const li = document.createElement("li"); li.className = "recado"; li.textContent = texto;
+      if (tentar) { const b = document.createElement("button"); b.type = "button"; b.textContent = CONFIG.textos.tentar; b.onclick = () => { Som.botao(); pintarRanking(); }; li.append(b); }
+      $("ranking").replaceChildren(li);
+    }
+    async function pintarRanking() {
+      const id = ++pedido; if (!rankingLido && !DEMO) recado(CONFIG.textos.carregando);
+      try {
+        const { lista, eu } = await comPrazo(buscarRanking(), 12000); if (id !== pedido) return;
+        const li = lista.map((x, i) => linha({ ...x, pos: i + 1 }, x.nome === eu.nome));
+        if (eu.pos > 5) li.push(linha(eu, true, true));
+        $("ranking").replaceChildren(...li);
+      } catch (e) {
+        console.error(e); if (id !== pedido) return;
+        if (e && e.message === "nomeReservado") recado(CONFIG.textos.nomeReservado); else recado(CONFIG.textos.semRanking, true);
+      }
+    }
+
+    /* ============================================================
+       BOTÕES
+       ============================================================ */
+    const campo = $("nome");
+    function avisoNome(t) { const a = $("aviso-nome"); a.hidden = !t; a.textContent = t || ""; campo.classList.remove("treme"); if (t) { void campo.offsetWidth; campo.classList.add("treme"); vibrar(40); } }
+    let conferindo = false;
+    async function jogar() {
+      if (conferindo) return;
+      Som.botao();
+      if (dia !== diaAgora() && !DEMO) { location.reload(); return; }
+      if (hoje && hoje.fim) { mostrarFim(); return; }
+      if (hoje) { comecar(hoje.nome); return; }
+      const nome = limparNome(campo.value);
+      if (!nome) { avisoNome(CONFIG.textos.semNome); campo.focus(); return; }
+      campo.blur(); conferindo = true; let livre = true;
+      try { if (window.PRISMO_NOMES && !DEMO) livre = (await comPrazo(window.PRISMO_NOMES.checar(nome), 2500)).livre; } catch (e) { /* sem resposta: deixa jogar, confere de novo ao salvar */ }
+      conferindo = false;
+      if (!livre) { avisoNome(CONFIG.textos.nomeReservado); return; }
+      guardarNome(nome); comecar(nome);
+    }
+    $("btn-jogar").addEventListener("click", jogar);
+    $("btn-desfazer").addEventListener("click", desfazer);
+    $("btn-dica").addEventListener("click", dica);
+    campo.addEventListener("input", () => avisoNome(""));
+    campo.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); jogar(); } });
+    campo.addEventListener("blur", () => setTimeout(() => { window.scrollTo(0, 0); medir(); }, 120));
+    document.querySelectorAll("[data-voltar]").forEach((b) => {
+      b.innerHTML = '<svg viewBox="0 0 16 26" aria-hidden="true"><path d="M13 3L3 13l10 10" fill="none" stroke="#171614" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      b.addEventListener("click", () => {
+        Som.botao(); guardarHoje();
+        if (DEMO && hoje && hoje.fim) { hoje = null; numero++; abrirDesafio(); }
+        mostrar("inicio");
+      });
+    });
+    window.addEventListener("resize", () => { if (document.activeElement !== campo) medir(); });
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) { if (hoje) guardarHoje(); }
+      else if (!DEMO && dia !== diaAgora() && tela !== "jogo") location.reload(); // virou o dia: desafio novo
+    });
+    document.addEventListener("contextmenu", (e) => { if (e.target !== campo) e.preventDefault(); });
+
+    medir(); pintarDia(); abrirDesafio(); desenharInicio();
+    campo.value = bonito(limparNome(lerNome()));
+    hoje = lerHoje(); mostrar("inicio");
+  </script>
+</body>
+</html>

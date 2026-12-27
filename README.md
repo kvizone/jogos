@@ -6,6 +6,7 @@ Cada jogo fica numa pasta própria, com um `index.html` que roda sozinho no nave
 |---|---|---|
 | Tacada (sinuca em 3D: Treino, Torneio com ranking e 2 jogadores na mesma tela ou em dois aparelhos) | `sinuca/` | https://www.prismo.space/jogos/sinuca/ |
 | Stop (em teste, fora do site e sem banco: as salas só funcionam no mesmo aparelho, com jogadores de teste) | `stop/` | https://www.prismo.space/jogos/stop/ |
+| Linguiça (desafio do dia: ligar os números em ordem e preencher a grade; em teste, fora do site) | `linguica/` | https://www.prismo.space/jogos/linguica/ |
 | Chora, Hermano! (futebol estilo Arkanoid) | `chora-hermano/` | https://www.prismo.space/jogos/chora-hermano/ |
 | Flechinha (Pitú arqueira, balões) | `flechinha/` | https://www.prismo.space/jogos/flechinha/ |
 | Torre de Lanche (empilhar hambúrguer) | `torre-de-lanche/` | https://www.prismo.space/jogos/torre-de-lanche/ |
@@ -32,6 +33,8 @@ Todos os jogos usam o mesmo projeto do Firebase, `prismo-jogos`, e cada um grava
 O Flap Burger, o Paciência e o Gatinete têm ranking mensal: cada mês grava numa pasta própria (`jogos/flapburger-2026-12/ranking`, por exemplo), então o ranking zera sozinho todo dia 1º e os meses antigos ficam guardados. No Gatinete o id é `gatinete-fuga` (`jogos/gatinete-fuga-2026-12/ranking`) e o som fica sempre ligado. No Paciência, `pontos` é 90000 menos os segundos da partida.
 
 O Miaudoku, o Campo Minado e o Campo Miado têm os níveis fácil, médio e difícil, com ranking mensal em `jogos/<jogo>-<nivel>-AAAA-MM/ranking`. Ganha quem termina mais rápido (`pontos` = 90000 menos os segundos).
+
+O Linguiça tem um desafio por dia (horário de Brasília) e ranking diário em `jogos/linguica-AAAA-MM-DD/ranking` (`pontos` = 90000 menos os segundos; o campo `semana` guarda a data). Os desafios ficam em `linguica/desafios.js` (730, todos com solução única, feitos com `linguica/ferramentas/gerador.c`). Para testar sem mexer no banco e jogar quantas vezes quiser: `linguica/?demo`.
 
 Ranking leve (desde 15/12/2026): cada nome tem um registro por período, que é sobrescrito a cada partida, então vale a última pontuação. O jogo lê só as 20 melhores e guarda a lista por 2 minutos no aparelho. Os rankings semanais e o da Tacada usam o índice composto `semana` + `pontos` da coleção `ranking`, criado no console do Firebase.
 
