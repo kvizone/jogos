@@ -260,7 +260,7 @@ function avancar(dt) {
   gata.passo(dt); for (const e of enfeites) if (e.v || e.h) { e.h = (e.h || 0) + e.v * dt; e.v -= 900 * dt; if (e.h < 0) { e.h = 0; e.v = 0; } }
   for (const p of peoes) { p.t += dt; if (p.t < 0) continue; p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.vr * dt; p.el.style.transform = `translate(${p.x}px,${p.y}px) rotate(${p.r}deg) scale(${p.s})`; if (p.y > L.H + 90 || p.t > 6) { p.el.remove(); p.fora = true; } } peoes = peoes.filter((p) => !p.fora);
   if (falaResta > 0 && (falaResta -= dt) <= 0) calar();
-  if (S && S.minha && !S.ocupado && !document.querySelector("dialog[open]")) { parado += dt; S.tempo += dt; if (parado > CONFIG.demora && S.derrubou < CONFIG.derrubadas) derrubarPeao(); } else if (S && !S.acabou) S.tempo += dt;
+  if (S && S.minha && !S.ocupado && !document.querySelector("dialog[open]")) { const antes = parado; parado += dt; S.tempo += dt; if (antes < 28 && parado >= 28 && falaResta <= 0) falar("demora"); if (parado > CONFIG.demora && S.derrubou < CONFIG.derrubadas) derrubarPeao(); } else if (S && !S.acabou) S.tempo += dt;
   desenhar();
 }
 
