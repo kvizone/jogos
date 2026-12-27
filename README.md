@@ -13,7 +13,7 @@ Cada jogo fica numa pasta própria, com um `index.html` que roda sozinho no nave
 | Soneca (jogo livre: tocar muda o quadradinho e os vizinhos, até todos dormirem; em teste, fora do site) | `soneca/` | https://www.prismo.space/jogos/soneca/ |
 | Jujuba (jogo livre: trocar de cor e grudar nos vizinhos até cobrir a grade, em poucas jogadas; em teste, fora do site) | `jujuba/` | https://www.prismo.space/jogos/jujuba/ |
 | Borboleta (jogo livre: descobrir as peças que ficam iguais de cabeça para baixo; em teste, fora do site) | `borboleta/` | https://www.prismo.space/jogos/borboleta/ |
-| Chiclete (ligar bolinhas da mesma cor, à vontade: com tempo, que vale ranking, ou sem tempo; em teste, fora do site) | `chiclete/` | https://www.prismo.space/jogos/chiclete/ |
+| Chiclete (ligar bolinhas da mesma cor, à vontade, com ou sem tempo; em teste, fora do site) | `chiclete/` | https://www.prismo.space/jogos/chiclete/ |
 | Chora, Hermano! (futebol estilo Arkanoid) | `chora-hermano/` | https://www.prismo.space/jogos/chora-hermano/ |
 | Flechinha (Pitú arqueira, balões) | `flechinha/` | https://www.prismo.space/jogos/flechinha/ |
 | Torre de Lanche (empilhar hambúrguer) | `torre-de-lanche/` | https://www.prismo.space/jogos/torre-de-lanche/ |
@@ -55,7 +55,7 @@ Soneca, Jujuba e Borboleta são só de jogo livre: sem desafio do dia, sem nome 
 - **Jujuba:** 730 tabuleiros. O placar é o número de jogadas. Não tem Dica nem Desfazer. Quem desiste vê até onde chegou, porque não existe uma solução só.
 - **Borboleta:** 730 tabuleiros, todos com solução única. As 4 dicas montam uma peça inteira cada.
 
-O Chiclete tem o visual dos desafios do dia, mas pode ser jogado quantas vezes quiser. Só o modo com tempo (60 segundos, em `CONFIG.segundos`) vale ranking, que é mensal: `jogos/chiclete-AAAA-MM/ranking`, com a melhor pontuação de cada nome. A partida sem tempo fica guardada no aparelho. Para testar sem mexer no banco: `chiclete/?demo`.
+O Chiclete é só de jogo livre, sem nome e sem ranking, em dois modos: com tempo (60 segundos, em `CONFIG.segundos`) e sem tempo, que fica guardado no aparelho. O ranking mensal saiu em 27/12/2026, por enquanto. Para trazer de volta, o código está no commit `8672565`.
 
 Nesses sete jogos (Linguiça, Ladrilho, Queeeeen!, Soneca, Jujuba, Borboleta e Chiclete), nenhum leva para o outro: a seta e o botão Sair voltam para a página principal dos minijogos. O endereço dela fica em um lugar só, no `easy.js` (`pagina`). Hoje é a Easy Prismy.
 
