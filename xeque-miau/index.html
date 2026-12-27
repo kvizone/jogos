@@ -192,6 +192,7 @@ async function pintarRanking() {
   r.forEach((x, i) => { const li = document.createElement("li"), b = document.createElement("b"), em = document.createElement("em"), s = document.createElement("span"); b.textContent = i + 1; em.textContent = x.nome; s.textContent = Rank.lances(x.pontos); if (x.nome === eu) li.className = "eu"; li.append(b, em, s); ol.append(li); });
 }
 function lerNome() { try { return localStorage.getItem("prismo-nome") || ""; } catch (e) { return ""; } }
+const bonito = (n) => n.toLowerCase().replace(/(^| )[a-z]/g, (c) => c.toUpperCase());
 const limparNome = (n) => String(n || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().replace(/[^A-Z0-9 ]/g, "").replace(/\s+/g, " ").trim().slice(0, 12);
 
 /* ===== SOM: feito no código, sempre ligado ===== */
@@ -265,7 +266,7 @@ function avancar(dt) {
 
 /* ===== FALAS ===== */
 const sacola = {}; let falaResta = 0, desdeFala = 0;
-function sortear(tema) { const l = FALAS[tema]; if (!l) return ""; if (!sacola[tema] || !sacola[tema].length) { sacola[tema] = l.slice(); for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [sacola[tema][i], sacola[tema][j]] = [sacola[tema][j], sacola[tema][i]]; } } return sacola[tema].pop().replace("{nome}", S.nome.charAt(0) + S.nome.slice(1).toLowerCase()).replace("{min}", Math.max(2, Math.floor(S.tempo / 60))); }
+function sortear(tema) { const l = FALAS[tema]; if (!l) return ""; if (!sacola[tema] || !sacola[tema].length) { sacola[tema] = l.slice(); for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [sacola[tema][i], sacola[tema][j]] = [sacola[tema][j], sacola[tema][i]]; } } return sacola[tema].pop().replace("{nome}", bonito(S.nome)).replace("{min}", Math.max(2, Math.floor(S.tempo / 60))); }
 function falar(tema, seg) { const t = sortear(tema); if (!t) return; const f = $("fala"); $("fala-texto").textContent = t; f.hidden = false; f.classList.toggle("longa", t.length > 56); if (!fimDeJogo && !L.curto) f.style.top = (t.length > 56 ? 63 : 74) + (parseFloat(jogoEl.style.getPropertyValue("--st")) || 0) + "px"; f.classList.remove("on"); void f.offsetWidth; f.classList.add("on"); jogoEl.classList.add("falou"); $("topo").classList.add("falou"); falaResta = seg === undefined ? 2.6 + t.length * 0.055 : seg; desdeFala = 0; gata.fale(Math.min(2, 0.5 + t.length * 0.028)); Som.miau(); }
 function calar() { falaResta = 0; $("fala").hidden = true; $("topo").classList.remove("falou"); gata.fale(0); }
 
@@ -285,7 +286,7 @@ function vez(minha) { S.minha = minha; $("vez").textContent = minha ? CONFIG.tex
 function comecar() {
   S = { id: Math.random(), nome: lerNome(), g: new Chess(), el: {}, pilha: [], fens: [], ultimo: null, eleita: null, comi: [], elaComeu: [], lances: 0, tempo: 0, minha: true, ocupado: false, acabou: false, derrubou: 0, mesma: ["", 0], humor: "" };
   S.fens.push(S.g.fen()); fimDeJogo = false; alvoCena = null; enfeites = []; peoes = []; $("voo").replaceChildren(); gata.parar(); gata.estado({}); gata.olhe(0, 0); calar();
-  $("inicio").hidden = true; jogoEl.hidden = false; jogoEl.classList.remove("acabou"); $("painel").hidden = true; $("fala").classList.remove("fim"); tab.style.cssText = ""; $("quem").textContent = S.nome.charAt(0) + S.nome.slice(1).toLowerCase(); $("desistir").disabled = false; medir(); montar(); vez(true); const id = S.id; setTimeout(() => { if (S.id === id && !S.lances) falar("inicio"); }, 500);
+  $("inicio").hidden = true; jogoEl.hidden = false; jogoEl.classList.remove("acabou"); $("painel").hidden = true; $("fala").classList.remove("fim"); tab.style.cssText = ""; $("quem").textContent = bonito(S.nome); $("desistir").disabled = false; medir(); montar(); vez(true); const id = S.id; setTimeout(() => { if (S.id === id && !S.lances) falar("inicio"); }, 500);
 }
 function mover(m, minha) { // só a parte visual: recebe o lance do chess.js
   const e = S.el[m.from]; let alvo = m.to; if (m.isEnPassant && m.isEnPassant()) alvo = m.to[0] + m.from[1]; const c = m.captured ? S.el[alvo] : null; if (c) { delete S.el[alvo]; const t = (minha ? "b" : "w") + m.captured; (minha ? S.comi : S.elaComeu).push(t); setTimeout(() => { c.remove(); capturadas(); }, 200); }
