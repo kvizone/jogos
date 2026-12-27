@@ -14,6 +14,7 @@ Cada jogo fica numa pasta própria, com um `index.html` que roda sozinho no nave
 | Jujuba (jogo livre: trocar de cor e grudar nos vizinhos até cobrir a grade, em poucas jogadas; em teste, fora do site) | `jujuba/` | https://www.prismo.space/jogos/jujuba/ |
 | Borboleta (jogo livre: descobrir as peças que ficam iguais de cabeça para baixo; em teste, fora do site) | `borboleta/` | https://www.prismo.space/jogos/borboleta/ |
 | Chiclete (ligar bolinhas da mesma cor, à vontade, com ou sem tempo; em teste, fora do site) | `chiclete/` | https://www.prismo.space/jogos/chiclete/ |
+| Retalho (encaixar triângulos, quadrados e paralelogramos e fechar linhas e colunas; jogo livre; no ar pela Easy Prismy) | `retalho/` | https://www.prismo.space/jogos/retalho/ |
 | Chora, Hermano! (futebol estilo Arkanoid) | `chora-hermano/` | https://www.prismo.space/jogos/chora-hermano/ |
 | Flechinha (Pitú arqueira, balões) | `flechinha/` | https://www.prismo.space/jogos/flechinha/ |
 | Torre de Lanche (empilhar hambúrguer) | `torre-de-lanche/` | https://www.prismo.space/jogos/torre-de-lanche/ |
@@ -58,7 +59,9 @@ Soneca, Jujuba e Borboleta são só de jogo livre: sem desafio do dia, sem nome 
 
 O Chiclete é só de jogo livre, sem nome e sem ranking, em dois modos: com tempo (60 segundos, em `CONFIG.segundos`) e sem tempo, que fica guardado no aparelho. O ranking mensal saiu em 27/12/2026, por enquanto. Para trazer de volta, o código está no commit `8672565`.
 
-Nesses sete jogos (Linguiça, Ladrilho, Queeeeen!, Soneca, Jujuba, Borboleta e Chiclete), nenhum leva para o outro: a seta e o botão Sair voltam para a página principal dos minijogos. O endereço dela fica em um lugar só, no `easy.js` (`pagina`). Hoje é a Easy Prismy.
+O Retalho é só de jogo livre, sem nome e sem ranking. Cada casa da grade tem 4 quartos, porque uma peça pode ocupar metade dela na diagonal. As peças e a chance de cada uma ficam em `FORMAS`; elas crescem conforme a pessoa fecha linhas, e as três da vez sempre têm um jeito de encaixar. Pontos em `CONFIG.pontosPorLinha`: uma linha vale 10, duas de uma vez 30, três 60. A partida em andamento fica guardada no aparelho.
+
+Nesses oito jogos (Linguiça, Ladrilho, Queeeeen!, Soneca, Jujuba, Borboleta, Chiclete e Retalho), nenhum leva para o outro: a seta e o botão Sair voltam para a página principal dos minijogos. O endereço dela fica em um lugar só, no `easy.js` (`pagina`). Hoje é a Easy Prismy.
 
 A **Easy Prismy** (`easy-prismy/`) só lê o banco, não grava nada:
 

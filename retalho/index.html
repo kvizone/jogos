@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#fff6e6" />
+  <meta name="description" content="Encaixe triângulos, quadrados e paralelogramos e feche linhas e colunas." />
+  <title>retalho</title>
+  <link rel="icon" href="img/icone.svg" type="image/svg+xml" />
+  <link rel="preload" href="fonte/unbounded-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <style>
+    @font-face { font-family: "Unbounded"; font-weight: 600; font-display: swap; src: url(fonte/unbounded-latin-600-normal.woff2) format("woff2"); }
+    @font-face { font-family: "Unbounded"; font-weight: 800; font-display: swap; src: url(fonte/unbounded-latin-800-normal.woff2) format("woff2"); }
+    :root {
+      --u: 1px; /* 1 unidade da arte. A arte tem 390 unidades de largura. */
+      --azul: #0134a7; --preto: #171614; --verde: #53d37e; --amarelo: #ffb11f;
+      --rosa: #f8135b; --creme: #fff6e6; --ceu: #8db4ff; --vazio: #f0e6d9;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      position: fixed; inset: 0; overflow: hidden; overscroll-behavior: none;
+      background: var(--creme); color: var(--preto); font: 600 12px/1.3 "Unbounded", system-ui, sans-serif;
+      touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+    }
+    [hidden] { display: none !important; }
+    svg { display: block; }
+    svg text { font-family: "Unbounded", system-ui, sans-serif; font-weight: 800; text-anchor: middle; }
+    #palco { position: absolute; top: 0; bottom: 0; left: 50%; width: calc(var(--u) * 390); transform: translateX(-50%); }
+    .tela { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; padding: 0 calc(var(--u) * 24) calc(env(safe-area-inset-bottom) + var(--u) * 24); }
+    .folga { flex: 1 1 0; min-height: 0; }
+
+    button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; touch-action: manipulation; }
+    .btn { flex: none; width: 100%; height: calc(var(--u) * 58); border-radius: 99px; background: var(--amarelo); font-weight: 800; font-size: calc(var(--u) * 19); transition: scale .1s; }
+    .btn2.acabou { opacity: .45; cursor: default; }
+    .btn:active:not(:disabled), .voltar:active { scale: .96; }
+    button:focus-visible { outline: calc(var(--u) * 3) solid var(--azul); outline-offset: calc(var(--u) * 2); }
+    .marca { flex: none; margin-top: calc(var(--u) * 20); }
+    .marca img { display: block; width: calc(var(--u) * 104); height: auto; }
+
+    /* INÍCIO */
+    .capa { flex: 0 1 calc(var(--u) * 243); min-height: calc(var(--u) * 70); width: calc(var(--u) * 390); position: relative; clip-path: inset(-3000px -3000px 0); }
+    .capa svg { position: absolute; left: 0; bottom: 0; width: 100%; height: calc(var(--u) * 243); overflow: visible; }
+    h1 { flex: none; font-size: calc(var(--u) * 57); font-weight: 800; line-height: calc(var(--u) * 64); height: calc(var(--u) * 64); white-space: nowrap; margin-top: calc(var(--u) * 27); }
+    .baixo h1 { margin-top: calc(var(--u) * 14); }
+    .passos { flex: none; width: 100%; display: flex; justify-content: space-between; margin-top: calc(var(--u) * 28); }
+    .baixo .passos { margin-top: calc(var(--u) * 16); }
+    .passos li { list-style: none; width: calc(var(--u) * 90); display: flex; flex-direction: column; align-items: center; }
+    .passos svg { width: calc(var(--u) * 90); height: calc(var(--u) * 90); }
+    .passos p { margin-top: calc(var(--u) * 10); font-size: calc(var(--u) * 12.5); line-height: calc(var(--u) * 18); text-align: center; white-space: nowrap; }
+
+    /* JOGO */
+    .voltar { position: absolute; z-index: 1; left: calc(var(--u) * 9); top: calc(env(safe-area-inset-top) + var(--u) * 60); width: calc(var(--u) * 44); height: calc(var(--u) * 44); display: grid; place-items: center; }
+    .voltar svg { width: calc(var(--u) * 16); height: calc(var(--u) * 26); }
+    .baixo .voltar { top: calc(env(safe-area-inset-top) + var(--u) * 8); }
+    .topo { flex: none; padding-top: calc(env(safe-area-inset-top) + var(--u) * 64); text-align: center; }
+    .topo b { display: block; font-size: calc(var(--u) * 28); font-weight: 800; line-height: calc(var(--u) * 36); }
+    #tela-jogo .topo { padding-top: calc(env(safe-area-inset-top) + var(--u) * 60); width: 100%; }
+    .baixo .topo { padding-top: calc(env(safe-area-inset-top) + var(--u) * 12); }
+    .baixo #tela-jogo .topo { padding-top: calc(env(safe-area-inset-top) + var(--u) * 8); }
+    #pontos { font-size: calc(var(--u) * 46); line-height: calc(var(--u) * 52); font-variant-numeric: tabular-nums; }
+    #pontos.sobe { animation: sobe .25s; }
+    @keyframes sobe { 40% { transform: scale(1.14); } }
+    #mesa { flex: none; width: calc(var(--u) * 343); height: calc(var(--u) * 482); touch-action: none; overflow: visible; outline: none; }
+    /* a peça do suporte: o grupo de fora leva até o lugar, o de dentro cresce */
+    .solta { transition: transform .22s cubic-bezier(.3, 1.3, .5, 1); }
+    .presa { opacity: .3; }
+    .chega { transform-box: fill-box; transform-origin: center; animation: incha .3s cubic-bezier(.3, 1.5, .5, 1) backwards; }
+    .foi { transform-box: fill-box; transform-origin: center; animation: foi .26s ease-in forwards; }
+    @keyframes foi { 35% { transform: scale(1.12); } 100% { transform: scale(0); } }
+    .gira { transform-box: fill-box; transform-origin: center; animation: gira .2s cubic-bezier(.3, 1.3, .5, 1); }
+    @keyframes gira { from { transform: rotate(-90deg); } }
+    .mais { animation: mais .8s ease-out forwards; pointer-events: none; }
+    @keyframes mais { 0% { opacity: 0; transform: translateY(12px); } 20%, 65% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-14px); } }
+    .olhos { transform-box: fill-box; transform-origin: center; }
+    .olhos.pisca { animation: pisca 4s infinite; }
+    @keyframes pisca { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }
+    .olhos.abre { animation: abre .2s cubic-bezier(.3, 1.6, .5, 1); }
+    @keyframes abre { from { transform: scaleY(0); } }
+    @keyframes incha { from { transform: scale(.1); } }
+
+    /* FINAL: janelinha por cima do jogo */
+    .janela { position: fixed; inset: 0; z-index: 5; display: grid; place-items: center; background: rgba(23, 22, 20, .55); animation: surge .2s; }
+    .cartao { width: calc(var(--u) * 350); max-height: 100%; padding: calc(var(--u) * 26) calc(var(--u) * 18) calc(var(--u) * 18); border-radius: calc(var(--u) * 32); background: var(--creme); display: flex; flex-direction: column; align-items: center; animation: sobe-janela .35s cubic-bezier(.3, 1.3, .5, 1); outline: none; }
+    @keyframes surge { from { opacity: 0; } }
+    @keyframes sobe-janela { from { transform: translateY(calc(var(--u) * 40)) scale(.96); } }
+    #titulo-fim { font-size: calc(var(--u) * 28); font-weight: 800; line-height: calc(var(--u) * 36); text-align: center; }
+    #quadro { flex: none; width: calc(var(--u) * 126); height: calc(var(--u) * 122); margin-top: calc(var(--u) * 8); overflow: visible; }
+    #total { flex: none; font-size: calc(var(--u) * 46); font-weight: 800; line-height: 1; margin-top: calc(var(--u) * 10); }
+    .botoes { width: 100%; display: flex; gap: calc(var(--u) * 10); margin-top: calc(var(--u) * 16); }
+    .botoes .btn { flex: 1; width: auto; font-size: calc(var(--u) * 14.5); }
+    .botoes .btn + .btn:not([hidden]) { background: var(--vazio); }
+    .botoes [hidden] + .btn:not([hidden]) { background: var(--amarelo); font-size: calc(var(--u) * 19); }
+    #tela-inicio .voltar { z-index: 1; left: calc(var(--u) * 14); top: calc(env(safe-area-inset-top) + var(--u) * 14); border-radius: 50%; background: var(--creme); }
+    #tela-inicio .voltar svg { width: calc(var(--u) * 12); height: calc(var(--u) * 20); margin-right: calc(var(--u) * 3); }
+
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .foi, .mais { display: none; } }
+  </style>
+</head>
+<body>
+  <main id="palco">
+    <section id="tela-inicio" class="tela">
+      <button class="voltar" type="button" data-voltar aria-label="Sair"></button>
+      <div class="capa" aria-hidden="true"><svg id="capa" viewBox="0 0 390 243"></svg></div>
+      <h1>retalho</h1>
+      <ol class="passos" id="passos"></ol>
+      <div class="folga"></div>
+      <button id="btn-jogar" class="btn" type="button">Jogar</button>
+      <div class="folga"></div>
+      <p class="marca"><a href="https://www.prismo.space/"><img src="img/prismo.svg" alt="prismo" width="104" height="24" /></a></p>
+    </section>
+
+    <section id="tela-jogo" class="tela" hidden>
+      <button class="voltar" type="button" data-voltar aria-label="Sair"></button>
+      <div class="topo"><b id="pontos">0</b></div>
+      <div class="folga"></div>
+      <svg id="mesa" viewBox="0 0 343 482" tabindex="0" role="application" aria-label="Grade de 7 por 7 e três peças embaixo. Arraste uma peça para a grade ou toque nela para girar. No teclado: 1, 2 e 3 escolhem a peça, as setas movem, R gira e Enter coloca."><g id="chao"></g><g id="postas"></g><g id="sombra"></g><g id="efeitos"></g><g id="suporte"></g></svg>
+      <div class="folga"></div>
+      <p class="marca"><img src="img/prismo.svg" alt="prismo" width="104" height="24" /></p>
+    </section>
+  </main>
+
+  <div id="janela" class="janela" hidden>
+    <div class="cartao" role="dialog" aria-modal="true" aria-labelledby="titulo-fim">
+      <h2 id="titulo-fim">Encheu!</h2>
+      <svg id="quadro" viewBox="0 0 224 218" aria-hidden="true"></svg>
+      <p id="total"></p>
+      <div class="botoes"><button id="btn-denovo" class="btn" type="button">Jogar de novo</button><button id="btn-sair" class="btn" type="button" data-voltar>Sair</button></div>
+    </div>
+  </div>
+
+  <script src="/jogos/easy.js"></script>
+  <script>
+    "use strict";
+    /* ============================================================
+       CONFIG: textos e regras. É só mexer aqui.
+       ============================================================ */
+    const CONFIG = {
+      pontosPorLinha: 10, // duas linhas de uma vez valem 30, três valem 60...
+      textos: {
+        passos: [["Arraste", "a peça para", "a grade"], ["Toque", "na peça", "para girar"], ["Linha cheia", "vale", "pontos"]],
+        jogar: "Jogar", continuar: "Continuar",
+      },
+    };
+
+    const C = { azul: "#0134a7", preto: "#171614", verde: "#53d37e", amarelo: "#ffb11f", rosa: "#f8135b", laranja: "#ff472f", creme: "#fff6e6", vazio: "#f0e6d9", ceu: "#8db4ff" };
+    const CORES = [C.rosa, C.amarelo, C.verde, C.azul, C.ceu, C.laranja];
+    const N = 7, T = N * N, P = 49; // P: tamanho da casa na arte
+    const $ = (id) => document.getElementById(id);
+    const tinta = (cor) => cor === C.azul ? C.creme : C.preto;
+
+    /* ============================================================
+       AS PEÇAS
+       Cada casa da grade tem 4 quartos (cima, direita, baixo, esquerda),
+       porque uma peça pode ocupar só metade dela, na diagonal.
+         # casa inteira   a ◤   b ◥   c ◢   d ◣   . vazio
+       O número é a chance de cada peça aparecer.
+       ============================================================ */
+    const LETRAS = { "#": 15, a: 9, b: 3, c: 6, d: 12, ".": 0 };
+    const FORMAS = [
+      ["a", 3], ["cd", 3], ["d.|#d", 2.4], ["##|##", 2], ["ca", 1.8], ["bd", 1.8], // as peças do tangram
+      ["#", 1], ["##", 2], ["###", 1.8], ["#.|##", 2], ["#d", 1.2], ["c#", 1.2], ["c#d", 1], ["cd|##", 1.2],
+      ["#.|#.|##", .8], [".#|.#|##", .8], ["###|.#.", .8], ["####", .6],
+    ].map(([d, peso]) => ({ m: d.split("|").map((l) => [...l].map((x) => LETRAS[x])), peso }));
+    const girar = (m) => m[0].map((_, c) => m.map((_, l) => { const v = m[m.length - 1 - l][c]; return (v << 1 | v >> 3) & 15; }));
+    // os giros diferentes de uma peça (o quadrado só tem um)
+    function giros(m) { const vi = new Map(); for (let i = 0; i < 4; i++, m = girar(m)) vi.set(JSON.stringify(m), m); return [...vi.values()]; }
+    FORMAS.forEach((f) => { f.giros = giros(f.m); });
+
+    const cabe = (g, m, l, c) => l >= 0 && c >= 0 && l + m.length <= N && c + m[0].length <= N && m.every((fila, i) => fila.every((v, j) => !(g[(l + i) * N + c + j] & v)));
+    const cabeEmAlgum = (g, m) => { for (let l = 0; l <= N - m.length; l++) for (let c = 0; c <= N - m[0].length; c++) if (cabe(g, m, l, c)) return true; return false; };
+    function cheias(g) { // linhas e colunas completas, cada uma como lista de casas
+      const o = [], i7 = [...Array(N).keys()];
+      for (const k of i7) for (const f of [i7.map((i) => k * N + i), i7.map((i) => i * N + k)]) if (f.every((c) => g[c] === 15)) o.push(f);
+      return o;
+    }
+    function encaixar(g, m, l, c) { // grade depois de colocar a peça e tirar o que fechou
+      const n = g.slice(); m.forEach((fila, i) => fila.forEach((v, j) => { n[(l + i) * N + c + j] |= v; }));
+      cheias(n).flat().forEach((x) => { n[x] = 0; }); return n;
+    }
+    // dá para colocar todas estas formas, em alguma ordem?
+    function resolve(g, formas, conta = { n: 0 }) {
+      if (!formas.length) return true;
+      for (let k = 0; k < formas.length; k++) {
+        const resto = formas.filter((_, i) => i !== k);
+        for (const m of formas[k].giros) for (let l = 0; l <= N - m.length; l++) for (let c = 0; c <= N - m[0].length; c++) {
+          if (!cabe(g, m, l, c)) continue;
+          if (++conta.n > 1500) return false;
+          if (resolve(encaixar(g, m, l, c), resto, conta)) return true;
+        }
+      }
+      return false;
+    }
+    // três peças por vez, sempre com um jeito de colocar as três. Quanto mais linhas a pessoa já fechou, maiores elas ficam
+    FORMAS.forEach((f) => { f.area = f.m.flat().reduce((s, v) => s + (v === 15 ? 1 : v ? .5 : 0), 0); });
+    function sortearTres(g, linhas) {
+      const aperto = Math.min(1, linhas / 60) * 1.3;
+      const metades = g.filter((v) => v && v !== 15).length, peso = (f, i) => f.peso * f.area ** aperto * (i === 0 && f.area <= 1 && f.m[0].length === 1 ? 1 + metades : 1);
+      const uma = (i) => { let r = Math.random() * FORMAS.reduce((s, f) => s + peso(f, i), 0); return FORMAS.find((f) => (r -= peso(f, i)) < 0) || FORMAS[0]; };
+      let tres; for (let t = 0; t < 40; t++) { tres = [uma(0), uma(1), uma(2)]; if (resolve(g, tres)) return tres; }
+      return [FORMAS[0], FORMAS[0], FORMAS[6]]; // grade quase cheia: peças pequenas
+    }
+
+    /* ============================================================
+       DESENHO
+       ============================================================ */
+    function olhos(x, y, s, cor, { dx = 0, dy = 0, fechado = false, classe = "", atraso = 0 } = {}) {
+      return `<g class="olhos ${classe}"${atraso ? ` style="animation-delay:${atraso}s"` : ""}>` + [-1, 1].map((k) => fechado
+        ? `<path d="M${x + k * s - s * .45} ${y}q${s * .45} ${s * .55} ${s * .9} 0" fill="none" stroke="${cor}" stroke-width="${s * .3}" stroke-linecap="round"/>`
+        : `<ellipse cx="${x + k * s + dx}" cy="${y + dy}" rx="${s * .42}" ry="${s * .74}" fill="${cor}"/>`).join("") + "</g>";
+    }
+    // polígono (sentido horário) com um vão em volta e cantos redondos
+    function poligono(ps, cor, vao = 2.5, raio = 7) {
+      const n = ps.length, d = vao + raio, normal = (a, b) => { const x = b[0] - a[0], y = b[1] - a[1], h = Math.hypot(x, y); return [-y / h, x / h]; };
+      const q = ps.map((p, i) => { const a = normal(ps[(i + n - 1) % n], p), b = normal(p, ps[(i + 1) % n]), k = d / (1 + a[0] * b[0] + a[1] * b[1]); return [p[0] + (a[0] + b[0]) * k, p[1] + (a[1] + b[1]) * k].map((v) => +v.toFixed(2)); });
+      return `<path d="M${q.join("L")}Z" fill="${cor}" stroke="${cor}" stroke-width="${raio * 2}" stroke-linejoin="round"/>`;
+    }
+    // contorno de um grupo de quartos [linha, coluna, lado], em casas
+    function contornos(quartos) {
+      const lados = new Map(), chave = (a, b) => a + ">" + b;
+      for (const [l, c, k] of quartos) {
+        const x = c * 2, y = l * 2, meio = [x + 1, y + 1], [a, b] = [[[x, y], [x + 2, y]], [[x + 2, y], [x + 2, y + 2]], [[x + 2, y + 2], [x, y + 2]], [[x, y + 2], [x, y]]][k];
+        for (const [p, q] of [[a, b], [b, meio], [meio, a]]) if (!lados.delete(chave(q, p))) lados.set(chave(p, q), [p, q]);
+      }
+      const voltas = [];
+      while (lados.size) {
+        let [k, [ini, fim]] = lados.entries().next().value, ps = [ini]; lados.delete(k);
+        let de = ini, em = fim;
+        while (em + "" !== ini + "") {
+          ps.push(em);
+          const saidas = [...lados].filter(([, [p]]) => p + "" === em + ""), v = [em[0] - de[0], em[1] - de[1]];
+          const curva = ([, [p, q]]) => { const w = [q[0] - p[0], q[1] - p[1]]; return Math.atan2(v[0] * w[1] - v[1] * w[0], v[0] * w[0] + v[1] * w[1]); };
+          const [kk, [, q]] = saidas.sort((a, b) => curva(b) - curva(a))[0]; // onde duas pontas se tocam, vira para dentro
+          lados.delete(kk); de = em; em = q;
+        }
+        const reto = (a, b, c) => (b[0] - a[0]) * (c[1] - b[1]) === (b[1] - a[1]) * (c[0] - b[0]);
+        voltas.push(ps.filter((p, i) => !reto(ps[(i + ps.length - 1) % ps.length], p, ps[(i + 1) % ps.length])).map(([x, y]) => [x / 2, y / 2]));
+      }
+      return voltas;
+    }
+    // o ponto com mais espaço em volta: é onde ficam os olhos
+    function lugarDosOlhos(ps) {
+      const dist = (x, y) => Math.min(...ps.map((a, i) => { const b = ps[(i + 1) % ps.length], u = [b[0] - a[0], b[1] - a[1]], t = Math.max(0, Math.min(1, ((x - a[0]) * u[0] + (y - a[1]) * u[1]) / (u[0] ** 2 + u[1] ** 2))); return Math.hypot(a[0] + u[0] * t - x, a[1] + u[1] * t - y); }));
+      const dentro = (x, y) => ps.reduce((s, a, i) => { const b = ps[(i + 1) % ps.length]; return (a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0] ? !s : s; }, false);
+      const xs = ps.map((p) => p[0]), ys = ps.map((p) => p[1]), mx = xs.reduce((a, b) => a + b) / xs.length, my = ys.reduce((a, b) => a + b) / ys.length;
+      let m = [mx, my, 0, -9];
+      for (let x = Math.min(...xs) + .1; x < Math.max(...xs); x += .1) for (let y = Math.min(...ys) + .1; y < Math.max(...ys); y += .1) {
+        if (!dentro(x, y)) continue;
+        const d = Math.min(.5, dist(x, y)), nota = d - Math.hypot(x - mx, y - my) * .08; if (nota > m[3]) m = [x, y, d, nota];
+      }
+      return m;
+    }
+    const quartosDe = (m) => m.flatMap((f, l) => f.flatMap((v, c) => [0, 1, 2, 3].filter((k) => v >> k & 1).map((k) => [l, c, k])));
+    const prontas = new Map(); // o desenho de cada forma só é calculado uma vez
+    function forma(quartos) {
+      const k = quartos.join("|"); if (!prontas.has(k)) { if (prontas.size > 800) prontas.clear(); prontas.set(k, contornos(quartos).map((ps) => ({ ps, olho: lugarDosOlhos(ps) }))); }
+      return prontas.get(k);
+    }
+    function desenharPeca(quartos, cor, { tam = P, x = 0, y = 0, atraso = 0, fechado = false, cara = true, vao, raio } = {}) {
+      return forma(quartos).map(({ ps, olho }, i) => poligono(ps.map((p) => [x + p[0] * tam, y + p[1] * tam]), cor, vao, raio) +
+        (cara ? olhos(x + olho[0] * tam, y + olho[1] * tam, Math.min(8.6 / P, olho[2] * .36) * tam, tinta(cor), { fechado, classe: fechado ? "" : "pisca", atraso: atraso + i * .7 }) : "")).join("");
+    }
+
+    function desenharInicio() {
+      const p = (atraso, dx, dy) => ({ dx, dy, classe: "pisca", atraso }), g = (ps, cor) => poligono(ps, cor, 2, 16);
+      $("capa").innerHTML =
+        g([[-3000, -300], [92, -300], [92, 60], [-3000, 60]], C.amarelo) + g([[-3000, 60], [92, 60], [92, 158], [6, 244], [-3000, 244]], C.azul) +
+        g([[92, -300], [195, -300], [195, 55], [92, 158]], C.ceu) + g([[195, -300], [550, -300], [195, 55]], C.laranja) +
+        g([[298, -48], [298, 158], [195, 55]], C.verde) + g([[550, -300], [3390, -300], [3390, 100], [298, 100], [298, -48]], C.rosa) + g([[298, 100], [3390, 100], [3390, 244], [384, 244], [298, 158]], C.amarelo) +
+        g([[195, 55], [384, 244], [6, 244]], C.rosa) +
+        olhos(195, 178, 23, C.preto, p(0, 0, -3)) + olhos(44, 128, 11, C.creme, p(2.4, 4, 2)) + olhos(142, 34, 11, C.preto, { fechado: true }) + olhos(220, 6, 8, C.preto, p(3.1, 0, 3)) + olhos(268, 56, 10, C.preto, p(.7, -3, 3)) + olhos(346, 42, 11, C.preto, { fechado: true }) + olhos(348, 140, 11, C.preto, p(1.9, -4, 3));
+      const t = 30, pc = (d, cor, l, c, op = {}) => desenharPeca(quartosDe(d.split("|").map((f) => [...f].map((v) => LETRAS[v]))), cor, { tam: t, x: c * t, y: l * t, vao: 1.6, raio: 4.5, ...op });
+      const chao = (sem = "") => [...Array(9).keys()].map((i) => sem.includes(i) ? "" : `<rect x="${i % 3 * t + 1.6}" y="${Math.floor(i / 3) * t + 1.6}" width="${t - 3.2}" height="${t - 3.2}" rx="6" fill="${C.vazio}"/>`).join("");
+      const seta = `<path d="M31 31a30 30 0 0 1 38 -9M65 12l7 11l-12 5" fill="none" stroke="${C.preto}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-8 -6)"/>`;
+      const des = [
+        chao() + pc("d.|#d", C.rosa, 1, 0) + `<g opacity=".3">${pc("b", C.azul, 1, 1, { cara: false })}</g><g transform="translate(6 -13)">${pc("b", C.azul, 1, 1.35)}</g>`,
+        `<g transform="translate(6 16)">${pc("d.|#d", C.verde, .3, .35)}</g>${seta}`,
+        chao("345") + pc("#.|..", C.ceu, 0, 0) + pc("#d", C.amarelo, 1, 0, { fechado: false }) + pc("b", C.rosa, 1, 1, {}) + pc("#", C.azul, 1, 2) + `<text x="45" y="84" font-size="19" fill="${C.preto}" stroke="${C.creme}" stroke-width="7" stroke-linejoin="round" paint-order="stroke">+10</text>`,
+      ];
+      $("passos").innerHTML = des.map((d, k) => `<li><svg viewBox="0 0 90 90" aria-hidden="true">${d}</svg><p>${CONFIG.textos.passos[k].join("<br>")}</p></li>`).join("");
+      const f = (d, cor, l, c, op) => pc(d, cor, l, c, { tam: 56, x: c * 56, y: l * 56, vao: 2.5, raio: 8, ...op });
+      const dorme = { fechado: true };
+      $("quadro").innerHTML = `<g transform="translate(28 25)">` + f("bd", C.amarelo, 0, 0, dorme) + f("d.|#d", C.rosa, 0, 0, dorme) + f("b", C.verde, 0, 1, dorme) + f("b", C.ceu, 1, 1, dorme) + f("#|#", C.azul, 0, 2, dorme) + f("##", C.verde, 2, 0, dorme) + f("#", C.laranja, 2, 2, dorme) + "</g>";
+    }
+
+    /* ============================================================
+       SOM (Web Audio, sempre ligado)
+       ============================================================ */
+    const Som = (() => {
+      let ac = null, mestre = null, mudoSolto = false;
+      function garantir() {
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
+          if (!ac || ac.state === "closed") {
+            ac = new AC(); mestre = ac.createGain(); mestre.gain.value = .5;
+            const comp = ac.createDynamicsCompressor(); mestre.connect(comp); comp.connect(ac.destination);
+          }
+          if (ac.state !== "running") { const p = ac.resume(); if (p) p.catch(() => {}); }
+          return ac;
+        } catch (e) { return null; }
+      }
+      function tom(freq, dur, tipo, vol, fim, atraso = 0) {
+        const c = garantir(); if (!c) return;
+        const t = c.currentTime + atraso, o = c.createOscillator(), g = c.createGain();
+        o.type = tipo; o.frequency.setValueAtTime(freq, t);
+        if (fim) o.frequency.exponentialRampToValueAtTime(fim, t + dur);
+        g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol, t + .008); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+        o.connect(g); g.connect(mestre); o.start(t); o.stop(t + dur + .02);
+      }
+      const penta = [0, 2, 4, 7, 9], nota = (i) => 262 * Math.pow(2, (penta[i % 5] + 12 * Math.floor(i / 5)) / 12);
+      return {
+        // o iPhone só libera o som dentro de um toque: toca um som mudo na primeira vez
+        destravar() { const c = garantir(); if (c && !mudoSolto) { mudoSolto = true; const s = c.createBufferSource(); s.buffer = c.createBuffer(1, 1, 22050); s.connect(c.destination); s.start(0); } },
+        botao() { tom(420, .07, "triangle", .25, 620); },
+        pega() { tom(330, .06, "triangle", .2, 440); },
+        gira() { tom(500, .06, "triangle", .2, 700); },
+        coloca() { tom(260, .09, "triangle", .34, 160); },
+        volta() { tom(300, .1, "triangle", .16, 200); },
+        fecha(n) { for (let i = 0; i < 4 + n * 2; i++) tom(nota(i + 4), .2, "triangle", .26, 0, i * .05); },
+        chega() { tom(392, .08, "sine", .14, 520); },
+        fim() { [7, 5, 3, 0].forEach((n, i) => tom(nota(n), .26, "triangle", .28, 0, i * .13)); },
+      };
+    })();
+    ["touchend", "click", "pointerdown"].forEach((e) => window.addEventListener(e, () => Som.destravar(), { passive: true }));
+    function vibrar(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) { /* ignora */ } }
+
+    /* ============================================================
+       O QUE FICA GUARDADO NO APARELHO (a partida em andamento)
+       ============================================================ */
+    const CHAVE = "retalho_prismo_partida";
+    function guardar() { try { if (jogo.fim) localStorage.removeItem(CHAVE); else localStorage.setItem(CHAVE, JSON.stringify(jogo)); } catch (e) { /* ignora */ } }
+    function ler() {
+      try { const j = JSON.parse(localStorage.getItem(CHAVE) || "null"); return j && !j.fim && j.q.length === T * 4 && j.tres.length === 3 && j.tres.some(Boolean) ? j : null; } catch (e) { return null; }
+    }
+
+    /* ============================================================
+       TELAS
+       ============================================================ */
+    let tela = "inicio";
+    function mostrar(t) { tela = t; for (const k of ["inicio", "jogo"]) $("tela-" + k).hidden = k !== t; }
+    function medir() {
+      const w = innerWidth, h = innerHeight, u = Math.min(w / 390, h / (w > 500 ? 740 : 640));
+      document.documentElement.style.setProperty("--u", u + "px");
+      document.body.classList.toggle("baixo", h / u < 760);
+    }
+
+    /* ============================================================
+       PARTIDA
+       ============================================================ */
+    // q: de qual peça é cada quarto da grade (0 = vazio). cores: a cor de cada peça colocada.
+    // tres: as peças do suporte, { m, cor } ou null
+    let jogo = null, mao = null, cursor = null, travado = false; // mao: { i, id, x0, y0, x, y, andou, alvo }
+    const bits = () => Array.from({ length: T }, (_, c) => [0, 1, 2, 3].reduce((s, k) => s | (jogo.q[c * 4 + k] ? 1 << k : 0), 0));
+    const VAGA = [57.5, 171.5, 285.5], ALTO = 420, MINI = .56; // onde ficam as três peças e o tamanho delas ali
+
+    function trazerTres(entrada = true) {
+      const cs = CORES.map((_, i) => i).sort(() => Math.random() - .5);
+      jogo.tres = sortearTres(bits(), jogo.linhas).map((f, i) => ({ m: f.giros[Math.floor(Math.random() * f.giros.length)], cor: cs[i] }));
+      desenharSuporte(entrada ? "chega" : "");
+    }
+    function desenharGrade() {
+      const donos = new Map();
+      jogo.q.forEach((id, i) => { if (id) { if (!donos.has(id)) donos.set(id, []); const c = i >> 2; donos.get(id).push([Math.floor(c / N), c % N, i & 3]); } });
+      $("postas").innerHTML = [...donos].map(([id, qs]) => desenharPeca(qs, CORES[jogo.cores[id]], { atraso: id * 7 % 25 * .16 })).join("");
+    }
+    const centroNoSuporte = (i, m) => `translate(${VAGA[i]}px, ${ALTO}px) scale(${MINI}) translate(${-m[0].length * P / 2}px, ${-m.length * P / 2}px)`;
+    const serve = (p) => { const g = bits(); return giros(p.m).some((m) => cabeEmAlgum(g, m)); };
+    function desenharSuporte(classe = "", so = -1) {
+      $("suporte").innerHTML = jogo.tres.map((p, i) => p ? `<g class="solta" data-i="${i}" style="transform:${centroNoSuporte(i, p.m)}"><g class="${serve(p) ? "" : "presa"}"><g class="${so < 0 || so === i ? classe : ""}"${classe === "chega" ? ` style="animation-delay:${i * .07}s"` : ""}>${desenharPeca(quartosDe(p.m), CORES[p.cor], { atraso: i })}</g></g></g>` : "").join("");
+    }
+    // onde a peça cairia: a casa mais perto em que ela cabe
+    function achar(m, x, y) {
+      const l0 = y / P, c0 = x / P, g = bits(); let melhor = null, d0 = .8;
+      for (let l = Math.floor(l0); l <= Math.floor(l0) + 1; l++) for (let c = Math.floor(c0); c <= Math.floor(c0) + 1; c++) { const d = Math.hypot(l - l0, c - c0); if (d < d0 && cabe(g, m, l, c)) { d0 = d; melhor = [l, c]; } }
+      return melhor;
+    }
+    function desenharSombra(p, alvo) { $("sombra").innerHTML = p && alvo ? `<g opacity=".32">${desenharPeca(quartosDe(p.m), CORES[p.cor], { x: alvo[1] * P, y: alvo[0] * P, cara: false })}</g>` : ""; }
+
+    function girarPeca(i) { const p = jogo.tres[i]; p.m = girar(p.m); Som.gira(); vibrar(8); desenharSuporte("gira", i); guardar(); }
+    function colocar(i, [l, c]) {
+      const p = jogo.tres[i], id = ++jogo.ultima; jogo.tres[i] = null; jogo.cores[id] = p.cor;
+      quartosDe(p.m).forEach(([a, b, k]) => { jogo.q[((l + a) * N + c + b) * 4 + k] = id; });
+      const fs = cheias(bits()), casas = [...new Set(fs.flat())];
+      if (fs.length) {
+        const ganho = CONFIG.pontosPorLinha * fs.length * (fs.length + 1) / 2; jogo.pontos += ganho; jogo.linhas += fs.length;
+        const o = casas.map((x) => {
+          const donos = new Map(); for (let k = 0; k < 4; k++) { const d = jogo.q[x * 4 + k]; donos.set(d, [...(donos.get(d) || []), [Math.floor(x / N), x % N, k]]); jogo.q[x * 4 + k] = 0; }
+          return `<g class="foi" style="animation-delay:${(x % N + Math.floor(x / N)) * .018}s">${[...donos].map(([d, qs]) => desenharPeca(qs, CORES[jogo.cores[d]], { fechado: true })).join("")}</g>`;
+        }).join("");
+        const mx = casas.reduce((s, x) => s + x % N + .5, 0) / casas.length * P, my = casas.reduce((s, x) => s + Math.floor(x / N) + .5, 0) / casas.length * P;
+        $("efeitos").innerHTML = o + `<text class="mais" x="${mx}" y="${my + 13}" font-size="38" fill="${C.preto}" stroke="${C.creme}" stroke-width="12" stroke-linejoin="round" paint-order="stroke">+${ganho}</text>`;
+        const e = $("efeitos").lastChild; setTimeout(() => { if ($("efeitos").lastChild === e) $("efeitos").innerHTML = ""; }, 850);
+        Som.fecha(fs.length); vibrar([12, 20, 25]); pintarPontos(true);
+      } else { Som.coloca(); vibrar(12); }
+      desenharGrade(); desenharSombra();
+      if (jogo.tres.some(Boolean)) desenharSuporte(); else trazerTres();
+      if (!jogo.tres.some((x) => x && serve(x))) acabou();
+      guardar();
+    }
+    function pintarPontos(sobe) { const b = $("pontos"); b.textContent = jogo.pontos; b.classList.remove("sobe"); if (sobe) { void b.offsetWidth; b.classList.add("sobe"); } }
+
+    /* ---- arrastar ---- */
+    const mesa = $("mesa");
+    const dedoEm = (e) => { const r = mesa.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * 343, (e.clientY - r.top) / r.height * 482]; };
+    function levar() { // a peça fica acima do dedo, para a mão não tampar
+      const m = jogo.tres[mao.i].m, w = m[0].length * P, h = m.length * P, x = mao.x - w / 2, y = mao.y - h - (mao.rato ? -h / 2 : 34);
+      mao.el.style.transform = `translate(${x}px, ${y}px)`;
+      const alvo = achar(m, x, y); if (alvo + "" !== mao.alvo + "") { mao.alvo = alvo; desenharSombra(jogo.tres[mao.i], alvo); if (alvo) vibrar(4); }
+    }
+    mesa.addEventListener("pointerdown", (e) => {
+      if (tela !== "jogo" || travado || mao || !e.isPrimary || e.button) return;
+      const [x, y] = dedoEm(e); if (y < 350) return;
+      const i = Math.max(0, Math.min(2, Math.floor(x / 114.4))); if (!jogo.tres[i]) return;
+      e.preventDefault(); try { mesa.setPointerCapture(e.pointerId); } catch (z) { /* ignora */ }
+      cursor = null; mao = { i, id: e.pointerId, x0: x, y0: y, x, y, andou: false, alvo: null, rato: e.pointerType === "mouse", el: mesa.querySelector(`[data-i="${i}"]`) };
+    });
+    mesa.addEventListener("pointermove", (e) => {
+      if (!mao || mao.id !== e.pointerId) return;
+      [mao.x, mao.y] = dedoEm(e);
+      if (!mao.andou && Math.hypot(mao.x - mao.x0, mao.y - mao.y0) > 7) { mao.andou = true; mao.el.parentNode.append(mao.el); mao.el.style.transitionDuration = ".09s"; Som.pega(); }
+      if (mao.andou) levar();
+    });
+    function soltar(e, desiste) {
+      if (!mao || mao.id !== e.pointerId) return;
+      const { i, andou, alvo, el } = mao; mao = null;
+      if (!andou) { if (!desiste) girarPeca(i); return; }
+      if (alvo && !desiste) { colocar(i, alvo); return; }
+      desenharSombra(); Som.volta(); el.style.transitionDuration = ""; el.style.transform = centroNoSuporte(i, jogo.tres[i].m);
+    }
+    mesa.addEventListener("pointerup", (e) => soltar(e, false));
+    mesa.addEventListener("pointercancel", (e) => soltar(e, true));
+
+    /* ---- teclado ---- */
+    function pintarCursor() {
+      desenharSuporte(); const p = jogo.tres[cursor.i], el = mesa.querySelector(`[data-i="${cursor.i}"]`), g = bits();
+      cursor.l = Math.max(0, Math.min(N - p.m.length, cursor.l)); cursor.c = Math.max(0, Math.min(N - p.m[0].length, cursor.c));
+      cursor.ok = cabe(g, p.m, cursor.l, cursor.c); el.parentNode.append(el); el.style.transform = `translate(${cursor.c * P}px, ${cursor.l * P - (cursor.ok ? 0 : 8)}px)`; el.style.opacity = cursor.ok ? 1 : .55;
+    }
+    window.addEventListener("keydown", (e) => {
+      if (tela !== "jogo" || travado || mao || e.target.closest("button")) return;
+      const d = { ArrowRight: [0, 1], ArrowLeft: [0, -1], ArrowDown: [1, 0], ArrowUp: [-1, 0] }[e.key];
+      if ("123".includes(e.key) && jogo.tres[e.key - 1]) { cursor = { i: e.key - 1, l: cursor ? cursor.l : 2, c: cursor ? cursor.c : 2 }; Som.pega(); pintarCursor(); }
+      else if (!cursor) return;
+      else if (d) { e.preventDefault(); cursor.l += d[0]; cursor.c += d[1]; pintarCursor(); }
+      else if (e.key === "r" || e.key === "R") { girarPeca(cursor.i); pintarCursor(); }
+      else if (e.key === "Escape") { cursor = null; desenharSuporte(); }
+      else if ((e.key === "Enter" || e.key === " ") && !e.repeat) { e.preventDefault(); if (cursor.ok) { const { i, l, c } = cursor; cursor = null; colocar(i, [l, c]); } else Som.volta(); }
+    });
+
+    function comecar(salva) {
+      $("janela").hidden = true; travado = false; mao = cursor = null; $("efeitos").innerHTML = ""; desenharSombra(); mostrar("jogo");
+      jogo = salva || { q: Array(T * 4).fill(0), cores: {}, ultima: 0, tres: [], pontos: 0, linhas: 0, fim: false };
+      pintarPontos(); desenharGrade(); if (salva) desenharSuporte("chega"); else trazerTres(); guardar(); $("mesa").focus({ preventScroll: true });
+    }
+    function acabou() {
+      travado = true; jogo.fim = true; vibrar([20, 40, 60]); setTimeout(() => Som.fim(), 500);
+      setTimeout(() => { if (tela === "jogo" && jogo.fim) mostrarFim(); }, 1500);
+    }
+
+    /* ============================================================
+       FINAL
+       ============================================================ */
+    function mostrarFim() { $("total").textContent = jogo.pontos; $("janela").hidden = false; $("btn-denovo").focus({ preventScroll: true }); }
+
+    /* ============================================================
+       BOTÕES
+       ============================================================ */
+    $("chao").innerHTML = Array.from({ length: T }, (_, c) => `<rect x="${c % N * P + 2.5}" y="${Math.floor(c / N) * P + 2.5}" width="${P - 5}" height="${P - 5}" rx="10" fill="${C.vazio}"/>`).join("");
+    $("btn-jogar").textContent = CONFIG.textos[ler() ? "continuar" : "jogar"];
+    $("btn-jogar").addEventListener("click", () => { Som.botao(); comecar(ler()); });
+    $("btn-denovo").addEventListener("click", () => { Som.botao(); comecar(); });
+    document.querySelectorAll("[data-voltar]").forEach((b) => {
+      if (b.id !== "btn-sair") b.innerHTML = '<svg viewBox="0 0 16 26" aria-hidden="true"><path d="M13 3L3 13l10 10" fill="none" stroke="#171614" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      b.addEventListener("click", () => { Som.botao(); window.EASY_PRISMY.sair(); }); // volta para a tela principal dos minijogos
+    });
+    window.addEventListener("resize", medir);
+    document.addEventListener("contextmenu", (e) => e.preventDefault());
+
+    medir(); desenharInicio();
+  </script>
+</body>
+</html>
