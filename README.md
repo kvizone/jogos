@@ -6,7 +6,7 @@ Cada jogo fica numa pasta própria, com um `index.html` que roda sozinho no nave
 |---|---|---|
 | Tacada (sinuca em 3D: Treino, Torneio com ranking e 2 jogadores na mesma tela ou em dois aparelhos) | `sinuca/` | https://www.prismo.space/jogos/sinuca/ |
 | Stop (em teste, fora do site e sem banco: as salas só funcionam no mesmo aparelho, com jogadores de teste) | `stop/` | https://www.prismo.space/jogos/stop/ |
-| **Easy Prismy** (página principal dos minijogos: dias da semana, desafios do dia e jogue à vontade; no ar pelo link, sem card na home do site) | `easy-prismy/` | https://www.prismo.space/jogos/easy-prismy/ |
+| **Easy Prismy** (página principal dos minijogos: banner com calendário, desafios do dia e jogue à vontade; no ar pelo link, sem card na home do site) | `easy-prismy/` | https://www.prismo.space/jogos/easy-prismy/ |
 | Ladrilho (desafio do dia: cobrir a grade com retângulos do tamanho certo; em teste, fora do site) | `ladrilho/` | https://www.prismo.space/jogos/ladrilho/ |
 | Linguiça (desafio do dia: ligar os números em ordem e preencher a grade; em teste, fora do site) | `linguica/` | https://www.prismo.space/jogos/linguica/ |
 | Queeeeen! (desafio do dia: uma rainha por linha, coluna e cor, sem encostar; em teste, fora do site) | `queeeeen/` | https://www.prismo.space/jogos/queeeeen/ |
@@ -62,7 +62,7 @@ Nesses sete jogos (Linguiça, Ladrilho, Queeeeen!, Soneca, Jujuba, Borboleta e C
 A **Easy Prismy** (`easy-prismy/`) só lê o banco, não grava nada:
 
 - **Desafios do dia:** top 5 de Queeeeen!, Ladrilho e Linguiça, e a posição da pessoa quando ela fica fora.
-- **Dias da semana:** a presença fica no aparelho (`easy-prismy-presenca`, anotada pelo `easy.js`). Conta o dia em que a pessoa terminou pelo menos um dos três; desistir não conta.
+- **Calendário do mês (banner):** a presença fica no aparelho (`easy-prismy-presenca`, anotada pelo `easy.js`) e cada dia ganha um X. Conta o dia em que a pessoa terminou pelo menos um dos três desafios; desistir e jogo livre não contam. Quando ela volta para a página, o lápis risca o dia de hoje, uma vez só (`easy-prismy-riscado` guarda o último dia riscado). Com `?demo`, o lápis risca toda vez que a página abre.
 - **Com dados de exemplo:** `easy-prismy/?demo`.
 
 Os três de desafio do dia (Linguiça, Ladrilho e Queeeeen!) têm dois endereços: `<jogo>/` abre o desafio do dia, que termina com o ranking em uma janelinha, e `<jogo>/?livre` abre o jogo livre, sem nome e sem ranking, com quantas partidas a pessoa quiser. O jogo livre não sorteia desafios que ainda vão cair no próximo ano.

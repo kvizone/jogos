@@ -15,7 +15,7 @@
   <style>
     @font-face { font-family: "Unbounded"; font-weight: 600; font-display: swap; src: url(fonte/unbounded-latin-600-normal.woff2) format("woff2"); }
     @font-face { font-family: "Unbounded"; font-weight: 800; font-display: swap; src: url(fonte/unbounded-latin-800-normal.woff2) format("woff2"); }
-    :root { --azul: #0134a7; --preto: #171614; --verde: #53d37e; --amarelo: #ffb11f; --rosa: #f8135b; --creme: #fff6e6; --vazio: #f0e6d9; --cinza: #746a5e; }
+    :root { --azul: #0134a7; --preto: #171614; --verde: #53d37e; --amarelo: #ffb11f; --rosa: #f8135b; --creme: #fff6e6; --vazio: #f0e6d9; --ceu: #8fb4ff; --cinza: #746a5e; }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { background: var(--creme); -webkit-text-size-adjust: 100%; }
     body { color: var(--preto); font: 600 14px/1.4 "Unbounded", system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
@@ -30,7 +30,13 @@
     nav { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; padding-top: calc(env(safe-area-inset-top) + 16px); }
     nav .voltar { width: 44px; height: 44px; display: grid; place-items: center; margin-left: -12px; }
     nav img { height: 24px; margin: 0 auto; display: block; }
-    h1 { font-size: min(45.5px, 11.65vw); line-height: 1; font-weight: 800; letter-spacing: -.02em; text-align: center; white-space: nowrap; margin-top: 18px; }
+    /* banner: nome, frase e o calendário do mês, que o lápis vai riscando */
+    .banner { position: relative; overflow: hidden; margin-top: 16px; padding: 26px 14px 14px; border-radius: 28px; background: var(--ceu); }
+    h1 { font-size: min(52px, 13.3vw); line-height: .93; font-weight: 800; letter-spacing: -.02em; padding-left: 8px; }
+    h1 span { display: block; }
+    .banner p { font-size: clamp(12px, 3.45vw, 13.5px); line-height: 1.4; padding-left: 10px; margin-top: 14px; }
+    .banner p span { display: block; }
+    #calendario { width: 100%; margin-top: 14px; overflow: visible; }
     /* o pingo do i é rosa: a letra vai sem pingo e ele é desenhado por cima */
     h1 i { position: relative; font-style: normal; }
     h1 i::before { content: ""; position: absolute; left: 50%; bottom: .93em; width: .27em; height: .225em; margin-left: -.135em; border-radius: 50%; background: var(--rosa); }
@@ -43,8 +49,6 @@
     h3 a::after { content: ""; position: absolute; inset: 0; border-radius: 24px; } /* o box inteiro é o link */
     h3 a:focus-visible { outline: none; } h3 a:focus-visible::after { outline: 3px solid var(--azul); outline-offset: 3px; }
 
-    /* dias da semana */
-    #semana { width: 100%; margin-top: 24px; overflow: visible; }
 
     /* desafios do dia */
     .dia ul { display: grid; gap: 12px; }
@@ -79,8 +83,10 @@
     @media (max-width: 359px) { .dia .box { grid-template-columns: 84px 1fr; gap: 12px; } .nome h3 { font-size: 14px; } .jogar { font-size: 11px; padding: 6px 10px; } .livre h3 { font-size: 13px; } }
     @media (min-width: 760px) {
       nav { padding-top: 28px; } nav img { height: 28px; }
-      h1 { font-size: 84px; margin-top: 30px; }
-      #semana { width: 440px; margin: 36px auto 0; }
+      .banner { --b: min(1px, calc((100vw - 40px) / 1120)); height: calc(var(--b) * 440); margin-top: 24px; padding: 0; border-radius: calc(var(--b) * 36); }
+      h1 { position: absolute; left: calc(var(--b) * 60); top: calc(var(--b) * 88); padding: 0; font-size: calc(var(--b) * 104); }
+      .banner p { position: absolute; left: calc(var(--b) * 65); top: calc(var(--b) * 306); padding: 0; margin: 0; font-size: max(14px, calc(var(--b) * 20)); }
+      #calendario { position: absolute; left: calc(var(--b) * 562); top: calc(var(--b) * 22); width: calc(var(--b) * 434); margin: 0; }
       h2 { font-size: 28px; } .titulo { margin: 56px 0 20px; } .titulo span { font-size: 15px; }
       .dia ul { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
       .dia .box { grid-template-columns: 1fr; align-content: start; gap: 12px; padding: 14px; }
@@ -98,8 +104,11 @@
       <a class="voltar" href="/" aria-label="Voltar para o site"><svg width="16" height="26" viewBox="0 0 16 26" aria-hidden="true"><path d="M13 3L3 13l10 10" fill="none" stroke="#171614" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
       <a href="/"><img src="img/prismo.svg" alt="prismo" /></a>
     </nav>
-    <h1 aria-label="easy prismy"><span aria-hidden="true">easy pr<i>ı</i>smy</span></h1>
-    <svg id="semana" viewBox="0 0 350 40" role="img"></svg>
+    <header class="banner">
+      <h1 aria-label="easy prismy"><span aria-hidden="true">easy</span><span aria-hidden="true">pr<i>ı</i>smy</span></h1>
+      <p><span>Minijogos para competir</span> <span>e procrastinar trabalho</span></p>
+      <svg id="calendario" viewBox="-10 -24 434 410" role="img"></svg>
+    </header>
 
     <section class="dia" aria-labelledby="t-dia">
       <div class="titulo"><h2 id="t-dia">Desafios do dia</h2><span id="data"></span></div>
@@ -149,10 +158,12 @@
     };
     const DEMO = new URLSearchParams(location.search).has("demo");
     const DIARIOS = ["queeeeen", "ladrilho", "linguica"], MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
-    const DIAS = ["segunda", "terça", "quarta", "quinta", "sexta", "sábado", "domingo"];
+    const MESES_INTEIROS = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
     const TETO = 90000; // nos jogos, pontos = 90000 menos os segundos
     const $ = (id) => document.getElementById(id);
     const cria = (tag, classe, texto) => { const e = document.createElement(tag); if (classe) e.className = classe; if (texto !== undefined) e.textContent = texto; return e; };
+    const ler = (k) => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } };
+    const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* ignora */ } };
     const bonito = (n) => n.toLowerCase().replace(/(^|\s)\S/g, (l) => l.toUpperCase());
     const tempo = (s) => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(s % 60).padStart(2, "0"); };
 
@@ -185,23 +196,81 @@
     }
 
     /* ============================================================
-       DIAS DA SEMANA: um gomo de linguiça por dia jogado
+       CALENDÁRIO DO MÊS: um X para cada dia em que a pessoa terminou um desafio.
+       O dia de hoje é riscado pelo lápis, na frente da pessoa, uma vez só.
        (a presença fica guardada no aparelho; quem anota é o /jogos/easy.js)
        ============================================================ */
-    function pintarSemana(hoje) {
-      const seg = hoje - diaDaSemana(hoje), h = hoje - seg, veio = DEMO ? [0, 1, 2] : window.EASY_PRISMY.presenca().map((d) => d - seg).filter((d) => d >= 0 && d < 7).sort();
-      const X = (i) => 17 + i * 316 / 6, ate = DEMO ? 2 : h, ultimo = veio.length ? veio[veio.length - 1] : -1, tudo = veio.length === 7;
-      let o = "";
-      for (let i = 0; i < 7; i++) if (!veio.includes(i)) o += `<circle cx="${X(i)}" cy="20" r="17" fill="#f0e6d9"/>`;
-      for (const i of veio) o += `<path d="M${X(i)} 20H${veio.includes(i + 1) ? X(i + 1) : X(i) + .01}" stroke="#53d37e" stroke-width="34" stroke-linecap="round" fill="none"/>`;
-      [..."STQQSSD"].forEach((l, i) => {
-        if (i === ultimo) { o += `<g class="pisca">${[-6, 6].map((k) => `<ellipse cx="${X(i) + k}" cy="20" rx="2.8" ry="4.9" fill="#171614"/>`).join("")}</g>`; return; }
-        const forte = veio.includes(i) || i === ate; o += `<text x="${X(i)}" y="24.6" text-anchor="middle" font-size="13" style="font-weight:${forte ? 800 : 600}" fill="${forte ? "#171614" : "#746a5e"}">${l}</text>`;
-      });
-      if (tudo) o += `<g transform="translate(${X(6)} 0) scale(.9)"><path d="M-11.6 7.5L-14.5 -5.3L-6.1 0.8L0 -9.4L6.1 0.8L14.5 -5.3L11.6 7.5Z" fill="currentColor" stroke="currentColor" stroke-width="2.9000000000000004" stroke-linejoin="round"/></g>`;
-      $("semana").innerHTML = o; $("semana").style.marginTop = tudo ? "38px" : "";
-      $("semana").setAttribute("aria-label", veio.length ? "Dias que você jogou nesta semana: " + veio.map((i) => DIAS[i]).join(", ") : "Você ainda não jogou nesta semana");
+    const LARG = 414, ALT = 372, RISCADO = "easy-prismy-riscado"; // último dia que o lápis já riscou
+    const largo = matchMedia("(min-width: 760px)"), semMovimento = matchMedia("(prefers-reduced-motion: reduce)");
+    let animando = 0, desenhado = "";
+    // o risco sai um pouco torto, sempre igual para o mesmo dia
+    function riscos(x, y, d, a) { // a = altura do risco, menor nos meses de 6 semanas
+      let n = 0; const j = (z) => { const v = Math.sin(d * 91.7 + ++n * 37.3) * 9999; return (v - Math.floor(v) - .5) * 2 * z; }, f = (v) => v.toFixed(1);
+      const um = (s) => `M${f(x - 13 * s + j(2))} ${f(y - a + j(2))}Q${f(x + j(4))} ${f(y + j(4))} ${f(x + 13 * s + j(2))} ${f(y + a + j(2))}`;
+      return [um(1), um(-1)];
     }
+    const risco = (p, extra = "") => `<path d="${p}" fill="none" stroke="#0134a7" stroke-width="5" stroke-linecap="round" ${extra}/>`;
+    // pose do lápis parado: ao lado do calendário no computador, em cima dele no celular
+    const descanso = () => largo.matches ? [436, 252, -64] : [344, -46, -78], escala = () => largo.matches ? .8 : .66;
+    function porLapis([x, y, ang], alto = 0) {
+      const a = ang * Math.PI / 180, k = escala(), d = 152 * k; y -= alto;
+      $("lapis").setAttribute("transform", `translate(${x} ${y}) rotate(${ang}) scale(${k})`);
+      $("lapis-olhos").setAttribute("transform", `translate(${x + d * Math.cos(a) - 3} ${y + d * Math.sin(a) + 3})`);
+    }
+    function pintarCalendario(hoje) {
+      const h = new Date(hoje * 86400000), mes = h.getUTCMonth(), dia = h.getUTCDate(), um = hoje - dia + 1, vazias = diaDaSemana(um), total = new Date(Date.UTC(h.getUTCFullYear(), mes + 1, 0)).getUTCDate();
+      const foi = new Set(DEMO ? Array.from({ length: dia }, (_, i) => i + 1).filter((d) => d === dia || d % 9 !== 6) : window.EASY_PRISMY.presenca().map((d) => d - um + 1).filter((d) => d > 0 && d <= dia));
+      const riscar = foi.has(dia) && (DEMO ? !desenhado : ler(RISCADO) !== hoje) && !semMovimento.matches;
+      const chave = [hoje, [...foi]].join(); if (animando || (chave === desenhado && !riscar)) return; desenhado = chave;
+      const linhas = Math.ceil((vazias + total) / 7), alt = Math.min(50, 230 / linhas), X = (c) => 45 + c * 54, Y = (l) => 122 + (l + .5) * alt;
+      let o = `<rect width="${LARG}" height="${ALT}" rx="24" fill="#fff"/><path d="M0 76V24a24 24 0 0 1 24-24H${LARG - 24}a24 24 0 0 1 24 24V76Z" fill="#f8135b"/><text x="30" y="53" font-size="30" fill="#171614">${MESES_INTEIROS[mes]}</text>`;
+      for (const k of [.2, .4, .6, .8]) o += `<rect x="${LARG * k - 6}" y="-15" width="12" height="32" rx="6" fill="#171614"/>`;
+      [..."STQQSSD"].forEach((l, i) => { o += `<text x="${X(i)}" y="109" font-size="14.5" text-anchor="middle" fill="#746a5e" style="font-weight:600">${l}</text>`; });
+      let xis = [];
+      for (let d = 1; d <= total; d++) {
+        const c = vazias + d - 1, x = X(c % 7), y = Y(Math.floor(c / 7)), agora = d === dia && riscar;
+        o += `<text ${d === dia ? 'id="hoje"' : ""} x="${x}" y="${y + 6}" font-size="16.5" text-anchor="middle" fill="${foi.has(d) && !agora ? "#b9aea0" : "#171614"}" style="font-weight:${d === dia ? 800 : 600}">${d}</text>`;
+        if (foi.has(d)) { const p = riscos(x, y, um + d, Math.min(13, alt * .27)); if (agora) xis = p; o += p.map((q, i) => risco(q, agora ? `id="risco${i}" visibility="hidden"` : "")).join(""); }
+      }
+      $("calendario").innerHTML = `<g transform="rotate(-2 ${LARG / 2} ${ALT / 2})">${o}
+        <g id="lapis"><path d="M0 0L64 -33H84V33H64Z" fill="#fff6e6" stroke="#fff6e6" stroke-width="6" stroke-linejoin="round"/><path d="M0 0L24 -12.4V12.4Z" fill="#0134a7" stroke="#0134a7" stroke-width="6" stroke-linejoin="round"/><path d="M62 -36H232V36H62Q78 24 62 12Q78 0 62 -12Q78 -24 62 -36Z" fill="#ffb11f"/><path d="M232 -36h22v72h-22z" fill="#171614"/><path d="M254 -36H280a24 24 0 0 1 24 24V12a24 24 0 0 1-24 24H254Z" fill="#f8135b"/></g>
+        <g id="lapis-olhos"><g class="pisca"><ellipse cx="-9.5" rx="4.4" ry="7.8" fill="#171614"/><ellipse cx="9.5" rx="4.4" ry="7.8" fill="#171614"/></g></g></g>`;
+      porLapis(descanso());
+      const lista = [...foi].sort((a, b) => a - b);
+      $("calendario").setAttribute("aria-label", `Calendário de ${MESES_INTEIROS[mes]}. ` + (lista.length ? "Dias em que você jogou: " + lista.join(", ") : "Você ainda não jogou neste mês"));
+      if (riscar) esperarVer(() => animar(hoje));
+    }
+    // só começa quando o calendário está na tela, para a pessoa não perder
+    let olho = null;
+    function esperarVer(f) {
+      if (olho) olho.disconnect();
+      if (!window.IntersectionObserver) return f();
+      olho = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) { olho.disconnect(); f(); } }, { threshold: .6 });
+      olho.observe($("calendario"));
+    }
+    function animar(hoje) {
+      const r = [$("risco0"), $("risco1")]; if (animando || !r[0]) return;
+      const L = r.map((e) => e.getTotalLength()), ponto = (i, p) => { const q = r[i].getPointAtLength(L[i] * p); return [q.x, q.y, -42]; };
+      r.forEach((e, i) => e.setAttribute("stroke-dasharray", `${L[i]} 99`));
+      const trecho = (t, a, b) => Math.max(0, Math.min(1, (t - a) / (b - a))), suave = (p) => p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2, meio = (a, b, p) => a.map((v, i) => v + (b[i] - v) * p);
+      let inicio = 0;
+      const passo = (agora) => {
+        inicio = inicio || agora; const t = (agora - inicio) / 1000, D = descanso(); let q = D, s = [0, 0], alto = 0, p;
+        if (t < .8) q = D;
+        else if (t < 1.45) { p = suave(trecho(t, .8, 1.45)); q = meio(D, ponto(0, 0), p); alto = Math.sin(p * Math.PI) * 22; }
+        else if (t < 1.75) { s = [suave(trecho(t, 1.45, 1.75)), 0]; q = ponto(0, s[0]); }
+        else if (t < 2) { s = [1, 0]; p = suave(trecho(t, 1.75, 2)); q = meio(ponto(0, 1), ponto(1, 0), p); alto = Math.sin(p * Math.PI) * 12; }
+        else if (t < 2.3) { s = [1, suave(trecho(t, 2, 2.3))]; q = ponto(1, s[1]); }
+        else if (t < 2.5) { s = [1, 1]; q = ponto(1, 1); }
+        else { s = [1, 1]; p = suave(trecho(t, 2.5, 3.2)); q = meio(ponto(1, 1), D, p); alto = p < 1 ? Math.sin(p * Math.PI) * 22 : Math.abs(Math.sin((t - 3.2) * 8)) * 12 * Math.max(0, 1 - (t - 3.2) / .8); }
+        s.forEach((v, i) => { r[i].setAttribute("visibility", v > 0 ? "visible" : "hidden"); r[i].setAttribute("stroke-dashoffset", L[i] * (1 - v)); });
+        if (s[1] > .5) { $("hoje").setAttribute("fill", "#b9aea0"); if (!DEMO) guardar(RISCADO, hoje); }
+        porLapis(q, alto);
+        if (t < 4) animando = requestAnimationFrame(passo); else { animando = 0; porLapis(descanso()); }
+      };
+      animando = requestAnimationFrame(passo);
+    }
+    largo.addEventListener("change", () => { if (!animando && $("lapis")) porLapis(descanso()); });
 
     /* ============================================================
        DESAFIOS DO DIA: top 5 de cada jogo e a posição da pessoa, se ficar fora
@@ -232,7 +301,7 @@
       if (window.EASY_PRISMY.anotar) window.EASY_PRISMY.anotar();
       const hoje = diaAgora(), d = new Date(hoje * 86400000);
       $("data").textContent = d.getUTCDate() + " " + MESES[d.getUTCMonth()];
-      pintarSemana(hoje);
+      pintarCalendario(hoje);
       document.querySelectorAll("[data-jogo]").forEach((b) => desafio(b, hoje));
     }
     atualizar();
