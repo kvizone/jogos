@@ -1,0 +1,50 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "salas": {
+      "$cod": {
+        ".read": "auth != null && $cod.matches(/^[A-Z]{4}$/)",
+        "info": {
+          ".write": "auth != null && $cod.matches(/^[A-Z]{4}$/) && ((data.child('dono').val() === auth.uid && (!newData.exists() || newData.child('dono').val() === auth.uid)) || (newData.child('dono').val() === auth.uid && (!data.exists() || data.child('criada').val() < now - 7200000)))",
+          ".validate": "newData.hasChildren(['dono', 'criada', 'fase'])",
+          "dono": { ".validate": "newData.isString() && newData.val().length < 60" },
+          "criada": { ".validate": "newData.isNumber() && newData.val() <= now" },
+          "fase": { ".validate": "newData.isString() && newData.val().matches(/^(sala|corre|fim)$/)" },
+          "largada": { ".validate": "newData.isNumber()" },
+          "pista": { ".validate": "newData.isNumber()" },
+          "$outro": { ".validate": false }
+        },
+        "vagas": {
+          "$n": {
+            ".write": "auth != null && $n.matches(/^[0-4]$/) && root.child('salas/' + $cod + '/info').exists() && ((!data.exists() && newData.child('uid').val() === auth.uid) || (data.child('uid').val() === auth.uid && (!newData.exists() || newData.child('uid').val() === auth.uid)) || (!newData.exists() && root.child('salas/' + $cod + '/info/dono').val() === auth.uid))",
+            ".validate": "newData.hasChildren(['uid', 'nome', 'bicho'])",
+            "uid": { ".validate": "newData.isString() && newData.val().length < 60" },
+            "nome": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 14" },
+            "bicho": { ".validate": "newData.isString() && newData.val().length <= 20" },
+            "roupa": { ".validate": "newData.isString() && newData.val().length <= 90" },
+            "$outro": { ".validate": false }
+          }
+        },
+        "pos": {
+          "$n": {
+            ".write": "auth != null && root.child('salas/' + $cod + '/vagas/' + $n + '/uid').val() === auth.uid",
+            ".validate": "newData.isString() && newData.val().length <= 90"
+          }
+        },
+        "lances": {
+          ".write": "auth != null && !newData.exists() && root.child('salas/' + $cod + '/info/dono').val() === auth.uid",
+          "$id": {
+            ".write": "auth != null && !data.exists() && newData.child('de').isString() && root.child('salas/' + $cod + '/vagas/' + newData.child('de').val() + '/uid').val() === auth.uid",
+            ".validate": "newData.hasChildren(['de', 'tipo', 'dado'])",
+            "de": { ".validate": "newData.isString() && newData.val().matches(/^[0-4]$/)" },
+            "tipo": { ".validate": "newData.isString() && newData.val().length <= 12" },
+            "dado": { ".validate": "newData.isString() && newData.val().length <= 60" },
+            "$outro": { ".validate": false }
+          }
+        },
+        "$outro": { ".validate": false }
+      }
+    }
+  }
+}

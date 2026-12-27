@@ -1,0 +1,281 @@
+// Plushover: regras da corrida, telas e controles.
+import { THREE, AMARELO, ROSA, AZUL, CREME, toon, iluminar } from './base.js';
+import { ELENCO, ROUPAS, criarBoneco, animar } from './bonecos.js';
+import * as M from './pista.js';
+import * as C from './camera.js';
+const $ = (i) => document.getElementById(i), sorte = (a) => a[Math.floor(Math.random() * a.length)];
+const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const VEL = 6.7, PULO = 8.6, GRAV = 23, IDS = Object.keys(ELENCO), LISTA = Object.keys(ROUPAS);
+await document.fonts?.load?.('800 40px Unbounded').catch(() => {});
+
+// ---------- o que fica guardado neste aparelho ----------
+const CH = 'plushover-1'; let eu = { nome: '', bicho: 'pamonha', roupa: {} };
+try { Object.assign(eu, JSON.parse(localStorage.getItem(CH) || '{}')); } catch {} if (!ELENCO[eu.bicho]) eu.bicho = 'pamonha';
+const guarda = () => { try { localStorage.setItem(CH, JSON.stringify(eu)); } catch {} };
+
+// ---------- desenho ----------
+const rend = new THREE.WebGLRenderer({ canvas: $('tela'), antialias: true, alpha: true }); let nitidez = Math.min(devicePixelRatio || 1, 1.5); rend.setPixelRatio(nitidez); rend.shadowMap.enabled = true; rend.shadowMap.type = THREE.PCFShadowMap;
+const sol = iluminar(M.mundo, rend, 15, 1536);
+// se o celular não der conta, baixa a qualidade aos poucos em vez de travar
+let lento = 0, nivel = 0; function vigia(dt) { if (dt > 0.09) return; lento += ((dt > 0.027 ? 1 : 0) - lento) * Math.min(1, dt * 0.7); if (lento > 0.6 && nivel < 3) { nivel++; lento = 0; if (nivel === 1) nitidez = Math.min(nitidez, 1.2); else if (nivel === 2) { sol.shadow.mapSize.set(768, 768); sol.shadow.map?.dispose(); sol.shadow.map = null; nitidez = Math.min(nitidez, 1); } else nitidez = 0.8; rend.setPixelRatio(nitidez); tamanho(); } }
+function tamanho() { rend.setSize(innerWidth, innerHeight, false); C.cam.aspect = innerWidth / innerHeight; C.cam.updateProjectionMatrix(); if (tela !== 'corrida') armaPalco(); }
+
+// ---------- som (sempre ligado, começa no primeiro toque) ----------
+let ac = null, mestre = null, proxNota = 0, passoM = 0;
+function acorda() { if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); mestre = ac.createDynamicsCompressor(); mestre.connect(ac.destination); } catch { return; } } if (ac.state !== 'running') ac.resume().catch(() => {}); }
+for (const e of ['pointerdown', 'touchend', 'keydown']) addEventListener(e, acorda, { passive: true, capture: true });
+function nota(f, ini, dur, { tipo = 'triangle', vol = 0.2, ate } = {}) { if (!ac || ac.state !== 'running') return; const t = Math.max(ac.currentTime, ini), o = ac.createOscillator(), g = ac.createGain(); o.type = tipo; o.frequency.setValueAtTime(f, t); if (ate) o.frequency.exponentialRampToValueAtTime(ate, t + dur); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur); o.connect(g).connect(mestre); o.start(t); o.stop(t + dur + 0.02); }
+const ag = () => (ac ? ac.currentTime : 0);
+const SOM = { toque() { nota(520, 0, 0.07, { vol: 0.14, ate: 780 }); }, pulo() { nota(330, 0, 0.16, { vol: 0.22, ate: 720 }); }, mergulho() { nota(620, 0, 0.25, { vol: 0.2, ate: 180 }); }, poc() { nota(170, 0, 0.12, { vol: 0.3, ate: 70 }); }, bate(f = 1) { nota(210, 0, 0.28, { tipo: 'square', vol: 0.09 + 0.05 * f, ate: 60 }); nota(900, 0, 0.1, { vol: 0.14, ate: 300 }); }, mola() { nota(240, 0, 0.3, { tipo: 'sine', vol: 0.32, ate: 900 }); }, volta() { nota(120, 0, 0.3, { tipo: 'square', vol: 0.15, ate: 48 }); [523, 784].forEach((f, i) => nota(f, ag() + 0.08 + i * 0.07, 0.14, { vol: 0.14 })); }, caiu() { nota(700, 0, 0.6, { vol: 0.18, ate: 90 }); }, conta() { nota(523, 0, 0.16, { tipo: 'square', vol: 0.1 }); }, ja() { nota(1046, 0, 0.4, { tipo: 'square', vol: 0.12 }); }, garra() { nota(130, 0, 0.3, { tipo: 'sawtooth', vol: 0.12, ate: 90 }); nota(1400, 0, 0.12, { vol: 0.12, ate: 900 }); }, vento() { nota(260, 0, 0.18, { vol: 0.2, ate: 620 }); }, empurra() { nota(150, 0, 0.2, { tipo: 'square', vol: 0.16, ate: 55 }); nota(1200, 0, 0.14, { vol: 0.2, ate: 500 }); }, fim() { [523, 659, 784, 1046, 784, 1046].forEach((f, i) => nota(f, ag() + i * 0.11, 0.24, { tipo: 'square', vol: 0.1 })); } };
+const BAIXO = [131, 0, 196, 0, 131, 0, 196, 165, 175, 0, 262, 0, 196, 0, 247, 196], MEL = [523, 0, 659, 784, 0, 659, 0, 523, 698, 0, 880, 0, 784, 698, 659, 587];
+setInterval(() => { if (!ac || ac.state !== 'running' || document.hidden) return; const calma = tela !== 'corrida', pas = calma ? 0.2 : 0.15; if (proxNota < ac.currentTime - 0.3) proxNota = ac.currentTime + 0.05; while (proxNota < ac.currentTime + 0.2) { const k = passoM % 16, b = BAIXO[k], m = MEL[k]; if (b) nota(b, proxNota, 0.16, { vol: calma ? 0.08 : 0.13 }); if (m && Math.floor(passoM / 32) % 2) nota(m, proxNota, 0.12, { tipo: 'square', vol: calma ? 0.013 : 0.022 }); if (!calma && k % 4 === 2) nota(2400, proxNota, 0.03, { tipo: 'square', vol: 0.02 }); proxNota += pas; passoM++; } }, 60);
+
+// ---------- quem corre ----------
+let gente = [], tempo = 0, relogio = 0, fase = 'fora', chegou = 0, acum = 0, ultimoNum = 9, voo = 0, festaT = 0;
+const ent = { x: 0, d: 0, pulo: false, segura: false, bote: false }; let apertou = -1, decidiu = true;
+const geoS = new THREE.CircleGeometry(0.58, 28), matS = new THREE.MeshBasicMaterial({ color: 0x1b1450, transparent: true, opacity: 0.2, depthWrite: false });
+const sombra = () => { const m = new THREE.Mesh(geoS, matS); m.rotation.x = -Math.PI / 2; m.renderOrder = 2; return m; };
+function etiqueta(txt) { const c = document.createElement('canvas'); c.width = 320; c.height = 80; const x = c.getContext('2d'); x.font = '800 38px Unbounded, sans-serif'; const w = Math.min(310, x.measureText(txt).width + 48); x.fillStyle = 'rgba(23,22,20,.82)'; x.beginPath(); x.roundRect(160 - w / 2, 8, w, 62, 31); x.fill(); x.fillStyle = '#fff6e6'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(txt, 160, 41, 270); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthTest: false })); s.scale.set(2.3, 0.575, 1); s.renderOrder = 9; return s; }
+// anel no chão que mostra onde a personagem vai cair de volta
+const alvoVolta = new THREE.Mesh(new THREE.RingGeometry(0.8, 1.05, 40), new THREE.MeshBasicMaterial({ color: CREME, transparent: true, depthWrite: false })); alvoVolta.rotation.x = -Math.PI / 2; alvoVolta.renderOrder = 4; alvoVolta.visible = false; M.mundo.add(alvoVolta);
+const seta = new THREE.Group(); { const m = M.peca(new THREE.ConeGeometry(0.26, 0.42, 4), AMARELO, [0, 0, 0], 0.07, seta); m.rotation.x = Math.PI; } M.mundo.add(seta);
+const CHECKS = [0, 11, 21, 29, 49.4, 66, 85.5, 103, 123];
+const vazio = () => ({ x: 0, d: 0, y: 0, vx: 0, vd: 0, vy: 0, chao: true, em: null, tombo: 0, barriga: 0, mergulho: false, check: 0, fim: 0, presa: false, gx: 0, gz: 0, rx: 0, rz: 0, rumo: Math.PI, passo: 0, amassa: 0, vamassa: 0, inv: 0, espera: 0, empurra: 0, acertou: false, protegido: 0, festa: 0 });
+function formar(sala) {   // sala: [{nome, bicho, roupa, minha}]
+  for (const c of gente) { M.mundo.remove(c.b.raiz, c.s); }
+  gente = sala.map((j, i) => { const c = { ...j, i, ...vazio(), b: criarBoneco(j.bicho, j.roupa), s: sombra(), ia: {} }; M.mundo.add(c.b.raiz, c.s); return c; });
+}
+const minha = () => gente.find((c) => c.minha);
+function largada() {
+  const vagas = [2, 0, 4, 1, 3]; gente.forEach((c, i) => { Object.assign(c, vazio(), { x: (vagas[i] - 2) * 2.6, d: 3.6, ia: { alvo: (vagas[i] - 2) * 2, troca: 0, atento: true, vel: 0.9 + Math.random() * 0.09, lado: Math.random() < 0.5 ? -1 : 1, briga: 5 + Math.random() * 4, max: 0, desde: tempo } }); c.px = c.x; c.pd = c.d; c.py = c.y; });
+  M.zerarPista(); chegou = 0; relogio = -3.4; ultimoNum = 9; voo = 0; festaT = 0; fase = 'voo'; acum = 0; larga(); $('hud').classList.add('voando'); $('dica').classList.remove('some'); chips();
+}
+function pular(c) {
+  if (c.presa || c.tombo > 0 || c.fim) return;
+  if (c.chao) { c.vy = PULO; if (c.em && c.em.vy !== undefined && c.em.g) { c.vy += Math.max(0, Math.min(2.4, c.em.vy * 0.8)); c.em.vy -= 1.2; } c.chao = false; c.vamassa = -4; if (c.minha) SOM.pulo(); }
+  else if (!c.mergulho && c.vy < 6.5) { c.mergulho = true; c.vy = Math.max(c.vy, 2.6); const m = Math.hypot(c.vx, c.vd), vx = m > 0.5 ? c.vx / m : 0, vd = m > 0.5 ? c.vd / m : 1, v = Math.max(9.4, Math.min(11, m + 2)); c.vx = vx * v; c.vd = vd * v; if (c.minha) SOM.mergulho(); }
+}
+// a força da batida decide a altura do voo, o giro e quanto tempo a pessoa fica no chão
+function tomba(c, vx, vd, forca) {
+  if (c.inv > 0 || c.presa || c.fim) return false; const f = Math.max(0.35, Math.min(1, forca / 10));
+  c.vx = vx; c.vd = vd; c.vy = 3.2 + f * 4; c.chao = false; c.tombo = 0.35 + f * 0.6; c.mergulho = false; c.barriga = 0; c.inv = 0.5; c.vamassa = 6 * f; c.gx = -vd * 1.25; c.gz = -vx * 1.25;
+  if (c.minha) { SOM.bate(f); C.treme(0.16 + f * 0.2); try { navigator.vibrate?.(20 + 40 * f); } catch {} } return true;
+}
+function renasce(c) { Object.assign(c, { x: Math.max(-4, Math.min(4, (c.i - 2) * 1.7)), d: c.check, vx: 0, vd: 0, vy: 0, tombo: 0, barriga: 0, mergulho: false, chao: false, rx: 0, rz: 0, inv: 1.2, presa: false, caindo: 0, rumo: Math.PI }); c.y = M.chaoEm(c.x, c.d) + 9; c.vy = -3; c.caiDoCeu = 1; c.px = c.x; c.pd = c.d; c.py = c.y; }
+
+// ---------- empurrão ----------
+const perto = (c, r) => gente.some((o) => o !== c && !o.presa && !o.fim && Math.hypot(o.x - c.x, o.d - c.d) < r && Math.abs(o.y - c.y) < 1.3);
+const geoRisco = new THREE.CapsuleGeometry(0.55, 1.6, 4, 8).rotateZ(Math.PI / 2);   // risquinhos de impacto
+const poofs = Array.from({ length: 5 }, () => { const g = new THREE.Group(); for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2 + 0.3, m = M.peca(geoRisco, i % 2 ? AMARELO : CREME, [Math.cos(a) * 0.5, Math.sin(a) * 0.5, 0], 0, g, [0.17, 0.17, 0.17]); m.rotation.z = a; m.castShadow = false; } g.visible = false; M.mundo.add(g); return { g, t: 0 }; }); let qP = 0;
+const poof = (x, y, d) => { const p = poofs[qP++ % 5]; p.t = 0.35; p.g.position.set(x, y, -d); };
+function empurrar(c) {
+  if (c.presa || c.tombo > 0 || c.fim || c.mergulho || c.espera > 0) return; c.espera = 0.75; c.empurra = 0.28; c.acertou = false; let s = Math.sin(c.rumo), f = -Math.cos(c.rumo), lim = 2.8; const s0 = s, f0 = f;
+  for (const o of gente) { if (o === c || o.presa || o.fim || Math.abs(o.y - c.y) > 1.2) continue; const dx = o.x + o.vx * 0.12 - c.x, dd = o.d + o.vd * 0.12 - c.d, q = Math.hypot(dx, dd) || 1; if (q < lim && (dx * s0 + dd * f0) / q > 0.2) { lim = q; s = dx / q; f = dd / q; } }
+  c.rumo = Math.atan2(s, -f); c.vx = s * 11; c.vd = f * 11; if (c.minha) SOM.vento();
+}
+function empurroes(dt) {
+  for (const c of gente) {
+    if (c.empurra > 0 && c.chao && M.chaoEm(c.x + c.vx * 0.07, c.d + c.vd * 0.07) < c.y - 1) { c.vx *= 0.2; c.vd *= 0.2; c.empurra = 0; }
+    c.espera = Math.max(0, c.espera - dt); c.empurra = Math.max(0, c.empurra - dt); c.protegido = Math.max(0, c.protegido - dt); if (!c.empurra || c.acertou || c.presa || c.tombo > 0) continue; const s = Math.sin(c.rumo), f = -Math.cos(c.rumo);
+    for (const o of gente) { if (o === c || o.presa || o.fim || o.protegido > 0) continue; const dx = o.x - c.x, dd = o.d - c.d, q = Math.hypot(dx, dd) || 0.01; if (q > 1.75 || Math.abs(o.y - c.y) > 1.2 || (dx * s + dd * f) / q < 0.35) continue; if (!tomba(o, (dx / q * 0.5 + s * 0.5) * 9, (dd / q * 0.5 + f * 0.5) * 9, 6)) continue; o.protegido = 2.2; c.acertou = true; c.vx *= 0.3; c.vd *= 0.3; poof((c.x + o.x) / 2, Math.max(c.y, o.y) + 0.85, (c.d + o.d) / 2); if (c.minha) { SOM.empurra(); try { navigator.vibrate?.(30); } catch {} } break; }
+  }
+}
+
+// ---------- quem o computador controla ----------
+function pensar(c, dt) {
+  const a = c.ia, o = { x: 0, d: 1, pulo: false }; a.troca -= dt; if (a.troca < 0) { a.troca = 0.9 + Math.random(); a.alvo = (Math.random() * 2 - 1) * 4.6; a.atento = Math.random() > 0.2; } let alvo = a.alvo;
+  if (c.d > 10 && c.d < 21) alvo = 4.4 + a.alvo * 0.2; else if (c.d >= 21 && c.d < 28.5) alvo = -4.4 + a.alvo * 0.2;
+  if (c.d >= 28.5 && c.d < 47.2) {
+    if (a.lado < 0) { const p = M.almofadas.find((q) => q.d > c.d + 1.1); alvo = p ? p.x + p.vx * 0.4 : c.x; if (p && c.chao && Math.abs(alvo - c.x) > 1.5) o.d = p.d - c.d < 4 ? 0.15 : 0.7; }
+    else { let g = M.gangorras.find((q) => Math.abs(q.d - c.d) < 3.4); alvo = 3.6 - (g ? g.a * 4 : 0); if (Math.abs(alvo - c.x) > 1.6 && c.d > 30.5) o.d = 0.1; }
+  }
+  if (c.d > 84 && c.d < 101) { alvo = -3.4 + a.alvo * 0.4; for (const b of M.cogumelos) if (b.d > c.d && b.d - c.d < 3 && Math.abs(b.x - c.x) < 1.4) alvo = b.x + (c.x > b.x ? 1.8 : -1.8); }
+  if (a.atento) {
+    for (const g of M.giros) if (c.chao && Math.abs(c.d - g.d) < 5) for (const k of [0.1, 0.18, 0.27]) if (M.barraBate(g, g.a + g.w * k, c.x + c.vx * k, c.d + c.vd * k)[0] < 0.9) o.pulo = true;
+    for (const p of M.pendulos) { const f = p.d - c.d; if (f > 0.9 && f < 3) { const k = f / VEL, x = p.x + p.vx * k * 0.9; if (Math.abs(x - c.x) < 2 && p.y < 3) o.d = 0; } }
+    for (const g of M.garras) if ((g.est === 'mira' || g.est === 'trava') && Math.hypot(g.x - c.x, g.d - c.d) < 2.2) alvo = c.x + (c.x > g.x ? 3 : -3);
+  }
+  o.x = Math.max(-1, Math.min(1, (Math.max(-6, Math.min(6, alvo)) - c.x) * 1.2));
+  if (c.chao) { const h = M.chaoEm(c.x + c.vx * 0.05, c.d + 0.6); if (o.d > 0.3 && (h < c.y - 1.6 || h > c.y + 0.3)) o.pulo = true; }
+  if (c.d > a.max + 0.5) { a.max = c.d; a.desde = tempo; } if (tempo - a.desde > 8) { c.inv = 0.2; a.lado *= -1; a.desde = tempo - 5; }
+  a.briga -= dt; if (a.briga < 0 && c.d < 31) a.briga = 1; if (a.briga < 0) { const s = Math.sin(c.rumo), f = -Math.cos(c.rumo); if (gente.some((q) => q !== c && !q.presa && !q.fim && !(q.protegido > 0) && Math.hypot(q.x - c.x, q.d - c.d) < 1.5 && (q.x - c.x) * s + (q.d - c.d) * f > 0.6)) { empurrar(c); a.briga = 6 + Math.random() * 6; } }
+  const m = minha(), dif = m && !m.fim ? m.d - c.d : 0; o.d *= a.vel + Math.max(-0.1, Math.min(0.08, dif * 0.01)); return o;
+}
+
+// ---------- física das personagens ----------
+function mover(c, o, dt) {
+  c.inv -= dt; c.vamassa += (-190 * c.amassa - 15 * c.vamassa) * dt; c.amassa = Math.max(-0.45, Math.min(0.5, c.amassa + c.vamassa * dt)); if (c.presa) return;
+  const rampa = c.chao && c.em === 'rampa', gang = c.chao && c.em && c.em.l;
+  if (c.fim) { const k = Math.min(1, 5 * dt), ax = (c.fim - 3) * 2.3, dx = ax - c.x, dd = 145.5 - c.d, q = Math.hypot(dx, dd), v = Math.min(VEL, q * 4); c.vx += ((q > 0.05 ? dx / q * v : 0) - c.vx) * k * 2; c.vd += ((q > 0.05 ? dd / q * v : 0) - c.vd) * k * 2; c.parou = q < 0.4; if (c.parou && c.chao && Math.random() < 0.012) { c.vy = 4 + Math.random() * 2; c.chao = false; } }
+  else if (c.tombo > 0) { c.tombo -= dt; if (c.chao) { const at = rampa ? 1 : 3.4; c.vx *= Math.exp(-at * dt); c.vd *= Math.exp(-at * dt); if (rampa) c.vd += 5 * dt; } if (c.tombo <= 0 && !c.chao) c.tombo = 0.05; }
+  else if (c.empurra > 0 && !c.acertou) { if (o.pulo) pular(c); }
+  else if (!c.mergulho) {
+    if (o.pulo) pular(c); const forca = c.chao ? (rampa ? 17 : 46) : 20, tx = o.x * VEL, td = o.d * VEL + (rampa ? 3.4 : 0), ex = tx - c.vx, ed = td - c.vd, m = Math.hypot(ex, ed), k = m ? Math.min(1, forca * dt / m) : 0; c.vx += ex * k; c.vd += ed * k;
+  } else if (o.pulo) pular(c);
+  let ax = 0, ad = 0; if (c.chao && c.d > M.ESTEIRA.d0 && c.d < M.ESTEIRA.d1 && Math.abs(c.x) > 0.4) ad = c.x < 0 ? M.ESTEIRA.v : -M.ESTEIRA.v; if (c.chao && c.em?.vx !== undefined && c.em.g) ax = c.em.vx; if (gang) ax = -c.em.a * 7;
+  const nx = c.x + (c.vx + ax) * dt, nd = c.d + (c.vd + ad) * dt; if (M.chaoEm(nx, c.d) > c.y + 0.34) c.vx *= -0.2; else c.x = nx; if (M.chaoEm(c.x, nd) > c.y + 0.34) c.vd *= -0.15; else c.d = nd;
+  c.d = Math.max(-7.8, Math.min(M.FIM - 1, c.d)); if (c.d > 68 && c.d < 84.4 && c.y > -5 && Math.abs(c.x) > 6.3) { c.x = Math.sign(c.x) * 6.3; c.vx *= -0.5; } if (c.d < 9.4 && Math.abs(c.x) > 6.4) { c.x = Math.sign(c.x) * 6.4; c.vx = 0; }
+  const antes = c.y, era = c.chao; c.vy -= GRAV * dt; c.y += c.vy * dt; const h = M.chaoEm(c.x, c.d, c);
+  if ((c.vy <= 0 && c.y <= h && antes >= h - 0.4) || (era && c.vy <= 0 && c.y - h < 0.22 && c.y >= h)) {   // o segundo caso mantém o pé no chão na descida
+    if (!era) { const q = -c.vy; if (q > 3) { c.vamassa += Math.min(7, q * 0.55); if (c.caiDoCeu) { c.caiDoCeu = 0; c.vamassa += 9; for (let i = 0; i < 3; i++) { const a = i * 2.1 + 0.5; poof(c.x + Math.sin(a) * 0.9, h + 0.35, c.d + Math.cos(a) * 0.9); } if (c.minha) { SOM.volta(); C.treme(0.2); try { navigator.vibrate?.(35); } catch {} } } if (c.minha) SOM.poc(); if (c.em?.r && c.em.anda !== undefined) c.em.vy -= q * 0.3; if (c.em?.l) c.em.w -= (c.x - c.em.x) * q * 0.03; } if (c.mergulho) { c.mergulho = false; c.tombo = 0.4; c.barriga = 1; c.gx = c.gz = 0; } if (c.tombo > 0 && !c.barriga && q > 5) { c.y = h; c.vy = q * 0.38; c.chao = false; return; } }
+    c.y = h; c.vy = 0; c.chao = true;
+  } else if (c.y > h + 0.05) c.chao = false;
+  if (c.tombo <= 0) c.barriga = 0; const piso = M.chaoEm(0, c.check) ; 
+  if (c.y < (c.d > 80 ? -4 : 0) - 8 && !c.caindo) { if (c.minha) { c.caindo = 1; SOM.caiu(); C.voltar(); renasce(c); } else renasce(c); }
+  for (const k of CHECKS) if (c.d > k && k > c.check && c.chao && !c.fim) c.check = k;
+}
+function colisoes() {
+  for (const c of gente) { if (c.presa || c.fim) continue;
+    for (const g of M.giros) if (Math.abs(c.d - g.d) < 5.2) { if (c.y < 0.72 && c.y > -0.5) { const [q, k] = M.barraBate(g, g.a, c.x, c.d); if (q < 0.66) { const rx = c.x - g.x, rz = -(c.d - g.d), s = Math.sign(g.w), m = Math.hypot(rx, rz) || 1, v = Math.max(4.5, Math.min(9.5, Math.abs(g.w) * Math.abs(k) * 1.35 + 2)); if (tomba(c, rz * s / m * v, rx * s / m * v, v)) g.w *= 0.55; } } const dx = c.x - g.x, dd = c.d - g.d, q = Math.hypot(dx, dd) || 0.01; if (q < 1.25 && c.y < 1.2) { c.x += dx / q * (1.25 - q); c.d += dd / q * (1.25 - q); } }
+    for (const p of M.pendulos) if (Math.abs(c.d - p.d) < 1.8) { const dx = c.x - p.x, dd = c.d - p.d, dy = c.y + 0.7 - p.y, q = Math.hypot(dx, dd, dy) || 0.01, s = p.r + 0.52; if (q < s) { const v = Math.abs(p.vx); if (v > 2.2 && dx * Math.sign(p.vx) > -0.5 && tomba(c, Math.sign(p.vx) * Math.min(11, v * 1.15 + 1), (dd / q) * 3 - 1.5, v + 2)) p.w *= 0.5; else { const h = Math.hypot(dx, dd) || 0.01; c.x += dx / h * (s - q); c.d += dd / h * (s - q); } } }
+    for (const b of M.bolas) if (b.espera <= 0) { const dx = c.x - b.x, dd = c.d - b.d, dy = c.y + 0.6 - b.y, q = Math.hypot(dx, dd, dy) || 0.01, s = b.r + 0.48; if (q < s) { const h = Math.hypot(dx, dd) || 0.01, rel = (b.vx - c.vx) * dx / h + (b.vd - c.vd) * dd / h; if (rel > 2.5) { tomba(c, dx / h * (rel + 3) + b.vx * 0.4, dd / h * (rel + 3) + b.vd * 0.5, rel + 2); b.vx -= dx / h * rel * 0.5; b.vd -= dd / h * rel * 0.5; } else { c.x += dx / h * (s - q); c.d += dd / h * (s - q); b.vx -= dx / h * 1.2; b.vd -= dd / h * 0.8; } } }
+    for (const b of M.cogumelos) { const dx = c.x - b.x, dd = c.d - b.d, q = Math.hypot(dx, dd) || 0.01; if (q < b.r + 0.42 && c.y < -2.6) { b.v += 7; if (c.inv <= 0 && tomba(c, dx / q * 7.6, dd / q * 7.6, 4)) { if (c.minha) SOM.mola(); } else { c.x = b.x + dx / q * (b.r + 0.42); c.d = b.d + dd / q * (b.r + 0.42); } } }
+  }
+  for (let i = 0; i < gente.length; i++) for (let j = i + 1; j < gente.length; j++) { const a = gente[i], b = gente[j]; if (a.presa || b.presa || a.fim || b.fim) continue; const dx = b.x - a.x, dd = b.d - a.d, q = Math.hypot(dx, dd); if (q < 0.98 && q > 0.001 && Math.abs(a.y - b.y) < 1.1) { const k = (0.98 - q) / 2, nx = dx / q, nd = dd / q; a.x -= nx * k; b.x += nx * k; a.d -= nd * k; b.d += nd * k; const v = (a.vx - b.vx) * nx + (a.vd - b.vd) * nd; if (v > 0) { a.vx -= nx * v * 0.35; a.vd -= nd * v * 0.35; b.vx += nx * v * 0.35; b.vd += nd * v * 0.35; } } }
+}
+function moverGarras(dt) {
+  const m = minha();
+  for (const g of M.garras) { g.t -= dt; const vale = (c) => !c.presa && !c.fim && c.d > g.d0 && c.d < g.d1 && c.y < -1.5, pertoDeMim = m && Math.abs(g.d - m.d) < 11;
+    if (g.est === 'espera') { g.h += (10 - g.h) * Math.min(1, 4 * dt); g.abre += (1 - g.abre) * Math.min(1, 8 * dt); if (g.t < 0 && fase === 'corre') { const l = gente.filter(vale); if (l.length) { g.quem = sorte(l); g.est = 'mira'; g.t = 0.85; } } }
+    else if (g.est === 'mira') { const q = g.quem; if (vale(q)) { const k = Math.min(1, 6 * dt); g.x += (q.x + q.vx * 0.1 - g.x) * k; g.d += (Math.max(g.d0, Math.min(g.d1, q.d + 0.8)) - g.d) * k; } g.h += (8 - g.h) * Math.min(1, 6 * dt); if (g.t < 0) { g.est = 'trava'; g.t = 0.6; if (pertoDeMim) SOM.conta(); } }
+    else if (g.est === 'trava') { if (g.t < 0) { g.est = 'desce'; g.vh = 0; if (pertoDeMim) SOM.garra(); } }
+    else if (g.est === 'desce') { g.vh += 90 * dt; g.h -= g.vh * dt; if (g.h <= 0.6) { g.h = 0.6; g.est = 'fecha'; g.t = 0.3; if (m && Math.abs(g.d - m.d) < 7) C.treme(0.22); const q = gente.filter((c) => !c.presa && !c.fim && c.y < -2.2 && Math.hypot(c.x - g.x, c.d - g.d) < 1.4)[0]; if (q) { g.presa = q; g.minha = q.minha; Object.assign(q, { presa: true, vx: 0, vd: 0, vy: 0, tombo: 0, mergulho: false, barriga: 0, chao: false }); } } }
+    else if (g.est === 'fecha') { g.abre += (0 - g.abre) * Math.min(1, 16 * dt); if (g.t < 0) { g.est = 'sobe'; g.t = 1.35; } }
+    else if (g.est === 'sobe') { g.h += (5.4 - g.h) * Math.min(1, 3 * dt); if (g.presa) g.d += (103.8 - g.d) * Math.min(1, 2.4 * dt); if (g.t < 0) { if (g.presa) { const q = g.presa; Object.assign(q, { presa: false, vy: 0, inv: 1, check: 103 }); g.presa = null; } g.minha = false; g.est = 'espera'; g.t = 1 + Math.random(); } }
+    if (g.presa) { const q = g.presa, k = Math.min(1, 18 * dt); q.x += (g.x - q.x) * k; q.d += (g.d - q.d) * k; q.y += (g.h - 4 - 0.55 - q.y) * k; }
+  }
+}
+function cruzou(c) { c.fim = ++chegou; c.t = relogio; c.tombo = 0; c.mergulho = false; if (c.minha) { fase = 'festa'; festaT = 0; SOM.fim(); festejar(); $('hud').hidden = true; mostra(`${c.fim}º`); larga(); } }
+function passo(dt) {
+  tempo += dt; for (const c of gente) { c.px = c.x; c.pd = c.d; c.py = c.y; }
+  if (fase === 'conta') { relogio += dt; const n = Math.ceil(-relogio); if (n !== ultimoNum) { ultimoNum = n; if (n <= 3 && n > 0) { mostra(String(n)); SOM.conta(); } } if (relogio >= 0) { fase = 'corre'; mostra('JÁ!'); SOM.ja(); setTimeout(() => $('dica').classList.add('some'), 5000); } }
+  else if (fase === 'corre' || fase === 'festa') relogio += dt;
+  M.mexer(tempo, dt, gente); if (fase !== 'voo') moverGarras(dt); empurroes(dt); const m = minha();
+  if (apertou >= 0) { if (!decidiu && !perto(m, 2.5)) { ent.pulo = true; decidiu = true; } if (tempo - apertou > 0.17) { decidiu = true; ent.segura = true; } }
+  if ((ent.segura || ent.bote) && fase === 'corre' && (ent.bote || perto(m, 2.5))) { empurrar(m); ent.bote = false; }
+  for (const c of gente) { let o = { x: 0, d: 0, pulo: false }; if ((fase === 'corre' || fase === 'festa') && !c.fim) o = c.minha && !window.__auto ? { x: ent.x, d: ent.d, pulo: ent.pulo } : pensar(c, dt); mover(c, o, dt); if (!c.fim && c.d > M.META && c.chao) cruzou(c); }
+  ent.pulo = false; if (fase !== 'voo') colisoes();
+}
+
+// ---------- desenho das personagens ----------
+const estado = {};
+function posar(c, dt, al) {
+  const x = c.px + (c.x - c.px) * al, d = c.pd + (c.d - c.pd) * al, y = c.py + (c.y - c.py) * al, v = Math.hypot(c.vx, c.vd), b = c.b; Object.assign(c, { ix: x, id: d, iy: y });
+  c.passo += v * dt * 2.25; const cor = c.chao && v > 0.7 && c.tombo <= 0; const alvo = c.fim && c.parou ? Math.PI : v > 0.7 && c.tombo <= 0 && !c.empurra ? Math.atan2(c.vx, -c.vd) : c.rumo; const df = Math.atan2(Math.sin(alvo - c.rumo), Math.cos(alvo - c.rumo)); c.rumo += df * Math.min(1, 14 * dt);
+  b.raiz.position.set(x, y, -d); b.raiz.rotation.y = c.rumo; const g = b.giro, k = Math.min(1, 16 * dt);
+  if (c.tombo > 0 && !c.barriga) { c.rx += c.gx * dt; c.rz += c.gz * dt; g.rotation.set(c.rx * 1.2, 0, c.rz * 1.2); } else { c.rx = c.rz = 0; for (const e of ['x', 'z']) g.rotation[e] = Math.atan2(Math.sin(g.rotation[e]), Math.cos(g.rotation[e])); const inc = c.mergulho || c.barriga ? 1.35 : c.empurra ? 0.4 : cor ? 0.12 + Math.min(0.12, v * 0.012) : 0; g.rotation.x += (inc - g.rotation.x) * k; const lado = c.presa ? Math.sin(tempo * 7) * 0.22 : cor ? Math.sin(c.passo) * 0.07 : 0; g.rotation.z += (lado - g.rotation.z) * k; }
+  const am = c.amassa; g.scale.set(1 + am * 0.45, 1 - am * 0.6, 1 + am * 0.45); g.position.y = b.base * (1 - am * 0.6) + (cor ? Math.abs(Math.sin(c.passo)) * 0.1 : 0) - (c.barriga ? 0.32 : 0);
+  Object.assign(estado, { correndo: cor, passo: c.passo, ar: !c.chao && !c.presa, mergulho: c.mergulho || c.barriga, presa: c.presa || !!c.caiDoCeu, festa: c.fim && c.parou, empurra: c.empurra > 0 || (c.minha && ent.segura && fase === 'corre' && !c.presa), parado: !cor, tempo: tempo + c.i, vy: c.vy }); animar(b, estado, dt);
+  const h = M.chaoEm(x, d); if (c.minha) { alvoVolta.visible = !!c.caiDoCeu; if (c.caiDoCeu) { alvoVolta.position.set(x, h + 0.05, -d); const q = 0.75 + Math.min(1.2, (y - h) * 0.14); alvoVolta.scale.set(q, q, 1); alvoVolta.material.opacity = Math.min(1, 1.2 - (y - h) * 0.07); } } c.s.visible = h > -50; if (c.s.visible) { c.s.position.set(x, h + 0.045, -d); const e = Math.max(0.4, 1 - (y - h) * 0.11); c.s.scale.set(e, e, 1); c.s.rotation.x = -Math.PI / 2 - (c.em === 'rampa' ? 0.245 : 0); }
+}
+const confetes = Array.from({ length: 80 }, (_, i) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.3), new THREE.MeshBasicMaterial({ color: [ROSA, AMARELO, 0x53d37e, AZUL, 0x7b5cff][i % 5], side: THREE.DoubleSide })); m.visible = false; return { m, v: new THREE.Vector3(), g: Math.random() * 6 }; });
+function chover(cena, x, y, z, l) { for (const c of confetes) { cena.add(c.m); c.m.visible = true; c.m.position.set(x + (Math.random() - 0.5) * l, y + Math.random() * 6, z + (Math.random() - 0.5) * 6); c.v.set((Math.random() - 0.5) * 2, -1 - Math.random(), (Math.random() - 0.5) * 2); } }
+function festejar() { chover(M.mundo, 0, 6, -146, 14); }
+function confete(dt, piso) { for (const c of confetes) if (c.m.visible) { c.v.y = Math.max(-2.4, c.v.y - 5 * dt); c.m.position.addScaledVector(c.v, dt); c.m.rotation.set(tempo * 4 + c.g, tempo * 3 + c.g, 0); if (c.m.position.y < piso) c.m.visible = false; } }
+
+// ---------- palco das telas ----------
+const palco = new THREE.Scene(), solP = iluminar(palco, rend, 9, 1024), limpa = () => { palco.clear(); palco.add(solP, solP.target); }; let bonecos = [], garraP = null, girando = 0, giroV = 0;
+const FUNDO = { azul: M.ceu('#8fd9f2', '#a4e2f7', 0.36), roxo: M.ceu('#7b5cff', '#8b70ff', 0.42) };
+const poePalco = (id, roupa, x, y, z, rumo, pose) => { const b = criarBoneco(id, roupa); b.raiz.position.set(x, y, z); b.raiz.rotation.y = rumo; palco.add(b.raiz); const s = sombra(); s.position.set(x, y + 0.03, z); palco.add(s); bonecos.push({ b, pose, rumo, i: bonecos.length, passo: Math.random() * 6 }); return b; };
+function armaPalco(novo) {
+  const pe = innerWidth < innerHeight, est = innerHeight / innerWidth; if (novo) { limpa(); bonecos = []; garraP = null; girando = 0; giroV = 0; confetes.forEach((c) => { c.m.visible = false; }); }
+  if (tela === 'inicio' || tela === 'codigo' || tela === 'conta') {
+    if (novo) { palco.background = tela === 'inicio' ? FUNDO.azul : FUNDO.roxo; if (tela === 'inicio') { M.bloco(60, 1.4, 34, AMARELO, [0, -0.7, 4], 0.4, palco); [['pamonha', 0, 4.3, -0.05], ['gata', -1.8, 2.2, 0.15], ['pitu', 1.8, 2, -0.2], ['pacoca', 2.9, -1.4, -0.25], ['ursinho', -2.8, -1.6, 0.25], ['madame', 0.2, -1.8, 0]].forEach(([id, x, z, r]) => poePalco(id, {}, x, 0, z, r, 'correndo')); garraP = M.desenhaGarra(); garraP.g.scale.setScalar(1.15); palco.add(garraP.g); } }
+    C.cameraPalco(pe ? [0, 3.4, 15.6] : [0, 3, 13], pe ? [0, 1.9, 0] : [0, 2, 0], pe ? 48 : 38, pe || tela !== 'inicio' ? {} : { lado: -0.2 });
+  } else if (tela === 'bicho') {
+    if (novo) { palco.background = FUNDO.azul; M.peca(M.cil(0.98, 1.02, 0.16, 48), AZUL, [0, -0.08, 0], 0.07, palco); poePalco(eu.bicho, eu.roupa, 0, 0, 0, 0, 'festa'); }
+    C.cameraPalco([0, 1.55, 7], [0, 0.72, 0], pe ? Math.max(38, 21 * est) : 30, pe ? { sobe: 0.285 } : { lado: 0.2, sobe: 0.02 });
+  } else if (tela === 'sala') {
+    if (novo) palco.background = FUNDO.roxo; C.cameraPalco([0, 5.2, 13.6], [0, 0.6, 0], pe ? Math.max(38, 23.5 * est) : 36, pe ? { sobe: -0.09 } : { lado: -0.17 });
+  } else if (tela === 'fim') {
+    C.cameraPalco([0, 4.4, 13], [0, 1.5, 0], pe ? Math.max(46, 28 * est) : 42, pe ? { sobe: 0.225 } : { lado: 0.18 });
+  }
+}
+const VAGAS = [[0, -3.2], [-2.35, -1.6], [2.35, -1.6], [-1.35, 1.7], [1.35, 1.7]], CORV = [AMARELO, ROSA, 0x8fd9f2, 0x53d37e, 0xffcf6b];
+function desenhaSala() { limpa(); bonecos = []; VAGAS.forEach(([x, z], i) => { const j = sala[i]; M.peca(M.cil(0.92, 1.04, 0.6, 36), j ? CORV[i] : 0x9c86ff, [x, -0.3, z], 0.08, palco); if (j) { poePalco(j.bicho, j.roupa, x, 0, z, 0, i % 2 ? 'parado' : 'festa'); const t = etiqueta(j.nome); t.position.set(x, i > 2 ? -0.95 : 2.35, i > 2 ? z + 1.3 : z); palco.add(t); } }); }
+function desenhaPodio(ordem) { limpa(); bonecos = []; palco.background = FUNDO.azul; M.bloco(40, 1.4, 22, CREME, [0, -0.7, 0], 0.4, palco); [[0, 2, AMARELO], [-2.35, 1.4, 0x8fd9f2], [2.35, 0.9, 0xff8fc0]].forEach(([x, a, cor], i) => { M.bloco(2.2, a, 2.2, cor, [x, a / 2, 0], 0.25, palco); const c = ordem[i]; poePalco(c.bicho, c.roupa, x, a, 0, 0, 'festa'); }); poePalco(ordem[3].bicho, ordem[3].roupa, -1.5, 0, 2.7, 0.15, 'parado'); poePalco(ordem[4].bicho, ordem[4].roupa, 1.5, 0, 2.7, -0.15, 'parado'); chover(palco, 0, 5, 0, 12); }
+
+// ---------- telas ----------
+let tela = 'inicio', sala = [], timers = [], ocupado = false;
+const buraco = $('iris'); function iris(meio) {   // a tela fecha em círculo, troca o que precisa e abre de novo
+  if (ocupado) { meio(); return; } ocupado = true; const R0 = Math.hypot(innerWidth, innerHeight) / 2 + 20, t0 = performance.now(), F = calmo ? 60 : 260; let foi = false; buraco.hidden = false;
+  const q = (t) => { const k = (t - t0) / F; let r; if (k < 1) r = R0 * (1 - k * k); else if (k < 1.35) { r = 0; if (!foi) { foi = true; meio(); } } else r = R0 * Math.pow((k - 1.35), 1.6); if (k > 1 && !foi) { foi = true; meio(); } const m = `radial-gradient(circle at 50% 50%, transparent ${Math.max(0, r - 1)}px, #000 ${r}px)`; buraco.style.webkitMaskImage = m; buraco.style.maskImage = m; if (k < 2.35) requestAnimationFrame(q); else { buraco.hidden = true; ocupado = false; } }; requestAnimationFrame(q);
+}
+function abre(t) { timers.forEach(clearTimeout); timers = []; tela = t; for (const s of document.querySelectorAll('.tl')) s.hidden = s.id !== 't-' + t; $('hud').hidden = t !== 'corrida'; if (t === 'corrida') { C.soltaPalco(); return; } armaPalco(true); if (t === 'bicho') { aba = 'bichos'; pintaBicho(); } if (t === 'sala') { desenhaSala(); pintaSala(); chegam(); } if (t === 'conta') $('c-nome').value = eu.nome; }
+const vai = (t) => { SOM.toque(); iris(() => abre(t)); };
+let destino = 'criar'; const depoisDaConta = () => vai('bicho');
+$('b-criar').onclick = () => { destino = 'criar'; eu.nome ? depoisDaConta() : vai('conta'); };
+$('b-codigo').onclick = () => { cod = ''; pintaCod(); vai('codigo'); }; $('b-conta').onclick = () => { destino = 'inicio'; vai('conta'); };
+for (const b of document.querySelectorAll('.vol')) b.onclick = () => vai(b.dataset.v);
+// código
+let cod = ''; const caixas = (e, t) => { e.innerHTML = ''; for (let i = 0; i < 4; i++) { const s = document.createElement('span'); s.textContent = t[i] || ''; if (i === t.length) s.className = 'on'; e.append(s); } };
+function pintaCod() { caixas($('cx-cod'), cod); $('b-entrar').disabled = cod.length < 4; }
+for (const l of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ') { const b = document.createElement('button'); b.type = 'button'; b.textContent = l; b.onclick = () => { if (cod.length < 4) { cod += l; SOM.toque(); pintaCod(); } }; $('teclas').append(b); }
+{ const b = document.createElement('button'); b.type = 'button'; b.className = 'ap'; b.setAttribute('aria-label', 'Apagar'); b.innerHTML = '<svg viewBox="0 0 24 24"><path d="M9 5h11v14H9l-6-7zM12 9l5 6m0-6-5 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'; b.onclick = () => { cod = cod.slice(0, -1); pintaCod(); }; $('teclas').append(b); }
+$('b-entrar').onclick = () => { destino = 'codigo'; codSala = cod; eu.nome ? depoisDaConta() : vai('conta'); };
+// conta (nesta versão nada é enviado: só o nome fica neste aparelho)
+$('c-fone').addEventListener('input', (e) => { const n = e.target.value.replace(/\D/g, '').slice(0, 11); e.target.value = n.length < 3 ? n : `(${n.slice(0, 2)}) ${n.length > 10 ? n.slice(2, 7) + '-' + n.slice(7) : n.length > 6 ? n.slice(2, 6) + '-' + n.slice(6) : n.slice(2)}`; });
+$('f-conta').addEventListener('submit', (e) => { e.preventDefault(); const n = $('c-nome').value.trim().slice(0, 14); if (!n) { $('c-nome').focus(); $('c-erro').hidden = false; return; } $('c-erro').hidden = true; eu.nome = n; guarda(); $('c-email').value = $('c-fone').value = ''; document.activeElement?.blur(); destino === 'inicio' ? vai('inicio') : depoisDaConta(); });
+// personagem e guarda-roupa
+let aba = 'bichos'; const fotos = {};
+function fotografa() { const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); r.setSize(150, 150); const c = new THREE.PerspectiveCamera(22, 1, 0.1, 30), s = new THREE.Scene(), luz = new THREE.DirectionalLight(0xfff1dc, 3.14), amb = new THREE.HemisphereLight(0xffffff, 0xe8d4ff, 0), clica = (b, y, z) => { s.clear(); luz.position.set(-3, 4.5, 5); s.add(b.raiz, luz, amb); c.position.set(0, y + 0.05, z); c.lookAt(0, y, 0); r.render(s, c); return r.domElement.toDataURL(); }; for (const id of IDS) fotos[id] = clica(criarBoneco(id), 1.08, 3.9); for (const p of LISTA) { const R = ROUPAS[p], b = criarBoneco('ursinho', { [R.lugar]: p }); if (R.lugar === 'costas') b.raiz.rotation.y = 2.5; fotos[p] = clica(b, R.lugar === 'cabeca' ? 1.28 : R.lugar === 'corpo' ? 0.78 : R.lugar === 'costas' ? 0.6 : 1.0, R.lugar === 'corpo' ? 4.6 : R.lugar === 'costas' ? 4.4 : 4.1); } r.dispose(); r.forceContextLoss?.(); }
+function pintaBicho() {
+  $('n-bicho').textContent = ELENCO[eu.bicho].nome; $('b-armario').setAttribute('aria-pressed', String(aba === 'roupas')); const g = $('grade'); g.innerHTML = ''; g.className = 'grade ' + aba;
+  const op = (id, sel, nome, fundo, de, faz) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'op'; b.setAttribute('aria-pressed', String(sel)); b.setAttribute('aria-label', nome); b.style.background = fundo; const im = document.createElement('img'); im.src = fotos[id]; im.alt = ''; b.append(im); if (de) { const t = document.createElement('em'); t.textContent = de; b.append(t); } b.onclick = () => { SOM.toque(); faz(); guarda(); armaPalco(true); pintaBicho(); }; g.append(b); };
+  if (aba === 'bichos') for (const id of IDS) op(id, eu.bicho === id, ELENCO[id].nome, ELENCO[id].fundo, '', () => { eu.bicho = id; });
+  else for (const p of LISTA) { const l = ROUPAS[p].lugar; op(p, eu.roupa[l] === p, ROUPAS[p].nome, '#fff6e6', ROUPAS[p].de, () => { if (eu.roupa[l] === p) delete eu.roupa[l]; else eu.roupa[l] = p; }); }
+}
+$('b-armario').onclick = () => { aba = aba === 'roupas' ? 'bichos' : 'roupas'; SOM.toque(); pintaBicho(); };
+$('b-pronto').onclick = () => { if (destino === 'criar') codSala = Array.from({ length: 4 }, () => sorte('BCDFGHJLMNPRSTVZ'.split('').concat('AEIOU'.split('')))).join(''); sala = [{ nome: eu.nome || 'Você', bicho: eu.bicho, roupa: { ...eu.roupa }, minha: true }]; vai('sala'); };
+// sala: nesta versão as outras vagas são preenchidas pelo computador
+let codSala = 'GATA'; const NOMES = ['Rui', 'Nina', 'Téo', 'Lu'];
+function novoRobo(i) { const livres = IDS.filter((x) => !sala.some((j) => j.bicho === x)), roupa = {}; if (Math.random() < 0.7) { const p = sorte(LISTA); roupa[ROUPAS[p].lugar] = p; } return { nome: NOMES[i], bicho: sorte(livres), roupa }; }
+function chegam() { NOMES.forEach((_, i) => timers.push(setTimeout(() => { if (tela === 'sala' && sala.length < 5) { sala.push(novoRobo(sala.length - 1)); desenhaSala(); pintaSala(); SOM.mola(); } }, 1300 + i * 650))); }
+function pintaSala() { caixas($('cx-sala'), codSala); $('b-comecar').disabled = sala.length < 2; $('q-sala').textContent = `${sala.length} de 5`; }
+$('b-mandar').onclick = async () => { let ok = false; try { await navigator.clipboard.writeText(codSala); ok = true; } catch {} $('b-mandar').lastChild.textContent = ok ? 'CÓDIGO COPIADO' : codSala; setTimeout(() => { $('b-mandar').lastChild.textContent = 'MANDAR CÓDIGO'; }, 1600); };
+$('b-comecar').onclick = () => { SOM.toque(); timers.forEach(clearTimeout); while (sala.length < 5) sala.push(novoRobo(sala.length - 1)); iris(() => { formar(sala); abre('corrida'); montaChips(); largada(); }); };
+$('b-sair').onclick = () => { fase = 'fora'; vai('sala'); }; $('b-denovo').onclick = () => { SOM.toque(); iris(() => { abre('corrida'); montaChips(); largada(); }); }; $('b-fimsair').onclick = () => vai('inicio');
+function terminou() { iris(() => {   // quem ainda estava correndo termina a corrida com a tela coberta
+  let n = 0; const mudo = ac; ac = null; while (gente.some((c) => !c.fim) && n++ < 90 * 90) passo(1 / 90); ac = mudo; for (const c of [...gente].filter((q) => !q.fim).sort((a, b) => b.d - a.d)) { c.fim = ++chegou; c.t = null; } fase = 'fora'; const o = [...gente].sort((a, b) => a.fim - b.fim); abre('fim'); desenhaPodio(o); armaPalco(); const r = $('res'); r.innerHTML = ''; o.forEach((c, i) => { const p = document.createElement('p'); if (c.minha) p.className = 'eu'; const a = document.createElement('i'), b = document.createElement('b'), t = document.createElement('s'); a.textContent = `${i + 1}º`; b.textContent = c.nome; t.textContent = c.t ? c.t.toFixed(1).replace('.', ',') + ' s' : ''; p.append(a, b, t); r.append(p); }); }); }
+
+// ---------- corrida: textos por cima ----------
+function mostra(t) { const e = $('num'); e.firstElementChild.textContent = t; e.classList.remove('vai'); void e.getBoundingClientRect(); e.classList.add('vai'); }
+function montaChips() { const q = $('chips'); q.innerHTML = ''; for (const c of gente) { const d = document.createElement('div'); d.className = 'chip' + (c.minha ? ' eu' : ''); const s = document.createElement('span'); s.style.background = ELENCO[c.bicho].fundo; const im = document.createElement('img'); im.src = fotos[c.bicho]; im.alt = c.nome; s.append(im); const e = document.createElement('em'); d.append(s, e); q.append(d); c.chip = e; } }
+function chips() { const o = [...gente].sort((a, b) => (a.fim || 9) - (b.fim || 9) || b.d - a.d); o.forEach((c, i) => { if (c.chip) c.chip.textContent = fase === 'voo' || fase === 'conta' ? '' : `${i + 1}º`; }); }
+
+// ---------- controles: toque, teclado e controle USB ----------
+let dedo = null, ox = 0, oy = 0; const joy = $('joy'), bol = $('bol'), area = $('tela');
+area.addEventListener('pointerdown', (e) => { if (tela === 'corrida' && fase === 'voo') { voo = Math.max(voo, 0.999); return; } if (tela === 'bicho') { dedo = e.pointerId; ox = e.clientX; try { area.setPointerCapture(dedo); } catch {} return; } if (dedo !== null || tela !== 'corrida') return; dedo = e.pointerId; try { area.setPointerCapture(dedo); } catch {} ox = e.clientX; oy = e.clientY; joy.style.cssText = `left:${ox}px;top:${oy}px;bottom:auto`; joy.classList.add('on'); });
+area.addEventListener('pointermove', (e) => { if (e.pointerId !== dedo) return; if (tela === 'bicho') { giroV = (e.clientX - ox) * 0.012; girando += giroV; ox = e.clientX; return; } let dx = e.clientX - ox, dy = e.clientY - oy; const m = Math.hypot(dx, dy), R = 52; if (m > R) { dx *= R / m; dy *= R / m; } bol.style.transform = `translate(${dx}px, ${dy}px)`; const z = m / R < 0.16 ? 0 : 1; ent.x = z * dx / R; ent.d = z * -dy / R; });
+const solta = (e) => { if (e.pointerId !== dedo) return; dedo = null; ent.x = ent.d = 0; bol.style.transform = ''; joy.classList.remove('on'); joy.style.cssText = ''; }; area.addEventListener('pointerup', solta); area.addEventListener('pointercancel', solta);
+const aperta = () => { apertou = tempo; decidiu = false; ent.segura = false; }; function larga() { if (apertou < 0) return; if (!decidiu) ent.pulo = true; apertou = -1; decidiu = true; ent.segura = false; }
+for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) $('pulo').addEventListener(n, larga); $('pulo').addEventListener('pointerdown', (e) => { e.preventDefault(); try { $('pulo').setPointerCapture(e.pointerId); } catch {} if (fase === 'voo') { voo = Math.max(voo, 0.999); return; } aperta(); }); $('pulo').addEventListener('contextmenu', (e) => e.preventDefault());
+const tec = new Set(), le = () => { if (dedo !== null) return; const x = (tec.has('arrowright') || tec.has('d')) - (tec.has('arrowleft') || tec.has('a')), y = (tec.has('arrowup') || tec.has('w')) - (tec.has('arrowdown') || tec.has('s')), m = Math.hypot(x, y) || 1; ent.x = x / m; ent.d = y / m; };
+addEventListener('keydown', (e) => { if (tela !== 'corrida') { if (tela === 'codigo') { const k = e.key.toUpperCase(); if (/^[A-Z]$/.test(k) && cod.length < 4) { cod += k; pintaCod(); } else if (e.key === 'Backspace') { cod = cod.slice(0, -1); pintaCod(); } } return; } const k = e.key.toLowerCase(); if (k === ' ' || k.startsWith('arrow')) e.preventDefault(); if (e.repeat) return; if (fase === 'voo') { voo = Math.max(voo, 0.999); return; } if (k === ' ') aperta(); else if (k === 'shift' || k === 'e') ent.bote = true; else { tec.add(k); le(); } });
+addEventListener('keyup', (e) => { if (e.key === ' ') larga(); tec.delete(e.key.toLowerCase()); if (tela === 'corrida') le(); }); addEventListener('blur', () => { larga(); tec.clear(); ent.x = ent.d = 0; });
+const ant = {}; let usb = false; function controleUSB() { let p = null; try { p = [...(navigator.getGamepads?.() || [])].find((q) => q && q.connected); } catch { return; } if (!p) { if (usb) { usb = false; ent.x = ent.d = 0; larga(); document.body.classList.remove('usb'); } return; }
+  const b = (i) => !!p.buttons[i]?.pressed, novo = (n, v) => { const r = v && !ant[n]; ant[n] = v; return r; }; let x = p.axes[0] || 0, y = p.axes[1] || 0; if (b(14)) x = -1; if (b(15)) x = 1; if (b(12)) y = -1; if (b(13)) y = 1; const m = Math.hypot(x, y), a = novo('a', b(0)), f = novo('f', b(1) || b(2)), st = novo('st', b(9)), mexe = m > 0.25 || a || f || st; if (mexe && !usb) { usb = true; document.body.classList.add('usb'); }
+  if (!usb) return; if (tela === 'corrida') { if (fase === 'voo' && (a || st)) voo = Math.max(voo, 0.999); else { if (dedo === null) { ent.x = m > 0.25 ? x / Math.max(1, m) : 0; ent.d = m > 0.25 ? -y / Math.max(1, m) : 0; } if (a) ent.pulo = true; if (f) ent.bote = true; } } else if (a || st) { const q = document.querySelector('.tl:not([hidden]) .r:not([disabled])'); q?.click(); } }
+
+// ---------- laço ----------
+let antes = 0, chipT = 0, botao = false; const DT = 1 / 90;
+export function quadro(ms) { const dt = Math.min(0.1, Math.max(0, (ms - antes) / 1000 || 0)); antes = ms; cena(dt); if (!window.__teste) requestAnimationFrame(quadro); }
+function cena(dt) {
+  controleUSB(); if (tela !== 'corrida') { tempo += dt; desenhaPalco(dt); return; }
+  const m = minha(); if (fase === 'voo') { voo += dt / (calmo ? 0.4 : 5.2); if (voo >= 1) { fase = 'conta'; C.grudar(m); $('hud').classList.remove('voando'); } } if (fase === 'festa') { festaT += dt; if (festaT > 4.6 && !ocupado) { festaT = -99; terminou(); return; } }
+  acum += dt; let n = 0; while (acum >= DT && n < 12) { passo(DT); acum -= DT; n++; } if (n === 12) acum = 0; const al = acum / DT;   // desenha entre dois passos da física: é o que tira a tremedeira
+  for (const c of gente) posar(c, dt, al); const e = { x: m.ix, d: m.id, y: m.iy, presa: m.presa };
+  if (fase === 'voo') C.cameraVoo(Math.min(1, voo), e); else if (m.fim) C.cameraFesta(Math.max(0, Math.min(1, festaT / 3.1)), e, dt); else C.cameraCorrida(e, dt, calmo);
+  M.desenhaPista(tempo, dt, C.foco); for (const c of gente) if (!c.minha) { const p = c.b.raiz.position, q = C.cam.position.distanceTo(p); c.perto = (c.perto ?? 1) + ((q < 4.6 ? 0 : 1) - (c.perto ?? 1)) * Math.min(1, 12 * dt); c.b.raiz.scale.setScalar(Math.max(0.001, c.perto)); } else c.b.raiz.scale.setScalar(1);
+  seta.visible = !m.fim && fase !== 'voo'; seta.position.set(m.ix, m.iy + 2.3 + Math.sin(tempo * 5) * 0.08, -m.id); seta.rotation.y = tempo * 2;
+  for (const p of poofs) { p.t -= dt; p.g.visible = p.t > 0; if (p.t > 0) { const k = 1 - p.t / 0.35; p.g.scale.setScalar(0.6 + k * 1.9); p.g.quaternion.copy(C.cam.quaternion); for (const q of p.g.children) q.scale.setScalar(0.17 * (1 - k)); } } confete(dt, -0.8);
+  const sg = ent.segura && fase === 'corre'; if (sg !== botao) { botao = sg; $('pulo').classList.toggle('emp', sg); $('pulo').textContent = sg ? 'EMPURRAR' : 'PULAR'; } chipT -= dt; if (chipT < 0) { chipT = 0.2; chips(); } sol.segue(C.foco.x * 0.5, C.foco.y, -(C.foco.d + 4)); rend.render(M.mundo, C.cam); if (fase === 'corre') vigia(dt);
+}
+function desenhaPalco(dt) {
+  if (tela === 'bicho') { if (dedo === null) { giroV *= Math.exp(-3 * dt); girando += giroV * 0.5; if (Math.abs(giroV) < 0.002) girando += Math.sin(tempo * 0.6) * 0.0016; } }
+  for (const q of bonecos) { const f = q.pose === 'correndo'; q.passo += dt * 11; animar(q.b, { correndo: f, festa: q.pose === 'festa' && Math.sin(tempo * 0.8 + q.i * 2) > (tela === 'bicho' ? 0.55 : 0), parado: !f, passo: q.passo, tempo: tempo + q.i }, dt); q.b.raiz.rotation.y = q.rumo + (tela === 'bicho' ? girando : 0); q.b.giro.rotation.x = f ? 0.14 : 0; q.b.giro.position.y = q.b.base + (f ? Math.abs(Math.sin(q.passo)) * 0.1 : 0); const r = Math.sin(tempo * 3 + q.i) * 0.012; q.b.giro.scale.set(1 + r, 1 - r, 1 + r); }
+  if (garraP) { const pe = innerWidth < innerHeight; garraP.g.position.set(Math.sin(tempo * 0.7) * 1.5 + 0.2, (pe ? 3.5 : 3.2) + Math.sin(tempo * 1.4) * 0.35, -1.8); garraP.g.rotation.z = Math.cos(tempo * 0.7) * 0.05; M.poseGarra(garraP.dedos, 0.6 + Math.sin(tempo * 1.4) * 0.4); } confete(dt, 0); rend.render(palco, C.cam);
+}
+rend.compile(M.mundo, C.cam); addEventListener('resize', tamanho); fotografa(); tamanho(); abre('inicio'); $('carrega').remove();
+window.__jogo = { get gente() { return gente; }, ent, passo, cena, C, M, aperta, larga, get fase() { return fase; }, set voo(v) { voo = v; }, get relogio() { return relogio; }, get tela() { return tela; }, rend, eu };
+requestAnimationFrame(quadro);
