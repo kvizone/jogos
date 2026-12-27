@@ -1,9 +1,9 @@
 // Plushover: regras da corrida, telas e controles.
-import { THREE, AMARELO, ROSA, AZUL, CREME, toon, iluminar } from './base.js?v=2';
-import { ELENCO, ROUPAS, criarBoneco, animar } from './bonecos.js?v=2';
-import * as M from './pista.js?v=2';
-import * as C from './camera.js?v=2';
-import * as N from './rede.js?v=2';
+import { THREE, AMARELO, ROSA, AZUL, CREME, toon, iluminar } from './base.js?v=3';
+import { ELENCO, ROUPAS, criarBoneco, animar } from './bonecos.js?v=3';
+import * as M from './pista.js?v=3';
+import * as C from './camera.js?v=3';
+import * as N from './rede.js?v=3';
 const $ = (i) => document.getElementById(i), sorte = (a) => a[Math.floor(Math.random() * a.length)];
 const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const VEL = 6.7, PULO = 8.6, GRAV = 23, IDS = ['gata', 'pitu', 'madame', 'pacoca', 'quiabo'], LISTA = ['bone', 'oculos', 'coroa', 'jaqueta', 'abelha'];   // o que está liberado nesta versão
@@ -34,7 +34,7 @@ setInterval(() => { if (!ac || ac.state !== 'running' || document.hidden) return
 // ---------- quem corre ----------
 let gente = [], tempo = 0, relogio = 0, fase = 'fora', chegou = 0, acum = 0, ultimoNum = 9, voo = 0, festaT = 0, tP = 0;
 // corrida em sala: null quando a pessoa corre só com o computador
-let rede = null; const ABRE = 9;   // a pista começa 9 s antes do JÁ
+let rede = null; const ABRE = 10.2;   // a pista começa 10,2 s antes do JÁ
 const ent = { x: 0, d: 0, pulo: false, segura: false, bote: false }; let apertou = -1, decidiu = true;
 const geoS = new THREE.CircleGeometry(0.58, 28), matS = new THREE.MeshBasicMaterial({ color: 0x1b1450, transparent: true, opacity: 0.2, depthWrite: false });
 const sombra = () => { const m = new THREE.Mesh(geoS, matS); m.rotation.x = -Math.PI / 2; m.renderOrder = 2; return m; };
@@ -42,7 +42,6 @@ function etiqueta(txt) { const c = document.createElement('canvas'); c.width = 3
 // anel no chão que mostra onde a personagem vai cair de volta
 const alvoVolta = new THREE.Mesh(new THREE.RingGeometry(0.8, 1.05, 40), new THREE.MeshBasicMaterial({ color: CREME, transparent: true, depthWrite: false })); alvoVolta.rotation.x = -Math.PI / 2; alvoVolta.renderOrder = 4; alvoVolta.visible = false; M.mundo.add(alvoVolta);
 const seta = new THREE.Group(); { const m = M.peca(new THREE.ConeGeometry(0.26, 0.42, 4), AMARELO, [0, 0, 0], 0.07, seta); m.rotation.x = Math.PI; } M.mundo.add(seta);
-const CHECKS = [0, 11, 21, 29, 49.4, 66, 85.5, 103, 123];
 const vazio = () => ({ x: 0, d: 0, y: 0, vx: 0, vd: 0, vy: 0, chao: true, em: null, tombo: 0, barriga: 0, mergulho: false, check: 0, fim: 0, presa: false, gx: 0, gz: 0, rx: 0, rz: 0, rumo: Math.PI, passo: 0, amassa: 0, vamassa: 0, inv: 0, espera: 0, empurra: 0, acertou: false, protegido: 0, festa: 0 });
 function formar(sala) {   // sala: [{nome, bicho, roupa, minha}]
   for (const c of gente) { M.mundo.remove(c.b.raiz, c.s); }
@@ -51,11 +50,11 @@ function formar(sala) {   // sala: [{nome, bicho, roupa, minha}]
 const minha = () => gente.find((c) => c.minha);
 function largada() {
   const vagas = [2, 0, 4, 1, 3]; gente.forEach((c, i) => { Object.assign(c, vazio(), { fila: [], sumiu: false, pior: undefined, lag: undefined, cru: null, sobra: undefined, x: (vagas[c.n ?? i] - 2) * 2.6, d: 3.6, ia: { alvo: (vagas[c.n ?? i] - 2) * 2, troca: 0, atento: true, vel: 0.9 + Math.random() * 0.09, lado: Math.random() < 0.5 ? -1 : 1, briga: 5 + Math.random() * 4, max: 0, desde: tempo } }); c.px = c.x; c.pd = c.d; c.py = c.y; });
-  M.zerarPista(); tP = 0; M.semeia(rede ? rede.pista : 1 + Math.floor(Math.random() * 1e6)); chegou = 0; relogio = -3.4; ultimoNum = 9; voo = 0; festaT = 0; fase = 'voo'; acum = 0; larga(); $('hud').classList.add('voando'); $('dica').classList.remove('some'); chips();
+  tP = 0; M.montar(rede ? rede.pista : 1 + Math.floor(Math.random() * 1e6), window.__lista || null); chegou = 0; relogio = -3.4; ultimoNum = 9; voo = 0; festaT = 0; fase = 'voo'; acum = 0; larga(); $('hud').classList.add('voando'); $('dica').classList.remove('some'); chips();
 }
 function pular(c) {
   if (c.presa || c.tombo > 0 || c.fim) return;
-  if (c.chao) { c.vy = PULO; if (c.em && c.em.vy !== undefined && c.em.g) { c.vy += Math.max(0, Math.min(2.4, c.em.vy * 0.8)); c.em.vy -= 1.2; } c.chao = false; c.vamassa = -4; if (c.minha) SOM.pulo(); }
+  if (c.chao) { c.vy = PULO; if (c.em?.mola) { c.vy += Math.max(0, Math.min(2.4, c.em.vy * 0.8)); c.em.vy -= 1.2; } c.chao = false; c.vamassa = -4; if (c.minha) SOM.pulo(); }
   else if (!c.mergulho && c.vy < 6.5) { c.mergulho = true; c.vy = Math.max(c.vy, 2.6); const m = Math.hypot(c.vx, c.vd), vx = m > 0.5 ? c.vx / m : 0, vd = m > 0.5 ? c.vd / m : 1, v = Math.max(9.4, Math.min(11, m + 2)); c.vx = vx * v; c.vd = vd * v; if (c.minha) SOM.mergulho(); }
 }
 // a força da batida decide a altura do voo, o giro e quanto tempo a pessoa fica no chão
@@ -86,66 +85,59 @@ function empurroes(dt) {
 
 // ---------- quem o computador controla ----------
 function pensar(c, dt) {
-  const a = c.ia, o = { x: 0, d: 1, pulo: false }; a.troca -= dt; if (a.troca < 0) { a.troca = 0.9 + Math.random(); a.alvo = (Math.random() * 2 - 1) * 4.6; a.atento = Math.random() > 0.2; } let alvo = a.alvo;
-  if (c.d > 10 && c.d < 21) alvo = 4.4 + a.alvo * 0.2; else if (c.d >= 21 && c.d < 28.5) alvo = -4.4 + a.alvo * 0.2;
-  if (c.d >= 28.5 && c.d < 47.2) {
-    if (a.lado < 0) { const p = M.almofadas.find((q) => q.d > c.d + 1.1); alvo = p ? p.x + p.vx * 0.4 : c.x; if (p && c.chao && Math.abs(alvo - c.x) > 1.5) o.d = p.d - c.d < 4 ? 0.15 : 0.7; }
-    else { let g = M.gangorras.find((q) => Math.abs(q.d - c.d) < 3.4); alvo = 3.6 - (g ? g.a * 4 : 0); if (Math.abs(alvo - c.x) > 1.6 && c.d > 30.5) o.d = 0.1; }
+  const a = c.ia, o = { x: 0, d: 1, pulo: false }; a.troca -= dt; if (a.troca < 0) { a.troca = 0.9 + Math.random(); a.solto = (Math.random() * 2 - 1) * 4.6; a.atento = !window.__cego && Math.random() > 0.2; } a.alvo = a.solto ?? a.alvo;
+  const m1 = M.trechoEm(c.d + 0.8); if (m1 !== a.m) { a.m = m1; a.rolo = a.esq2 = undefined; a.firme = 0; } if (m1?.dados?.ia && !window.__cego) m1.dados.ia(c, c.d - m1.d0, a, o, tP); let alvo = a.alvo;
+  if (a.atento) for (const m of M.trechos) { if (c.d < m.d0 - 6 || c.d > m.d0 + m.comp + 2) continue; const l = c.d - m.d0;
+    for (const g of m.bastoes || []) if (c.chao && !(g.H > 1) && Math.abs(l - g.l) < g.R + 1) for (const k of [0.1, 0.18, 0.27]) if (g.dist(g.a + g.w * k, c.x + c.vx * k, l + c.vd * k)[0] < 0.9) { const alta = m.bastoes.find((q) => q.H > 1); if (!alta || [0.15, 0.35, 0.55].every((e) => alta.dist(alta.a + alta.w * e, c.x + c.vx * e, l + c.vd * e)[0] > 0.9)) o.pulo = true; }
+    for (const p of m.obs) if (p.martelo !== undefined) { const f = p.l - l, r = p.martelo ? 2.9 : 2; if (f > 0.9 && f < 3.1) { const k = f / VEL, x = p.x + p.vx * k * 0.9; if (Math.abs(x - c.x) < r && p.y < 3.4) o.d = 0; } }
   }
-  if (c.d > 84 && c.d < 101) { alvo = -3.4 + a.alvo * 0.4; for (const b of M.cogumelos) if (b.d > c.d && b.d - c.d < 3 && Math.abs(b.x - c.x) < 1.4) alvo = b.x + (c.x > b.x ? 1.8 : -1.8); }
-  if (a.atento) {
-    for (const g of M.giros) if (c.chao && Math.abs(c.d - g.d) < 5) for (const k of [0.1, 0.18, 0.27]) if (M.barraBate(g, g.a + g.w * k, c.x + c.vx * k, c.d + c.vd * k)[0] < 0.9) o.pulo = true;
-    for (const p of M.pendulos) { const f = p.d - c.d; if (f > 0.9 && f < 3) { const k = f / VEL, x = p.x + p.vx * k * 0.9; if (Math.abs(x - c.x) < 2 && p.y < 3) o.d = 0; } }
-    for (const g of M.garras) if ((g.est === 'mira' || g.est === 'trava') && Math.hypot(g.x - c.x, g.d - c.d) < 2.2) alvo = c.x + (c.x > g.x ? 3 : -3);
-  }
-  o.x = Math.max(-1, Math.min(1, (Math.max(-6, Math.min(6, alvo)) - c.x) * 1.2));
+  if (a.atento) for (const g of M.garras) if ((g.est === 'mira' || g.est === 'trava' || g.est === 'desce') && Math.abs(g.x - c.x) < 2 && g.d - c.d > -1 && g.d - c.d < 5) { alvo = c.x + (Math.abs(c.x) > 4 ? -Math.sign(c.x) : c.x > g.x ? 1 : -1) * 3.4; if (g.d - c.d < 2.4 && g.est !== 'mira') o.d = 0.2; }
+  o.x = Math.max(-1, Math.min(1, (Math.max(-6, Math.min(6, alvo)) - c.x) * (a.firme || 1.2)));
   if (c.chao) { const h = M.chaoEm(c.x + c.vx * 0.05, c.d + 0.6); if (o.d > 0.3 && (h < c.y - 1.6 || h > c.y + 0.3)) o.pulo = true; }
   if (c.d > a.max + 0.5) { a.max = c.d; a.desde = tempo; } if (tempo - a.desde > 8) { c.inv = 0.2; a.lado *= -1; a.desde = tempo - 5; }
-  a.briga -= dt; if (a.briga < 0 && c.d < 31) a.briga = 1; if (a.briga < 0) { const s = Math.sin(c.rumo), f = -Math.cos(c.rumo); if (gente.some((q) => q !== c && !q.presa && !q.fim && !(q.protegido > 0) && Math.hypot(q.x - c.x, q.d - c.d) < 1.5 && (q.x - c.x) * s + (q.d - c.d) * f > 0.6)) { empurrar(c); a.briga = 6 + Math.random() * 6; } }
+  a.briga -= dt; if (a.briga < 0 && (c.d < 20 || c.d > M.META - 30)) a.briga = 1; if (a.briga < 0) { const s = Math.sin(c.rumo), f = -Math.cos(c.rumo); if (gente.some((q) => q !== c && !q.presa && !q.fim && !(q.protegido > 0) && Math.hypot(q.x - c.x, q.d - c.d) < 1.5 && (q.x - c.x) * s + (q.d - c.d) * f > 0.6)) { empurrar(c); a.briga = 6 + Math.random() * 6; } }
   const m = minha(), dif = m && !m.fim ? m.d - c.d : 0; o.d *= a.vel + Math.max(-0.1, Math.min(0.08, dif * 0.01)); return o;
 }
 
 // ---------- física das personagens ----------
 function mover(c, o, dt) {
   c.inv -= dt; c.vamassa += (-190 * c.amassa - 15 * c.vamassa) * dt; c.amassa = Math.max(-0.45, Math.min(0.5, c.amassa + c.vamassa * dt)); if (c.presa) return;
-  const rampa = c.chao && c.em === 'rampa', gang = c.chao && c.em && c.em.l;
-  if (c.fim) { const k = Math.min(1, 5 * dt), ax = (c.fim - 3) * 2.3, dx = ax - c.x, dd = 145.5 - c.d, q = Math.hypot(dx, dd), v = Math.min(VEL, q * 4); c.vx += ((q > 0.05 ? dx / q * v : 0) - c.vx) * k * 2; c.vd += ((q > 0.05 ? dd / q * v : 0) - c.vd) * k * 2; c.parou = q < 0.4; if (c.parou && c.chao && Math.random() < 0.012) { c.vy = 4 + Math.random() * 2; c.chao = false; } }
+  const em = c.chao ? c.em : null, rampa = !!em?.rampa;
+  if (c.fim) { const k = Math.min(1, 5 * dt), ax = (c.fim - 3) * 2.3, dx = ax - c.x, dd = M.META + 4 - c.d, q = Math.hypot(dx, dd), v = Math.min(VEL, q * 4); c.vx += ((q > 0.05 ? dx / q * v : 0) - c.vx) * k * 2; c.vd += ((q > 0.05 ? dd / q * v : 0) - c.vd) * k * 2; c.parou = q < 0.4; if (c.parou && c.chao && Math.random() < 0.012) { c.vy = 4 + Math.random() * 2; c.chao = false; } }
   else if (c.tombo > 0) { c.tombo -= dt; if (c.chao) { const at = rampa ? 1 : 3.4; c.vx *= Math.exp(-at * dt); c.vd *= Math.exp(-at * dt); if (rampa) c.vd += 5 * dt; } if (c.tombo <= 0 && !c.chao) c.tombo = 0.05; }
   else if (c.empurra > 0 && !c.acertou) { if (o.pulo) pular(c); }
   else if (!c.mergulho) {
     if (o.pulo) pular(c); const forca = c.chao ? (rampa ? 17 : 46) : 20, tx = o.x * VEL, td = o.d * VEL + (rampa ? 3.4 : 0), ex = tx - c.vx, ed = td - c.vd, m = Math.hypot(ex, ed), k = m ? Math.min(1, forca * dt / m) : 0; c.vx += ex * k; c.vd += ed * k;
   } else if (o.pulo) pular(c);
-  let ax = 0, ad = 0; if (c.chao && c.d > M.ESTEIRA.d0 && c.d < M.ESTEIRA.d1 && Math.abs(c.x) > 0.4) ad = c.x < 0 ? M.ESTEIRA.v : -M.ESTEIRA.v; if (c.chao && c.em?.vx !== undefined && c.em.g) ax = c.em.vx; if (gang) ax = -c.em.a * 7;
+  let ax = 0, ad = 0; if (em) { ax = em.tilt ? -em.a * 7 : em.vx || 0; ad = em.vd || 0; if (em.leva) [ax, ad] = em.leva(c); }
   const nx = c.x + (c.vx + ax) * dt, nd = c.d + (c.vd + ad) * dt; if (M.chaoEm(nx, c.d) > c.y + 0.34) c.vx *= -0.2; else c.x = nx; if (M.chaoEm(c.x, nd) > c.y + 0.34) c.vd *= -0.15; else c.d = nd;
-  c.d = Math.max(-7.8, Math.min(M.FIM - 1, c.d)); if (c.d > 68 && c.d < 84.4 && c.y > -5 && Math.abs(c.x) > 6.3) { c.x = Math.sign(c.x) * 6.3; c.vx *= -0.5; } if (c.d < 9.4 && Math.abs(c.x) > 6.4) { c.x = Math.sign(c.x) * 6.4; c.vx = 0; }
+  c.d = Math.max(-7.8, Math.min(M.FIM - 1, c.d)); const muro = M.muroEm(c.d); if (muro && Math.abs(c.x) > muro && c.y > M.perfil(c.d) - 1) { c.x = Math.sign(c.x) * muro; c.vx *= -0.5; } if (c.d < 9.4 && Math.abs(c.x) > 6.4) { c.x = Math.sign(c.x) * 6.4; c.vx = 0; }
   const antes = c.y, era = c.chao; c.vy -= GRAV * dt; c.y += c.vy * dt; const h = M.chaoEm(c.x, c.d, c);
   if ((c.vy <= 0 && c.y <= h && antes >= h - 0.4) || (era && c.vy <= 0 && c.y - h < 0.22 && c.y >= h)) {   // o segundo caso mantém o pé no chão na descida
-    if (!era) { const q = -c.vy; if (q > 3) { c.vamassa += Math.min(7, q * 0.55); if (c.caiDoCeu) { c.caiDoCeu = 0; c.vamassa += 9; for (let i = 0; i < 3; i++) { const a = i * 2.1 + 0.5; poof(c.x + Math.sin(a) * 0.9, h + 0.35, c.d + Math.cos(a) * 0.9); } if (c.minha) { SOM.volta(); C.treme(0.2); try { navigator.vibrate?.(35); } catch {} } } if (c.minha) SOM.poc(); if (c.em?.r && c.em.anda !== undefined) c.em.vy -= q * 0.3; if (c.em?.l) c.em.w -= (c.x - c.em.x) * q * 0.03; } if (c.mergulho) { c.mergulho = false; c.tombo = 0.4; c.barriga = 1; c.gx = c.gz = 0; } if (c.tombo > 0 && !c.barriga && q > 5) { c.y = h; c.vy = q * 0.38; c.chao = false; return; } }
+    if (!era) { const q = -c.vy; if (q > 3) { c.vamassa += Math.min(7, q * 0.55); if (c.caiDoCeu) { c.caiDoCeu = 0; c.vamassa += 9; for (let i = 0; i < 3; i++) { const a = i * 2.1 + 0.5; poof(c.x + Math.sin(a) * 0.9, h + 0.35, c.d + Math.cos(a) * 0.9); } if (c.minha) { SOM.volta(); C.treme(0.2); try { navigator.vibrate?.(35); } catch {} } } if (c.minha) SOM.poc(); if (c.em?.mola) c.em.vy -= q * 0.3; if (c.em?.tilt) c.em.w -= (c.x - c.em.x) * q * 0.03; } if (c.mergulho) { c.mergulho = false; c.tombo = 0.4; c.barriga = 1; c.gx = c.gz = 0; } if (c.tombo > 0 && !c.barriga && q > 5) { c.y = h; c.vy = q * 0.38; c.chao = false; return; } }
     c.y = h; c.vy = 0; c.chao = true;
   } else if (c.y > h + 0.05) c.chao = false;
-  if (c.tombo <= 0) c.barriga = 0; const piso = M.chaoEm(0, c.check) ; 
-  if (c.y < (c.d > 80 ? -4 : 0) - 8 && !c.caindo) { if (c.minha) { c.caindo = 1; SOM.caiu(); C.voltar(); renasce(c); } else renasce(c); }
-  for (const k of CHECKS) if (c.d > k && k > c.check && c.chao && !c.fim) c.check = k;
+  if (c.tombo <= 0) c.barriga = 0; 
+  if (c.y < M.perfil(c.d) - 8 && !c.caindo) { if (c.minha) { c.caindo = 1; SOM.caiu(); C.voltar(); renasce(c); } else renasce(c); }
+  for (const k of M.checks) if (c.d > k && k > c.check && c.chao && !c.fim) c.check = k;
 }
-function colisoes() {
+const K = { tomba, som: SOM, rede: false };
+function colisoes(dt) {
   for (const c of gente) { if (c.presa || c.fim || c.longe) continue;
-    for (const g of M.giros) if (Math.abs(c.d - g.d) < 5.2) { if (c.y < 0.72 && c.y > -0.5) { const [q, k] = M.barraBate(g, g.a, c.x, c.d); if (q < 0.66) { const rx = c.x - g.x, rz = -(c.d - g.d), s = Math.sign(g.w), m = Math.hypot(rx, rz) || 1, v = Math.max(4.5, Math.min(9.5, Math.abs(g.w) * Math.abs(k) * 1.35 + 2)); if (tomba(c, rz * s / m * v, rx * s / m * v, v) && !rede) g.w *= 0.55; } } const dx = c.x - g.x, dd = c.d - g.d, q = Math.hypot(dx, dd) || 0.01; if (q < 1.25 && c.y < 1.2) { c.x += dx / q * (1.25 - q); c.d += dd / q * (1.25 - q); } }
-    for (const p of M.pendulos) if (Math.abs(c.d - p.d) < 1.8) { const dx = c.x - p.x, dd = c.d - p.d, dy = c.y + 0.7 - p.y, q = Math.hypot(dx, dd, dy) || 0.01, s = p.r + 0.52; if (q < s) { const v = Math.abs(p.vx); if (v > 2.2 && dx * Math.sign(p.vx) > -0.5 && tomba(c, Math.sign(p.vx) * Math.min(11, v * 1.15 + 1), (dd / q) * 3 - 1.5, v + 2)) { if (!rede) p.w *= 0.5; } else { const h = Math.hypot(dx, dd) || 0.01; c.x += dx / h * (s - q); c.d += dd / h * (s - q); } } }
-    for (const b of M.bolas) if (b.espera <= 0) { const dx = c.x - b.x, dd = c.d - b.d, dy = c.y + 0.6 - b.y, q = Math.hypot(dx, dd, dy) || 0.01, s = b.r + 0.48; if (q < s) { const h = Math.hypot(dx, dd) || 0.01, rel = (b.vx - c.vx) * dx / h + (b.vd - c.vd) * dd / h; if (rel > 2.5) { tomba(c, dx / h * (rel + 3) + b.vx * 0.4, dd / h * (rel + 3) + b.vd * 0.5, rel + 2); if (!rede) { b.vx -= dx / h * rel * 0.5; b.vd -= dd / h * rel * 0.5; } } else { c.x += dx / h * (s - q); c.d += dd / h * (s - q); if (!rede) { b.vx -= dx / h * 1.2; b.vd -= dd / h * 0.8; } } } }
-    for (const b of M.cogumelos) { const dx = c.x - b.x, dd = c.d - b.d, q = Math.hypot(dx, dd) || 0.01; if (q < b.r + 0.42 && c.y < -2.6) { b.v += 7; if (c.inv <= 0 && tomba(c, dx / q * 7.6, dd / q * 7.6, 4)) { if (c.minha) SOM.mola(); } else { c.x = b.x + dx / q * (b.r + 0.42); c.d = b.d + dd / q * (b.r + 0.42); } } }
+    K.rede = !!rede; M.bater(c, K, dt);
   }
   for (let i = 0; i < gente.length; i++) for (let j = i + 1; j < gente.length; j++) { const a = gente[i], b = gente[j]; if (a.presa || b.presa || a.fim || b.fim) continue; const dx = b.x - a.x, dd = b.d - a.d, q = Math.hypot(dx, dd); if (q < 0.98 && q > 0.001 && Math.abs(a.y - b.y) < 1.1) { if (a.sumiu || b.sumiu || (a.longe && b.longe)) continue; const k = (0.98 - q) / 2, nx = dx / q, nd = dd / q; if (!a.longe) { a.x -= nx * k; a.d -= nd * k; } if (!b.longe) { b.x += nx * k; b.d += nd * k; } const v = (a.vx - b.vx) * nx + (a.vd - b.vd) * nd; if (v > 0) { a.vx -= nx * v * 0.35; a.vd -= nd * v * 0.35; b.vx += nx * v * 0.35; b.vd += nd * v * 0.35; } } }
 }
 function moverGarras(dt) {
   const m = minha();
-  for (const g of M.garras) { g.t -= dt; const vale = (c) => !c.presa && !c.fim && c.d > g.d0 && c.d < g.d1 && c.y < -1.5, pertoDeMim = m && Math.abs(g.d - m.d) < 11;
-    if (g.est === 'espera') { g.h += (10 - g.h) * Math.min(1, 4 * dt); g.abre += (1 - g.abre) * Math.min(1, 8 * dt); if (g.t < 0 && fase === 'corre' && (!rede || (mando() && g.t < -(g.pediu || 0)))) { const l = gente.filter((c) => vale(c) && !c.sumiu); if (l.length) { g.quem = sorte(l); if (rede) { g.pediu = 1.5 - g.t; N.lance('garra', `${M.garras.indexOf(g)},${g.quem.n}`); } else { g.est = 'mira'; g.t = 0.85; } } } }
-    else if (g.est === 'mira') { const q = g.quem; if (vale(q)) { const k = Math.min(1, 6 * dt); g.x += (q.x + q.vx * 0.1 - g.x) * k; g.d += (Math.max(g.d0, Math.min(g.d1, q.d + 0.8)) - g.d) * k; } g.h += (8 - g.h) * Math.min(1, 6 * dt); if (g.t < 0) { g.est = 'trava'; g.t = 0.6; if (pertoDeMim) SOM.conta(); } }
+  for (const g of M.garras) { g.t -= dt; const vale = (c) => !c.presa && !c.fim && c.d > g.d0 && c.d < g.d1 && c.y > g.y0 - 1.5 && c.y < g.y0 + 3 && !M.abrigado(g, c.x, c.d), pertoDeMim = m && Math.abs(g.d - m.d) < 11;
+    if (g.est === 'espera') { g.h += (10 - g.h) * Math.min(1, 4 * dt); g.abre += (1 - g.abre) * Math.min(1, 8 * dt); if (g.t < 0 && fase === 'corre' && (!rede || (mando() && g.t < -(g.pediu || 0)))) { const l = gente.filter((c) => vale(c) && !c.sumiu); if (l.length) { g.quem = sorte(l); if (rede) { g.pediu = 1.5 - g.t; N.lance('garra', `${M.garras.indexOf(g)},${g.quem.n}`); } else { g.est = 'mira'; g.t = g.mira; } } } }
+    else if (g.est === 'mira') { const q = g.quem; if (vale(q)) { const k = Math.min(1, 6 * dt); const f = g.trava + 0.52; g.x += (Math.max(-6, Math.min(6, q.x + q.vx * f * 0.8)) - g.x) * k; g.d += (Math.max(g.d0, Math.min(g.d1, q.d + q.vd * f)) - g.d) * k; } g.h += (8 - g.h) * Math.min(1, 6 * dt); if (g.t < 0) { g.est = 'trava'; g.t = g.trava; if (pertoDeMim) SOM.conta(); } }
     else if (g.est === 'trava') { if (g.t < 0) { g.est = 'desce'; g.vh = 0; if (pertoDeMim) SOM.garra(); } }
-    else if (g.est === 'desce') { g.vh += 90 * dt; g.h -= g.vh * dt; if (g.h <= 0.6) { g.h = 0.6; g.est = 'fecha'; g.t = 0.3; if (m && Math.abs(g.d - m.d) < 7) C.treme(0.22); const q = gente.filter((c) => !c.presa && !c.fim && c.y < -2.2 && Math.hypot(c.x - g.x, c.d - g.d) < 1.4)[0]; if (q) { g.presa = q; g.minha = q.minha; if (!q.longe) Object.assign(q, { presa: true, vx: 0, vd: 0, vy: 0, tombo: 0, mergulho: false, barriga: 0, chao: false }); } } }
+    else if (g.est === 'desce') { g.vh += 90 * dt; g.h -= g.vh * dt; if (g.h <= 0.6) { g.h = 0.6; g.est = 'fecha'; g.t = 0.3; if (m && Math.abs(g.d - m.d) < 7) C.treme(0.22); const q = gente.filter((c) => !c.presa && !c.fim && c.y < g.y0 + 1.8 && Math.hypot(c.x - g.x, c.d - g.d) < 1.4 && !M.abrigado(g, c.x, c.d))[0]; if (q) { g.presa = q; g.minha = q.minha; if (!q.longe) Object.assign(q, { presa: true, vx: 0, vd: 0, vy: 0, tombo: 0, mergulho: false, barriga: 0, chao: false }); } } }
     else if (g.est === 'fecha') { g.abre += (0 - g.abre) * Math.min(1, 16 * dt); if (g.t < 0) { g.est = 'sobe'; g.t = 1.35; } }
-    else if (g.est === 'sobe') { g.h += (5.4 - g.h) * Math.min(1, 3 * dt); if (g.presa) g.d += (103.8 - g.d) * Math.min(1, 2.4 * dt); if (g.t < 0) { if (g.presa) { const q = g.presa; if (!q.longe) Object.assign(q, { presa: false, vy: 0, inv: 1, check: 103 }); g.presa = null; } g.minha = false; g.est = 'espera'; g.t = 1 + Math.random(); g.pediu = 0; } }
-    if (g.presa && !g.presa.longe) { const q = g.presa, k = Math.min(1, 18 * dt); q.x += (g.x - q.x) * k; q.d += (g.d - q.d) * k; q.y += (g.h - 4 - 0.55 - q.y) * k; }
+    else if (g.est === 'sobe') { g.h += (5.4 - g.h) * Math.min(1, 3 * dt); if (g.presa) g.d += (g.dVolta - g.d) * Math.min(1, 2.4 * dt); if (g.t < 0) { if (g.presa) { const q = g.presa; if (!q.longe) Object.assign(q, { presa: false, vy: 0, inv: 1, check: Math.max(q.check, g.check) }); g.presa = null; } g.minha = false; g.est = 'espera'; g.t = 1 + Math.random(); g.pediu = 0; } }
+    if (g.presa && !g.presa.longe) { const q = g.presa, k = Math.min(1, 18 * dt); q.x += (g.x - q.x) * k; q.d += (g.d - q.d) * k; q.y += (g.y0 + g.h - 0.55 - q.y) * k; }
   }
 }
 function cruzou(c) { c.fim = ++chegou; c.t = relogio; if (rede && c.minha) N.lance('fim', relogio.toFixed(2)); c.tombo = 0; c.mergulho = false; if (c.minha) { fase = 'festa'; festaT = 0; SOM.fim(); festejar(); $('hud').hidden = true; mostra(`${c.fim}º`); larga(); } }
@@ -158,7 +150,7 @@ function passo(dt) {
   if (apertou >= 0) { if (!decidiu && !perto(m, 2.5)) { ent.pulo = true; decidiu = true; } if (tempo - apertou > 0.17) { decidiu = true; ent.segura = true; } }
   if ((ent.segura || ent.bote) && fase === 'corre' && (ent.bote || perto(m, 2.5))) { empurrar(m); ent.bote = false; }
   for (const c of gente) { if (c.longe) { segue(c); continue; } let o = { x: 0, d: 0, pulo: false }; if ((fase === 'corre' || fase === 'festa') && !c.fim) o = c.minha && !window.__auto ? { x: ent.x, d: ent.d, pulo: ent.pulo } : pensar(c, dt); mover(c, o, dt); if (!c.fim && c.d > M.META && c.chao) cruzou(c); }
-  ent.pulo = false; if (fase !== 'voo') colisoes();
+  ent.pulo = false; if (fase !== 'voo') colisoes(dt);
 }
 
 // ---------- sala: receber e contar onde cada um está ----------
@@ -180,7 +172,7 @@ function segue(c) {
 N.R.aoPos = (n, txt) => { const c = rede && gente.find((q) => q.n === n && q.longe); if (!c || typeof txt !== 'string') return; const v = txt.split(',').map(Number); if (v.length !== 9 || v.some((q) => !Number.isFinite(q))) return; const t = v[0] / 1000; const ag2 = (N.agora() - rede.zero) / 1000 - ABRE; if (t > ag2 + 3 || t < ag2 - 6 || (c.fila.length && t <= c.fila[c.fila.length - 1].t)) return; c.fila.push({ t, x: v[1] / 100, d: v[2] / 100, y: v[3] / 100, vx: v[4] / 10, vd: v[5] / 10, vy: v[6] / 10, r: v[7] / 100, b: v[8] }); c.pior = Math.max(ag2 - t, (c.pior ?? 0.2) - 0.006); if (c.fila.length > 40) c.fila.shift(); };
 N.R.aoLance = (de, tipo, dado) => { if (!rede) return; const v = String(dado).split(',').map(Number), quem = gente.find((c) => c.n === de); if (v.some((q) => !Number.isFinite(q)) || !quem) return;
   if (tipo === 'empurra') { const m = minha(); if (m && m.n === v[0] && !(m.protegido > 0) && relogio > 0 && tomba(m, Math.max(-11, Math.min(11, v[1])), Math.max(-11, Math.min(11, v[2])), 6)) { m.protegido = 2.2; poof(m.x, m.y + 0.85, m.d); } }
-  else if (tipo === 'garra') { const g = M.garras[v[0]], q = gente.find((c) => c.n === v[1]); if (g && q && g.est === 'espera') { g.quem = q; g.est = 'mira'; g.t = 0.85; } }
+  else if (tipo === 'garra') { const g = M.garras[v[0]], q = gente.find((c) => c.n === v[1]); if (g && q && g.est === 'espera') { g.quem = q; g.est = 'mira'; g.t = g.mira; } }
   else if (tipo === 'fim' && quem.longe && !quem.fim) { quem.fim = ++chegou; quem.t = v[0]; if (tela === 'fim') resultado(); } };
 // a corrida da sala anda pelo relógio do servidor: se o celular engasgar, a pista alcança os outros
 function acompanha() { const alvo = Math.floor((N.agora() - rede.zero) / 1000 / DT); let n = 0; if (alvo - rede.passos > 45) { while (rede.passos < alvo - 4) { M.mexer(tP, DT, []); tP += DT; rede.passos++; } relogio = tP - ABRE; } while (rede.passos < alvo && n < 14) { passo(DT); rede.passos++; n++; } return Math.max(0, Math.min(1, (N.agora() - rede.zero) / 1000 / DT - rede.passos)); }
@@ -194,11 +186,11 @@ function posar(c, dt, al) {
   if (c.tombo > 0 && !c.barriga) { c.rx += c.gx * dt; c.rz += c.gz * dt; g.rotation.set(c.rx * 1.2, 0, c.rz * 1.2); } else { c.rx = c.rz = 0; for (const e of ['x', 'z']) g.rotation[e] = Math.atan2(Math.sin(g.rotation[e]), Math.cos(g.rotation[e])); const inc = c.mergulho || c.barriga ? 1.35 : c.empurra ? 0.4 : cor ? 0.12 + Math.min(0.12, v * 0.012) : 0; g.rotation.x += (inc - g.rotation.x) * k; const lado = c.presa ? Math.sin(tempo * 7) * 0.22 : cor ? Math.sin(c.passo) * 0.07 : 0; g.rotation.z += (lado - g.rotation.z) * k; }
   const am = c.amassa; g.scale.set(1 + am * 0.45, 1 - am * 0.6, 1 + am * 0.45); g.position.y = b.base * (1 - am * 0.6) + (cor ? Math.abs(Math.sin(c.passo)) * 0.1 : 0) - (c.barriga ? 0.32 : 0);
   Object.assign(estado, { correndo: cor, passo: c.passo, ar: !c.chao && !c.presa, mergulho: c.mergulho || c.barriga, presa: c.presa || !!c.caiDoCeu, festa: c.fim && c.parou, empurra: c.empurra > 0 || (c.minha && ent.segura && fase === 'corre' && !c.presa), parado: !cor, tempo: tempo + c.i, vy: c.vy }); animar(b, estado, dt);
-  const h = M.chaoEm(x, d); if (c.minha) { alvoVolta.visible = !!c.caiDoCeu; if (c.caiDoCeu) { alvoVolta.position.set(x, h + 0.05, -d); const q = 0.75 + Math.min(1.2, (y - h) * 0.14); alvoVolta.scale.set(q, q, 1); alvoVolta.material.opacity = Math.min(1, 1.2 - (y - h) * 0.07); } } c.s.visible = h > -50; if (c.s.visible) { c.s.position.set(x, h + 0.045, -d); const e = Math.max(0.4, 1 - (y - h) * 0.11); c.s.scale.set(e, e, 1); c.s.rotation.x = -Math.PI / 2 - (c.em === 'rampa' ? 0.245 : 0); }
+  const h = M.chaoEm(x, d); if (c.minha) { alvoVolta.visible = !!c.caiDoCeu; if (c.caiDoCeu) { alvoVolta.position.set(x, h + 0.05, -d); const q = 0.75 + Math.min(1.2, (y - h) * 0.14); alvoVolta.scale.set(q, q, 1); alvoVolta.material.opacity = Math.min(1, 1.2 - (y - h) * 0.07); } } c.s.visible = h > -50; if (c.s.visible) { c.s.position.set(x, h + 0.045, -d); const e = Math.max(0.4, 1 - (y - h) * 0.11); c.s.scale.set(e, e, 1); c.s.rotation.x = -Math.PI / 2 - (c.em?.rampa ? c.em.ang : 0); }
 }
 const confetes = Array.from({ length: 80 }, (_, i) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.3), new THREE.MeshBasicMaterial({ color: [ROSA, AMARELO, 0x53d37e, AZUL, 0x7b5cff][i % 5], side: THREE.DoubleSide })); m.visible = false; return { m, v: new THREE.Vector3(), g: Math.random() * 6 }; });
 function chover(cena, x, y, z, l) { for (const c of confetes) { cena.add(c.m); c.m.visible = true; c.m.position.set(x + (Math.random() - 0.5) * l, y + Math.random() * 6, z + (Math.random() - 0.5) * 6); c.v.set((Math.random() - 0.5) * 2, -1 - Math.random(), (Math.random() - 0.5) * 2); } }
-function festejar() { chover(M.mundo, 0, 6, -146, 14); }
+function festejar() { chover(M.mundo, 0, M.yMeta + 7, -M.META - 4.5, 14); }
 function confete(dt, piso) { for (const c of confetes) if (c.m.visible) { c.v.y = Math.max(-2.4, c.v.y - 5 * dt); c.m.position.addScaledVector(c.v, dt); c.m.rotation.set(tempo * 4 + c.g, tempo * 3 + c.g, 0); if (c.m.position.y < piso) c.m.visible = false; } }
 
 // ---------- palco das telas ----------
@@ -300,7 +292,7 @@ let antes = 0, chipT = 0, botao = false; const DT = 1 / 90;
 export function quadro(ms) { const dt = Math.min(0.1, Math.max(0, (ms - antes) / 1000 || 0)); antes = ms; cena(dt); if (!window.__teste) requestAnimationFrame(quadro); }
 function cena(dt) {
   controleUSB(); if (tela !== 'corrida') { tempo += dt; desenhaPalco(dt); return; }
-  const m = minha(); if (fase === 'voo') { voo += dt / (calmo ? 0.4 : 5.2); if (voo >= 1) { fase = 'conta'; C.grudar(m); $('hud').classList.remove('voando'); } } if (fase === 'festa') { festaT += dt; if (festaT > 4.6 && !ocupado) { festaT = -99; terminou(); return; } }
+  const m = minha(); if (fase === 'voo') { voo += dt / (calmo ? 0.4 : 6.2); if (voo >= 1) { fase = 'conta'; C.grudar(m); $('hud').classList.remove('voando'); } } if (fase === 'festa') { festaT += dt; if (festaT > 4.6 && !ocupado) { festaT = -99; terminou(); return; } }
   let al; if (rede) { al = acompanha(); if (fase !== 'voo') conta(dt); } else { acum += dt; let n = 0; while (acum >= DT && n < 12) { passo(DT); acum -= DT; n++; } if (n === 12) acum = 0; al = acum / DT; }   // desenha entre dois passos da física: é o que tira a tremedeira
   for (const c of gente) posar(c, dt, al); const e = { x: m.ix, d: m.id, y: m.iy, presa: m.presa };
   if (fase === 'voo') C.cameraVoo(Math.min(1, voo), e); else if (m.fim) C.cameraFesta(Math.max(0, Math.min(1, festaT / 3.1)), e, dt); else C.cameraCorrida(e, dt, calmo);
@@ -318,5 +310,5 @@ function desenhaPalco(dt) {
 }
 rend.compile(M.mundo, C.cam); addEventListener('resize', tamanho); fotografa(); tamanho(); { const q = (new URLSearchParams(location.search).get('sala') || '').toUpperCase(); if (/^[A-Z]{4}$/.test(q)) { pedida = q; try { history.replaceState(null, '', location.pathname); } catch {} } }
 abre('inicio'); if (pedida) { $('s-cod').value = pedida; pedida = ''; if (eu.nome) entrarNa(); else aviso('s-erro', 'Escreva o seu nome para entrar.'); } { const c = $('carrega'); requestAnimationFrame(() => { c.classList.add('foi'); setTimeout(() => c.remove(), 280); }); }
-window.__jogo = { get gente() { return gente; }, ent, passo, cena, C, M, aperta, larga, get fase() { return fase; }, set voo(v) { voo = v; }, get relogio() { return relogio; }, get tela() { return tela; }, get rede() { return rede; }, get sala() { return sala; }, N, rend, eu };
+window.__jogo = { treino(l, n = 5) { rede = null; window.__lista = l; formar(IDS.slice(0, n).map((bicho, i) => ({ n: i, nome: 'B' + i, bicho, roupa: {}, minha: !i }))); abre('corrida'); montaChips(); largada(); }, get gente() { return gente; }, ent, passo, cena, C, M, aperta, larga, get fase() { return fase; }, set voo(v) { voo = v; }, get relogio() { return relogio; }, get tela() { return tela; }, get rede() { return rede; }, get sala() { return sala; }, N, rend, eu };
 requestAnimationFrame(quadro);

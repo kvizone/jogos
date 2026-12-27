@@ -41,7 +41,7 @@ export function atualiza(quem) { eu = quem; if (R.n >= 0) F.set(r('vagas/' + R.n
 export const ocupados = () => R.lista.filter((j) => j.n !== R.n).map((j) => j.bicho);
 export const souDona = () => !!R.info && R.info.dono === uid;
 export const temDona = () => !!R.info && R.lista.some((j) => j.uid === R.info.dono);
-export async function larga() { await F.remove(r('lances')).catch(() => {}); return F.update(r('info'), { fase: 'corre', largada: Math.round(agora() + 9600), pista: 1 + Math.floor(Math.random() * 1e6) }); }
+export async function larga() { await F.remove(r('lances')).catch(() => {}); return F.update(r('info'), { fase: 'corre', largada: Math.round(agora() + 11000), pista: 1 + Math.floor(Math.random() * 1e6) }); }
 export const manda = (txt) => { if (R.n >= 0) F.set(r('pos/' + R.n), txt).catch(() => {}); };
 export const lance = (tipo, dado) => { if (R.n >= 0) F.push(r('lances'), { de: String(R.n), tipo, dado: String(dado) }).catch(() => {}); };
 export function sai() { if (R.n < 0) return; for (const f of soltar) f(); soltar = []; const v = r('vagas/' + R.n); R.n = -1; F.onDisconnect(v).cancel().catch(() => {}); F.remove(v).catch(() => {}); R.lista = []; R.info = null; }

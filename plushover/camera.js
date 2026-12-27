@@ -3,25 +3,13 @@
 // 2. Cada trecho tem o seu enquadramento, e a troca é feita aos poucos conforme a pessoa avança.
 // 3. Ela segue a altura da PISTA, não a da personagem. Pular não balança a tela.
 // 4. Quando a pessoa cai, a câmera para e olha. A volta acontece com a tela coberta.
-import { THREE, AMARELO } from './base.js?v=2';
-import { perfil, META } from './pista.js?v=2';
+import { THREE, AMARELO } from './base.js?v=3';
+import { perfil, quadros, META, yMeta } from './pista.js?v=3';
 
 // d: onde vale. alt/dist: altura e distância. frente: quantos metros à frente ela olha. fov: abertura.
-const TRECHOS = [
-  { d: 0, alt: 5.4, dist: 8.8, frente: 5.2, fov: 60 },     // largada
-  { d: 16, alt: 6.6, dist: 9.4, frente: 5, fov: 60 },      // barras: um pouco mais alto, para ler o giro
-  { d: 34, alt: 8.2, dist: 8.6, frente: 3.6, fov: 58 },    // dois caminhos: de cima, para acertar o pulo
-  { d: 45, alt: 7.6, dist: 8.8, frente: 4.2, fov: 58 },
-  { d: 54, alt: 5.8, dist: 9.8, frente: 5.8, fov: 60 },    // bolas: baixa, para ver o balanço
-  { d: 66, alt: 6.2, dist: 9.6, frente: 6.4, fov: 62 },
-  { d: 76, alt: 6.4, dist: 9.6, frente: 6.6, fov: 66 },    // escorregador: abre, dá sensação de velocidade
-  { d: 90, alt: 8.4, dist: 9.2, frente: 4.4, fov: 60 },    // cogumelos: de cima
-  { d: 111, alt: 9.2, dist: 10, frente: 3.6, fov: 60 },    // garra: alta, para ver as sombras
-  { d: 126, alt: 6, dist: 9.6, frente: 5.4, fov: 60 },     // degraus
-  { d: 137, alt: 4.8, dist: 9, frente: 5.4, fov: 58 },     // chegada
-];
+// quem manda os enquadramentos é cada módulo (cam, em modulos.js); a pista entrega a lista em "quadros"
 const suave = (k) => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); };
-function trecho(d) { let i = 1; while (i < TRECHOS.length - 1 && TRECHOS[i].d < d) i++; const a = TRECHOS[i - 1], b = TRECHOS[i], k = suave((d - a.d) / (b.d - a.d)), r = {}; for (const c of ['alt', 'dist', 'frente', 'fov']) r[c] = a[c] + (b[c] - a[c]) * k; return r; }
+function trecho(d) { let i = 1; while (i < quadros.length - 1 && quadros[i].d < d) i++; const a = quadros[i - 1], b = quadros[i], k = suave((d - a.d) / (b.d - a.d)), r = {}; for (const c of ['alt', 'dist', 'frente', 'fov']) r[c] = a[c] + (b[c] - a[c]) * k; return r; }
 // mola sem balanço: chega no alvo rápido, sem passar do ponto
 function mola(o, c, alvo, t, dt) { const w = 2 / t, x = w * dt, e = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x), v = o['v' + c] || 0, dif = o[c] - alvo, q = (v + w * dif) * dt; o['v' + c] = (v - w * q) * e; o[c] = alvo + (dif + q) * e; }
 
@@ -51,12 +39,13 @@ export function cameraCorrida(c, dt, calmo) {
 }
 // voo de abertura: percorre a pista de trás para a frente, sempre olhando para o mesmo lado, e termina exatamente onde a corrida começa
 export function cameraVoo(k, c) {
-  const e = suave(k), f = { x: c.x * e, d: 126 * (1 - e) + c.d * e, extra: 0 }; f.y = perfil(f.d); const v = enquadra(f, P, A), q = Math.pow(1 - e, 0.7);
-  const tetoLivre = f.d < 26 ? Math.max(0, (f.d - 8) / 18) : 1; P.y += 8.5 * q * tetoLivre; A.y += 1.5 * q; P.x += Math.sin(e * Math.PI) * 5 * tetoLivre; fov(v + 6 * q); cam.position.copy(P); cam.lookAt(A); Object.assign(foco, { x: f.x, d: f.d, y: f.y, dist: f.dist });
+  const e = suave(k), f = { x: c.x * e, d: (META - 10) * (1 - e) + c.d * e, extra: 0 }; f.y = perfil(f.d); const v = enquadra(f, P, A), q = Math.pow(1 - e, 0.7);
+  // a câmera passa por cima das traves (10 m), mais alto ainda na parte da garra (13 m), e só desce depois da primeira
+  const cd = -P.z, teto = 12.3 + 3.1 * suave((cd - (META - 52)) / 12), sobe = suave((cd - 8.5) / 8.5), piso = perfil(cd); P.y += Math.max(0, piso + teto - P.y) * sobe; A.y += 0.8 * sobe; A.z -= 2.5 * sobe; P.x += Math.sin(e * Math.PI) * 3 * sobe; fov(v + 6 * q); cam.position.copy(P); cam.lookAt(A); Object.assign(foco, { x: f.x, d: f.d, y: f.y, dist: f.dist });
 }
 // chegada: sai de trás e dá a volta até mostrar o rosto
 export function cameraFesta(k, c, dt) {
-  mola(foco, 'x', c.x, 0.3, dt); mola(foco, 'd', c.d, 0.3, dt); mola(foco, 'y', -0.8, 0.3, dt); const v = enquadra(foco, P, A), e = suave(k), an = e * Math.PI * 0.94, r = foco.dist + ((emPe() ? 7.2 : 6) - foco.dist) * e, lado = foco.x > 0 ? -1 : 1;
+  mola(foco, 'x', c.x, 0.3, dt); mola(foco, 'd', c.d, 0.3, dt); mola(foco, 'y', yMeta, 0.3, dt); const v = enquadra(foco, P, A), e = suave(k), an = e * Math.PI * 0.94, r = foco.dist + ((emPe() ? 7.2 : 6) - foco.dist) * e, lado = foco.x > 0 ? -1 : 1;
   P2.set(foco.x + Math.sin(an) * r * lado, foco.y + 2.4, -foco.d + Math.cos(an) * r); A2.set(foco.x, foco.y + 0.95, -foco.d); const g = suave(k * 1.6);
   P.x += (P2.x - P.x) * g; P.z = -foco.d + Math.cos(an) * r; P.y += (P2.y - P.y) * e; A.lerp(A2, suave(k * 1.3)); fov(v + (46 - v) * e); cam.position.copy(P); cam.lookAt(A);
 }
