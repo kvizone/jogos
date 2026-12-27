@@ -1,7 +1,7 @@
 // Elenco do Plushover.
 // Todo mundo usa o MESMO corpo (tronco, braços, pernas e cabeça do mesmo tamanho e no mesmo lugar).
 // O que muda é cor, orelha, carinha e rabo. Por isso qualquer roupa serve em qualquer personagem.
-import { traco, THREE, ROSA, AZUL, AMARELO, CREME, toon, malha, esfera, casca, tinta, oval, linhaCurva, bigodes, rabo, bola, par, pinta, cone, olho, olhos, rosado, sorriso, tubo, assar } from './base.js';
+import { traco, THREE, ROSA, AZUL, AMARELO, CREME, toon, malha, esfera, casca, tinta, oval, linhaCurva, bigodes, rabo, bola, par, pinta, cone, olho, olhos, rosado, sorriso, tubo, assar } from './base.js?v=2';
 
 export const ALTURA_CHAO = 0.33;               // distância do centro do corpo até o chão
 const TRONCO = { p: [0, -0.13, 0], e: [0.175, 0.155, 0.15] };
@@ -73,9 +73,9 @@ export const ROUPAS = {
   festa: { nome: 'Chapéu de festa', lugar: 'cabeca', de: 'Evento', cabeca(g) { cone(g, 0x7b5cff, [0, 0.43, 0], 0.115, 0.25, [1, 1, 1], [0, 0, 0], 0.022); bola(g, AMARELO, [0, 0.565, 0], [0.04, 0.04, 0.04], 0.018); for (const [y, r] of [[0.36, 0.106], [0.44, 0.07]]) { const t = new THREE.Mesh(new THREE.TorusGeometry(r, 0.012, 8, 24), toon(ROSA)); t.rotation.x = Math.PI / 2; t.position.y = y; g.add(t); } } },
   oculos: { nome: 'Óculos', lugar: 'rosto', de: 'Loja', cabeca(g) { par((s) => { const a = malha(new THREE.TorusGeometry(0.068, 0.017, 10, 26), toon(ROSA), [s * 0.083, 0.14, 0.215], [1, 1, 1], 0.01); a.rotation.y = s * 0.2; g.add(a); const v = new THREE.Mesh(new THREE.CircleGeometry(0.066, 24), new THREE.MeshBasicMaterial({ color: 0x171614, transparent: true, opacity: 0.82 })); v.position.set(s * 0.083, 0.14, 0.216); v.rotation.y = s * 0.2; v.renderOrder = 3; g.add(v); }); bola(g, ROSA, [0, 0.145, 0.222], [0.022, 0.012, 0.012], 0.008); } },
   listrada: { nome: 'Listrada', lugar: 'corpo', de: 'Loja', cor: 0xfff6e6, tronco: listras('#fff6e6', '#0134a7'), manga: 0xfff6e6, volta: true },
-  jaqueta: { nome: 'Jaqueta', lugar: 'corpo', de: 'Máquina', cor: 0x0134a7, manga: 0xfff6e6, tronco: (x, w, h) => { linhaCurva(x, [[256, 0], [256, h]], 10, '#ffb11f'); for (const y of [150, 250, 350]) oval(x, 256, y, 15, 15, '#ffb11f', 6); x.fillStyle = '#fff6e6'; x.fillRect(0, h - 70, w, 70); x.fillStyle = '#f8135b'; x.font = '800 78px Unbounded, sans-serif'; x.textAlign = 'center'; x.fillText('P', 365, 210); } },
+  jaqueta: { nome: 'Blusa colegial', lugar: 'corpo', de: 'Máquina', cor: 0x0134a7, manga: 0xfff6e6, tronco: (x, w, h) => { linhaCurva(x, [[256, 0], [256, h]], 10, '#ffb11f'); for (const y of [150, 250, 350]) oval(x, 256, y, 15, 15, '#ffb11f', 6); x.fillStyle = '#fff6e6'; x.fillRect(0, h - 70, w, 70); x.fillStyle = '#f8135b'; x.font = '800 78px Unbounded, sans-serif'; x.textAlign = 'center'; x.fillText('P', 365, 210); } },
   capa: { nome: 'Capa', lugar: 'costas', de: 'Loja', costas(g) { const q = new THREE.SphereGeometry(1, 24, 16, Math.PI * 1.08, Math.PI * 0.84, 0.35, 1.5); const m = new THREE.Mesh(q, toon(ROSA)); m.scale.set(0.265, 0.36, 0.24); m.position.set(0, -0.215, 0.0); g.add(m); const l = new THREE.Mesh(q, new THREE.MeshStandardMaterial({ color: 0x9c0033, side: THREE.BackSide, roughness: 0.8 })); l.scale.set(0.27, 0.363, 0.228); l.position.set(0, -0.215, 0.012); g.add(l); bola(g, AMARELO, [0, -0.02, 0.15], [0.03, 0.03, 0.02], 0.014); } },
-  abelha: { nome: 'Fantasia de abelha', lugar: 'corpo', de: 'Evento', cor: 0xffd23f, manga: 0xffd23f, volta: true, tronco: listras('#ffd23f', '#2b2733'),
+  abelha: { nome: 'Abelha', lugar: 'corpo', de: 'Evento', cor: 0xffd23f, manga: 0xffd23f, volta: true, tronco: listras('#ffd23f', '#2b2733'),
     cabeca(g) { par((s) => { tubo(g, 0x2b2733, [[s * 0.06, 0.3, 0.02], [s * 0.08, 0.41, 0.02], [s * 0.15, 0.45, 0.03]], 0.014, 0.014, 0.01); bola(g, 0x2b2733, [s * 0.165, 0.455, 0.03], [0.036, 0.036, 0.036], 0.014); }); },
     costas(g) { par((s) => { bola(g, 0xd8f3ff, [s * 0.17, 0.0, -0.17], [0.13, 0.085, 0.02], 0.02, [0, s * 0.4, s * 0.5]); bola(g, 0xd8f3ff, [s * 0.15, -0.13, -0.17], [0.09, 0.06, 0.018], 0.018, [0, s * 0.4, -s * 0.2]); }); } },
 };

@@ -21,7 +21,7 @@ const cartao = () => ({ uid, nome: eu.nome, bicho: eu.bicho, roupa: Object.value
 function ocupa() { const v = r('vagas/' + R.n); F.onDisconnect(v).remove().catch(() => {}); return F.set(v, cartao()).catch(() => {}); }
 const viva = (i) => i && agora() - i.criada < VELHA;
 const cheia = (v) => Object.values(v || {}).filter(Boolean).length >= 5;
-export async function olha(cod) { await conecta(); R.cod = cod; const [i, v] = await espera(Promise.all([F.get(r('info')), F.get(r('vagas'))]), 8000); return !viva(i.val()) || !v.val() ? 'nao' : cheia(v.val()) ? 'cheia' : 'ok'; }
+export async function olha(cod) { await conecta(); R.cod = cod; const [i, v] = await espera(Promise.all([F.get(r('info')), F.get(r('vagas'))]), 8000); R.vistos = Object.values(v.val() || {}).map((j) => j?.bicho); return !viva(i.val()) || !v.val() ? 'nao' : cheia(v.val()) ? 'cheia' : 'ok'; }
 export async function cria(sorteia, quem) {
   await conecta(); eu = quem; for (let k = 0; k < 6; k++) { R.cod = sorteia(); const i = (await espera(F.get(r('info')), 8000)).val(); if (viva(i)) continue; await espera(F.set(r('info'), { dono: uid, criada: F.serverTimestamp(), fase: 'sala' }), 8000);
     if (i) await Promise.all([0, 1, 2, 3, 4].map((n) => F.remove(r('vagas/' + n)).catch(() => {})).concat(F.remove(r('lances')).catch(() => {}))); await senta(); return R.cod; } throw new Error('sem código livre');
@@ -37,6 +37,8 @@ function escuta() {
   const pos = (s) => { if (+s.key !== R.n) R.aoPos(+s.key, s.val()); }; o(F.onChildAdded(r('pos'), pos)); o(F.onChildChanged(r('pos'), pos));
   o(F.onChildAdded(r('lances'), (s) => { const v = s.val(); R.aoLance(+v.de, v.tipo, v.dado); }));
 }
+export function atualiza(quem) { eu = quem; if (R.n >= 0) F.set(r('vagas/' + R.n), cartao()).catch(() => {}); }
+export const ocupados = () => R.lista.filter((j) => j.n !== R.n).map((j) => j.bicho);
 export const souDona = () => !!R.info && R.info.dono === uid;
 export const temDona = () => !!R.info && R.lista.some((j) => j.uid === R.info.dono);
 export async function larga() { await F.remove(r('lances')).catch(() => {}); return F.update(r('info'), { fase: 'corre', largada: Math.round(agora() + 9600), pista: 1 + Math.floor(Math.random() * 1e6) }); }

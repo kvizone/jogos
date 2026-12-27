@@ -3,8 +3,8 @@
 // 2. Cada trecho tem o seu enquadramento, e a troca é feita aos poucos conforme a pessoa avança.
 // 3. Ela segue a altura da PISTA, não a da personagem. Pular não balança a tela.
 // 4. Quando a pessoa cai, a câmera para e olha. A volta acontece com a tela coberta.
-import { THREE, AMARELO } from './base.js';
-import { perfil, META } from './pista.js';
+import { THREE, AMARELO } from './base.js?v=2';
+import { perfil, META } from './pista.js?v=2';
 
 // d: onde vale. alt/dist: altura e distância. frente: quantos metros à frente ela olha. fov: abertura.
 const TRECHOS = [

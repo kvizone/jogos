@@ -1,7 +1,7 @@
 // A pista: desenho, peças que se mexem e a física delas.
 // d = distância percorrida (o mundo anda para -z). x = lado. y = altura.
-import { THREE, traco, comMapa, ROSA, AZUL, AMARELO, CREME, toon, matContorno, malha, caixaArred, esfera, esferaB, assar } from './base.js';
-import { criarBoneco } from './bonecos.js';
+import { THREE, traco, comMapa, ROSA, AZUL, AMARELO, CREME, toon, matContorno, malha, caixaArred, esfera, esferaB, assar } from './base.js?v=2';
+import { criarBoneco } from './bonecos.js?v=2';
 const ROXO = 0x7b5cff, VERDE = 0x53d37e, CEU = 0x8fd9f2, VERM = 0xff472f, ROSAC = 0xff8fc0, LILAS = 0xb9a3ff;
 export const L = 14, META = 138, FIM = 160;
 export const mundo = new THREE.Scene();
@@ -141,7 +141,7 @@ const nuvens = [];
   const est = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2 + Math.PI / 2, q = i % 2 ? 0.5 : 1; est[i ? 'lineTo' : 'moveTo'](Math.cos(a) * q, Math.sin(a) * q); } est.closePath(); const ge = new THREE.ExtrudeGeometry(est, { depth: 0.24, bevelEnabled: true, bevelSize: 0.16, bevelThickness: 0.16, bevelSegments: 5 }); ge.center();
   for (let i = 0; i < 14; i++) { const g = new THREE.Group(); peca(ge, [AMARELO, ROSA, ROXO][i % 3], [0, 0, 0], 0, g, [0.85, 0.85, 0.85], 'liso'); const a = assar(g), x = (i % 2 ? -1 : 1) * (11 + r() * 3); a.position.set(x, perfil(i * 10) + 2.4 + r() * 4, -(14 + i * 9)); mundo.add(a); nuvens.push({ g: a, x, f: r() * 6, gira: 1 }); }
   // plateia: pelúcias gigantes sentadas nas nuvens
-  traco.auto = 0; traco.v = 1; [['ursinho', -21, -3, 44, 0.9], ['pacoca', 22, -5, 74, -0.9], ['gata', -22, -7, 108, 0.8], ['quiabo', 21, -4, 128, -0.8]].forEach(([id, x, y, d, ry]) => { const b = criarBoneco(id, {}, 11); b.raiz.position.set(x, y - 2, -d); b.raiz.rotation.y = ry; b.pernas.forEach((p) => { p.rotation.x = -1.45; }); b.raiz.traverse((o) => { o.castShadow = o.receiveShadow = false; }); mundo.add(b.raiz); const n = mk(3.4); n.position.set(x, y - 2.2, -d); mundo.add(n); nuvens.push({ g: n, x, f: 0, fixa: 1 }); nuvens.push({ boneco: b, f: d }); }); traco.v = 0; traco.auto = 0.05; }
+  traco.auto = 0; traco.v = 1; [['pitu', -21, -3, 44, 0.9], ['pacoca', 22, -5, 74, -0.9], ['gata', -22, -7, 108, 0.8], ['quiabo', 21, -4, 128, -0.8]].forEach(([id, x, y, d, ry]) => { const b = criarBoneco(id, {}, 11); b.raiz.position.set(x, y - 2, -d); b.raiz.rotation.y = ry; b.pernas.forEach((p) => { p.rotation.x = -1.45; }); b.raiz.traverse((o) => { o.castShadow = o.receiveShadow = false; }); mundo.add(b.raiz); const n = mk(3.4); n.position.set(x, y - 2.2, -d); mundo.add(n); nuvens.push({ g: n, x, f: 0, fixa: 1 }); nuvens.push({ boneco: b, f: d }); }); traco.v = 0; traco.auto = 0.05; }
 // a pista é juntada em pedaços, para o celular só desenhar o que aparece
 { const partes = {}; for (const o of [...fixo.children]) { const k = Math.floor((-o.position.z + 10) / 26); (partes[k] ??= new THREE.Group()).add(o); } for (const k in partes) mundo.add(assar(partes[k])); }
 mundo.add(texturas); mundo.background = ceu('#7fd0f0', '#97dcf6', 0.4, null); mundo.fog = new THREE.Fog(0xbfe9f8, 70, 260); traco.auto = 0;
