@@ -143,7 +143,7 @@
     <footer><a href="https://www.instagram.com/prismo_studio/" target="_blank" rel="noopener">@prismo_studio</a></footer>
   </div>
 
-  <script src="/jogos/easy.js?v=2"></script>
+  <script src="/jogos/easy.js?v=3"></script>
   <script>
     "use strict";
     /* ============================================================
@@ -174,7 +174,7 @@
 
     /* ============================================================
        BANCO (Firebase, projeto prismo-jogos). Só leitura, sem instalar nada.
-         jogos/<jogo>-dia-AAAA-MM-DD/ranking/<NOME> { nome, pontos, semana, quando }
+         jogos/<jogo>-desafio-AAAA-MM-DD/ranking/<NOME> { nome, pontos, semana, quando }
        ============================================================ */
     const BANCO = "https://firestore.googleapis.com/v1/projects/prismo-jogos/databases/(default)/documents/jogos/", CHAVE_API = "AIzaSyCWDUfZ_1tgsIdJMxrP-di5BKiy0IPPHO0";
     async function pedir(pasta, acao, corpo) {
@@ -186,12 +186,12 @@
       } finally { clearTimeout(prazo); }
     }
     async function lerRanking(jogo, dia, quantos) {
-      const r = await pedir(`${jogo}-dia-${iso(dia)}`, "runQuery", { structuredQuery: { from: [{ collectionId: "ranking" }], orderBy: [{ field: { fieldPath: "pontos" }, direction: "DESCENDING" }], limit: quantos } });
+      const r = await pedir(`${jogo}-desafio-${iso(dia)}`, "runQuery", { structuredQuery: { from: [{ collectionId: "ranking" }], orderBy: [{ field: { fieldPath: "pontos" }, direction: "DESCENDING" }], limit: quantos } });
       return r.filter((x) => x.document).map(({ document: { fields: f } }) => ({ nome: (f.nome && f.nome.stringValue) || "", pontos: Number(f.pontos && f.pontos.integerValue) || 0, quando: Date.parse((f.quando && f.quando.timestampValue) || 0) || 0 }))
         .filter((x) => x.nome).sort((a, b) => (b.pontos - a.pontos) || (a.quando - b.quando)); // empate: na frente quem fez primeiro
     }
     async function lerPosicao(jogo, dia, pontos) {
-      const r = await pedir(`${jogo}-dia-${iso(dia)}`, "runAggregationQuery", { structuredAggregationQuery: { aggregations: [{ alias: "n", count: {} }], structuredQuery: { from: [{ collectionId: "ranking" }], where: { fieldFilter: { field: { fieldPath: "pontos" }, op: "GREATER_THAN", value: { integerValue: String(pontos) } } } } } });
+      const r = await pedir(`${jogo}-desafio-${iso(dia)}`, "runAggregationQuery", { structuredAggregationQuery: { aggregations: [{ alias: "n", count: {} }], structuredQuery: { from: [{ collectionId: "ranking" }], where: { fieldFilter: { field: { fieldPath: "pontos" }, op: "GREATER_THAN", value: { integerValue: String(pontos) } } } } } });
       return Number(r[0].result.aggregateFields.n.integerValue) + 1;
     }
 

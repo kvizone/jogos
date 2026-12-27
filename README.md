@@ -41,13 +41,14 @@ O Flap Burger, o Paciência e o Gatinete têm ranking mensal: cada mês grava nu
 
 O Miaudoku, o Campo Minado e o Campo Miado têm os níveis fácil, médio e difícil, com ranking mensal em `jogos/<jogo>-<nivel>-AAAA-MM/ranking`. Ganha quem termina mais rápido (`pontos` = 90000 menos os segundos).
 
-O Linguiça tem um desafio por dia (horário de Brasília) e ranking diário em `jogos/linguica-dia-AAAA-MM-DD/ranking` (`pontos` = 90000 menos os segundos; o campo `semana` guarda a data). Os desafios ficam em `linguica/desafios.js` (730, todos com solução única, feitos com `linguica/ferramentas/gerador.c`). Para testar sem mexer no banco e jogar quantas vezes quiser: `linguica/?demo`.
+Queeeeen!, Ladrilho e Linguiça têm um desafio por dia (horário de Brasília) e ranking diário em `jogos/<jogo>-desafio-AAAA-MM-DD/ranking` (`pontos` = 90000 menos os segundos; o campo `semana` guarda a data). Para testar sem mexer no banco e jogar quantas vezes quiser: `<jogo>/?demo` (`?demo&dia=5` abre o desafio 5).
 
-O Ladrilho funciona igual: `jogos/ladrilho-dia-AAAA-MM-DD/ranking`, desafios em `ladrilho/desafios.js` (730, feitos com `ladrilho/ferramentas/gerador.py`) e teste em `ladrilho/?demo`.
-
-O Queeeeen! funciona igual ao Linguiça: ranking diário em `jogos/queeeeen-dia-AAAA-MM-DD/ranking` e desafios em `queeeeen/desafios.js` (730, nível médio, todos com solução única, feitos com `queeeeen/ferramentas/gerador.c`). Para testar sem mexer no banco: `queeeeen/?demo`.
-
-Linguiça, Ladrilho e Queeeeen! dão 4 dicas por desafio (`dicasPorDia` no `CONFIG`) e cada uma soma 30 segundos. Quem desiste vê a solução e o ranking, mas não entra nele.
+- **Dificuldade:** grade 8x8, com 730 desafios em `<jogo>/desafios.js`, todos com solução única. Segunda é o dia mais leve e domingo o mais difícil, por isso a lista precisa começar em um domingo (`primeiroDia` no `CONFIG`).
+- **Ladrilho:** o selo da pista mostra o formato da peça (quadrado, em pé, deitado ou redondo, que é qualquer um) e "?" esconde o tamanho.
+- **Linguiça:** tem paredes, que a linha não cruza.
+- **Dicas:** 4 por desafio (`dicasPorDia`), e cada uma soma 30 segundos. Nenhuma resolve o jogo: primeiro ela tira um erro, se houver. Sem erro, o Queeeeen! descarta até 3 casas, o Ladrilho revela o número e o formato de uma pista, e o Linguiça anda 3 casas (`casasDaDica`).
+- **Desistir:** mostra a solução e o ranking, mas a pessoa não entra nele.
+- **Fazer desafios novos:** compile e rode `<jogo>/ferramentas/gerador.c` e separe por dia com `ferramentas-desafios/semana.py`. O `ferramentas-desafios/confere.py` confere a solução única com outro método (ele lê `queeeeen.js`, `ladrilho.js` e `linguica.js` na mesma pasta).
 
 Soneca, Jujuba e Borboleta são só de jogo livre: sem desafio do dia, sem nome e sem ranking. Cada partida sorteia um tabuleiro de `<jogo>/desafios.js` (feito com `<jogo>/ferramentas/gerador.c`). Para abrir um tabuleiro certo: `<jogo>/?tabuleiro=5`.
 

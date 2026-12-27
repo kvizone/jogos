@@ -5,7 +5,7 @@ window.EASY_PRISMY = {
   sair: function () { location.href = this.pagina; },
 
   // Desafios que contam para a presença da semana, e onde cada jogo guarda a partida do dia no aparelho.
-  diarios: { queeeeen: "queeeeen_prismo_hoje_2", ladrilho: "ladrilho_prismo_hoje_2", linguica: "linguica_prismo_hoje_2" },
+  diarios: { queeeeen: "queeeeen_prismo_hoje_3", ladrilho: "ladrilho_prismo_hoje_3", linguica: "linguica_prismo_hoje_3" },
   // última partida guardada de um desafio: { dia, seg, fim, desistiu, nome... } ou null
   partida: function (jogo) { try { return JSON.parse(localStorage.getItem(this.diarios[jogo]) || "null"); } catch (e) { return null; } },
   // dias jogados (número de dias desde 1970, horário de Brasília)

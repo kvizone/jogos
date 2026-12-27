@@ -84,6 +84,8 @@
     @keyframes pisca { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }
     .olhos.abre { animation: abre .35s cubic-bezier(.3, 1.6, .5, 1) backwards; }
     @keyframes abre { from { transform: scaleY(0); } }
+    .dicada { transform-box: fill-box; transform-origin: center; animation: dicada .5s 2; }
+    @keyframes dicada { 50% { transform: scale(1.28); } }
     .pulo { transform-box: fill-box; transform-origin: center; animation: pulo .3s; }
     @keyframes pulo { 0% { transform: scale(.9); } 50% { transform: scale(1.04); } }
     #grade.nao { animation: nao .25s; }
@@ -163,12 +165,12 @@
        CONFIG: textos e regras. É só mexer aqui.
        ============================================================ */
     const CONFIG = {
-      idDoJogo: "ladrilho-dia",
+      idDoJogo: "ladrilho-desafio",
       dicasPorDia: 4,          // quantas dicas cada pessoa tem por desafio
       segundosDaDica: 30,      // quanto cada dica soma no tempo
-      primeiroDia: "2026-12-27", // dia do primeiro desafio da lista (desafios.js)
+      primeiroDia: "2026-12-27", // dia do primeiro desafio da lista (desafios.js). Precisa ser um domingo
       textos: {
-        passos: [["Arraste de", "um canto", "ao outro"], ["O 4 vira um", "retângulo de", "4 quadrados"], ["Preencha", "a grade", "inteira"]],
+        passos: [["Arraste para", "o 4 cobrir", "4 quadrados"], ["O selo mostra", "o formato", "da peça"], ["Cubra tudo.", "O ? tem", "tamanho livre"]],
         desafio: "Desafio do dia, ", livre: "Jogo livre",
         outro: "Jogar outro", sair: "Sair", desistiuLivre: "Tudo bem!",
         jogar: "Jogar", continuar: "Continuar", resultado: "Ver resultado",
@@ -186,16 +188,17 @@
          ?demo       teste do desafio do dia sem mexer no banco. ?demo&dia=5 abre o desafio 5. */
     const BUSCA = new URLSearchParams(location.search), DEMO = BUSCA.has("demo"), LIVRE = !DEMO && BUSCA.has("livre");
 
-    const C = { azul: "#0134a7", preto: "#171614", verde: "#53d37e", amarelo: "#ffb11f", rosa: "#f8135b", laranja: "#ff472f", creme: "#fff6e6", vazio: "#f0e6d9" };
-    const CORES = [C.azul, C.amarelo, C.rosa, C.verde, C.laranja];
-    const N = 6, T = N * N, CASA = 57, MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+    const C = { azul: "#0134a7", preto: "#171614", verde: "#53d37e", amarelo: "#ffb11f", rosa: "#f8135b", laranja: "#ff472f", creme: "#fff6e6", vazio: "#f0e6d9", ceu: "#8db4ff", lilas: "#c79bff" };
+    const CORES = [C.azul, C.amarelo, C.rosa, C.verde, C.laranja, C.ceu, C.lilas];
+    const N = 8, T = N * N, CASA = 342 / N, MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
     const $ = (id) => document.getElementById(id);
     const tinta = (cor) => cor === C.azul ? C.creme : C.preto;
 
     /* ============================================================
        O DESAFIO DO DIA (horário de Brasília, igual para todo mundo)
-       Cada peça de uma linha de DESAFIOS são 4 letras: canto de cima,
-       canto de baixo, casa do número (base 36) e a cor.
+       Cada peça de uma linha de DESAFIOS são 5 letras: canto de cima, canto de baixo,
+       casa da pista, cor e pista (0 qualquer formato, 1 quadrado, 2 em pé, 3 deitado;
+       com mais 4, o número fica escondido).
        ============================================================ */
     const diaAgora = () => Math.floor((Date.now() - 10800000) / 86400000);
     const DIA0 = Date.parse(CONFIG.primeiroDia + "T00:00:00Z") / 86400000;
@@ -205,15 +208,21 @@
     function sortear() { numero = dia - DIA0 + 366 + Math.floor(Math.random() * (DESAFIOS.length - 366)); }
     if (LIVRE) sortear();
     const dataISO = () => new Date(dia * 86400000).toISOString().slice(0, 10);
-    let pecas, dono; // pecas: [{ a, b, casa, cor, area }]   dono: casa do número -> peça
+    const B64 = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ-_"; // cada casa da grade é uma letra
+    let pecas, dono; // pecas: [{ a, b, casa, cor, area, forma, some }]   dono: casa do número -> peça
     function abrirDesafio() {
       const s = DESAFIOS[((numero % DESAFIOS.length) + DESAFIOS.length) % DESAFIOS.length];
-      pecas = s.match(/..../g).map((q) => { const [a, b, casa] = [...q].map((c) => parseInt(c, 36)); return { a, b, casa, cor: CORES[+q[3]], area: areaDe([a, b]) }; });
+      pecas = s.match(/...../g).map((q) => { const [a, b, casa] = [...q].map((c) => B64.indexOf(c)); return { a, b, casa, cor: CORES[+q[3]], area: areaDe([a, b]), forma: q[4] % 4, some: q[4] > 3 }; });
       dono = new Map(pecas.map((p, i) => [p.casa, i]));
     }
     // retângulo = [canto de cima, canto de baixo]
     const LC = (c) => [Math.floor(c / N), c % N];
     const areaDe = ([a, b]) => (LC(b)[0] - LC(a)[0] + 1) * (LC(b)[1] - LC(a)[1] + 1);
+    const formaDe = ([a, b]) => { const h = LC(b)[0] - LC(a)[0], w = LC(b)[1] - LC(a)[1]; return h === w ? 1 : h > w ? 2 : 3; };
+    // o que a pessoa vê de cada pista (a dica revela o que faltava)
+    const revelada = (i) => !!(hoje && hoje.reveladas && hoje.reveladas.includes(i));
+    const numeroDe = (i) => pecas[i].some && !revelada(i) ? "?" : pecas[i].area;
+    const formatoDe = (i) => pecas[i].forma || (revelada(i) ? formaDe([pecas[i].a, pecas[i].b]) : 0);
     function retangulo(p, q) { const [l1, c1] = LC(p), [l2, c2] = LC(q); return [Math.min(l1, l2) * N + Math.min(c1, c2), Math.max(l1, l2) * N + Math.max(c1, c2)]; }
     const dentro = ([a, b], c) => { const [l, k] = LC(c); return l >= LC(a)[0] && l <= LC(b)[0] && k >= LC(a)[1] && k <= LC(b)[1]; };
     const cruza = ([a, b], [c, d]) => LC(a)[0] <= LC(d)[0] && LC(c)[0] <= LC(b)[0] && LC(a)[1] <= LC(d)[1] && LC(c)[1] <= LC(b)[1];
@@ -234,6 +243,11 @@
       for (let c = 0; c < n * n; c++) o += `<rect x="${(c % n) * t + 2}" y="${Math.floor(c / n) * t + 2}" width="${t - 4}" height="${t - 4}" rx="${r}" fill="${C.vazio}"/>`;
       return o;
     }
+    // o selo da pista tem o formato da peça: quadrado, em pé, deitado ou redondo (qualquer um)
+    function selo(x, y, forma, n, cor, k = 1, extra = "") {
+      const [w, h, r] = [[31, 31, 15.5], [29, 29, 6], [23, 36, 7], [36, 23, 7]][forma].map((v) => v * k);
+      return `<g ${extra}><rect x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" rx="${r}" fill="${cor}"/>${numero_(x, y, n, (n > 9 ? 13.5 : 16) * k, tinta(cor))}</g>`;
+    }
     // uma peça: canto (coluna, linha) e tamanho em casas
     const bloco = (x, y, w, h, t, cor, r, vao = 4, extra = "") => `<rect x="${x * t + vao / 2}" y="${y * t + vao / 2}" width="${w * t - vao}" height="${h * t - vao}" rx="${r}" fill="${cor}" ${extra}/>`;
     const medidas = ([a, b]) => { const [l, c] = LC(a), [l2, c2] = LC(b); return [c, l, c2 - c + 1, l2 - l + 1]; };
@@ -246,38 +260,38 @@
         olhos(U * 2, U * 2, 21, C.preto, { dx: 5, classe: "pisca" }) + olhos(U * .5, U * 1.55, 12, C.preto, { dx: 4, classe: "pisca", atraso: 1.3 }) +
         olhos(U * 3.5, U * 1.15, 12, C.creme, { dx: -4, classe: "pisca", atraso: 2.4 }) + olhos(U * 2, U * .8, 11, C.preto, { fechado: true }) + "</g>";
       const m = (x, y, w, h, cor) => bloco(x, y, w, h, 30, cor, 6), n = (x, y, v, t, cor) => numero_(x * 30, y * 30, v, t, cor);
-      const p4 = m(0, 0, 2, 2, C.rosa) + n(1, 1, 4, 20), n2 = n(.5, 2.5, 2, 14), n3 = n(2.5, 2.5, 3, 14);
+      const p = (x, y, f, n, cor) => selo(x * 30, y * 30, f, n, cor, .72), clara = (...q) => `<g opacity=".32">${m(...q)}</g>`;
       const desenhos = [
-        n(.5, .5, 4, 14) + n2 + n3 + `<path d="M28.5 28.5L46.5 46.5" stroke="${C.rosa}" stroke-width="5" stroke-linecap="round"/><circle cx="48" cy="48" r="10" fill="${C.rosa}"/>`,
-        p4 + n2 + n3,
-        p4 + m(2, 0, 1, 3, C.azul) + n(2.5, 1.5, 3, 16, C.creme) + m(0, 2, 2, 1, C.amarelo) + n(1, 2.5, 2, 16),
+        clara(0, 0, 2, 2, C.rosa) + p(.5, .5, 1, 4, C.rosa) + p(2.5, 1.5, 2, 3, C.azul) + p(.5, 2.5, 3, 2, C.amarelo) + `<path d="M29 29L46 46" stroke="${C.rosa}" stroke-width="5" stroke-linecap="round"/><circle cx="48" cy="48" r="9" fill="${C.rosa}"/>`,
+        clara(0, 0, 1, 3, C.azul) + p(.5, 1.5, 2, 3, C.azul) + clara(1, 0, 2, 1, C.amarelo) + p(2, .5, 3, 2, C.amarelo) + clara(1, 1, 2, 2, C.rosa) + p(2, 2, 1, 4, C.rosa),
+        m(0, 0, 1, 3, C.azul) + n(.5, 1.5, 3, 16, C.creme) + m(1, 0, 2, 1, C.amarelo) + n(2, .5, 2, 16) + m(1, 1, 2, 2, C.rosa) + n(2, 2, "?", 20),
       ];
       $("passos").innerHTML = desenhos.map((d, k) => `<li><svg viewBox="0 0 90 90" aria-hidden="true">${fundo(3, 30, 6)}${d}</svg><p>${CONFIG.textos.passos[k].join("<br>")}</p></li>`).join("");
     }
 
-    let postas = [], nova = -1, previa = null, cursor = -1; // postas[i] = retângulo que a pessoa fez para o número i
+    let dicada = -1, postas = [], nova = -1, previa = null, cursor = -1; // postas[i] = retângulo que a pessoa fez para o número i
     function desenharGrade(fim = false) {
-      let o = fundo(N, CASA, 10);
+      let o = fundo(N, CASA, 8);
       postas.forEach((r, i) => {
         if (!r) return;
         const p = pecas[i];
-        o += `<g${i === nova ? ' class="pulo"' : ""}>${bloco(...medidas(r), CASA, p.cor, 10)}${fim ? "" : numero_(...meio(r), p.area, 24, tinta(p.cor))}</g>`;
+        o += `<g${i === nova ? ' class="pulo"' : ""}>${bloco(...medidas(r), CASA, p.cor, 8)}${fim ? "" : numero_(...meio(r), numeroDe(i), 19, tinta(p.cor))}</g>`;
       });
       if (fim) o += rostos(true);
       let alvo = null;
       if (previa) {
         alvo = analisar(previa.r);
         // enquanto o tamanho não bate, a peça fica clarinha; quando bate, acende
-        o += bloco(...medidas(previa.r), CASA, alvo.dono >= 0 ? pecas[alvo.dono].cor : C.preto, 10, 4, `opacity="${alvo.ok ? 1 : alvo.dono >= 0 ? .38 : .14}"`);
+        o += bloco(...medidas(previa.r), CASA, alvo.dono >= 0 ? pecas[alvo.dono].cor : C.preto, 8, 4, `opacity="${alvo.ok ? 1 : alvo.dono >= 0 ? .38 : .14}"`);
       }
-      if (!fim) pecas.forEach((p, i) => { if (!postas[i] || (previa && dentro(previa.r, p.casa))) o += numero_(...XY(p.casa), p.area, 22, alvo && alvo.ok && alvo.dono === i ? tinta(p.cor) : C.preto); });
-      if (previa && !alvo.ok && alvo.dono >= 0 && previa.c !== pecas[alvo.dono].casa) o += `<circle cx="${XY(previa.c)[0]}" cy="${XY(previa.c)[1]}" r="17" fill="${pecas[alvo.dono].cor}"/>`;
+      if (!fim) pecas.forEach((p, i) => { if (!postas[i] || (previa && dentro(previa.r, p.casa))) o += selo(...XY(p.casa), formatoDe(i), numeroDe(i), p.cor, 1, i === dicada ? 'class="dicada"' : ""); }); dicada = -1;
+      if (previa && !alvo.ok && alvo.dono >= 0 && previa.c !== pecas[alvo.dono].casa) o += `<circle cx="${XY(previa.c)[0]}" cy="${XY(previa.c)[1]}" r="13" fill="${pecas[alvo.dono].cor}"/>`;
       if (cursor >= 0) o += `<rect x="${(cursor % N) * CASA + 4}" y="${Math.floor(cursor / N) * CASA + 4}" width="${CASA - 8}" height="${CASA - 8}" rx="9" fill="none" stroke="${C.preto}" stroke-width="4"/>`;
       $("grade").innerHTML = o;
     }
     const rostos = (abre) => pecas.map((p, k) => {
       const r = [p.a, p.b], [, , w, h] = medidas(r), fechado = k % 4 === 2;
-      return olhos(...meio(r), Math.min(w, h) > 1 ? 15 : 9.5, tinta(p.cor), { dx: [3, -3, 0][k % 3], fechado, classe: abre ? "abre" : fechado ? "" : "pisca", atraso: abre ? k * .09 : k * .7 });
+      return olhos(...meio(r), Math.min(w, h) > 1 ? 12.5 : 7.5, tinta(p.cor), { dx: [3, -3, 0][k % 3], fechado, classe: abre ? "abre" : fechado ? "" : "pisca", atraso: abre ? k * .09 : k * .7 });
     }).join("");
 
     /* ============================================================
@@ -323,7 +337,7 @@
     /* ============================================================
        O QUE FICA GUARDADO NO APARELHO (a partida de hoje e o nome)
        ============================================================ */
-    const CHAVE = "ladrilho_prismo_hoje_2";
+    const CHAVE = "ladrilho_prismo_hoje_3";
     let hoje = null; // { dia, postas, historico, seg, fim, nome, salvo }
     function lerHoje() {
       if (DEMO || LIVRE) return null;
@@ -432,10 +446,10 @@
       guardarHoje(); $("relogio").textContent = tempoTexto(Math.floor(hoje.seg)); $("btn-desfazer").disabled = false; pintarDica(); pintarDesistir();
       desenharGrade(); mostrar("jogo");
     }
-    // o retângulo vale se tem um número só e o tamanho dele
+    // o retângulo vale se tem uma pista só, com o tamanho (quando ela mostra) e o formato dela
     function analisar(r) {
       const nums = pecas.map((p, i) => i).filter((i) => dentro(r, pecas[i].casa)), d = nums.length === 1 ? nums[0] : -1;
-      return { dono: d, ok: d >= 0 && areaDe(r) === pecas[d].area };
+      return { dono: d, ok: d >= 0 && areaDe(r) > 1 && (numeroDe(d) === "?" || areaDe(r) === pecas[d].area) && (!formatoDe(d) || formaDe(r) === formatoDe(d)) };
     }
     function lembrar() { hoje.historico.push(JSON.stringify(postas)); if (hoje.historico.length > 60) hoje.historico.shift(); }
     function por(i, r) { postas.forEach((q, k) => { if (q && k !== i && cruza(q, r)) postas[k] = null; }); postas[i] = r; nova = i; }
@@ -511,7 +525,7 @@
       if (travado || !hoje.historico.length) return;
       trocarPostas(JSON.parse(hoje.historico.pop())); nova = -1; previa = null; Som.volta(); desenharGrade(); guardarHoje();
     }
-    // tira as peças erradas, coloca uma certa e soma o tempo
+    // tem peça errada: tira uma. Senão: revela o número e o formato de uma pista. Soma o tempo
     // desistir pede um segundo toque, porque só tem um desafio por dia
     let certeza = 0;
     function pintarDesistir(perguntar = false) { clearTimeout(certeza); certeza = perguntar ? setTimeout(pintarDesistir, 3500) : 0; const b = $("btn-desistir"); b.textContent = CONFIG.textos[perguntar ? "certeza" : "desistir"]; b.classList.toggle("certeza", perguntar); }
@@ -529,8 +543,12 @@
       hoje.dicas = (hoje.dicas || 0) + 1; pintarDica();
       lembrar(); previa = null;
       const certa = (i) => postas[i] && postas[i][0] === pecas[i].a && postas[i][1] === pecas[i].b;
-      pecas.forEach((p, i) => { if (!certa(i)) postas[i] = null; });
-      const i = pecas.findIndex((p, k) => !postas[k]); por(i, [pecas[i].a, pecas[i].b]);
+      const errada = postas.findIndex((r, i) => r && !certa(i));
+      const abertas = pecas.map((p, i) => i).filter((i) => !postas[i]).sort((a, b) => pecas[b].area - pecas[a].area);
+      const escondida = abertas.find((i) => numeroDe(i) === "?") ?? abertas.find((i) => !formatoDe(i));
+      if (errada >= 0) postas[errada] = null;
+      else if (escondida !== undefined) { (hoje.reveladas = hoje.reveladas || []).push(escondida); dicada = escondida; }
+      else { const i = abertas[abertas.length - 1]; por(i, [pecas[i].a, pecas[i].b]); } // não sobrou nada para revelar: coloca a menor
       hoje.seg += CONFIG.segundosDaDica; $("relogio").textContent = tempoTexto(Math.floor(hoje.seg));
       const m = $("multa"); m.textContent = "+" + tempoTexto(CONFIG.segundosDaDica); m.classList.remove("vai"); void m.offsetWidth; m.classList.add("vai");
       Som.dica(); vibrar(20); desenharGrade(); conferir();
@@ -541,7 +559,7 @@
        ============================================================ */
     let pedido = 0;
     function mostrarSolucao() {
-      $("grade").innerHTML = pecas.map((p) => bloco(...medidas([p.a, p.b]), CASA, p.cor, 10.5, 6)).join("") + rostos(false);
+      $("grade").innerHTML = pecas.map((p) => bloco(...medidas([p.a, p.b]), CASA, p.cor, 8.5, 5)).join("") + rostos(false);
     }
     // desafio do dia: tempo e ranking. Jogo livre: só o tempo, e dá para jogar outro
     function mostrarFim() {

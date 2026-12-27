@@ -165,12 +165,13 @@
        CONFIG: textos e regras. É só mexer aqui.
        ============================================================ */
     const CONFIG = {
-      idDoJogo: "linguica-dia",
+      idDoJogo: "linguica-desafio",
       dicasPorDia: 4,          // quantas dicas cada pessoa tem por desafio
+      casasDaDica: 3,          // quantas casas a dica anda, quando o caminho está certo
       segundosDaDica: 30,      // quanto cada dica soma no tempo
-      primeiroDia: "2026-12-27", // dia do primeiro desafio da lista (desafios.js)
+      primeiroDia: "2026-12-27", // dia do primeiro desafio da lista (desafios.js). Precisa ser um domingo
       textos: {
-        passos: [["Arraste", "a partir", "do 1"], ["Passe pelos", "números", "em ordem"], ["Preencha", "a grade", "inteira"]],
+        passos: [["Arraste", "a partir", "do 1"], ["Passe pelos", "números", "em ordem"], ["Preencha tudo", "sem cruzar", "as paredes"]],
         desafio: "Desafio do dia, ", livre: "Jogo livre",
         outro: "Jogar outro", sair: "Sair", desistiuLivre: "Tudo bem!",
         jogar: "Jogar", continuar: "Continuar", resultado: "Ver resultado",
@@ -189,15 +190,16 @@
     const BUSCA = new URLSearchParams(location.search), DEMO = BUSCA.has("demo"), LIVRE = !DEMO && BUSCA.has("livre");
 
     const C = { azul: "#0134a7", preto: "#171614", verde: "#53d37e", amarelo: "#ffb11f", rosa: "#f8135b", laranja: "#ff472f", creme: "#fff6e6", vazio: "#f0e6d9" };
-    const CORES = [C.rosa, C.amarelo, C.azul, C.verde, C.laranja, C.azul, C.amarelo, C.verde, C.rosa];
-    const N = 6, T = N * N, CASA = 57, MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+    const CORES = [C.rosa, C.amarelo, C.azul, C.verde, C.laranja, C.azul, C.amarelo, C.verde, C.rosa, C.azul, C.laranja, C.verde];
+    const N = 8, T = N * N, CASA = 342 / N, MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
     const $ = (id) => document.getElementById(id);
     const tinta = (cor) => cor === C.azul ? C.creme : C.preto;
 
     /* ============================================================
        O DESAFIO DO DIA (horário de Brasília, igual para todo mundo)
-       Cada linha de DESAFIOS: casa do 1 (base 36), 35 passos
-       (0 direita, 1 baixo, 2 esquerda, 3 cima) e a posição dos números do meio.
+       Cada linha de DESAFIOS: casa do 1, 63 passos (0 direita,
+       1 baixo, 2 esquerda, 3 cima), a posição dos números do meio, um ponto e as
+       paredes (casa e lado: 0 à direita dela, 1 embaixo dela).
        ============================================================ */
     const diaAgora = () => Math.floor((Date.now() - 10800000) / 86400000);
     const DIA0 = Date.parse(CONFIG.primeiroDia + "T00:00:00Z") / 86400000;
@@ -207,12 +209,15 @@
     function sortear() { numero = dia - DIA0 + 366 + Math.floor(Math.random() * (DESAFIOS.length - 366)); }
     if (LIVRE) sortear();
     const dataISO = () => new Date(dia * 86400000).toISOString().slice(0, 10);
-    let solucao, marcos, valor;
+    const B64 = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ-_"; // cada casa da grade é uma letra
+    let solucao, marcos, valor, paredes, muros; // muros: "a,b" para cada par de casas com parede no meio
     function abrirDesafio() {
-      const s = DESAFIOS[((numero % DESAFIOS.length) + DESAFIOS.length) % DESAFIOS.length];
-      solucao = [parseInt(s[0], 36)];
+      const [s, p] = DESAFIOS[((numero % DESAFIOS.length) + DESAFIOS.length) % DESAFIOS.length].split(".");
+      paredes = (p.match(/../g) || []).map((q) => [B64.indexOf(q[0]), +q[1]]);
+      muros = new Set(paredes.map(([c, l]) => c + "," + (c + (l ? N : 1))));
+      solucao = [B64.indexOf(s[0])];
       for (let i = 1; i < T; i++) solucao.push(solucao[i - 1] + [1, N, -1, -N][+s[i]]);
-      marcos = [0, ...[...s.slice(T)].map((c) => parseInt(c, 36)), T - 1].map((i) => solucao[i]);
+      marcos = [0, ...[...s.slice(T)].map((c) => B64.indexOf(c)), T - 1].map((i) => solucao[i]);
       valor = new Map(marcos.map((c, i) => [c, i + 1]));
     }
 
@@ -239,6 +244,10 @@
       cam.forEach((c, i) => { if (val.has(c)) { if (gomos.length) gomos[gomos.length - 1].push(XY(c, n, t)); gomos.push([]); } gomos[gomos.length - 1].push(XY(c, n, t)); });
       return gomos.map((g, k) => traco(g, CORES[k], larg)).join("");
     }
+    const desenharParedes = (ps, n, t, larg) => ps.map(([c, l]) => {
+      const x = (c % n) * t, y = Math.floor(c / n) * t, f = larg * .7;
+      return `<path d="${l ? `M${x + f} ${y + t}H${x + t - f}` : `M${x + t} ${y + f}V${y + t - f}`}" stroke="${C.preto}" stroke-width="${larg}" stroke-linecap="round"/>`;
+    }).join("");
     function numeros(cam, val, n, t, tam, pulsa) {
       const tem = new Set(cam);
       return [...val].map(([c, v]) => numero_(...XY(c, n, t), v, tam, tem.has(c) ? tinta(CORES[v - 1]) : C.preto, v === pulsa ? 'class="pulo"' : "")).join("");
@@ -253,25 +262,25 @@
       const cam = [0, 1, 2, 5, 4, 3, 6, 7, 8], val = new Map([[0, 1], [4, 2], [8, 3]]);
       $("passos").innerHTML = [2, 7, 9].map((q, k) => {
         const c = cam.slice(0, q);
-        return `<li><svg viewBox="0 0 90 90" aria-hidden="true">${fundo(3, 30, 6)}${corpo(c, val, 3, 30, 20)}${k ? "" : `<circle cx="48" cy="15" r="12" fill="${C.rosa}"/>`}${numeros(c, val, 3, 30, 14)}</svg><p>${CONFIG.textos.passos[k].join("<br>")}</p></li>`;
+        return `<li><svg viewBox="0 0 90 90" aria-hidden="true">${fundo(3, 30, 6)}${corpo(c, val, 3, 30, 20)}${k > 1 ? desenharParedes([[1, 1], [4, 1]], 3, 30, 4.5) : ""}${k ? "" : `<circle cx="48" cy="15" r="12" fill="${C.rosa}"/>`}${numeros(c, val, 3, 30, 14)}</svg><p>${CONFIG.textos.passos[k].join("<br>")}</p></li>`;
       }).join("");
     }
 
     let caminho = [], pulsa = 0, faltam = null;
     function desenharGrade(fim = false) {
       const cabeca = caminho[caminho.length - 1], ant = caminho[caminho.length - 2];
-      let o = fundo(N, CASA, 10, faltam) + corpo(caminho, valor, N, CASA, 40);
+      let o = fundo(N, CASA, 8, faltam) + corpo(caminho, valor, N, CASA, 30) + desenharParedes(paredes, N, CASA, 5.5);
       if (fim) o += rostos(true);
       else {
-        o += numeros(caminho, valor, N, CASA, 22, pulsa);
+        o += numeros(caminho, valor, N, CASA, 17.5, pulsa);
         if (!valor.has(cabeca)) {
           const d = cabeca - ant, k = marcos.filter((c) => caminho.includes(c)).length - 1;
-          o += olhos(...XY(cabeca), 9.5, tinta(CORES[k]), { dx: d === 1 ? 3 : d === -1 ? -3 : 0, dy: d === N ? 3 : d === -N ? -3 : 0 });
+          o += olhos(...XY(cabeca), 7.5, tinta(CORES[k]), { dx: d === 1 ? 2.3 : d === -1 ? -2.3 : 0, dy: d === N ? 2.3 : d === -N ? -2.3 : 0 });
         }
       }
       $("grade").innerHTML = o;
     }
-    const rostos = (abre) => marcos.map((c, k) => olhos(...XY(c), 9.5, tinta(CORES[k]), { fechado: k % 3 === 1, classe: abre ? "abre" : k % 3 === 1 ? "" : "pisca", atraso: abre ? k * .09 : k * .7 })).join("");
+    const rostos = (abre) => marcos.map((c, k) => olhos(...XY(c), 7.5, tinta(CORES[k]), { fechado: k % 3 === 1, classe: abre ? "abre" : k % 3 === 1 ? "" : "pisca", atraso: abre ? k * .09 : k * .7 })).join("");
 
     /* ============================================================
        SOM (Web Audio, sempre ligado)
@@ -316,7 +325,7 @@
     /* ============================================================
        O QUE FICA GUARDADO NO APARELHO (a partida de hoje e o nome)
        ============================================================ */
-    const CHAVE = "linguica_prismo_hoje_2";
+    const CHAVE = "linguica_prismo_hoje_3";
     let hoje = null; // { dia, caminho, seg, fim, nome, salvo }
     function lerHoje() {
       if (DEMO || LIVRE) return null;
@@ -425,7 +434,8 @@
       guardarHoje(); $("relogio").textContent = tempoTexto(Math.floor(hoje.seg)); $("btn-desfazer").disabled = false; pintarDica(); pintarDesistir();
       desenharGrade(); mostrar("jogo");
     }
-    const vizinhas = (a, b) => (Math.abs(a - b) === N) || (Math.abs(a - b) === 1 && Math.floor(a / N) === Math.floor(b / N));
+    const encostadas = (a, b) => (Math.abs(a - b) === N) || (Math.abs(a - b) === 1 && Math.floor(a / N) === Math.floor(b / N));
+    const vizinhas = (a, b) => encostadas(a, b) && !muros.has(Math.min(a, b) + "," + Math.max(a, b));
     const proximoNumero = () => marcos.filter((c) => caminho.includes(c)).length + 1;
     // tenta andar uma casa; devolve false se não der
     function andar(c) {
@@ -441,7 +451,7 @@
     let negouEm = 0;
     function negar(prox) {
       if (performance.now() - negouEm < 450) return; negouEm = performance.now();
-      pulsa = prox <= marcos.length ? prox : 0; Som.nao(); vibrar(30);
+      pulsa = prox && prox <= marcos.length ? prox : 0; Som.nao(); vibrar(30);
       const g = $("grade"); g.classList.remove("nao"); void g.getBoundingClientRect(); g.classList.add("nao"); desenharGrade();
     }
     function cortar(i) { if (i < caminho.length - 1) { caminho.length = i + 1; faltam = null; pulsa = 0; Som.volta(); return true; } return false; }
@@ -469,8 +479,8 @@
         if (i >= 0) { if (i >= caminho.length - 4 && cortar(i)) mudou = true; break; } // voltar o dedo desfaz
         const dl = Math.floor(c / N) - Math.floor(cab / N), dc = c % N - cab % N;
         const op = [[Math.abs(dc), Math.sign(dc)], [Math.abs(dl), Math.sign(dl) * N]].filter((o) => o[0]).sort((a, b) => b[0] - a[0]).map((o) => cab + o[1]);
-        const livre = op.find((n) => !caminho.includes(n) && (!valor.has(n) || valor.get(n) === proximoNumero()));
-        if (livre === undefined) { if (vizinhas(cab, c)) andar(c); break; }
+        const livre = op.find((n) => !caminho.includes(n) && vizinhas(cab, n) && (!valor.has(n) || valor.get(n) === proximoNumero()));
+        if (livre === undefined) { if (vizinhas(cab, c)) andar(c); else if (encostadas(cab, c)) negar(0); break; }
         if (!andar(livre)) break;
         mudou = true;
       }
@@ -516,7 +526,7 @@
       else return;
       faltam = null; pulsa = 0; Som.volta(); desenharGrade(); guardarHoje();
     }
-    // volta até onde estava certo, anda até o próximo número e soma o tempo
+    // caminho errado: volta até onde estava certo. Caminho certo: anda 3 casas. Soma o tempo
     // desistir pede um segundo toque, porque só tem um desafio por dia
     let certeza = 0;
     function pintarDesistir(perguntar = false) { clearTimeout(certeza); certeza = perguntar ? setTimeout(pintarDesistir, 3500) : 0; const b = $("btn-desistir"); b.textContent = CONFIG.textos[perguntar ? "certeza" : "desistir"]; b.classList.toggle("certeza", perguntar); }
@@ -534,11 +544,11 @@
       hoje.dicas = (hoje.dicas || 0) + 1; pintarDica();
       historico.push(caminho.slice());
       let i = 0; while (i < caminho.length && caminho[i] === solucao[i]) i++;
-      do i++; while (i < T && !valor.has(solucao[i - 1]));
+      if (i === caminho.length) i = Math.min(T, i + CONFIG.casasDaDica); // está certo: anda um pouco. Está errado: volta até onde estava certo
       trocarCaminho(solucao.slice(0, i));
-      hoje.seg += CONFIG.segundosDaDica; $("relogio").textContent = tempoTexto(Math.floor(hoje.seg));
+      faltam = null; pulsa = 0; hoje.seg += CONFIG.segundosDaDica; $("relogio").textContent = tempoTexto(Math.floor(hoje.seg));
       const m = $("multa"); m.textContent = "+" + tempoTexto(CONFIG.segundosDaDica); m.classList.remove("vai"); void m.offsetWidth; m.classList.add("vai");
-      faltam = null; pulsa = 0; Som.dica(); vibrar(20); desenharGrade(); conferir();
+      Som.dica(); vibrar(20); desenharGrade(); conferir();
     }
 
     /* ============================================================
@@ -547,7 +557,7 @@
     let pedido = 0;
     function mostrarSolucao() {
       caminho = hoje.caminho;
-      $("grade").innerHTML = `<g>${corpo(solucao, valor, N, CASA, 43)}${rostos(false)}</g>`;
+      $("grade").innerHTML = `<g>${corpo(solucao, valor, N, CASA, 32)}${desenharParedes(paredes, N, CASA, 5.5)}${rostos(false)}</g>`;
     }
     // desafio do dia: tempo e ranking. Jogo livre: só o tempo, e dá para jogar outro
     function mostrarFim() {

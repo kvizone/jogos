@@ -166,10 +166,10 @@
        CONFIG: textos e regras. É só mexer aqui.
        ============================================================ */
     const CONFIG = {
-      idDoJogo: "queeeeen-dia",
+      idDoJogo: "queeeeen-desafio",
       dicasPorDia: 4,          // quantas dicas cada pessoa tem por desafio
       segundosDaDica: 30,      // quanto cada dica soma no tempo
-      primeiroDia: "2026-12-27", // dia do primeiro desafio da lista (desafios.js)
+      primeiroDia: "2026-12-27", // dia do primeiro desafio da lista (desafios.js). Precisa ser um domingo
       textos: {
         passos: [["1 toque: ×", "2 toques:", "rainha"], ["Uma por", "linha, coluna", "e cor"], ["Rainhas", "nunca se", "encostam"]],
         desafio: "Desafio do dia, ", livre: "Jogo livre",
@@ -189,17 +189,17 @@
          ?demo       teste do desafio do dia sem mexer no banco. ?demo&dia=5 abre o desafio 5. */
     const BUSCA = new URLSearchParams(location.search), DEMO = BUSCA.has("demo"), LIVRE = !DEMO && BUSCA.has("livre");
 
-    const C = { azul: "#0134a7", preto: "#171614", verde: "#53d37e", amarelo: "#ffb11f", rosa: "#f8135b", laranja: "#ff472f", creme: "#fff6e6", vazio: "#f0e6d9", ceu: "#8db4ff", bege: "#cdbba7" };
-    // a cor de cada número em desafios.js. Rosa (1) e laranja (5) nunca ficam encostados.
-    const CORES = [C.verde, C.rosa, C.azul, C.ceu, C.amarelo, C.laranja, C.bege];
-    const N = 7, T = N * N, MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+    const C = { azul: "#0134a7", preto: "#171614", verde: "#53d37e", amarelo: "#ffb11f", rosa: "#f8135b", laranja: "#ff472f", creme: "#fff6e6", vazio: "#f0e6d9", ceu: "#8db4ff", bege: "#cdbba7", lilas: "#c79bff" };
+    // a cor de cada número em desafios.js. Rosa (1) e laranja (5) nunca ficam encostados, nem azul-claro (3) e lilás (7).
+    const CORES = [C.verde, C.rosa, C.azul, C.ceu, C.amarelo, C.laranja, C.bege, C.lilas];
+    const N = 8, T = N * N, MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
     const $ = (id) => document.getElementById(id);
     const tinta = (cor) => cor === C.azul ? C.creme : C.preto;
 
     /* ============================================================
        O DESAFIO DO DIA (horário de Brasília, igual para todo mundo)
-       Cada linha de DESAFIOS: 49 dígitos com a cor de cada casa
-       e 7 com a coluna da rainha em cada linha.
+       Cada linha de DESAFIOS: 64 dígitos com a cor de cada casa
+       e 8 com a coluna da rainha em cada linha.
        ============================================================ */
     const diaAgora = () => Math.floor((Date.now() - 10800000) / 86400000);
     const DIA0 = Date.parse(CONFIG.primeiroDia + "T00:00:00Z") / 86400000;
@@ -265,8 +265,8 @@
       $("passos").innerHTML = des.map((d, k) => `<li><svg viewBox="-2 -2 90 90" aria-hidden="true">${d}</svg><p>${CONFIG.textos.passos[k].join("<br>")}</p></li>`).join("");
     }
 
-    const PASSO = 49, VAO = 4, LADO = PASSO - VAO, xy = (c) => [(c % N) * PASSO, Math.floor(c / N) * PASSO];
-    let casas = [], nova = -1, cursor = -1; // casas: 0 vazia, 1 com ×, 2 com rainha
+    const VAO = 4, PASSO = (339 + VAO) / N, LADO = PASSO - VAO, xy = (c) => [(c % N) * PASSO, Math.floor(c / N) * PASSO];
+    let dicadas = new Set(), casas = [], nova = -1, cursor = -1; // casas: 0 vazia, 1 com ×, 2 com rainha
     const encosta = (a, b) => Math.abs(a % N - b % N) < 2 && Math.abs(Math.floor(a / N) - Math.floor(b / N)) < 2;
     const briga = (a, b) => a !== b && (regiao[a] === regiao[b] || a % N === b % N || Math.floor(a / N) === Math.floor(b / N) || encosta(a, b));
     const rainhas = () => casas.flatMap((v, c) => v === 2 ? [c] : []);
@@ -276,17 +276,17 @@
       const m = x + LADO / 2, k = y + LADO * .65, s = LADO * .1;
       return `<rect x="${x}" y="${y}" width="${LADO}" height="${LADO}" rx="8" fill="${C.preto}"/>${coroa(m, y + LADO * .31, LADO, cor)}<path d="M${m - s * 2} ${k - s}l${s * 1.3} ${s}l${-s * 1.3} ${s}M${m + s * 2} ${k - s}l${-s * 1.3} ${s}l${s * 1.3} ${s}" fill="none" stroke="${cor}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
     }
-    function desenharTabuleiro() { $("grade").innerHTML = fundo(regiao, N, CORES, PASSO, VAO, 8) + '<g id="marcas"></g>'; desenharGrade(); }
+    function desenharTabuleiro() { $("grade").innerHTML = fundo(regiao, N, CORES, PASSO, VAO, 7) + '<g id="marcas"></g>'; desenharGrade(); }
     function desenharGrade(fim = false) {
       const mal = brigando(); let o = "", ordem = 0;
       casas.forEach((v, c) => {
         const [x, y] = xy(c), cor = tinta(CORES[regiao[c]]);
-        if (v === 1) o += xis(x, y, LADO, cor);
+        if (v === 1) o += dicadas.has(c) ? `<g class="nova">${xis(x, y, LADO, cor)}</g>` : xis(x, y, LADO, cor);
         else if (v === 2 && mal.has(c)) o += `<g class="${c === nova ? "nova" : ""}">${zangada(x, y, CORES[regiao[c]] === C.azul ? C.creme : CORES[regiao[c]])}</g>`;
         else if (v === 2) o += fim ? `<g class="festa" style="animation-delay:${ordem++ * .09}s">${rainha(x, y, LADO, cor)}</g>` : `<g class="${c === nova ? "nova" : ""}">${rainha(x, y, LADO, cor, { classe: "pisca", atraso: c % 7 * .5 + .4 })}</g>`;
       });
       if (cursor >= 0 && !fim) { const [x, y] = xy(cursor); o += `<rect x="${x + 2}" y="${y + 2}" width="${LADO - 4}" height="${LADO - 4}" rx="7" fill="none" stroke="${tinta(CORES[regiao[cursor]])}" stroke-width="3"/>`; }
-      $("marcas").innerHTML = o; nova = -1;
+      $("marcas").innerHTML = o; nova = -1; dicadas.clear();
     }
 
     /* ============================================================
@@ -332,7 +332,7 @@
     /* ============================================================
        O QUE FICA GUARDADO NO APARELHO (a partida de hoje e o nome)
        ============================================================ */
-    const CHAVE = "queeeeen_prismo_hoje_2";
+    const CHAVE = "queeeeen_prismo_hoje_3";
     let hoje = null; // { dia, casas, seg, fim, nome, salvo }
     function lerHoje() {
       if (DEMO || LIVRE) return null;
@@ -521,10 +521,15 @@
       if (travado || !dicasRestantes()) return;
       hoje.dicas = (hoje.dicas || 0) + 1; pintarDica();
       historico.push(casas.slice());
-      const certas = new Set(solucao), tam = (c) => regiao.filter((k) => k === regiao[c]).length;
-      casas.forEach((v, c) => { if (v === 2 && !certas.has(c)) casas[c] = 1; });
-      const falta = solucao.filter((c) => casas[c] !== 2).sort((a, b) => tam(a) - tam(b));
-      if (falta.length) { nova = falta[0]; casas[nova] = 2; }
+      const certas = new Set(solucao), errada = casas.findIndex((v, c) => v === 2 && !certas.has(c)), tapada = solucao.filter((c) => casas[c] === 1);
+      if (errada >= 0) casas[errada] = 1;                       // uma rainha errada vira ×
+      else if (tapada.length) tapada.forEach((c) => { casas[c] = 0; }); // × em cima do lugar de uma rainha: sai
+      else {
+        // descarta até 3 casas da cor com menos opções, sem deixar só a certa
+        const q = rainhas(), livres = Array.from({ length: N }, (_, k) => casas.flatMap((v, c) => regiao[c] === k && !v && !q.some((a) => briga(a, c)) ? [c] : []));
+        const cor = livres.filter((l) => l.length > 2).sort((a, b) => a.length - b.length)[0] || livres.filter((l) => l.length > 1)[0];
+        if (cor) cor.filter((c) => !certas.has(c)).slice(0, Math.min(3, Math.max(1, cor.length - 2))).forEach((c) => { casas[c] = 1; dicadas.add(c); });
+      }
       hoje.seg += CONFIG.segundosDaDica; $("relogio").textContent = tempoTexto(Math.floor(hoje.seg));
       const m = $("multa"); m.textContent = "+" + tempoTexto(CONFIG.segundosDaDica); m.classList.remove("vai"); void m.offsetWidth; m.classList.add("vai");
       Som.dica(); vibrar(20); desenharGrade(); conferir();
@@ -535,7 +540,7 @@
        ============================================================ */
     let pedido = 0;
     function mostrarSolucao() {
-      $("grade").innerHTML = fundo(regiao, N, CORES, PASSO, VAO, 8) + solucao.map((c, i) => rainha(...xy(c), LADO, tinta(CORES[regiao[c]]), i % 3 === 2 ? { fechado: true } : { classe: "pisca", atraso: i * .7 })).join("");
+      $("grade").innerHTML = fundo(regiao, N, CORES, PASSO, VAO, 7) + solucao.map((c, i) => rainha(...xy(c), LADO, tinta(CORES[regiao[c]]), i % 3 === 2 ? { fechado: true } : { classe: "pisca", atraso: i * .7 })).join("");
     }
     // desafio do dia: tempo e ranking. Jogo livre: só o tempo, e dá para jogar outro
     function mostrarFim() {
