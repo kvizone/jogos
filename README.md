@@ -6,6 +6,7 @@ Cada jogo fica numa pasta própria, com um `index.html` que roda sozinho no nave
 |---|---|---|
 | Tacada (sinuca em 3D: Treino, Torneio com ranking e 2 jogadores na mesma tela ou em dois aparelhos) | `sinuca/` | https://www.prismo.space/jogos/sinuca/ |
 | Stop (em teste, fora do site e sem banco: as salas só funcionam no mesmo aparelho, com jogadores de teste) | `stop/` | https://www.prismo.space/jogos/stop/ |
+| **Easy Prismy** (página principal dos minijogos: dias da semana, Ranking das celebridades, desafios do dia e jogue à vontade; no ar pelo link, sem card na home do site) | `easy-prismy/` | https://www.prismo.space/jogos/easy-prismy/ |
 | Ladrilho (desafio do dia: cobrir a grade com retângulos do tamanho certo; em teste, fora do site) | `ladrilho/` | https://www.prismo.space/jogos/ladrilho/ |
 | Linguiça (desafio do dia: ligar os números em ordem e preencher a grade; em teste, fora do site) | `linguica/` | https://www.prismo.space/jogos/linguica/ |
 | Queeeeen! (desafio do dia: uma rainha por linha, coluna e cor, sem encostar; em teste, fora do site) | `queeeeen/` | https://www.prismo.space/jogos/queeeeen/ |
@@ -56,7 +57,14 @@ Soneca, Jujuba e Borboleta são só de jogo livre: sem desafio do dia, sem nome 
 
 O Chiclete tem o visual dos desafios do dia, mas pode ser jogado quantas vezes quiser. Só o modo com tempo (60 segundos, em `CONFIG.segundos`) vale ranking, que é mensal: `jogos/chiclete-AAAA-MM/ranking`, com a melhor pontuação de cada nome. A partida sem tempo fica guardada no aparelho. Para testar sem mexer no banco: `chiclete/?demo`.
 
-Nesses sete jogos (Linguiça, Ladrilho, Queeeeen!, Soneca, Jujuba, Borboleta e Chiclete), nenhum leva para o outro: a seta e o botão Sair voltam para a página principal dos minijogos. O endereço dela fica em um lugar só, no `easy.js` (`pagina`). Por enquanto é a home do site; troque quando a Easy Prismy estiver no ar.
+Nesses sete jogos (Linguiça, Ladrilho, Queeeeen!, Soneca, Jujuba, Borboleta e Chiclete), nenhum leva para o outro: a seta e o botão Sair voltam para a página principal dos minijogos. O endereço dela fica em um lugar só, no `easy.js` (`pagina`). Hoje é a Easy Prismy.
+
+A **Easy Prismy** (`easy-prismy/`) só lê o banco, não grava nada:
+
+- **Desafios do dia:** top 5 de Queeeeen!, Ladrilho e Linguiça, e a posição da pessoa quando ela fica fora.
+- **Dias da semana:** a presença fica no aparelho (`easy-prismy-presenca`, anotada pelo `easy.js`). Conta o dia em que a pessoa terminou pelo menos um dos três; desistir não conta.
+- **Ranking das celebridades:** sai toda segunda com a semana anterior, só entre quem terminou pelo menos um dos três desafios em cada um dos 7 dias. A conta usa os rankings diários que já existem, é feita uma vez por semana em cada aparelho e fica guardada em `easy-prismy-celebridades`. Sem ninguém, aparece "vaga aberta". "Borboletou" usa o ranking do Borboleta do dia (`borboleta/`), que não grava no jogo livre.
+- **Com dados de exemplo:** `easy-prismy/?demo`.
 
 Os três de desafio do dia (Linguiça, Ladrilho e Queeeeen!) têm dois endereços: `<jogo>/` abre o desafio do dia, que termina com o ranking em uma janelinha, e `<jogo>/?livre` abre o jogo livre, sem nome e sem ranking, com quantas partidas a pessoa quiser. O jogo livre não sorteia desafios que ainda vão cair no próximo ano.
 

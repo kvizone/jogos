@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#fff6e6" />
+  <meta name="description" content="Minijogos para competir e procrastinar trabalho." />
+  <title>Easy Prismy | PRISMO</title>
+  <link rel="icon" href="img/icone.svg" type="image/svg+xml" />
+  <meta property="og:title" content="Easy Prismy" />
+  <meta property="og:description" content="Minijogos para competir e procrastinar trabalho." />
+  <meta property="og:url" content="https://www.prismo.space/jogos/easy-prismy/" />
+  <meta property="og:image" content="https://www.prismo.space/img/compartilhar.jpg" />
+  <link rel="preload" href="fonte/unbounded-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <style>
+    @font-face { font-family: "Unbounded"; font-weight: 600; font-display: swap; src: url(fonte/unbounded-latin-600-normal.woff2) format("woff2"); }
+    @font-face { font-family: "Unbounded"; font-weight: 800; font-display: swap; src: url(fonte/unbounded-latin-800-normal.woff2) format("woff2"); }
+    :root { --azul: #0134a7; --preto: #171614; --verde: #53d37e; --amarelo: #ffb11f; --rosa: #f8135b; --creme: #fff6e6; --vazio: #f0e6d9; --cinza: #746a5e; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { background: var(--creme); -webkit-text-size-adjust: 100%; }
+    body { color: var(--preto); font: 600 14px/1.4 "Unbounded", system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+    a { color: inherit; text-decoration: none; }
+    ul, ol { list-style: none; }
+    svg { display: block; }
+    svg text { font-family: "Unbounded", system-ui, sans-serif; font-weight: 800; }
+    [hidden] { display: none !important; }
+    :focus-visible { outline: 3px solid var(--azul); outline-offset: 3px; }
+    .miolo { width: min(1120px, 100% - 40px); margin: 0 auto; }
+
+    nav { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; padding-top: calc(env(safe-area-inset-top) + 16px); }
+    nav .voltar { width: 44px; height: 44px; display: grid; place-items: center; margin-left: -12px; }
+    nav img { height: 24px; margin: 0 auto; display: block; }
+    h1 { font-size: min(45.5px, 11.65vw); line-height: 1; font-weight: 800; letter-spacing: -.02em; text-align: center; white-space: nowrap; margin-top: 18px; }
+    /* o pingo do i é rosa: a letra vai sem pingo e ele é desenhado por cima */
+    h1 i { position: relative; font-style: normal; }
+    h1 i::before { content: ""; position: absolute; left: 50%; bottom: .93em; width: .27em; height: .225em; margin-left: -.135em; border-radius: 50%; background: var(--rosa); }
+    h2 { font-size: 22px; line-height: 1.1; font-weight: 800; }
+    .titulo { display: flex; align-items: baseline; justify-content: space-between; margin: 38px 0 14px; }
+    .titulo span { font-size: 13px; white-space: nowrap; }
+    .box { position: relative; background: #fff; border-radius: 24px; }
+    .arte { border-radius: 16px; background: var(--creme); }
+    h3 { font-weight: 800; }
+    h3 a::after { content: ""; position: absolute; inset: 0; border-radius: 24px; } /* o box inteiro é o link */
+    h3 a:focus-visible { outline: none; } h3 a:focus-visible::after { outline: 3px solid var(--azul); outline-offset: 3px; }
+
+    /* dias da semana */
+    #semana { width: 100%; margin-top: 24px; overflow: visible; }
+
+    /* ranking das celebridades */
+    .celebridades { margin-top: 18px; padding: 20px 18px 14px; }
+    .celebridades h2 { font-size: 18px; margin-bottom: 10px; }
+    .celebridades li { display: flex; align-items: center; gap: 11px; padding: 8px 0; }
+    .celebridades svg { width: 28px; flex: none; color: var(--amarelo); }
+    .celebridades div { flex: 1; min-width: 0; }
+    .celebridades b { display: block; font-weight: 800; font-size: 14.5px; line-height: 1.25; }
+    .celebridades small { display: block; font-size: 11px; line-height: 1.35; color: var(--cinza); }
+    .celebridades span { font-weight: 800; font-size: 14.5px; max-width: 44%; text-align: right; line-height: 1.2; }
+    .celebridades .vaga { font-weight: 600; font-size: 11px; color: var(--cinza); }
+
+    /* desafios do dia */
+    .dia ul { display: grid; gap: 12px; }
+    .dia .box { display: grid; grid-template-columns: 112px 1fr; align-items: center; gap: 16px; padding: 12px; }
+    .dia .arte { width: 100%; }
+    .nome { display: flex; align-items: center; justify-content: space-between; min-height: 30px; margin-bottom: 2px; }
+    .nome h3 { font-size: 17px; }
+    .jogar { background: var(--amarelo); border-radius: 99px; font-weight: 800; font-size: 12px; line-height: 1.2; padding: 7px 13px; }
+    .dia ol { min-height: 120px; padding-right: 6px; font-size: 12px; }
+    .dia ol li { display: flex; gap: 8px; align-items: center; height: 24px; margin: 0 -8px; padding: 0 8px; border-radius: 99px; white-space: nowrap; }
+    .dia ol b { width: 22px; flex: none; font-weight: 800; } .dia ol b.longo { width: auto; }
+    .dia ol span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+    .dia ol .eu { background: var(--verde); font-weight: 800; }
+    .dia ol .fora { margin-top: 4px; }
+    .dia ol .recado { height: auto; min-height: 24px; white-space: normal; color: var(--cinza); line-height: 1.4; }
+
+    /* jogue à vontade */
+    .livre ul { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .livre .box { padding: 10px 10px 0; }
+    .livre .arte { width: 100%; height: auto; aspect-ratio: 390 / 243; }
+    .livre h3 { font-size: 15px; line-height: 1.4; padding: 11px 6px 13px; }
+    .livre li:last-child { grid-column: 1 / -1; }
+    footer { padding: 52px 0 calc(env(safe-area-inset-bottom) + 32px); text-align: center; font-size: 12px; }
+    footer a { display: inline-block; padding: 12px; }
+
+    .pisca, .olho { transform-box: fill-box; transform-origin: center; animation: pisca 4.2s infinite; }
+    .olho.b { animation-delay: 1.6s; }
+    @keyframes pisca { 0%, 94%, 100% { transform: none; } 97% { transform: scaleY(.1); } }
+    @media (hover: hover) { .dia .box, .livre .box { transition: transform .2s cubic-bezier(.2, 1.6, .4, 1); } .dia .box:hover, .livre .box:hover { transform: translateY(-4px); } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+    @media (max-width: 359px) { .dia .box { grid-template-columns: 84px 1fr; gap: 12px; } .nome h3 { font-size: 14px; } .jogar { font-size: 11px; padding: 6px 10px; } .livre h3 { font-size: 13px; } }
+    @media (min-width: 760px) {
+      nav { padding-top: 28px; } nav img { height: 28px; }
+      h1 { font-size: 84px; margin-top: 30px; }
+      #semana { width: 440px; margin: 36px auto 0; }
+      h2 { font-size: 28px; } .titulo { margin: 56px 0 20px; } .titulo span { font-size: 15px; }
+      .celebridades { margin-top: 36px; padding: 26px 28px 24px; } .celebridades h2 { font-size: 22px; margin-bottom: 18px; }
+      .celebridades ul { display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px; }
+      .celebridades li { flex-direction: column; align-items: flex-start; gap: 8px; padding: 0; }
+      .celebridades div { flex: none; min-height: 52px; } .celebridades span { max-width: 100%; text-align: left; margin-top: auto; }
+      .dia ul { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+      .dia .box { grid-template-columns: 1fr; align-content: start; gap: 12px; padding: 14px; }
+      .dia .arte { height: auto; aspect-ratio: 180 / 150; } .nome { padding: 0 6px; min-height: 36px; } .nome h3 { font-size: 20px; } .dia ol { padding: 0 6px 8px; font-size: 13px; min-height: 148px; } .dia ol li { height: 28px; }
+      .livre ul { grid-template-columns: repeat(4, 1fr); gap: 20px; }
+      .livre .box { display: flex; flex-direction: column; } .livre h3 { font-size: 17px; }
+      .livre li:last-child { grid-column: span 2; } .livre li:last-child .arte { position: absolute; left: 10px; top: 10px; width: calc(100% - 20px); height: calc(100% - 58px); aspect-ratio: auto; } .livre li:last-child h3 { margin-top: auto; }
+    }
+    @media (min-width: 760px) and (max-width: 999px) { .celebridades ul { display: block; } .celebridades li { flex-direction: row; align-items: center; gap: 14px; padding: 8px 0; } .celebridades div { flex: 1; min-height: 0; } .livre h3 { font-size: 14px; } .dia ul { gap: 14px; } .dia .box { padding: 10px; } .nome h3 { font-size: 16px; } .nome { padding: 0 2px; } }
+  </style>
+</head>
+<body>
+  <div class="miolo">
+    <nav>
+      <a class="voltar" href="/" aria-label="Voltar para o site"><svg width="16" height="26" viewBox="0 0 16 26" aria-hidden="true"><path d="M13 3L3 13l10 10" fill="none" stroke="#171614" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      <a href="/"><img src="img/prismo.svg" alt="prismo" /></a>
+    </nav>
+    <h1 aria-label="easy prismy"><span aria-hidden="true">easy pr<i>ı</i>smy</span></h1>
+    <svg id="semana" viewBox="0 0 350 40" role="img"></svg>
+
+    <section class="celebridades box" aria-labelledby="t-cel">
+      <h2 id="t-cel">Ranking das celebridades</h2>
+      <ul id="celebridades"></ul>
+    </section>
+
+    <section class="dia" aria-labelledby="t-dia">
+      <div class="titulo"><h2 id="t-dia">Desafios do dia</h2><span id="data"></span></div>
+      <ul>
+        <li class="box" data-jogo="queeeeen">
+          <svg class="arte" viewBox="0 0 180 170" aria-hidden="true"><rect x="-20" y="-20" width="52" height="112" rx="16" fill="#f8135b"/><rect x="-20" y="96" width="52" height="100" rx="16" fill="#ffb11f"/><rect x="36" y="-20" width="110" height="38" rx="16" fill="#0134a7"/><rect x="36" y="22" width="110" height="170" rx="16" fill="#53d37e"/><rect x="150" y="-20" width="60" height="130" rx="16" fill="#ff472f"/><rect x="150" y="114" width="60" height="80" rx="16" fill="#8fb4ff"/><path d="M65.0 92.9L58.5 64.2L77.3 77.7L91 54.9L104.7 77.7L123.5 64.2L117.0 92.9Z" fill="#171614" stroke="#171614" stroke-width="6.5" stroke-linejoin="round"/><g class="olho"><ellipse cx="79" cy="122" rx="5.5" ry="9.8" fill="#171614"/><ellipse cx="103" cy="122" rx="5.5" ry="9.8" fill="#171614"/></g></svg>
+          <div class="placar"><div class="nome"><h3><a href="../queeeeen/">Queeeeen!</a></h3><span class="jogar" aria-hidden="true" hidden></span></div><ol></ol></div>
+        </li>
+        <li class="box" data-jogo="ladrilho">
+          <svg class="arte" viewBox="0 0 180 170" aria-hidden="true"><rect x="-20" y="-20" width="96" height="96" rx="16" fill="#ffb11f"/><rect x="80" y="-20" width="120" height="76" rx="16" fill="#f8135b"/><rect x="-20" y="80" width="96" height="110" rx="16" fill="#0134a7"/><rect x="80" y="60" width="120" height="64" rx="16" fill="#53d37e"/><rect x="80" y="128" width="120" height="70" rx="16" fill="#ffb11f"/><text x="38" y="48.1" font-size="28" text-anchor="middle" fill="#171614">4</text><g class="olho b"><ellipse cx="120" cy="28" rx="4.6" ry="8.2" fill="#171614"/><ellipse cx="140" cy="28" rx="4.6" ry="8.2" fill="#171614"/></g><g class="olho"><ellipse cx="27" cy="124" rx="5.1" ry="9.0" fill="#fff6e6"/><ellipse cx="49" cy="124" rx="5.1" ry="9.0" fill="#fff6e6"/></g><text x="130" y="101.4" font-size="26" text-anchor="middle" fill="#171614">2</text><path d="M117.0 149q4.0 5.0 8.1 0" fill="none" stroke="#171614" stroke-width="2.7" stroke-linecap="round"/><path d="M134.9 149q4.0 5.0 8.1 0" fill="none" stroke="#171614" stroke-width="2.7" stroke-linecap="round"/></svg>
+          <div class="placar"><div class="nome"><h3><a href="../ladrilho/">Ladrilho</a></h3><span class="jogar" aria-hidden="true" hidden></span></div><ol></ol></div>
+        </li>
+        <li class="box" data-jogo="linguica">
+          <svg class="arte" viewBox="0 0 180 170" aria-hidden="true"><path d="M-60 26H84" fill="none" stroke="#f8135b" stroke-width="48" stroke-linecap="round" stroke-linejoin="round"/><path d="M84 26H152V85H126" fill="none" stroke="#ffb11f" stroke-width="48" stroke-linecap="round" stroke-linejoin="round"/><path d="M126 85H70" fill="none" stroke="#0134a7" stroke-width="48" stroke-linecap="round" stroke-linejoin="round"/><path d="M70 85H28V144H76" fill="none" stroke="#ff472f" stroke-width="48" stroke-linecap="round" stroke-linejoin="round"/><path d="M76 144H146" fill="none" stroke="#53d37e" stroke-width="48" stroke-linecap="round" stroke-linejoin="round"/><path d="M72.4 26q3.6 4.4 7.2 0" fill="none" stroke="#171614" stroke-width="2.4" stroke-linecap="round"/><path d="M88.4 26q3.6 4.4 7.2 0" fill="none" stroke="#171614" stroke-width="2.4" stroke-linecap="round"/><g class="olho b"><ellipse cx="118" cy="85" rx="3.7" ry="6.6" fill="#fff6e6"/><ellipse cx="134" cy="85" rx="3.7" ry="6.6" fill="#fff6e6"/></g><g class="olho"><ellipse cx="62" cy="85" rx="3.7" ry="6.6" fill="#171614"/><ellipse cx="78" cy="85" rx="3.7" ry="6.6" fill="#171614"/></g><g class="olho"><ellipse cx="130" cy="144" rx="4.6" ry="8.2" fill="#171614"/><ellipse cx="150" cy="144" rx="4.6" ry="8.2" fill="#171614"/></g></svg>
+          <div class="placar"><div class="nome"><h3><a href="../linguica/">Linguiça</a></h3><span class="jogar" aria-hidden="true" hidden></span></div><ol></ol></div>
+        </li>
+      </ul>
+    </section>
+
+    <section class="livre" aria-labelledby="t-livre">
+      <div class="titulo"><h2 id="t-livre">Jogue à vontade</h2></div>
+      <ul>
+        <li class="box"><svg class="arte" viewBox="0 0 390 243" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect x="-3000" y="-300" width="3090" height="420" rx="18" fill="#ffb11f"></rect><rect x="-3000" y="124" width="3090" height="119" rx="18" fill="#f8135b"></rect><rect x="94" y="-300" width="202" height="338" rx="18" fill="#0134a7"></rect><rect x="94" y="42" width="202" height="201" rx="18" fill="#53d37e"></rect><rect x="300" y="-300" width="3090" height="466" rx="18" fill="#ff472f"></rect><rect x="300" y="170" width="3090" height="73" rx="18" fill="#8db4ff"></rect><g class="olhos pisca" style="animation-delay:1.3s"><ellipse cx="46.23" cy="92" rx="5.20" ry="9.24" fill="#171614"></ellipse><ellipse cx="69.76" cy="92" rx="5.20" ry="9.24" fill="#171614"></ellipse></g><g class="olhos pisca" style="animation-delay:2.4s"><ellipse cx="42.23" cy="180" rx="5.20" ry="9.24" fill="#171614"></ellipse><ellipse cx="65.76" cy="180" rx="5.20" ry="9.24" fill="#171614"></ellipse></g><g class="olhos pisca" style="animation-delay:0.7s"><ellipse cx="324.24" cy="82" rx="5.20" ry="9.24" fill="#171614"></ellipse><ellipse cx="347.76" cy="82" rx="5.20" ry="9.24" fill="#171614"></ellipse></g><g class="olhos "><path d="M321.84 202.48q7.56 9.24 15.12 0M347.04 202.48q7.56 9.24 15.12 0" fill="none" stroke="#171614" stroke-width="4.2" stroke-linecap="round"></path></g><path d="M165 122.5L157.5 89.35L179.25 104.95L195 78.62L210.75 104.95L232.5 89.35L225 122.5Z" fill="#171614" stroke="#171614" stroke-width="7.5" stroke-linejoin="round"></path><g class="olhos pisca"><ellipse cx="174" cy="168" rx="9.3" ry="16.5" fill="#171614"></ellipse><ellipse cx="216" cy="168" rx="9.3" ry="16.5" fill="#171614"></ellipse></g></svg><h3><a href="../queeeeen/?livre">Queeeeen!</a></h3></li>
+        <li class="box"><svg class="arte" viewBox="0 0 390 243" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g transform="translate(-10 -62)"><rect x="2" y="2" width="98.5" height="201" rx="18" fill="#f8135b"></rect><rect x="104.5" y="2" width="201" height="98.5" rx="18" fill="#ffb11f"></rect><rect x="309.5" y="2" width="98.5" height="201" rx="18" fill="#0134a7"></rect><rect x="104.5" y="104.5" width="201" height="201" rx="18" fill="#53d37e"></rect><rect x="2" y="207" width="98.5" height="98.5" rx="18" fill="#0134a7"></rect><rect x="309.5" y="207" width="98.5" height="98.5" rx="18" fill="#ff472f"></rect><g class="olhos pisca"><ellipse cx="189" cy="205" rx="9.66" ry="17.22" fill="#171614"></ellipse><ellipse cx="231" cy="205" rx="9.66" ry="17.22" fill="#171614"></ellipse></g><g class="olhos pisca" style="animation-delay:1.3s"><ellipse cx="43.25" cy="158.87" rx="5.52" ry="9.84" fill="#171614"></ellipse><ellipse cx="67.25" cy="158.87" rx="5.52" ry="9.84" fill="#171614"></ellipse></g><g class="olhos pisca" style="animation-delay:2.4s"><ellipse cx="342.75" cy="117.87" rx="5.52" ry="9.84" fill="#fff6e6"></ellipse><ellipse cx="366.75" cy="117.87" rx="5.52" ry="9.84" fill="#fff6e6"></ellipse></g><g class="olhos "><path d="M189.05 82q4.95 6.05 9.9 0" fill="none" stroke="#171614" stroke-width="3.3" stroke-linecap="round"></path><path d="M211.05 82q4.95 6.05 9.9 0" fill="none" stroke="#171614" stroke-width="3.3" stroke-linecap="round"></path></g></g></svg><h3><a href="../ladrilho/?livre">Ladrilho</a></h3></li>
+        <li class="box"><svg class="arte" viewBox="0 0 390 243" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g transform="translate(0 -7)"><path d="M-3000 38L205 38" fill="none" stroke="#f8135b" stroke-width="72" stroke-linecap="round" stroke-linejoin="round"></path><path d="M205 38L350 38L350 119L262 119" fill="none" stroke="#ffb11f" stroke-width="72" stroke-linecap="round" stroke-linejoin="round"></path><path d="M262 119L118 119" fill="none" stroke="#0134a7" stroke-width="72" stroke-linecap="round" stroke-linejoin="round"></path><path d="M118 119L40 119L40 200L180 200" fill="none" stroke="#ff472f" stroke-width="72" stroke-linecap="round" stroke-linejoin="round"></path><path d="M180 200L318 200" fill="none" stroke="#53d37e" stroke-width="72" stroke-linecap="round" stroke-linejoin="round"></path><g class="olhos "><path d="M189.05 38q4.95 6.05 9.9 0" fill="none" stroke="#171614" stroke-width="3.3" stroke-linecap="round"></path><path d="M211.05 38q4.95 6.05 9.9 0" fill="none" stroke="#171614" stroke-width="3.3" stroke-linecap="round"></path></g><g class="olhos pisca" style="animation-delay:1.3s"><ellipse cx="251" cy="119" rx="5.06" ry="9.02" fill="#fff6e6"></ellipse><ellipse cx="273" cy="119" rx="5.06" ry="9.02" fill="#fff6e6"></ellipse></g><g class="olhos pisca" style="animation-delay:2.4s"><ellipse cx="107" cy="119" rx="5.06" ry="9.02" fill="#171614"></ellipse><ellipse cx="129" cy="119" rx="5.06" ry="9.02" fill="#171614"></ellipse></g><g class="olhos pisca"><ellipse cx="296" cy="200" rx="7.82" ry="13.94" fill="#171614"></ellipse><ellipse cx="330" cy="200" rx="7.82" ry="13.94" fill="#171614"></ellipse></g></g></svg><h3><a href="../linguica/?livre">Linguiça</a></h3></li>
+        <li class="box"><svg class="arte" viewBox="0 0 390 243" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect x="-3000" y="-300" width="3090" height="400" rx="18" fill="#ffb11f"></rect><rect x="-3000" y="104" width="3090" height="140" rx="18" fill="#ffb11f"></rect><rect x="94" y="-300" width="96" height="354" rx="18" fill="#0134a7"></rect><rect x="194" y="-300" width="102" height="354" rx="18" fill="#f8135b"></rect><rect x="300" y="-300" width="3090" height="420" rx="18" fill="#ffb11f"></rect><rect x="300" y="124" width="3090" height="120" rx="18" fill="#0134a7"></rect><rect x="94" y="58" width="202" height="150" rx="18" fill="#0134a7"></rect><g class="olhos pisca" style="animation-delay:1.3s"><ellipse cx="43" cy="84" rx="4.62" ry="8.14" fill="#171614"></ellipse><ellipse cx="65" cy="84" rx="4.62" ry="8.14" fill="#171614"></ellipse></g><g class="olhos pisca" style="animation-delay:2.4s"><ellipse cx="44" cy="170" rx="4.62" ry="8.14" fill="#171614"></ellipse><ellipse cx="66" cy="170" rx="4.62" ry="8.14" fill="#171614"></ellipse></g><g class="olhos "><path d="M127.5 26q4.5 5.5 9 0" fill="none" stroke="#fff6e6" stroke-width="3" stroke-linecap="round"></path><path d="M147.5 26q4.5 5.5 9 0" fill="none" stroke="#fff6e6" stroke-width="3" stroke-linecap="round"></path></g><g class="olhos pisca" style="animation-delay:0.7s"><ellipse cx="232" cy="27" rx="4.2" ry="7.4" fill="#171614"></ellipse><ellipse cx="252" cy="27" rx="4.2" ry="7.4" fill="#171614"></ellipse></g><g class="olhos pisca" style="animation-delay:3.1s"><ellipse cx="324" cy="61" rx="4.62" ry="8.14" fill="#171614"></ellipse><ellipse cx="346" cy="61" rx="4.62" ry="8.14" fill="#171614"></ellipse></g><g class="olhos "><path d="M326.05 186q4.95 6.05 9.9 0" fill="none" stroke="#fff6e6" stroke-width="3.3" stroke-linecap="round"></path><path d="M348.05 186q4.95 6.05 9.9 0" fill="none" stroke="#fff6e6" stroke-width="3.3" stroke-linecap="round"></path></g><g class="olhos "><path d="M146.65 136q10.35 12.65 20.7 0" fill="none" stroke="#fff6e6" stroke-width="6.89" stroke-linecap="round"></path><path d="M192.65 136q10.35 12.65 20.7 0" fill="none" stroke="#fff6e6" stroke-width="6.89" stroke-linecap="round"></path></g><text x="222" y="116" font-size="18.7" fill="#fff6e6">z</text><text x="236.45" y="101.55" font-size="25.5" fill="#fff6e6">z</text><text x="256.85" y="83.7" font-size="34" fill="#fff6e6">z</text><path d="M94 196H296V225a18 18 0 0 1 -18 18H112a18 18 0 0 1 -18 -18Z" fill="#f8135b"></path><rect x="88" y="184" width="214" height="26" rx="13" fill="#ff8db1"></rect></svg><h3><a href="../soneca/?livre">Soneca</a></h3></li>
+        <li class="box"><svg class="arte" viewBox="0 0 390 243" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect x="-3000" y="-300" width="3094" height="385" rx="18" fill="#ffb11f"></rect><rect x="98" y="-300" width="94" height="385" rx="18" fill="#f8135b"></rect><rect x="196" y="-300" width="94" height="370" rx="18" fill="#0134a7"></rect><rect x="294" y="-300" width="3090" height="374" rx="18" fill="#8db4ff"></rect><rect x="-3000" y="89" width="3094" height="90" rx="18" fill="#0134a7"></rect><rect x="98" y="89" width="94" height="90" rx="18" fill="#8db4ff"></rect><rect x="196" y="74" width="94" height="92" rx="18" fill="#ffb11f"></rect><rect x="294" y="78" width="3090" height="84" rx="18" fill="#f8135b"></rect><rect x="-3000" y="183" width="3094" height="90" rx="18" fill="#f8135b"></rect><rect x="98" y="183" width="94" height="90" rx="18" fill="#ffb11f"></rect><rect x="196" y="170" width="94" height="103" rx="18" fill="#0134a7"></rect><rect x="294" y="166" width="3090" height="107" rx="18" fill="#ffb11f"></rect><path d="M230.35,-41.54C238.58 -30.93 259.20 -11.63 271.53,11.46C283.86 34.57 299.39 51.62 292,74C284.60 96.37 248.89 101.96 234.58,123.36C220.27 144.77 238.06 169.92 220.45,181.02C202.83 192.13 171.40 173.10 146.51,178.87C121.62 184.64 115.44 211.46 96.00,209.88C76.55 208.29 70.52 179.86 49.31,170.93C28.09 162.00 23.79 165.00 -10.06,165.21C-43.92 165.43 -98.01 170.64 -120,172L-3000 172V-300H230.35Z" fill="#53d37e"></path><g class="olhos pisca"><ellipse cx="107" cy="95" rx="10.5" ry="18.5" fill="#171614"></ellipse><ellipse cx="157" cy="95" rx="10.5" ry="18.5" fill="#171614"></ellipse></g><g class="olhos pisca" style="animation-delay:1.3s"><ellipse cx="332" cy="41" rx="4.2" ry="7.4" fill="#171614"></ellipse><ellipse cx="352" cy="41" rx="4.2" ry="7.4" fill="#171614"></ellipse></g><g class="olhos pisca" style="animation-delay:2.4s"><ellipse cx="335" cy="122" rx="4.2" ry="7.4" fill="#171614"></ellipse><ellipse cx="355" cy="122" rx="4.2" ry="7.4" fill="#171614"></ellipse></g><g class="olhos pisca" style="animation-delay:0.7s"><ellipse cx="331" cy="205" rx="4.2" ry="7.4" fill="#171614"></ellipse><ellipse cx="351" cy="205" rx="4.2" ry="7.4" fill="#171614"></ellipse></g><g class="olhos pisca" style="animation-delay:3.1s"><ellipse cx="232" cy="208" rx="4.2" ry="7.4" fill="#fff6e6"></ellipse><ellipse cx="252" cy="208" rx="4.2" ry="7.4" fill="#fff6e6"></ellipse></g></svg><h3><a href="../jujuba/?livre">Jujuba</a></h3></li>
+        <li class="box"><svg class="arte" viewBox="0 0 390 243" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect x="-3000" y="-300" width="3054" height="380" rx="18" fill="#8db4ff"></rect><rect x="-3000" y="84" width="3054" height="80" rx="18" fill="#53d37e"></rect><rect x="-3000" y="168" width="3054" height="110" rx="18" fill="#0134a7"></rect><rect x="336" y="-300" width="3054" height="374" rx="18" fill="#0134a7"></rect><rect x="336" y="78" width="3054" height="84" rx="18" fill="#53d37e"></rect><rect x="336" y="166" width="3054" height="110" rx="18" fill="#8db4ff"></rect><rect x="60" y="14" width="108" height="112" rx="44" fill="#f8135b"></rect><rect x="222" y="14" width="108" height="112" rx="44" fill="#ffb11f"></rect><rect x="60" y="132" width="108" height="100" rx="44" fill="#ffb11f"></rect><rect x="222" y="132" width="108" height="100" rx="44" fill="#f8135b"></rect><circle cx="114" cy="70" r="24" fill="#ff8db1" opacity="1"></circle><circle cx="276" cy="70" r="24" fill="#ffd98f" opacity="1"></circle><circle cx="114" cy="182" r="20" fill="#ffd98f" opacity="1"></circle><circle cx="276" cy="182" r="20" fill="#ff8db1" opacity="1"></circle><path d="M186 40Q180 8 158 4M204 40Q210 8 232 4" fill="none" stroke="#171614" stroke-width="7" stroke-linecap="round"></path><rect x="170" y="34" width="50" height="186" rx="25" fill="#171614"></rect><g class="olhos pisca"><ellipse cx="184.5" cy="74" rx="4.41" ry="7.77" fill="#fff6e6"></ellipse><ellipse cx="205.5" cy="74" rx="4.41" ry="7.77" fill="#fff6e6"></ellipse></g><g class="olhos pisca" style="animation-delay:2.4s"><ellipse cx="19" cy="124" rx="3.78" ry="6.66" fill="#171614"></ellipse><ellipse cx="37" cy="124" rx="3.78" ry="6.66" fill="#171614"></ellipse></g><g class="olhos "><path d="M10.95 206q4.05 4.95 8.1 0" fill="none" stroke="#fff6e6" stroke-width="2.69" stroke-linecap="round"></path><path d="M28.95 206q4.05 4.95 8.1 0" fill="none" stroke="#fff6e6" stroke-width="2.69" stroke-linecap="round"></path></g><g class="olhos pisca" style="animation-delay:0.7s"><ellipse cx="351" cy="32" rx="3.78" ry="6.66" fill="#fff6e6"></ellipse><ellipse cx="369" cy="32" rx="3.78" ry="6.66" fill="#fff6e6"></ellipse></g><g class="olhos pisca" style="animation-delay:3.1s"><ellipse cx="351" cy="120" rx="3.78" ry="6.66" fill="#171614"></ellipse><ellipse cx="369" cy="120" rx="3.78" ry="6.66" fill="#171614"></ellipse></g><g class="olhos pisca" style="animation-delay:1.9s"><ellipse cx="351" cy="204" rx="3.78" ry="6.66" fill="#171614"></ellipse><ellipse cx="369" cy="204" rx="3.78" ry="6.66" fill="#171614"></ellipse></g></svg><h3><a href="../borboleta/?livre">Borboleta</a></h3></li>
+        <li class="box"><svg class="arte" viewBox="0 0 390 243" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect x="-3000" y="-300" width="3028" height="402" fill="#ffb11f"></rect><rect x="-3000" y="-300" width="3150" height="342" fill="#ffb11f"></rect><path d="M34.27,-21.68Q84.84,1.54 97.31,-52.68L143.72,41.68Q93.15,18.45 80.68,72.68Z" fill="#ffb11f"></path><circle cx="28" cy="40" r="62" fill="#ffb11f" opacity="1"></circle><circle cx="150" cy="-20" r="62" fill="#ffb11f" opacity="1"></circle><rect x="374" y="-300" width="3000" height="700" fill="#0134a7"></rect><path d="M435.05,66.15Q399.34,112 435.05,157.84L312.94,157.84Q348.65,112 312.94,66.15Z" fill="#0134a7"></path><circle cx="374" cy="28" r="72" fill="#0134a7" opacity="1"></circle><circle cx="374" cy="196" r="72" fill="#0134a7" opacity="1"></circle><rect x="-3000" y="140" width="3034" height="112" fill="#53d37e"></rect><circle cx="34" cy="196" r="56" fill="#53d37e" opacity="1"></circle><circle cx="262" cy="8" r="38" fill="#8db4ff" opacity="1"></circle><circle cx="190" cy="142" r="92" fill="#f8135b" opacity="1"></circle><g class="olhos pisca"><ellipse cx="151" cy="112" rx="7.14" ry="12.58" fill="#171614"></ellipse><ellipse cx="185" cy="112" rx="7.14" ry="12.58" fill="#171614"></ellipse></g><circle cx="238" cy="176" r="50" fill="#ff8db1" opacity="1"></circle><path d="M216 158q8 -16 25 -16" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"></path><g class="olhos pisca" style="animation-delay:1.3s"><ellipse cx="43" cy="82" rx="4.62" ry="8.14" fill="#171614"></ellipse><ellipse cx="65" cy="82" rx="4.62" ry="8.14" fill="#171614"></ellipse></g><g class="olhos pisca" style="animation-delay:2.4s"><ellipse cx="331" cy="43" rx="4.62" ry="8.14" fill="#fff6e6"></ellipse><ellipse cx="353" cy="43" rx="4.62" ry="8.14" fill="#fff6e6"></ellipse></g><g class="olhos "><path d="M328.05 192q4.95 6.05 9.9 0" fill="none" stroke="#fff6e6" stroke-width="3.3" stroke-linecap="round"></path><path d="M350.05 192q4.95 6.05 9.9 0" fill="none" stroke="#fff6e6" stroke-width="3.3" stroke-linecap="round"></path></g><g class="olhos pisca" style="animation-delay:3.1s"><ellipse cx="35" cy="197" rx="4.62" ry="8.14" fill="#171614"></ellipse><ellipse cx="57" cy="197" rx="4.62" ry="8.14" fill="#171614"></ellipse></g><g class="olhos pisca" style="animation-delay:0.7s"><ellipse cx="252" cy="17" rx="3.36" ry="5.92" fill="#171614"></ellipse><ellipse cx="268" cy="17" rx="3.36" ry="5.92" fill="#171614"></ellipse></g></svg><h3><a href="../chiclete/">Chiclete</a></h3></li>
+      </ul>
+    </section>
+    <footer><a href="https://www.instagram.com/prismo_studio/" target="_blank" rel="noopener">@prismo_studio</a></footer>
+  </div>
+
+  <script src="/jogos/easy.js?v=2"></script>
+  <script>
+    "use strict";
+    /* ============================================================
+       CONFIG: textos. É só mexer aqui.
+       Para ver a página cheia, com dados de exemplo: ?demo no fim do endereço.
+       ============================================================ */
+    const CONFIG = {
+      celebridades: { // título e explicação de cada coroa
+        hora:      ["Hora extra", "mais tempo jogando"],
+        reuniao:   ["Em reunião", "mais jogos no expediente"],
+        linguica:  ["Encheu linguiça", "demorou, mas terminou"],
+        borboleta: ["Borboletou", "melhor no Borboleta"],
+        vice:      ["Vice de carteirinha", "mais vezes em 2º lugar"],
+      },
+      expediente: [9, 18],         // horário do "Em reunião", de segunda a sexta
+      primeiraSemana: "2026-12-28", // segunda-feira da primeira semana que vale coroa
+      textos: {
+        vaga: "vaga aberta", jogar: "Jogar", continuar: "Continuar",
+        carregando: "Carregando...", ninguem: "Ninguém terminou hoje ainda", erro: "Não deu para carregar o ranking",
+      },
+    };
+    const DEMO = new URLSearchParams(location.search).has("demo");
+    const DIARIOS = ["queeeeen", "ladrilho", "linguica"], MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+    const DIAS = ["segunda", "terça", "quarta", "quinta", "sexta", "sábado", "domingo"];
+    const TETO = 90000; // nos jogos, pontos = 90000 menos os segundos
+    const $ = (id) => document.getElementById(id);
+    const cria = (tag, classe, texto) => { const e = document.createElement(tag); if (classe) e.className = classe; if (texto !== undefined) e.textContent = texto; return e; };
+    const ler = (k) => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } };
+    const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* ignora */ } };
+    const bonito = (n) => n.toLowerCase().replace(/(^|\s)\S/g, (l) => l.toUpperCase());
+    const tempo = (s) => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(s % 60).padStart(2, "0"); };
+
+    /* ---- dias: sempre no horário de Brasília. Um dia é um número (dias desde 1970) ---- */
+    const diaAgora = () => Math.floor((Date.now() - 10800000) / 86400000);
+    const diaDaSemana = (d) => (d + 3) % 7; // 0 = segunda
+    const iso = (d) => new Date(d * 86400000).toISOString().slice(0, 10);
+
+    /* ============================================================
+       BANCO (Firebase, projeto prismo-jogos). Só leitura, sem instalar nada.
+         jogos/<jogo>-dia-AAAA-MM-DD/ranking/<NOME> { nome, pontos, semana, quando }
+       ============================================================ */
+    const BANCO = "https://firestore.googleapis.com/v1/projects/prismo-jogos/databases/(default)/documents/jogos/", CHAVE_API = "AIzaSyCWDUfZ_1tgsIdJMxrP-di5BKiy0IPPHO0";
+    async function pedir(pasta, acao, corpo) {
+      const corta = new AbortController(), prazo = setTimeout(() => corta.abort(), 12000);
+      try {
+        const r = await fetch(`${BANCO}${pasta}:${acao}?key=${CHAVE_API}`, { method: "POST", body: JSON.stringify(corpo), signal: corta.signal });
+        if (!r.ok) throw new Error("banco: " + r.status);
+        return await r.json();
+      } finally { clearTimeout(prazo); }
+    }
+    async function lerRanking(jogo, dia, quantos) {
+      const r = await pedir(`${jogo}-dia-${iso(dia)}`, "runQuery", { structuredQuery: { from: [{ collectionId: "ranking" }], orderBy: [{ field: { fieldPath: "pontos" }, direction: "DESCENDING" }], limit: quantos } });
+      return r.filter((x) => x.document).map(({ document: { fields: f } }) => ({ nome: (f.nome && f.nome.stringValue) || "", pontos: Number(f.pontos && f.pontos.integerValue) || 0, quando: Date.parse((f.quando && f.quando.timestampValue) || 0) || 0 }))
+        .filter((x) => x.nome).sort((a, b) => (b.pontos - a.pontos) || (a.quando - b.quando)); // empate: na frente quem fez primeiro
+    }
+    async function lerPosicao(jogo, dia, pontos) {
+      const r = await pedir(`${jogo}-dia-${iso(dia)}`, "runAggregationQuery", { structuredAggregationQuery: { aggregations: [{ alias: "n", count: {} }], structuredQuery: { from: [{ collectionId: "ranking" }], where: { fieldFilter: { field: { fieldPath: "pontos" }, op: "GREATER_THAN", value: { integerValue: String(pontos) } } } } } });
+      return Number(r[0].result.aggregateFields.n.integerValue) + 1;
+    }
+
+    /* ============================================================
+       DIAS DA SEMANA: um gomo de linguiça por dia jogado
+       (a presença fica guardada no aparelho; quem anota é o /jogos/easy.js)
+       ============================================================ */
+    function pintarSemana(hoje) {
+      const seg = hoje - diaDaSemana(hoje), h = hoje - seg, veio = DEMO ? [0, 1, 2] : window.EASY_PRISMY.presenca().map((d) => d - seg).filter((d) => d >= 0 && d < 7).sort();
+      const X = (i) => 17 + i * 316 / 6, ate = DEMO ? 2 : h, ultimo = veio.length ? veio[veio.length - 1] : -1, tudo = veio.length === 7;
+      let o = "";
+      for (let i = 0; i < 7; i++) if (!veio.includes(i)) o += `<circle cx="${X(i)}" cy="20" r="17" fill="#f0e6d9"/>`;
+      for (const i of veio) o += `<path d="M${X(i)} 20H${veio.includes(i + 1) ? X(i + 1) : X(i) + .01}" stroke="#53d37e" stroke-width="34" stroke-linecap="round" fill="none"/>`;
+      [..."STQQSSD"].forEach((l, i) => {
+        if (i === ultimo) { o += `<g class="pisca">${[-6, 6].map((k) => `<ellipse cx="${X(i) + k}" cy="20" rx="2.8" ry="4.9" fill="#171614"/>`).join("")}</g>`; return; }
+        const forte = veio.includes(i) || i === ate; o += `<text x="${X(i)}" y="24.6" text-anchor="middle" font-size="13" style="font-weight:${forte ? 800 : 600}" fill="${forte ? "#171614" : "#746a5e"}">${l}</text>`;
+      });
+      if (tudo) o += `<g transform="translate(${X(6)} 0) scale(.9)"><path d="M-11.6 7.5L-14.5 -5.3L-6.1 0.8L0 -9.4L6.1 0.8L14.5 -5.3L11.6 7.5Z" fill="currentColor" stroke="currentColor" stroke-width="2.9000000000000004" stroke-linejoin="round"/></g>`;
+      $("semana").innerHTML = o; $("semana").style.marginTop = tudo ? "38px" : "";
+      $("semana").setAttribute("aria-label", veio.length ? "Dias que você jogou nesta semana: " + veio.map((i) => DIAS[i]).join(", ") : "Você ainda não jogou nesta semana");
+    }
+
+    /* ============================================================
+       RANKING DAS CELEBRIDADES
+       Sai toda segunda, com a semana que passou, só entre quem terminou pelo menos
+       um desafio do dia (Queeeeen!, Ladrilho ou Linguiça) em cada um dos 7 dias.
+       A conta é feita uma vez por semana em cada aparelho e fica guardada.
+       ============================================================ */
+    function pintarCelebridades(quem) {
+      $("celebridades").replaceChildren(...Object.entries(CONFIG.celebridades).map(([k, [titulo, explica]]) => {
+        const li = cria("li"), meio = cria("div"), nome = quem && quem[k];
+        li.innerHTML = '<svg viewBox="-17 -13 34 23" aria-hidden="true"><path d="M-11.6 7.5L-14.5 -5.3L-6.1 0.8L0 -9.4L6.1 0.8L14.5 -5.3L11.6 7.5Z" fill="currentColor" stroke="currentColor" stroke-width="2.9000000000000004" stroke-linejoin="round"/></svg>';
+        meio.append(cria("b", "", titulo), cria("small", "", explica));
+        li.append(meio, nome ? cria("span", "", bonito(nome)) : cria("span", "vaga", CONFIG.textos.vaga)); return li;
+      }));
+    }
+    function premiar(semana) { // semana: { jogo: [ranking de segunda, ..., ranking de domingo] }
+      const p = {}, de = (n) => p[n] = p[n] || { dias: new Set(), seg: 0, exp: 0, vice: 0, ling: 0, borb: 0 };
+      for (const j of DIARIOS) semana[j].forEach((lista, d) => lista.forEach((x, i) => {
+        const a = de(x.nome), s = TETO - x.pontos, hora = new Date(x.quando - 10800000).getUTCHours();
+        a.dias.add(d); a.seg += s; if (i === 1) a.vice++;
+        if (d < 5 && x.quando && hora >= CONFIG.expediente[0] && hora < CONFIG.expediente[1]) a.exp++;
+        if (j === "linguica") a.ling = Math.max(a.ling, s);
+      }));
+      semana.borboleta.forEach((lista) => lista.forEach((x) => { if (p[x.nome]) p[x.nome].borb = Math.max(p[x.nome].borb, x.pontos); }));
+      const sempre = Object.entries(p).filter(([, a]) => a.dias.size === 7);
+      const melhor = (k) => { const o = sempre.filter(([, a]) => a[k] > 0).sort((a, b) => (b[1][k] - a[1][k]) || (b[1].seg - a[1].seg))[0]; return o ? o[0] : ""; };
+      return { hora: melhor("seg"), reuniao: melhor("exp"), linguica: melhor("ling"), borboleta: melhor("borb"), vice: melhor("vice") };
+    }
+    let contando = "";
+    async function celebridades(hoje) {
+      if (DEMO) return pintarCelebridades({ hora: "DUDA", reuniao: "RAFA", linguica: "LEO", borboleta: "KARLA", vice: "NINA" });
+      const seg = hoje - diaDaSemana(hoje) - 7, id = iso(seg), pronto = ler("easy-prismy-celebridades");
+      if (pronto && pronto.id === id) return pintarCelebridades(pronto.quem);
+      pintarCelebridades(null);
+      if (id < CONFIG.primeiraSemana || contando === id) return;
+      contando = id;
+      try {
+        const semana = {};
+        await Promise.all([...DIARIOS, "borboleta"].map(async (j) => { semana[j] = await Promise.all([0, 1, 2, 3, 4, 5, 6].map((d) => lerRanking(j, seg + d, 50))); }));
+        const quem = premiar(semana); guardar("easy-prismy-celebridades", { id, quem }); pintarCelebridades(quem);
+      } catch (e) { console.error(e); } finally { contando = ""; }
+    }
+
+    /* ============================================================
+       DESAFIOS DO DIA: top 5 de cada jogo e a posição da pessoa, se ficar fora
+       ============================================================ */
+    const lidos = {}; // jogo -> { t, dia, lista }
+    function linha(pos, x, eu, fora) { const li = cria("li", (eu ? "eu" : "") + (fora ? " fora" : "")); li.append(cria("b", pos > 99 ? "longo" : "", pos + "º"), cria("span", "", bonito(x.nome)), cria("time", "", tempo(TETO - x.pontos))); return li; }
+    async function desafio(box, hoje) {
+      const jogo = box.dataset.jogo, ol = box.querySelector("ol"), botao = box.querySelector(".jogar"), T = CONFIG.textos;
+      let meu = DEMO ? (jogo === "ladrilho" ? { dia: hoje, fim: true, nome: "KARLA", seg: 58 } : null) : window.EASY_PRISMY.partida(jogo);
+      if (meu && meu.dia !== hoje) meu = null;
+      botao.textContent = meu ? T.continuar : T.jogar; botao.hidden = !!(meu && meu.fim);
+      const eu = meu && meu.fim && !meu.desistiu ? { nome: meu.nome, pontos: Math.max(1, TETO - Math.round(meu.seg)) } : null;
+      const recado = (t) => ol.replaceChildren(cria("li", "recado", t));
+      if (!ol.children.length) recado(T.carregando);
+      try {
+        let r = lidos[jogo], pos = 0;
+        if (DEMO) r = { lista: ({ queeeeen: [["BIA", 48], ["TOMAS", 55], ["NINA", 63], ["LEO", 70], ["RAFA", 81]], ladrilho: [["NINA", 37], ["DUDA", 41], ["BIA", 52], ["KARLA", 58], ["LEO", 69]], linguica: [["RAFA", 22], ["NINA", 31], ["TOMAS", 36], ["BIA", 44], ["DUDA", 52]] })[jogo].map(([nome, s]) => ({ nome, pontos: TETO - s })) };
+        else if (!r || r.dia !== hoje || Date.now() - r.t > 60000 || (eu && !r.eu)) r = lidos[jogo] = { t: Date.now(), dia: hoje, eu: !!eu, lista: await lerRanking(jogo, hoje, 5) };
+        const dentro = eu && r.lista.some((x) => x.nome === eu.nome);
+        if (eu && !dentro) pos = r.pos = r.pos || await lerPosicao(jogo, hoje, eu.pontos);
+        const li = r.lista.map((x, i) => linha(i + 1, x, eu && x.nome === eu.nome));
+        if (pos) li.push(linha(pos, eu, true, pos > 5));
+        if (li.length) ol.replaceChildren(...li); else recado(T.ninguem);
+      } catch (e) { console.error(e); delete lidos[jogo]; recado(T.erro); }
+    }
+
+    function atualizar() {
+      if (window.EASY_PRISMY.anotar) window.EASY_PRISMY.anotar();
+      const hoje = diaAgora(), d = new Date(hoje * 86400000);
+      $("data").textContent = d.getUTCDate() + " " + MESES[d.getUTCMonth()];
+      pintarSemana(hoje); celebridades(hoje);
+      document.querySelectorAll("[data-jogo]").forEach((b) => desafio(b, hoje));
+    }
+    atualizar();
+    // voltou de um jogo ou de outro aplicativo: confere de novo
+    addEventListener("pageshow", (e) => { if (e.persisted) atualizar(); });
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) atualizar(); });
+  </script>
+</body>
+</html>
