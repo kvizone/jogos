@@ -155,8 +155,7 @@
       idDoJogo: "linguica",
       segundosDaDica: 30,      // quanto cada dica soma no tempo
       casasDaDica: 3,          // quantas casas a dica anda
-      // Botão do final. Quando o ladrilho estiver no ar: { texto: "Jogar ladrilho", link: "../ladrilho/" }
-      proximoJogo: null,
+      proximoJogo: { texto: "Jogar ladrilho", link: "../ladrilho/" }, // botão do final (null esconde)
       primeiroDia: "2026-12-27", // dia do primeiro desafio da lista (desafios.js)
       textos: {
         passos: [["Arraste", "a partir", "do 1"], ["Passe pelos", "números", "em ordem"], ["Preencha", "a grade", "inteira"]],
@@ -530,7 +529,7 @@
       try {
         const { lista, eu } = await comPrazo(buscarRanking(), 12000); if (id !== pedido) return;
         const li = lista.map((x, i) => linha({ ...x, pos: i + 1 }, x.nome === eu.nome));
-        if (eu.pos > 5) li.push(linha(eu, true, true));
+        if (!lista.some((x) => x.nome === eu.nome)) li.push(linha(eu, true, true));
         $("ranking").replaceChildren(...li);
       } catch (e) {
         console.error(e); if (id !== pedido) return;
