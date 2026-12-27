@@ -98,8 +98,8 @@ allow update: if false;
 // Encher a máquina: pelo console do Firebase.
 function hoje() { return math.floor((request.time.toMillis() - 10800000) / 86400000); }
 function tipoOk(t) { return t in ['madame', 'gata', 'capuz', 'pitu', 'urso', 'gata_natal', 'pitu_natal', 'madame_natal', 'capuz_natal', 'urso_natal'] || t in chegada(); }
-// Bichinhos novos: cada tipo entra na máquina uma vez só, com exatamente 2. Depois disso, só pelo console.
-function chegada() { return {'capivara': 2, 'sapo': 2, 'raposa': 2, 'pinguim': 2, 'polvo': 2, 'axolote': 2, 'abelha': 2, 'dino': 2, 'tubarao': 2, 'caranguejo': 2, 'coruja': 2, 'tartaruga': 2, 'preguica': 2, 'avestruz': 2, 'aguia': 2, 'burro': 2, 'borboleta': 2, 'cachorro': 2, 'cabra': 2, 'carneiro': 2, 'camelo': 2, 'cobra': 2, 'coelho': 2, 'cavalo': 2, 'elefante': 2, 'galo': 2, 'gato': 2, 'jacare': 2, 'leao': 2, 'macaco': 2, 'porco': 2, 'pavao': 2, 'peru': 2, 'touro': 2, 'tigre': 2, 'urso_pardo': 2, 'veado': 2, 'vaca': 2}; }
+// Bichinhos novos: cada tipo entra na máquina uma vez só, zerado. Para soltar, mude o número pelo console.
+function chegada() { return {'capivara': 0, 'sapo': 0, 'raposa': 0, 'pinguim': 0, 'polvo': 0, 'axolote': 0, 'abelha': 0, 'dino': 0, 'tubarao': 0, 'caranguejo': 0, 'coruja': 0, 'tartaruga': 0, 'preguica': 0, 'avestruz': 0, 'aguia': 0, 'burro': 0, 'borboleta': 0, 'cachorro': 0, 'cabra': 0, 'carneiro': 0, 'camelo': 0, 'cobra': 0, 'coelho': 0, 'cavalo': 0, 'elefante': 0, 'galo': 0, 'gato': 0, 'jacare': 0, 'leao': 0, 'macaco': 0, 'porco': 0, 'pavao': 0, 'peru': 0, 'touro': 0, 'tigre': 0, 'urso_pardo': 0, 'veado': 0, 'vaca': 0}; }
 function chegou(d) { return d.affectedKeys().size() > 0 && d.addedKeys() == d.affectedKeys(); }
 // Até 25/12/2026 (dia 20812 no horário de Brasília) cada pessoa pega 2 por dia; depois, 1.
 function limite() { return hoje() <= 20812 ? 2 : 1; }

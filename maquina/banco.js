@@ -18,9 +18,9 @@ export const numeroDe = t => String(BICHARADA.indexOf(t) + 1).padStart(2, '0');
 export const bicharadaCompleta = p => BICHARADA.every(t => p?.colecao?.[t] > 0);
 export const TIPOS_VALIDOS = ['madame', 'gata', 'capuz', 'pitu', 'urso', 'gata_natal', 'pitu_natal', 'madame_natal', 'capuz_natal', 'urso_natal',
   'capivara', 'sapo', 'raposa', 'pinguim', 'polvo', 'axolote', 'abelha', 'dino', 'tubarao', 'caranguejo', 'coruja', 'tartaruga', 'preguica', ...BICHARADA];
-// bichinhos que entram sozinhos na máquina, uma vez só, com 2 de cada (as regras do Firebase conferem a quantidade)
+// bichinhos que entram sozinhos na máquina, uma vez só, zerados. Para soltar, é só mudar o número no console do Firebase
 export const CHEGANDO = ['capivara', 'sapo', 'raposa', 'pinguim', 'polvo', 'axolote', 'abelha', 'dino', 'tubarao', 'caranguejo', 'coruja', 'tartaruga', 'preguica', ...BICHARADA];
-const POR_CHEGADA = 2;
+const POR_CHEGADA = 0;
 export const NOMES = { madame: 'Madame Ratô', gata: 'Gata', capuz: 'Pamonha', pitu: 'Pitú', urso: 'Ursinho', gata_natal: 'Gata Noel', pitu_natal: 'Pitú Noel', madame_natal: 'Madame Natalina', capuz_natal: 'Pamonha Noel', urso_natal: 'Ursinho Noel',
   capivara: 'Paçoca', sapo: 'Quiabo', raposa: 'Páprica', pinguim: 'Picolé', polvo: 'Jujuba', axolote: 'Chiclete', abelha: 'Melado', dino: 'Pistache', tubarao: 'Sardinha', caranguejo: 'Pimentinha', coruja: 'Rapadura', tartaruga: 'Brócolis', preguica: 'Mingau',
   avestruz: 'Avestruz', aguia: 'Águia', burro: 'Burro', borboleta: 'Borboleta', cachorro: 'Cachorro', cabra: 'Cabra', carneiro: 'Carneiro', camelo: 'Camelo', cobra: 'Cobra', coelho: 'Coelho', cavalo: 'Cavalo', elefante: 'Elefante', galo: 'Galo', gato: 'Gato', jacare: 'Jacaré', leao: 'Leão', macaco: 'Macaco', porco: 'Porco', pavao: 'Pavão', peru: 'Peru', touro: 'Touro', tigre: 'Tigre', urso_pardo: 'Urso', veado: 'Veado', vaca: 'Vaca' };
