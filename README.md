@@ -56,6 +56,10 @@ Soneca, Jujuba e Borboleta seguem o mesmo esquema (`jogos/<jogo>-dia-AAAA-MM-DD/
 
 O Chiclete tem o visual dos desafios do dia, mas pode ser jogado quantas vezes quiser. Só o modo com tempo (60 segundos, em `CONFIG.segundos`) vale ranking, que é mensal: `jogos/chiclete-AAAA-MM/ranking`, com a melhor pontuação de cada nome. A partida sem tempo fica guardada no aparelho. Para testar sem mexer no banco: `chiclete/?demo`.
 
+Nesses sete jogos (Linguiça, Ladrilho, Queeeeen!, Soneca, Jujuba, Borboleta e Chiclete), nenhum leva para o outro: a seta e o botão Sair voltam para a página principal dos minijogos. O endereço dela fica em um lugar só, no `easy.js` (`pagina`). Por enquanto é a home do site; troque quando a Easy Prismy estiver no ar.
+
+Os seis de desafio do dia têm dois endereços: `<jogo>/` abre o desafio do dia, que termina com o ranking em uma janelinha, e `<jogo>/?livre` abre o jogo livre, sem nome e sem ranking, com quantas partidas a pessoa quiser. O jogo livre não sorteia desafios que ainda vão cair no próximo ano.
+
 Ranking leve (desde 15/12/2026): cada nome tem um registro por período, que é sobrescrito a cada partida, então vale a última pontuação. O jogo lê só as 20 melhores e guarda a lista por 2 minutos no aparelho. Os rankings semanais e o da Tacada usam o índice composto `semana` + `pontos` da coleção `ranking`, criado no console do Firebase.
 
 As regras de segurança estão em `firestore.rules`: todo mundo lê, só dá pra criar registro no formato certo, ninguém edita ou apaga pelo jogo. Pra apagar um recado ou pontuação, use o console do Firebase.

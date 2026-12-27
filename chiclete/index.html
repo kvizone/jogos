@@ -104,11 +104,15 @@
     .estoura { transform-box: fill-box; transform-origin: center; animation: estoura .3s ease-out forwards; pointer-events: none; }
     @keyframes estoura { to { transform: scale(1.9); opacity: 0; } }
 
-    /* FINAL */
-    #quadro { flex: 0 1 calc(var(--u) * 218); min-height: calc(var(--u) * 120); width: calc(var(--u) * 224); margin-top: calc(var(--u) * 14); overflow: visible; }
-    #total { flex: none; font-size: calc(var(--u) * 50); font-weight: 800; line-height: 1; margin-top: calc(var(--u) * 20); }
-    #ranking { flex: none; width: 100%; list-style: none; margin-top: calc(var(--u) * 20); min-height: calc(var(--u) * 236); }
-    .baixo #total, .baixo #ranking { margin-top: calc(var(--u) * 14); }
+    /* FINAL: janelinha por cima do jogo */
+    .janela { position: fixed; inset: 0; z-index: 5; display: grid; place-items: center; background: rgba(23, 22, 20, .55); animation: surge .2s; }
+    .cartao { width: calc(var(--u) * 350); max-height: 100%; padding: calc(var(--u) * 26) calc(var(--u) * 18) calc(var(--u) * 18); border-radius: calc(var(--u) * 32); background: var(--creme); display: flex; flex-direction: column; align-items: center; animation: sobe-janela .35s cubic-bezier(.3, 1.3, .5, 1); outline: none; }
+    @keyframes surge { from { opacity: 0; } }
+    @keyframes sobe-janela { from { transform: translateY(calc(var(--u) * 40)) scale(.96); } }
+    #titulo-fim { font-size: calc(var(--u) * 28); font-weight: 800; line-height: calc(var(--u) * 36); text-align: center; }
+    #quadro { flex: none; width: calc(var(--u) * 126); height: calc(var(--u) * 122); margin-top: calc(var(--u) * 8); overflow: visible; }
+    #total { flex: none; font-size: calc(var(--u) * 46); font-weight: 800; line-height: 1; margin-top: calc(var(--u) * 10); }
+    #ranking { flex: none; width: 100%; list-style: none; margin-top: calc(var(--u) * 14); min-height: calc(var(--u) * 238); }
     #ranking li { display: flex; align-items: center; height: calc(var(--u) * 36); margin-bottom: calc(var(--u) * 2); padding: 0 calc(var(--u) * 16); border-radius: 99px; font-size: calc(var(--u) * 15); }
     #ranking li b { flex: none; width: calc(var(--u) * 52); font-weight: 800; white-space: nowrap; }
     #ranking li span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -117,7 +121,12 @@
     #ranking li.fora b.longo { width: auto; margin-right: calc(var(--u) * 14); }
     #ranking .recado { height: auto; display: block; text-align: center; padding-top: calc(var(--u) * 40); font-size: calc(var(--u) * 13); }
     #ranking .recado button { display: block; margin: calc(var(--u) * 14) auto 0; padding: calc(var(--u) * 13) calc(var(--u) * 22); border-radius: 99px; background: var(--vazio); font-weight: 800; font-size: calc(var(--u) * 13); }
-    #btn-denovo { margin-top: calc(var(--u) * 12); }
+    .botoes { width: 100%; display: flex; gap: calc(var(--u) * 10); margin-top: calc(var(--u) * 16); }
+    .botoes .btn { flex: 1; width: auto; font-size: calc(var(--u) * 14.5); }
+    .botoes .btn + .btn:not([hidden]) { background: var(--vazio); }
+    .botoes [hidden] + .btn:not([hidden]) { background: var(--amarelo); font-size: calc(var(--u) * 19); }
+    #tela-inicio .voltar { z-index: 1; left: calc(var(--u) * 14); top: calc(env(safe-area-inset-top) + var(--u) * 14); border-radius: 50%; background: var(--creme); }
+    #tela-inicio .voltar svg { width: calc(var(--u) * 12); height: calc(var(--u) * 20); margin-right: calc(var(--u) * 3); }
 
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } #bolas .foi { display: none; } }
   </style>
@@ -125,6 +134,7 @@
 <body>
   <main id="palco">
     <section id="tela-inicio" class="tela">
+      <button class="voltar" type="button" data-voltar aria-label="Sair"></button>
       <div class="capa" aria-hidden="true"><svg id="capa" viewBox="0 0 390 243"></svg></div>
       <h1>chiclete</h1>
       <ol class="passos" id="passos"></ol>
@@ -137,7 +147,7 @@
     </section>
 
     <section id="tela-jogo" class="tela" hidden>
-      <button class="voltar" type="button" data-voltar aria-label="Voltar"></button>
+      <button class="voltar" type="button" data-voltar aria-label="Sair"></button>
       <div class="topo"><b id="pontos">0</b><p id="relogio">1:00</p><div class="barra" aria-hidden="true"><i id="barra"></i></div></div>
       <div class="folga"></div>
       <svg id="grade" viewBox="0 0 342 342" tabindex="0" role="application" aria-label="Bolinhas coloridas. Arraste para ligar as da mesma cor. No teclado, use as setas, e a barra de espaço para começar e soltar."><g id="bolas"></g><g id="fio"></g><g id="efeitos"></g></svg>
@@ -145,20 +155,20 @@
       <div class="folga"></div>
       <p class="marca"><img src="img/prismo.svg" alt="prismo" width="104" height="24" /></p>
     </section>
+  </main>
 
-    <section id="tela-fim" class="tela" hidden>
-      <button class="voltar" type="button" data-voltar aria-label="Voltar"></button>
-      <div class="topo"><b>Estourou!</b></div>
+  <div id="janela" class="janela" hidden>
+    <div class="cartao" role="dialog" aria-modal="true" aria-labelledby="titulo-fim">
+      <h2 id="titulo-fim">Estourou!</h2>
       <svg id="quadro" viewBox="0 0 224 218" aria-hidden="true"></svg>
       <p id="total"></p>
       <ol id="ranking" aria-live="polite"></ol>
-      <button id="btn-denovo" class="btn" type="button">Jogar de novo</button>
-      <div class="folga"></div>
-      <p class="marca"><a href="https://www.prismo.space/"><img src="img/prismo.svg" alt="prismo" width="104" height="24" /></a></p>
-    </section>
-  </main>
+      <div class="botoes"><button id="btn-denovo" class="btn" type="button">Jogar de novo</button><button id="btn-sair" class="btn" type="button" data-voltar>Sair</button></div>
+    </div>
+  </div>
 
   <script src="/jogos/nomes.js"></script>
+  <script src="/jogos/easy.js"></script>
   <script>
     "use strict";
     /* ============================================================
@@ -210,7 +220,7 @@
       $("capa").innerHTML = faixa(-3000, -300, 3028, 402, C.amarelo) + faixa(-3000, -300, 3150, 342, C.amarelo) + goma([28, 40], [150, -20], 62, 62, C.amarelo, .5) + bola(28, 40, 62, C.amarelo) + bola(150, -20, 62, C.amarelo) +
         faixa(374, -300, 3000, 700, C.azul) + goma([374, 28], [374, 196], 72, 72, C.azul, .6) + bola(374, 28, 72, C.azul) + bola(374, 196, 72, C.azul) + faixa(-3000, 140, 3034, 112, C.verde) + bola(34, 196, 56, C.verde) + bola(262, 8, 38, C.ceu) +
         bola(190, 142, 92, C.rosa) + olhos(168, 112, 17, C.preto, p(0, 0, 0)) + bola(238, 176, 50, C.chiclete) + risco("M216 158q8 -16 25 -16", 7) +
-        olhos(40, 52, 11, C.preto, p(1.3, 4, 2)) + olhos(346, 40, 11, C.creme, p(2.4, -4, 3)) + olhos(344, 192, 11, C.creme, { fechado: true }) + olhos(42, 198, 11, C.preto, p(3.1, 4, -1)) + olhos(262, 14, 8, C.preto, p(.7, -2, 3));
+        olhos(50, 80, 11, C.preto, p(1.3, 4, 2)) + olhos(346, 40, 11, C.creme, p(2.4, -4, 3)) + olhos(344, 192, 11, C.creme, { fechado: true }) + olhos(42, 198, 11, C.preto, p(3.1, 4, -1)) + olhos(262, 14, 8, C.preto, p(.7, -2, 3));
       const em = (i) => [15 + 28 * (i % 3), 15 + 28 * Math.floor(i / 3)];
       const mini = (s, acesas) => [...s].map((c, i) => bola(...em(i), 10.5, CORES[c], !acesas || acesas.includes(i) ? 1 : .28)).join("");
       const abertos = (is, cor) => is.map((i) => olhos(...em(i), 4, cor)).join("");
@@ -343,7 +353,7 @@
        TELAS
        ============================================================ */
     let tela = "inicio";
-    function mostrar(t) { tela = t; for (const k of ["inicio", "jogo", "fim"]) $("tela-" + k).hidden = k !== t; }
+    function mostrar(t) { tela = t; for (const k of ["inicio", "jogo"]) $("tela-" + k).hidden = k !== t; }
     const tempoTexto = (s) => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
     function medir() {
       const w = innerWidth, h = innerHeight, u = Math.min(w / 390, h / (w > 500 ? 740 : 640));
@@ -484,7 +494,7 @@
     document.addEventListener("visibilitychange", () => { ultimo = 0; if (document.hidden && fio) { fio = null; pintarFio(); } });
 
     function comecar(m) {
-      modo = m; pontos = 0; fio = null; fim = false; ultimo = 0; cursor = -1;
+      $("janela").hidden = true; modo = m; pontos = 0; fio = null; fim = false; ultimo = 0; cursor = -1;
       $("tela-jogo").classList.toggle("livre", m === "livre"); pintarRecomecar(); mostrar("jogo");
       const salva = m === "livre" ? ler(LIVRE) : null, ok = salva && Array.isArray(salva.cores) && salva.cores.length === T;
       if (ok) pontos = Number(salva.pontos) || 0; else if (m === "tempo") { resta = CONFIG.segundos; pintarTempo(); }
@@ -506,7 +516,7 @@
        FINAL
        ============================================================ */
     let pedido = 0;
-    function mostrarFim() { $("total").textContent = pontos; mostrar("fim"); pintarRanking(); }
+    function mostrarFim() { $("total").textContent = pontos; $("janela").hidden = false; $("btn-denovo").focus({ preventScroll: true }); pintarRanking(); }
     function linha({ pos, nome, pontos }, eu, fora) {
       const li = document.createElement("li"), b = document.createElement("b"), n = document.createElement("span"), t = document.createElement("i");
       b.textContent = pos + "º"; if (pos > 99) b.className = "longo"; n.textContent = bonito(nome); t.textContent = pontos; t.style.fontStyle = "normal";
@@ -555,8 +565,8 @@
     campo.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); jogarComTempo(); } });
     campo.addEventListener("blur", () => setTimeout(() => { window.scrollTo(0, 0); medir(); }, 120));
     document.querySelectorAll("[data-voltar]").forEach((b) => {
-      b.innerHTML = '<svg viewBox="0 0 16 26" aria-hidden="true"><path d="M13 3L3 13l10 10" fill="none" stroke="#171614" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-      b.addEventListener("click", () => { Som.botao(); fim = true; fio = null; pintarFio(); mostrar("inicio"); }); // sair no meio da partida com tempo não conta
+      if (b.id !== "btn-sair") b.innerHTML = '<svg viewBox="0 0 16 26" aria-hidden="true"><path d="M13 3L3 13l10 10" fill="none" stroke="#171614" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      b.addEventListener("click", () => { Som.botao(); fim = true; window.EASY_PRISMY.sair(); }); // volta para a tela principal dos minijogos. Sair no meio da partida com tempo não conta
     });
     window.addEventListener("resize", () => { if (document.activeElement !== campo) medir(); });
     document.addEventListener("contextmenu", (e) => { if (e.target !== campo) e.preventDefault(); });

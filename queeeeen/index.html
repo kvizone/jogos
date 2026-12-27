@@ -92,11 +92,14 @@
     #grade.nao { animation: nao .25s; }
     @keyframes nao { 25% { transform: translateX(calc(var(--u) * -4)); } 75% { transform: translateX(calc(var(--u) * 4)); } }
 
-    /* FINAL */
-    #quadro { flex: 0 1 calc(var(--u) * 228); min-height: calc(var(--u) * 120); width: calc(var(--u) * 228); margin-top: calc(var(--u) * 12); }
-    #tempo-final { flex: none; font-size: calc(var(--u) * 50); font-weight: 800; line-height: 1; margin-top: calc(var(--u) * 24); }
-    #ranking { flex: none; width: 100%; list-style: none; margin-top: calc(var(--u) * 20); min-height: calc(var(--u) * 236); }
-    .baixo #tempo-final, .baixo #ranking { margin-top: calc(var(--u) * 14); }
+    /* FINAL: janelinha por cima do jogo */
+    .janela { position: fixed; inset: 0; z-index: 5; display: grid; place-items: center; background: rgba(23, 22, 20, .55); animation: surge .2s; }
+    .cartao { width: calc(var(--u) * 350); max-height: 100%; padding: calc(var(--u) * 26) calc(var(--u) * 18) calc(var(--u) * 18); border-radius: calc(var(--u) * 32); background: var(--creme); display: flex; flex-direction: column; align-items: center; animation: sobe-janela .35s cubic-bezier(.3, 1.3, .5, 1); outline: none; }
+    @keyframes surge { from { opacity: 0; } }
+    @keyframes sobe-janela { from { transform: translateY(calc(var(--u) * 40)) scale(.96); } }
+    #titulo-fim { font-size: calc(var(--u) * 28); font-weight: 800; line-height: calc(var(--u) * 36); text-align: center; }
+    #tempo-final { flex: none; font-size: calc(var(--u) * 46); font-weight: 800; line-height: 1; margin-top: calc(var(--u) * 12); }
+    #ranking { flex: none; width: 100%; list-style: none; margin-top: calc(var(--u) * 18); min-height: calc(var(--u) * 238); }
     #ranking li { display: flex; align-items: center; height: calc(var(--u) * 36); margin-bottom: calc(var(--u) * 2); padding: 0 calc(var(--u) * 16); border-radius: 99px; font-size: calc(var(--u) * 15); }
     #ranking li b { flex: none; width: calc(var(--u) * 52); font-weight: 800; white-space: nowrap; }
     #ranking li span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -105,7 +108,13 @@
     #ranking li.fora b.longo { width: auto; margin-right: calc(var(--u) * 14); }
     #ranking .recado { height: auto; display: block; text-align: center; padding-top: calc(var(--u) * 40); font-size: calc(var(--u) * 13); }
     #ranking .recado button { display: block; margin: calc(var(--u) * 14) auto 0; padding: calc(var(--u) * 13) calc(var(--u) * 22); border-radius: 99px; background: var(--vazio); font-weight: 800; font-size: calc(var(--u) * 13); }
-    #btn-proximo { margin-top: calc(var(--u) * 12); text-decoration: none; color: inherit; display: grid; place-items: center; }
+    .botoes { width: 100%; display: flex; gap: calc(var(--u) * 10); margin-top: calc(var(--u) * 16); }
+    .botoes .btn { flex: 1; width: auto; font-size: calc(var(--u) * 16); }
+    .botoes .btn + .btn:not([hidden]) { background: var(--vazio); }
+    .botoes [hidden] + .btn:not([hidden]) { background: var(--amarelo); font-size: calc(var(--u) * 19); }
+    .acabou-jogo .acoes, .acabou-jogo .potes, .acabou-jogo #btn-desistir, .acabou-jogo #recomecar { visibility: hidden; }
+    #tela-inicio .voltar { z-index: 1; left: calc(var(--u) * 14); top: calc(env(safe-area-inset-top) + var(--u) * 14); border-radius: 50%; background: var(--creme); }
+    #tela-inicio .voltar svg { width: calc(var(--u) * 12); height: calc(var(--u) * 20); margin-right: calc(var(--u) * 3); }
 
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
   </style>
@@ -113,6 +122,7 @@
 <body>
   <main id="palco">
     <section id="tela-inicio" class="tela">
+      <button class="voltar" type="button" data-voltar aria-label="Sair"></button>
       <div class="capa" aria-hidden="true"><svg id="capa" viewBox="0 0 390 243"></svg></div>
       <p class="dia" data-dia></p>
       <h1 aria-label="queeeeen!">qu<span style="--t:43">e</span><span style="--t:47">e</span><span style="--t:51">e</span><span style="--t:55">e</span><span style="--t:59">e</span><span style="--t:59">n!</span></h1>
@@ -126,7 +136,7 @@
     </section>
 
     <section id="tela-jogo" class="tela" hidden>
-      <button class="voltar" type="button" data-voltar aria-label="Voltar"></button>
+      <button class="voltar" type="button" data-voltar aria-label="Sair"></button>
       <div class="topo"><b id="relogio">0:00</b><p class="dia" data-dia></p></div>
       <span id="multa" aria-hidden="true"></span>
       <div class="folga"></div>
@@ -136,20 +146,19 @@
       <div class="folga"></div>
       <p class="marca"><img src="img/prismo.svg" alt="prismo" width="104" height="24" /></p>
     </section>
-
-    <section id="tela-fim" class="tela" hidden>
-      <button class="voltar" type="button" data-voltar aria-label="Voltar"></button>
-      <div class="topo"><b id="titulo-fim"></b></div>
-      <svg id="quadro" viewBox="0 0 339 339" aria-hidden="true"></svg>
-      <p id="tempo-final"></p>
-      <ol id="ranking" aria-live="polite"></ol>
-      <a id="btn-proximo" class="btn" hidden></a>
-      <div class="folga"></div>
-      <p class="marca"><a href="https://www.prismo.space/"><img src="img/prismo.svg" alt="prismo" width="104" height="24" /></a></p>
-    </section>
   </main>
 
+  <div id="janela" class="janela" hidden>
+    <div class="cartao" role="dialog" aria-modal="true" aria-labelledby="titulo-fim">
+      <h2 id="titulo-fim"></h2>
+      <p id="tempo-final"></p>
+      <ol id="ranking" aria-live="polite"></ol>
+      <div class="botoes"><button id="btn-outro" class="btn" type="button"></button><button id="btn-sair" class="btn" type="button" data-voltar></button></div>
+    </div>
+  </div>
+
   <script src="/jogos/nomes.js"></script>
+  <script src="/jogos/easy.js"></script>
   <script src="desafios.js"></script>
   <script>
     "use strict";
@@ -160,12 +169,11 @@
       idDoJogo: "queeeeen-dia",
       dicasPorDia: 4,          // quantas dicas cada pessoa tem por desafio
       segundosDaDica: 30,      // quanto cada dica soma no tempo
-      // Botão do final (null esconde)
-      proximoJogo: { texto: "Jogar Ladrilho", link: "../ladrilho/" },
       primeiroDia: "2026-12-27", // dia do primeiro desafio da lista (desafios.js)
       textos: {
         passos: [["1 toque: ×", "2 toques:", "rainha"], ["Uma por", "linha, coluna", "e cor"], ["Rainhas", "nunca se", "encostam"]],
-        desafio: "Desafio do dia, ",
+        desafio: "Desafio do dia, ", livre: "Jogo livre",
+        outro: "Jogar outro", sair: "Sair", desistiuLivre: "Tudo bem!",
         jogar: "Jogar", continuar: "Continuar", resultado: "Ver resultado",
         fechou: "Queeeeen!", desistiu: "Até amanhã!",
         desistir: "Desistir", certeza: "Desistir mesmo?", ninguem: "Ninguém terminou hoje ainda",
@@ -175,8 +183,11 @@
         semRanking: "Não deu para carregar o ranking", tentar: "Tentar de novo",
       },
     };
-    /* ?demo no endereço: joga quantas vezes quiser e não mexe no banco. ?demo&dia=5 abre o desafio 5. */
-    const BUSCA = new URLSearchParams(location.search), DEMO = BUSCA.has("demo");
+    /* Endereços:
+         (sem nada)  desafio do dia: uma vez por dia, com nome e ranking
+         ?livre      jogo livre: quantas vezes quiser, sem nome e sem ranking
+         ?demo       teste do desafio do dia sem mexer no banco. ?demo&dia=5 abre o desafio 5. */
+    const BUSCA = new URLSearchParams(location.search), DEMO = BUSCA.has("demo"), LIVRE = !DEMO && BUSCA.has("livre");
 
     const C = { azul: "#0134a7", preto: "#171614", verde: "#53d37e", amarelo: "#ffb11f", rosa: "#f8135b", laranja: "#ff472f", creme: "#fff6e6", vazio: "#f0e6d9", ceu: "#8db4ff", bege: "#cdbba7" };
     // a cor de cada número em desafios.js. Rosa (1) e laranja (5) nunca ficam encostados.
@@ -194,6 +205,9 @@
     const DIA0 = Date.parse(CONFIG.primeiroDia + "T00:00:00Z") / 86400000;
     let dia = diaAgora(), numero = dia - DIA0;
     if (DEMO) numero = Number(BUSCA.get("dia")) || Math.floor(Math.random() * DESAFIOS.length);
+    // no jogo livre sai um tabuleiro que não vai ser desafio do dia durante o próximo ano
+    function sortear() { numero = dia - DIA0 + 366 + Math.floor(Math.random() * (DESAFIOS.length - 366)); }
+    if (LIVRE) sortear();
     const dataISO = () => new Date(dia * 86400000).toISOString().slice(0, 10);
     let regiao, solucao;
     function abrirDesafio() {
@@ -238,7 +252,7 @@
     function desenharInicio() {
       const p = (x, y, w, h, cor) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="18" fill="${cor}"/>`;
       $("capa").innerHTML = p(-3000, -300, 3090, 420, C.amarelo) + p(-3000, 124, 3090, 119, C.rosa) + p(94, -300, 202, 338, C.azul) + p(94, 42, 202, 201, C.verde) + p(300, -300, 3090, 466, C.laranja) + p(300, 170, 3090, 73, C.ceu) +
-        olhos(48, 62, 84, C.preto, { dx: 6, classe: "pisca", atraso: 1.3 }) + olhos(48, 180, 84, C.preto, { dx: 6, classe: "pisca", atraso: 2.4 }) + olhos(342, 82, 84, C.preto, { dx: -6, classe: "pisca", atraso: .7 }) + olhos(342, 205, 84, C.preto, { fechado: true }) +
+        olhos(52, 92, 84, C.preto, { dx: 6, classe: "pisca", atraso: 1.3 }) + olhos(48, 180, 84, C.preto, { dx: 6, classe: "pisca", atraso: 2.4 }) + olhos(342, 82, 84, C.preto, { dx: -6, classe: "pisca", atraso: .7 }) + olhos(342, 205, 84, C.preto, { fechado: true }) +
         coroa(195, 103, 150, C.preto) + olhos(195, 168, 150, C.preto, { classe: "pisca" });
       const vz = [-1, -1, -1], mini = (g, n, cores, passo, vao, r, rainhas, x) => fundo(g, n, cores, passo, vao, r, false) +
         x.map((c) => xis((c % n) * passo, Math.floor(c / n) * passo, passo - vao, C.preto)).join("") +
@@ -321,10 +335,10 @@
     const CHAVE = "queeeeen_prismo_hoje_2";
     let hoje = null; // { dia, casas, seg, fim, nome, salvo }
     function lerHoje() {
-      if (DEMO) return null;
+      if (DEMO || LIVRE) return null;
       try { const h = JSON.parse(localStorage.getItem(CHAVE) || "null"); return h && h.dia === dia ? h : null; } catch (e) { return null; }
     }
-    function guardarHoje() { if (!DEMO) try { localStorage.setItem(CHAVE, JSON.stringify(hoje)); } catch (e) { /* ignora */ } }
+    function guardarHoje() { if (!DEMO && !LIVRE) try { localStorage.setItem(CHAVE, JSON.stringify(hoje)); } catch (e) { /* ignora */ } }
     const lerNome = () => { try { return localStorage.getItem("prismo-nome") || ""; } catch (e) { return ""; } };
     const guardarNome = (n) => { try { localStorage.setItem("prismo-nome", n); } catch (e) { /* ignora */ } };
     // o ranking guarda KARLA; na tela aparece Karla
@@ -393,10 +407,10 @@
     let tela = "inicio";
     function mostrar(t) {
       tela = t;
-      for (const k of ["inicio", "jogo", "fim"]) $("tela-" + k).hidden = k !== t;
+      for (const k of ["inicio", "jogo"]) $("tela-" + k).hidden = k !== t;
       if (t === "inicio") {
         $("btn-jogar").textContent = CONFIG.textos[hoje && hoje.fim ? "resultado" : hoje ? "continuar" : "jogar"];
-        $("nome").readOnly = !!hoje;
+        $("nome").hidden = LIVRE; $("nome").readOnly = !!hoje;
         if (hoje) $("nome").value = bonito(hoje.nome);
       }
     }
@@ -406,7 +420,7 @@
       document.documentElement.style.setProperty("--u", u + "px");
       document.body.classList.toggle("baixo", h / u < 760);
     }
-    function pintarDia() { const d = new Date(dia * 86400000); document.querySelectorAll("[data-dia]").forEach((e) => { e.textContent = CONFIG.textos.desafio + d.getUTCDate() + " " + MESES[d.getUTCMonth()]; }); }
+    function pintarDia() { const d = new Date(dia * 86400000); document.querySelectorAll("[data-dia]").forEach((e) => { e.textContent = LIVRE ? CONFIG.textos.livre : CONFIG.textos.desafio + d.getUTCDate() + " " + MESES[d.getUTCMonth()]; }); }
 
     /* ============================================================
        PARTIDA
@@ -423,6 +437,7 @@
     function comecar(nome) {
       if (!hoje) hoje = { dia, casas: Array(T).fill(0), seg: 0, fim: false, nome, salvo: false };
       casas = hoje.casas; historico = []; travado = false; nova = cursor = -1;
+      $("janela").hidden = true; $("tela-jogo").classList.remove("acabou-jogo");
       guardarHoje(); $("relogio").textContent = tempoTexto(Math.floor(hoje.seg)); $("btn-desfazer").disabled = false; pintarDica(); pintarDesistir();
       desenharTabuleiro(); mostrar("jogo");
     }
@@ -497,7 +512,8 @@
       if (travado) return;
       if (!certeza) { Som.botao(); pintarDesistir(true); return; }
       travado = true; pintarDesistir(); relogio(); hoje.fim = hoje.desistiu = true; hoje.seg = Math.max(1, Math.round(hoje.seg)); guardarHoje();
-      Som.botao(); mostrarFim();
+      Som.botao(); $("tela-jogo").classList.add("acabou-jogo"); mostrarSolucao();
+      setTimeout(mostrarFim, 1900); // dá tempo de ver a solução
     }
     const dicasRestantes = () => Math.max(0, CONFIG.dicasPorDia - (hoje.dicas || 0));
     function pintarDica() { const n = dicasRestantes(), b = $("btn-dica"); b.textContent = `Dica (${n})`; b.disabled = !n; b.classList.toggle("acabou", !n); }
@@ -518,13 +534,24 @@
        FINAL
        ============================================================ */
     let pedido = 0;
-    function mostrarFim() {
-      $("quadro").innerHTML = fundo(regiao, N, CORES, PASSO, VAO, 8) + solucao.map((c, i) => rainha(...xy(c), LADO, tinta(CORES[regiao[c]]), i % 3 === 2 ? { fechado: true } : { classe: "pisca", atraso: i * .7 })).join("");
-      $("titulo-fim").textContent = CONFIG.textos[hoje.desistiu ? "desistiu" : "fechou"];
-      $("tempo-final").textContent = tempoTexto(hoje.seg); $("tempo-final").hidden = !!hoje.desistiu;
-      const p = CONFIG.proximoJogo, b = $("btn-proximo"); b.hidden = !p; if (p) { b.textContent = p.texto; b.href = p.link; }
-      mostrar("fim"); pintarRanking();
+    function mostrarSolucao() {
+      $("grade").innerHTML = fundo(regiao, N, CORES, PASSO, VAO, 8) + solucao.map((c, i) => rainha(...xy(c), LADO, tinta(CORES[regiao[c]]), i % 3 === 2 ? { fechado: true } : { classe: "pisca", atraso: i * .7 })).join("");
     }
+    // desafio do dia: tempo e ranking. Jogo livre: só o tempo, e dá para jogar outro
+    function mostrarFim() {
+      const x = CONFIG.textos; $("tela-jogo").classList.add("acabou-jogo");
+      $("titulo-fim").textContent = hoje.desistiu ? (LIVRE ? x.desistiuLivre : x.desistiu) : x.fechou;
+      $("tempo-final").textContent = tempoTexto(hoje.seg); $("tempo-final").hidden = !!hoje.desistiu;
+      $("btn-outro").textContent = x.outro; $("btn-outro").hidden = !LIVRE && !DEMO; $("btn-sair").textContent = x.sair;
+      $("ranking").hidden = LIVRE; $("janela").hidden = false; $(LIVRE || DEMO ? "btn-outro" : "btn-sair").focus({ preventScroll: true });
+      if (!LIVRE) pintarRanking();
+    }
+    // abrir de novo o jogo já terminado: tabuleiro pronto atrás e a janelinha na frente
+    function verResultado() {
+      travado = true; $("tela-jogo").classList.add("acabou-jogo"); $("relogio").textContent = tempoTexto(hoje.seg);
+      mostrarSolucao(); mostrar("jogo"); mostrarFim();
+    }
+    function jogarOutro() { Som.botao(); if (LIVRE) sortear(); else numero++; hoje = rankingLido = null; abrirDesafio(); comecar(LIVRE ? "" : limparNome($("nome").value)); }
     function linha({ pos, nome, pontos }, eu, fora) {
       const li = document.createElement("li"), b = document.createElement("b"), n = document.createElement("span"), t = document.createElement("i");
       b.textContent = pos + "º"; if (pos > 99) b.className = "longo"; n.textContent = bonito(nome); t.textContent = tempoTexto(TETO - pontos); t.style.fontStyle = "normal";
@@ -557,8 +584,9 @@
     async function jogar() {
       if (conferindo) return;
       Som.botao();
+      if (LIVRE) { comecar(""); return; }
       if (dia !== diaAgora() && !DEMO) { location.reload(); return; }
-      if (hoje && hoje.fim) { mostrarFim(); return; }
+      if (hoje && hoje.fim) { verResultado(); return; }
       if (hoje) { comecar(hoje.nome); return; }
       const nome = limparNome(campo.value);
       if (!nome) { avisoNome(CONFIG.textos.semNome); campo.focus(); return; }
@@ -576,17 +604,14 @@
     campo.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); jogar(); } });
     campo.addEventListener("blur", () => setTimeout(() => { window.scrollTo(0, 0); medir(); }, 120));
     document.querySelectorAll("[data-voltar]").forEach((b) => {
-      b.innerHTML = '<svg viewBox="0 0 16 26" aria-hidden="true"><path d="M13 3L3 13l10 10" fill="none" stroke="#171614" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-      b.addEventListener("click", () => {
-        Som.botao(); guardarHoje();
-        if (DEMO && hoje && hoje.fim) { hoje = null; numero++; abrirDesafio(); }
-        mostrar("inicio");
-      });
+      if (b.id !== "btn-sair") b.innerHTML = '<svg viewBox="0 0 16 26" aria-hidden="true"><path d="M13 3L3 13l10 10" fill="none" stroke="#171614" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      b.addEventListener("click", () => { Som.botao(); if (hoje) guardarHoje(); window.EASY_PRISMY.sair(); }); // volta para a tela principal dos minijogos
     });
+    $("btn-outro").addEventListener("click", jogarOutro);
     window.addEventListener("resize", () => { if (document.activeElement !== campo) medir(); });
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) { if (hoje) guardarHoje(); }
-      else if (!DEMO && dia !== diaAgora() && tela !== "jogo") location.reload(); // virou o dia: desafio novo
+      else if (!DEMO && !LIVRE && dia !== diaAgora() && (tela !== "jogo" || travado)) location.reload(); // virou o dia: desafio novo
     });
     document.addEventListener("contextmenu", (e) => { if (e.target !== campo) e.preventDefault(); });
 
