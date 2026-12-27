@@ -32,7 +32,8 @@
     button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; touch-action: manipulation; }
     .btn { flex: none; width: 100%; height: calc(var(--u) * 58); border-radius: 99px; background: var(--amarelo); font-weight: 800; font-size: calc(var(--u) * 19); transition: scale .1s; }
     .btn2 { flex: 1; height: calc(var(--u) * 52); border-radius: 99px; background: var(--vazio); font-weight: 800; font-size: calc(var(--u) * 15); transition: scale .1s; }
-    .btn:active, .btn2:active, .voltar:active { scale: .96; }
+    .btn2.acabou { opacity: .45; cursor: default; }
+    .btn:active, .btn2:active:not(:disabled), .voltar:active { scale: .96; }
     button:focus-visible { outline: calc(var(--u) * 3) solid var(--azul); outline-offset: calc(var(--u) * 2); }
     .dia { flex: none; font-size: calc(var(--u) * 13); }
     .marca { flex: none; margin-top: calc(var(--u) * 20); }
@@ -150,7 +151,8 @@
        CONFIG: textos e regras. É só mexer aqui.
        ============================================================ */
     const CONFIG = {
-      idDoJogo: "ladrilho",
+      idDoJogo: "ladrilho-dia",
+      dicasPorDia: 3,          // quantas dicas cada pessoa tem por desafio
       segundosDaDica: 30,      // quanto cada dica soma no tempo
       proximoJogo: { texto: "Jogar linguiça", link: "../linguica/" }, // botão do final (null esconde)
       primeiroDia: "2026-12-27", // dia do primeiro desafio da lista (desafios.js)
@@ -301,7 +303,7 @@
     /* ============================================================
        O QUE FICA GUARDADO NO APARELHO (a partida de hoje e o nome)
        ============================================================ */
-    const CHAVE = "ladrilho_prismo_hoje";
+    const CHAVE = "ladrilho_prismo_hoje_2";
     let hoje = null; // { dia, postas, historico, seg, fim, nome, salvo }
     function lerHoje() {
       if (DEMO) return null;
@@ -316,7 +318,7 @@
 
     /* ============================================================
        RANKING DO DIA (Firebase, projeto prismo-jogos)
-         jogos/ladrilho-AAAA-MM-DD/ranking/<NOME> { nome, pontos, semana, quando }
+         jogos/ladrilho-dia-AAAA-MM-DD/ranking/<NOME> { nome, pontos, semana, quando }
        Cada dia tem a sua pasta. pontos = 90000 menos os segundos.
        O campo "semana" guarda a data porque as regras do banco pedem esse nome.
        ============================================================ */
@@ -404,7 +406,7 @@
     function comecar(nome) {
       if (!hoje) hoje = { dia, postas: pecas.map(() => null), historico: [], seg: 0, fim: false, nome, salvo: false };
       postas = hoje.postas; travado = false; nova = -1; previa = null; cursor = -1; canto = -1; arrasto = null;
-      guardarHoje(); $("relogio").textContent = tempoTexto(Math.floor(hoje.seg)); $("btn-desfazer").disabled = $("btn-dica").disabled = false;
+      guardarHoje(); $("relogio").textContent = tempoTexto(Math.floor(hoje.seg)); $("btn-desfazer").disabled = false; pintarDica();
       desenharGrade(); mostrar("jogo");
     }
     // o retângulo vale se tem um número só e o tamanho dele
@@ -487,8 +489,11 @@
       trocarPostas(JSON.parse(hoje.historico.pop())); nova = -1; previa = null; Som.volta(); desenharGrade(); guardarHoje();
     }
     // tira as peças erradas, coloca uma certa e soma o tempo
+    const dicasRestantes = () => Math.max(0, CONFIG.dicasPorDia - (hoje.dicas || 0));
+    function pintarDica() { const n = dicasRestantes(), b = $("btn-dica"); b.textContent = `Dica (${n})`; b.disabled = !n; b.classList.toggle("acabou", !n); }
     function dica() {
-      if (travado) return;
+      if (travado || !dicasRestantes()) return;
+      hoje.dicas = (hoje.dicas || 0) + 1; pintarDica();
       lembrar(); previa = null;
       const certa = (i) => postas[i] && postas[i][0] === pecas[i].a && postas[i][1] === pecas[i].b;
       pecas.forEach((p, i) => { if (!certa(i)) postas[i] = null; });

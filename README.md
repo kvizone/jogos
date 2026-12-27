@@ -36,11 +36,13 @@ O Flap Burger, o Paciência e o Gatinete têm ranking mensal: cada mês grava nu
 
 O Miaudoku, o Campo Minado e o Campo Miado têm os níveis fácil, médio e difícil, com ranking mensal em `jogos/<jogo>-<nivel>-AAAA-MM/ranking`. Ganha quem termina mais rápido (`pontos` = 90000 menos os segundos).
 
-O Linguiça tem um desafio por dia (horário de Brasília) e ranking diário em `jogos/linguica-AAAA-MM-DD/ranking` (`pontos` = 90000 menos os segundos; o campo `semana` guarda a data). Os desafios ficam em `linguica/desafios.js` (730, todos com solução única, feitos com `linguica/ferramentas/gerador.c`). Para testar sem mexer no banco e jogar quantas vezes quiser: `linguica/?demo`.
+O Linguiça tem um desafio por dia (horário de Brasília) e ranking diário em `jogos/linguica-dia-AAAA-MM-DD/ranking` (`pontos` = 90000 menos os segundos; o campo `semana` guarda a data). Os desafios ficam em `linguica/desafios.js` (730, todos com solução única, feitos com `linguica/ferramentas/gerador.c`). Para testar sem mexer no banco e jogar quantas vezes quiser: `linguica/?demo`.
 
-O Ladrilho funciona igual: `jogos/ladrilho-AAAA-MM-DD/ranking`, desafios em `ladrilho/desafios.js` (730, feitos com `ladrilho/ferramentas/gerador.py`) e teste em `ladrilho/?demo`.
+O Ladrilho funciona igual: `jogos/ladrilho-dia-AAAA-MM-DD/ranking`, desafios em `ladrilho/desafios.js` (730, feitos com `ladrilho/ferramentas/gerador.py`) e teste em `ladrilho/?demo`.
 
-O Queeeeen! funciona igual ao Linguiça: ranking diário em `jogos/queeeeen-AAAA-MM-DD/ranking` e desafios em `queeeeen/desafios.js` (730, nível médio, todos com solução única, feitos com `queeeeen/ferramentas/gerador.c`). Para testar sem mexer no banco: `queeeeen/?demo`.
+O Queeeeen! funciona igual ao Linguiça: ranking diário em `jogos/queeeeen-dia-AAAA-MM-DD/ranking` e desafios em `queeeeen/desafios.js` (730, nível médio, todos com solução única, feitos com `queeeeen/ferramentas/gerador.c`). Para testar sem mexer no banco: `queeeeen/?demo`.
+
+Linguiça, Ladrilho e Queeeeen! dão 3 dicas por desafio (`dicasPorDia` no `CONFIG`) e cada uma soma 30 segundos.
 
 Ranking leve (desde 15/12/2026): cada nome tem um registro por período, que é sobrescrito a cada partida, então vale a última pontuação. O jogo lê só as 20 melhores e guarda a lista por 2 minutos no aparelho. Os rankings semanais e o da Tacada usam o índice composto `semana` + `pontos` da coleção `ranking`, criado no console do Firebase.
 

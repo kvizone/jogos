@@ -32,7 +32,8 @@
     button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; touch-action: manipulation; }
     .btn { flex: none; width: 100%; height: calc(var(--u) * 58); border-radius: 99px; background: var(--amarelo); font-weight: 800; font-size: calc(var(--u) * 19); transition: scale .1s; }
     .btn2 { flex: 1; height: calc(var(--u) * 52); border-radius: 99px; background: var(--vazio); font-weight: 800; font-size: calc(var(--u) * 15); transition: scale .1s; }
-    .btn:active, .btn2:active, .voltar:active { scale: .96; }
+    .btn2.acabou { opacity: .45; cursor: default; }
+    .btn:active, .btn2:active:not(:disabled), .voltar:active { scale: .96; }
     button:focus-visible { outline: calc(var(--u) * 3) solid var(--azul); outline-offset: calc(var(--u) * 2); }
     .dia { flex: none; font-size: calc(var(--u) * 13); }
     .marca { flex: none; margin-top: calc(var(--u) * 20); }
@@ -152,7 +153,8 @@
        CONFIG: textos e regras. É só mexer aqui.
        ============================================================ */
     const CONFIG = {
-      idDoJogo: "linguica",
+      idDoJogo: "linguica-dia",
+      dicasPorDia: 3,          // quantas dicas cada pessoa tem por desafio
       segundosDaDica: 30,      // quanto cada dica soma no tempo
       casasDaDica: 3,          // quantas casas a dica anda
       proximoJogo: { texto: "Jogar ladrilho", link: "../ladrilho/" }, // botão do final (null esconde)
@@ -295,7 +297,7 @@
     /* ============================================================
        O QUE FICA GUARDADO NO APARELHO (a partida de hoje e o nome)
        ============================================================ */
-    const CHAVE = "linguica_prismo_hoje";
+    const CHAVE = "linguica_prismo_hoje_2";
     let hoje = null; // { dia, caminho, seg, fim, nome, salvo }
     function lerHoje() {
       if (DEMO) return null;
@@ -310,7 +312,7 @@
 
     /* ============================================================
        RANKING DO DIA (Firebase, projeto prismo-jogos)
-         jogos/linguica-AAAA-MM-DD/ranking/<NOME> { nome, pontos, semana, quando }
+         jogos/linguica-dia-AAAA-MM-DD/ranking/<NOME> { nome, pontos, semana, quando }
        Cada dia tem a sua pasta. pontos = 90000 menos os segundos.
        O campo "semana" guarda a data porque as regras do banco pedem esse nome.
        ============================================================ */
@@ -398,7 +400,7 @@
     function comecar(nome) {
       if (!hoje) hoje = { dia, caminho: [marcos[0]], seg: 0, fim: false, nome, salvo: false };
       caminho = hoje.caminho; historico = []; travado = false; faltam = null; pulsa = 0;
-      guardarHoje(); $("relogio").textContent = tempoTexto(Math.floor(hoje.seg)); $("btn-desfazer").disabled = $("btn-dica").disabled = false;
+      guardarHoje(); $("relogio").textContent = tempoTexto(Math.floor(hoje.seg)); $("btn-desfazer").disabled = false; pintarDica();
       desenharGrade(); mostrar("jogo");
     }
     const vizinhas = (a, b) => (Math.abs(a - b) === N) || (Math.abs(a - b) === 1 && Math.floor(a / N) === Math.floor(b / N));
@@ -493,8 +495,11 @@
       faltam = null; pulsa = 0; Som.volta(); desenharGrade(); guardarHoje();
     }
     // volta até onde estava certo, anda algumas casas e soma o tempo
+    const dicasRestantes = () => Math.max(0, CONFIG.dicasPorDia - (hoje.dicas || 0));
+    function pintarDica() { const n = dicasRestantes(), b = $("btn-dica"); b.textContent = `Dica (${n})`; b.disabled = !n; b.classList.toggle("acabou", !n); }
     function dica() {
-      if (travado) return;
+      if (travado || !dicasRestantes()) return;
+      hoje.dicas = (hoje.dicas || 0) + 1; pintarDica();
       historico.push(caminho.slice());
       let i = 0; while (i < caminho.length && caminho[i] === solucao[i]) i++;
       trocarCaminho(solucao.slice(0, Math.min(T, i + CONFIG.casasDaDica)));
