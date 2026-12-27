@@ -63,7 +63,7 @@ A **Easy Prismy** (`easy-prismy/`) só lê o banco, não grava nada:
 
 - **Desafios do dia:** top 5 de Queeeeen!, Ladrilho e Linguiça, e a posição da pessoa quando ela fica fora.
 - **Dias da semana:** a presença fica no aparelho (`easy-prismy-presenca`, anotada pelo `easy.js`). Conta o dia em que a pessoa terminou pelo menos um dos três; desistir não conta.
-- **Ranking das celebridades:** sai toda segunda com a semana anterior, só entre quem terminou pelo menos um dos três desafios em cada um dos 7 dias. A conta usa os rankings diários que já existem, é feita uma vez por semana em cada aparelho e fica guardada em `easy-prismy-celebridades`. Sem ninguém, aparece "vaga aberta". "Borboletou" usa o ranking do Borboleta do dia (`borboleta/`), que não grava no jogo livre.
+- **Ranking das celebridades:** sai toda segunda com a semana anterior, só entre quem terminou pelo menos um dos três desafios em cada um dos 7 dias. A conta usa os rankings diários que já existem, é feita uma vez por semana em cada aparelho e fica guardada em `easy-prismy-celebridades`. Sem ninguém, aparece "vaga aberta". **Pendente:** "Borboletou" fica sempre em "vaga aberta", porque o Borboleta virou só jogo livre e não grava mais ranking. Trocar a coroa ou voltar a gravar.
 - **Com dados de exemplo:** `easy-prismy/?demo`.
 
 Os três de desafio do dia (Linguiça, Ladrilho e Queeeeen!) têm dois endereços: `<jogo>/` abre o desafio do dia, que termina com o ranking em uma janelinha, e `<jogo>/?livre` abre o jogo livre, sem nome e sem ranking, com quantas partidas a pessoa quiser. O jogo livre não sorteia desafios que ainda vão cair no próximo ano.
