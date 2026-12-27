@@ -46,17 +46,6 @@
     /* dias da semana */
     #semana { width: 100%; margin-top: 24px; overflow: visible; }
 
-    /* ranking das celebridades */
-    .celebridades { margin-top: 18px; padding: 20px 18px 14px; }
-    .celebridades h2 { font-size: 18px; margin-bottom: 10px; }
-    .celebridades li { display: flex; align-items: center; gap: 11px; padding: 8px 0; }
-    .celebridades svg { width: 28px; flex: none; color: var(--amarelo); }
-    .celebridades div { flex: 1; min-width: 0; }
-    .celebridades b { display: block; font-weight: 800; font-size: 14.5px; line-height: 1.25; }
-    .celebridades small { display: block; font-size: 11px; line-height: 1.35; color: var(--cinza); }
-    .celebridades span { font-weight: 800; font-size: 14.5px; max-width: 44%; text-align: right; line-height: 1.2; }
-    .celebridades .vaga { font-weight: 600; font-size: 11px; color: var(--cinza); }
-
     /* desafios do dia */
     .dia ul { display: grid; gap: 12px; }
     .dia .box { display: grid; grid-template-columns: 112px 1fr; align-items: center; gap: 16px; padding: 12px; }
@@ -93,10 +82,6 @@
       h1 { font-size: 84px; margin-top: 30px; }
       #semana { width: 440px; margin: 36px auto 0; }
       h2 { font-size: 28px; } .titulo { margin: 56px 0 20px; } .titulo span { font-size: 15px; }
-      .celebridades { margin-top: 36px; padding: 26px 28px 24px; } .celebridades h2 { font-size: 22px; margin-bottom: 18px; }
-      .celebridades ul { display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px; }
-      .celebridades li { flex-direction: column; align-items: flex-start; gap: 8px; padding: 0; }
-      .celebridades div { flex: none; min-height: 52px; } .celebridades span { max-width: 100%; text-align: left; margin-top: auto; }
       .dia ul { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
       .dia .box { grid-template-columns: 1fr; align-content: start; gap: 12px; padding: 14px; }
       .dia .arte { height: auto; aspect-ratio: 180 / 150; } .nome { padding: 0 6px; min-height: 36px; } .nome h3 { font-size: 20px; } .dia ol { padding: 0 6px 8px; font-size: 13px; min-height: 148px; } .dia ol li { height: 28px; }
@@ -104,7 +89,7 @@
       .livre .box { display: flex; flex-direction: column; } .livre h3 { font-size: 17px; }
       .livre li:last-child { grid-column: span 2; } .livre li:last-child .arte { position: absolute; left: 10px; top: 10px; width: calc(100% - 20px); height: calc(100% - 58px); aspect-ratio: auto; } .livre li:last-child h3 { margin-top: auto; }
     }
-    @media (min-width: 760px) and (max-width: 999px) { .celebridades ul { display: block; } .celebridades li { flex-direction: row; align-items: center; gap: 14px; padding: 8px 0; } .celebridades div { flex: 1; min-height: 0; } .livre h3 { font-size: 14px; } .dia ul { gap: 14px; } .dia .box { padding: 10px; } .nome h3 { font-size: 16px; } .nome { padding: 0 2px; } }
+    @media (min-width: 760px) and (max-width: 999px) { .livre h3 { font-size: 14px; } .dia ul { gap: 14px; } .dia .box { padding: 10px; } .nome h3 { font-size: 16px; } .nome { padding: 0 2px; } }
   </style>
 </head>
 <body>
@@ -115,11 +100,6 @@
     </nav>
     <h1 aria-label="easy prismy"><span aria-hidden="true">easy pr<i>ı</i>smy</span></h1>
     <svg id="semana" viewBox="0 0 350 40" role="img"></svg>
-
-    <section class="celebridades box" aria-labelledby="t-cel">
-      <h2 id="t-cel">Ranking das celebridades</h2>
-      <ul id="celebridades"></ul>
-    </section>
 
     <section class="dia" aria-labelledby="t-dia">
       <div class="titulo"><h2 id="t-dia">Desafios do dia</h2><span id="data"></span></div>
@@ -162,17 +142,8 @@
        Para ver a página cheia, com dados de exemplo: ?demo no fim do endereço.
        ============================================================ */
     const CONFIG = {
-      celebridades: { // título e explicação de cada coroa
-        hora:      ["Hora extra", "mais tempo jogando"],
-        reuniao:   ["Em reunião", "mais jogos no expediente"],
-        linguica:  ["Encheu linguiça", "demorou, mas terminou"],
-        borboleta: ["Borboletou", "melhor no Borboleta"],
-        vice:      ["Vice de carteirinha", "mais vezes em 2º lugar"],
-      },
-      expediente: [9, 18],         // horário do "Em reunião", de segunda a sexta
-      primeiraSemana: "2026-12-28", // segunda-feira da primeira semana que vale coroa
       textos: {
-        vaga: "vaga aberta", jogar: "Jogar", continuar: "Continuar",
+        jogar: "Jogar", continuar: "Continuar",
         carregando: "Carregando...", ninguem: "Ninguém terminou hoje ainda", erro: "Não deu para carregar o ranking",
       },
     };
@@ -182,8 +153,6 @@
     const TETO = 90000; // nos jogos, pontos = 90000 menos os segundos
     const $ = (id) => document.getElementById(id);
     const cria = (tag, classe, texto) => { const e = document.createElement(tag); if (classe) e.className = classe; if (texto !== undefined) e.textContent = texto; return e; };
-    const ler = (k) => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } };
-    const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* ignora */ } };
     const bonito = (n) => n.toLowerCase().replace(/(^|\s)\S/g, (l) => l.toUpperCase());
     const tempo = (s) => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(s % 60).padStart(2, "0"); };
 
@@ -235,48 +204,6 @@
     }
 
     /* ============================================================
-       RANKING DAS CELEBRIDADES
-       Sai toda segunda, com a semana que passou, só entre quem terminou pelo menos
-       um desafio do dia (Queeeeen!, Ladrilho ou Linguiça) em cada um dos 7 dias.
-       A conta é feita uma vez por semana em cada aparelho e fica guardada.
-       ============================================================ */
-    function pintarCelebridades(quem) {
-      $("celebridades").replaceChildren(...Object.entries(CONFIG.celebridades).map(([k, [titulo, explica]]) => {
-        const li = cria("li"), meio = cria("div"), nome = quem && quem[k];
-        li.innerHTML = '<svg viewBox="-17 -13 34 23" aria-hidden="true"><path d="M-11.6 7.5L-14.5 -5.3L-6.1 0.8L0 -9.4L6.1 0.8L14.5 -5.3L11.6 7.5Z" fill="currentColor" stroke="currentColor" stroke-width="2.9000000000000004" stroke-linejoin="round"/></svg>';
-        meio.append(cria("b", "", titulo), cria("small", "", explica));
-        li.append(meio, nome ? cria("span", "", bonito(nome)) : cria("span", "vaga", CONFIG.textos.vaga)); return li;
-      }));
-    }
-    function premiar(semana) { // semana: { jogo: [ranking de segunda, ..., ranking de domingo] }
-      const p = {}, de = (n) => p[n] = p[n] || { dias: new Set(), seg: 0, exp: 0, vice: 0, ling: 0, borb: 0 };
-      for (const j of DIARIOS) semana[j].forEach((lista, d) => lista.forEach((x, i) => {
-        const a = de(x.nome), s = TETO - x.pontos, hora = new Date(x.quando - 10800000).getUTCHours();
-        a.dias.add(d); a.seg += s; if (i === 1) a.vice++;
-        if (d < 5 && x.quando && hora >= CONFIG.expediente[0] && hora < CONFIG.expediente[1]) a.exp++;
-        if (j === "linguica") a.ling = Math.max(a.ling, s);
-      }));
-      semana.borboleta.forEach((lista) => lista.forEach((x) => { if (p[x.nome]) p[x.nome].borb = Math.max(p[x.nome].borb, x.pontos); }));
-      const sempre = Object.entries(p).filter(([, a]) => a.dias.size === 7);
-      const melhor = (k) => { const o = sempre.filter(([, a]) => a[k] > 0).sort((a, b) => (b[1][k] - a[1][k]) || (b[1].seg - a[1].seg))[0]; return o ? o[0] : ""; };
-      return { hora: melhor("seg"), reuniao: melhor("exp"), linguica: melhor("ling"), borboleta: melhor("borb"), vice: melhor("vice") };
-    }
-    let contando = "";
-    async function celebridades(hoje) {
-      if (DEMO) return pintarCelebridades({ hora: "DUDA", reuniao: "RAFA", linguica: "LEO", borboleta: "KARLA", vice: "NINA" });
-      const seg = hoje - diaDaSemana(hoje) - 7, id = iso(seg), pronto = ler("easy-prismy-celebridades");
-      if (pronto && pronto.id === id) return pintarCelebridades(pronto.quem);
-      pintarCelebridades(null);
-      if (id < CONFIG.primeiraSemana || contando === id) return;
-      contando = id;
-      try {
-        const semana = {};
-        await Promise.all([...DIARIOS, "borboleta"].map(async (j) => { semana[j] = await Promise.all([0, 1, 2, 3, 4, 5, 6].map((d) => lerRanking(j, seg + d, 50))); }));
-        const quem = premiar(semana); guardar("easy-prismy-celebridades", { id, quem }); pintarCelebridades(quem);
-      } catch (e) { console.error(e); } finally { contando = ""; }
-    }
-
-    /* ============================================================
        DESAFIOS DO DIA: top 5 de cada jogo e a posição da pessoa, se ficar fora
        ============================================================ */
     const lidos = {}; // jogo -> { t, dia, lista }
@@ -305,7 +232,7 @@
       if (window.EASY_PRISMY.anotar) window.EASY_PRISMY.anotar();
       const hoje = diaAgora(), d = new Date(hoje * 86400000);
       $("data").textContent = d.getUTCDate() + " " + MESES[d.getUTCMonth()];
-      pintarSemana(hoje); celebridades(hoje);
+      pintarSemana(hoje);
       document.querySelectorAll("[data-jogo]").forEach((b) => desafio(b, hoje));
     }
     atualizar();
