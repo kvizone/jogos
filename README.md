@@ -12,6 +12,7 @@ Cada jogo fica numa pasta própria, com um `index.html` que roda sozinho no nave
 | Soneca (desafio do dia: tocar muda o quadradinho e os vizinhos, até todos dormirem; em teste, fora do site) | `soneca/` | https://www.prismo.space/jogos/soneca/ |
 | Jujuba (desafio do dia: trocar de cor e grudar nos vizinhos até cobrir a grade, em poucas jogadas; em teste, fora do site) | `jujuba/` | https://www.prismo.space/jogos/jujuba/ |
 | Borboleta (desafio do dia: descobrir as peças que ficam iguais de cabeça para baixo; em teste, fora do site) | `borboleta/` | https://www.prismo.space/jogos/borboleta/ |
+| Chiclete (ligar bolinhas da mesma cor, à vontade: com tempo, que vale ranking, ou sem tempo; em teste, fora do site) | `chiclete/` | https://www.prismo.space/jogos/chiclete/ |
 | Chora, Hermano! (futebol estilo Arkanoid) | `chora-hermano/` | https://www.prismo.space/jogos/chora-hermano/ |
 | Flechinha (Pitú arqueira, balões) | `flechinha/` | https://www.prismo.space/jogos/flechinha/ |
 | Torre de Lanche (empilhar hambúrguer) | `torre-de-lanche/` | https://www.prismo.space/jogos/torre-de-lanche/ |
@@ -52,6 +53,8 @@ Soneca, Jujuba e Borboleta seguem o mesmo esquema (`jogos/<jogo>-dia-AAAA-MM-DD/
 - **Soneca:** 728 desafios (104 semanas certinhas), que ficam mais difíceis de segunda a domingo. A lista precisa começar em um domingo.
 - **Jujuba:** ganha quem usa menos jogadas e, no empate, quem foi mais rápido (`pontos` = 90000 - jogadas x 1000 - segundos, até 999). Não tem Dica nem Desfazer. Quem desiste vê até onde chegou, porque não existe uma solução só.
 - **Borboleta:** 730 desafios, todos com solução única. As 4 dicas montam uma peça inteira cada.
+
+O Chiclete tem o visual dos desafios do dia, mas pode ser jogado quantas vezes quiser. Só o modo com tempo (60 segundos, em `CONFIG.segundos`) vale ranking, que é mensal: `jogos/chiclete-AAAA-MM/ranking`, com a melhor pontuação de cada nome. A partida sem tempo fica guardada no aparelho. Para testar sem mexer no banco: `chiclete/?demo`.
 
 Ranking leve (desde 15/12/2026): cada nome tem um registro por período, que é sobrescrito a cada partida, então vale a última pontuação. O jogo lê só as 20 melhores e guarda a lista por 2 minutos no aparelho. Os rankings semanais e o da Tacada usam o índice composto `semana` + `pontos` da coleção `ranking`, criado no console do Firebase.
 
