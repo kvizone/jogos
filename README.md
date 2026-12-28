@@ -51,6 +51,7 @@ Queeeeen!, Ladrilho e Linguiça têm um desafio por dia (horário de Brasília) 
 - **Ladrilho:** o selo da pista mostra o formato da peça (quadrado, em pé, deitado ou redondo, que é qualquer um) e "?" esconde o tamanho.
 - **Linguiça:** tem paredes, que a linha não cruza.
 - **Dicas:** 4 por desafio (`dicasPorDia`), e cada uma soma 30 segundos. Nenhuma resolve o jogo: primeiro ela tira um erro, se houver. Sem erro, o Queeeeen! descarta até 3 casas, o Ladrilho revela o número e o formato de uma pista, e o Linguiça anda 3 casas (`casasDaDica`).
+- **Aviso do Queeeeen!:** embaixo do relógio aparece a regra quebrada (cor, linha, coluna ou encostadas), e a cor, linha ou coluna repetida escurece. Se não sobra casa livre, avisa quantas rainhas faltam.
 - **Desistir:** mostra a solução e o ranking, mas a pessoa não entra nele.
 - **Fazer desafios novos:** compile e rode `<jogo>/ferramentas/gerador.c` e separe por dia com `ferramentas-desafios/semana.py`. O `ferramentas-desafios/confere.py` confere a solução única com outro método (ele lê `queeeeen.js`, `ladrilho.js` e `linguica.js` na mesma pasta).
 

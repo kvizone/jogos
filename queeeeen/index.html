@@ -117,6 +117,7 @@
     #tela-inicio .voltar svg { width: calc(var(--u) * 12); height: calc(var(--u) * 20); margin-right: calc(var(--u) * 3); }
 
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+    #motivo { color: #c00540; font-weight: 800; }
   </style>
 </head>
 <body>
@@ -137,7 +138,7 @@
 
     <section id="tela-jogo" class="tela" hidden>
       <button class="voltar" type="button" data-voltar aria-label="Sair"></button>
-      <div class="topo"><b id="relogio">0:00</b><p class="dia" data-dia></p></div>
+      <div class="topo"><b id="relogio">0:00</b><p id="dia-jogo" class="dia" data-dia></p><p id="motivo" class="dia" role="status" hidden></p></div>
       <span id="multa" aria-hidden="true"></span>
       <div class="folga"></div>
       <svg id="grade" viewBox="0 0 339 339" tabindex="0" role="application" aria-label="Tabuleiro. Um toque marca x, dois toques colocam a rainha. No teclado, use as setas e a barra de espaço."></svg>
@@ -171,6 +172,8 @@
       segundosDaDica: 30,      // quanto cada dica soma no tempo
       primeiroDia: "2026-12-27", // dia do primeiro desafio da lista (desafios.js). Precisa ser um domingo
       textos: {
+        soUma: "Só uma rainha por ", encosta: "As rainhas estão encostadas",
+        falta: (n) => n === 1 ? "Falta 1 rainha" : "Faltam " + n + " rainhas",
         passos: [["1 toque: ×", "2 toques:", "rainha"], ["Uma por", "linha, coluna", "e cor"], ["Rainhas", "nunca se", "encostam"]],
         desafio: "Desafio do dia, ", livre: "Jogo livre",
         outro: "Jogar outro", sair: "Sair", desistiuLivre: "Tudo bem!",
@@ -277,8 +280,20 @@
       return `<rect x="${x}" y="${y}" width="${LADO}" height="${LADO}" rx="8" fill="${C.preto}"/>${coroa(m, y + LADO * .31, LADO, cor)}<path d="M${m - s * 2} ${k - s}l${s * 1.3} ${s}l${-s * 1.3} ${s}M${m + s * 2} ${k - s}l${-s * 1.3} ${s}l${s * 1.3} ${s}" fill="none" stroke="${cor}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
     }
     function desenharTabuleiro() { $("grade").innerHTML = fundo(regiao, N, CORES, PASSO, VAO, 7) + '<g id="marcas"></g>'; desenharGrade(); }
+    // por que não fecha: a regra quebrada e as casas dela (o tabuleiro escurece essas casas)
+    function porque() {
+      const q = rainhas(), T = CONFIG.textos, casasDe = new Set(), quebrou = new Set();
+      const faixa = (nome, igual) => q.forEach((a, i) => q.slice(i + 1).forEach((b) => { if (igual(a) === igual(b)) { quebrou.add(nome); casas.forEach((_, c) => { if (igual(c) === igual(a)) casasDe.add(c); }); } }));
+      faixa("cor", (c) => regiao[c]); faixa("linha", (c) => Math.floor(c / N)); faixa("coluna", (c) => c % N);
+      const nomes = [...quebrou]; let texto = nomes.length ? T.soUma + (nomes.length > 1 ? nomes.slice(0, -1).join(", ") + " e " : "") + nomes[nomes.length - 1] : brigando().size ? T.encosta : "";
+      // sem erro, mas não sobrou nenhuma casa livre para as que faltam
+      if (!texto && q.length < N && !casas.some((v, c) => !v && !q.some((a) => briga(a, c)))) texto = T.falta(N - q.length);
+      return { texto, casasDe };
+    }
     function desenharGrade(fim = false) {
-      const mal = brigando(); let o = "", ordem = 0;
+      const mal = brigando(), { texto, casasDe } = fim ? { texto: "", casasDe: [] } : porque(); let o = "", ordem = 0;
+      if ($("motivo").textContent !== texto) $("motivo").textContent = texto; $("motivo").hidden = !texto; $("dia-jogo").hidden = !!texto;
+      casasDe.forEach((c) => { const [x, y] = xy(c); o += `<rect x="${x}" y="${y}" width="${LADO}" height="${LADO}" rx="7" fill="${C.preto}" opacity=".32"/>`; });
       casas.forEach((v, c) => {
         const [x, y] = xy(c), cor = tinta(CORES[regiao[c]]);
         if (v === 1) o += dicadas.has(c) ? `<g class="nova">${xis(x, y, LADO, cor)}</g>` : xis(x, y, LADO, cor);
