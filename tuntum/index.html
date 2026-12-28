@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<meta name="theme-color" content="#0f0b1e" />
+<meta name="description" content="Pule na batida da música. Uma fase nova por dia, com voo e gravidade invertida." />
+<title>tuntum</title>
+<link rel="icon" href="img/icone.svg" type="image/svg+xml" />
+<link rel="preload" href="fonte/unbounded-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin />
+<style>
+@font-face { font-family: Unbounded; font-weight: 600; font-display: swap; src: url(fonte/unbounded-latin-600-normal.woff2) format("woff2"); }
+@font-face { font-family: Unbounded; font-weight: 800; font-display: swap; src: url(fonte/unbounded-latin-800-normal.woff2) format("woff2"); }
+:root { --u: 1px; --fundo: #0f0b1e; --creme: #fff6e6; --preto: #fff6e6; --verde: #3dff8f; --amarelo: #ffc629; --rosa: #ff2e7e; --vazio: #3a3160; }
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+html, body { position: fixed; inset: 0; overflow: hidden; overscroll-behavior: none; background: var(--fundo); color: var(--creme); font: 600 12px/1.3 Unbounded, system-ui, sans-serif; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none; }
+body { transition: background-color 1s; }
+#palco { position: absolute; left: 50%; top: 50%; width: 390px; transform-origin: 0 0; }
+.tela { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; padding: 0 24px 22px; }
+button { font: 800 19px Unbounded, system-ui, sans-serif; color: inherit; border: 0; background: none; cursor: pointer; touch-action: manipulation; }
+button:focus-visible { outline: 3px solid var(--creme); outline-offset: 3px; }
+.btn { flex: none; width: 100%; height: 58px; border-radius: 99px; background: var(--amarelo); color: #0f0b1e; box-shadow: 0 0 22px rgba(255, 198, 41, .42); transition: scale .1s; }
+.btn:active { scale: .96; }
+.folga { flex: 1 1 0; min-height: 0; }
+.capa { flex: none; display: block; width: 390px; height: 243px; margin: 0 -24px; }
+.voltar { position: absolute; z-index: 1; display: grid; place-items: center; width: 44px; height: 44px; }
+#tela-inicio .voltar { left: 14px; top: 14px; border-radius: 50%; background: #0f0b1e; }
+#dia { font-size: 13px; line-height: 18px; margin-bottom: 4px; }
+h1 { font-size: 57px; font-weight: 800; line-height: 66px; letter-spacing: -.02em; }
+.passos { flex: none; width: 362px; margin: 0 -10px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; text-align: center; font-size: 13px; line-height: 18px; }
+.passos svg { overflow: visible; }
+.passos p { margin-top: 8px; }
+.aviso-nome { color: #ff8db1 !important; margin-bottom: 8px; }
+.marca { flex: none; display: block; width: 104px; height: 24px; }
+#semana { flex: none; display: flex; gap: 6px; margin-bottom: 14px; }
+#semana button { width: 43px; height: 44px; border-radius: 14px; background: #2a2347; font-size: 14px; }
+#semana [aria-pressed="true"] { background: var(--verde); color: #0f0b1e; }
+#campo { position: absolute; top: 0; height: 100%; touch-action: none; }
+#pct { position: absolute; left: 60px; top: 28px; width: 270px; text-align: center; font-size: 40px; line-height: 52px; font-weight: 800; letter-spacing: -.02em; pointer-events: none; }
+#pct.sobe { animation: sobe .25s; }
+@keyframes sobe { 40% { transform: scale(1.12); } }
+#trilho { position: absolute; left: 24px; top: 92px; width: 342px; height: 10px; border-radius: 5px; background: #2a2347; pointer-events: none; }
+#barra { min-width: 10px; width: 0; height: 10px; border-radius: 5px; background: var(--rosa); box-shadow: 0 0 14px rgba(255, 46, 126, .8); }
+#recorde { position: absolute; top: -4px; width: 4px; height: 18px; margin-left: -2px; border-radius: 2px; background: var(--creme); }
+#tela-jogo .voltar { left: 9px; top: 32px; }
+#tela-jogo .marca { position: absolute; bottom: 22px; pointer-events: none; }
+.janela { position: fixed; inset: 0; z-index: 5; display: grid; place-items: center; background: rgba(15, 11, 30, .66); }
+.cartao { width: 350px; padding: 26px 18px 18px; border-radius: 32px; background: #221b3d; display: flex; flex-direction: column; align-items: center; animation: surge .35s cubic-bezier(.3, 1.3, .5, 1); }
+@keyframes surge { from { transform: translateY(40px) scale(.96); opacity: 0; } }
+h2 { font-size: 28px; line-height: 36px; font-weight: 800; }
+#total { margin-top: 4px; font-size: 50px; line-height: 60px; font-weight: 800; letter-spacing: -.02em; color: #ff5c98; text-shadow: 0 0 22px rgba(255, 46, 126, .7); }
+#quedas { font-size: 14px; line-height: 20px; }
+#ranking li.eu { color: #0f0b1e; box-shadow: 0 0 18px rgba(61, 255, 143, .45); }
+#ranking .recado button { background: var(--vazio) !important; }
+.botoes { width: 100%; display: flex; gap: 10px; margin-top: 16px; }
+.botoes .btn { flex: 1; width: auto; font-size: 14.5px; }
+.botoes .btn + .btn { background: var(--vazio); color: var(--creme); box-shadow: none; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<main id="palco">
+  <section id="tela-inicio" class="tela">
+    <button class="voltar" type="button" data-voltar aria-label="Sair"></button>
+<svg width="390" height="243" viewBox="0 0 390 243" aria-hidden="true" class="capa">
+<g style="filter: drop-shadow(0 0 12px rgba(47,107,255,.65))"><rect x="-20" y="-20" width="78" height="150" rx="18" fill="#2F6BFF"/><rect x="142" y="196" width="106" height="90" rx="18" fill="#2F6BFF"/></g>
+<g style="filter: drop-shadow(0 0 12px rgba(61,255,143,.55))"><rect x="-20" y="135" width="78" height="150" rx="18" fill="#3DFF8F"/><rect x="253" y="-20" width="78" height="86" rx="18" fill="#3DFF8F"/></g>
+<g style="filter: drop-shadow(0 0 12px rgba(255,198,41,.6))"><rect x="63" y="172" width="74" height="110" rx="18" fill="#FFC629"/></g>
+<g style="filter: drop-shadow(0 0 12px rgba(255,98,43,.6))"><rect x="63" y="-20" width="74" height="62" rx="18" fill="#FF622B"/><rect x="336" y="118" width="80" height="160" rx="18" fill="#FF622B"/></g>
+<g style="filter: drop-shadow(0 0 12px rgba(92,225,255,.6))"><rect x="253" y="150" width="78" height="130" rx="18" fill="#5CE1FF"/></g>
+<g style="filter: drop-shadow(0 0 12px rgba(190,120,255,.6))"><rect x="336" y="-20" width="80" height="133" rx="18" fill="#BE78FF"/></g>
+<g transform="rotate(-7 195 104)" style="filter: drop-shadow(0 0 20px rgba(255,46,126,.85))"><path d="M139 104a56 56 0 0 1 112 0v38a16 16 0 0 1-16 16h-80a16 16 0 0 1-16-16z" fill="#FF2E7E"/></g>
+<g fill="#0F0B1E"><ellipse cx="181" cy="104" rx="9" ry="16"/><ellipse cx="217" cy="100" rx="9" ry="16"/><ellipse cx="14" cy="186" rx="4.5" ry="8"/><ellipse cx="33" cy="186" rx="4.5" ry="8"/><ellipse cx="283" cy="186" rx="4.5" ry="8"/><ellipse cx="302" cy="186" rx="4.5" ry="8"/></g>
+<path d="M352 62q6 7 12 0M370 62q6 7 12 0" fill="none" stroke="#0F0B1E" stroke-width="3.5" stroke-linecap="round"/>
+</svg>
+    <div class="folga"></div>
+    <p id="dia"></p>
+    <h1>tuntum</h1>
+    <div class="folga"></div>
+    <div class="passos">
+<div><svg width="90" height="90" viewBox="0 0 90 90" aria-hidden="true">
+<rect x="0" y="62" width="27" height="28" rx="8" fill="#2A2347"/><rect x="63" y="62" width="27" height="28" rx="8" fill="#2A2347"/>
+<rect x="31.500" y="62" width="27" height="28" rx="8" fill="#FFC629" style="filter: drop-shadow(0 0 8px rgba(255,198,41,.7))"/>
+<path d="M29 25a16 16 0 0 1 32 0v11a5 5 0 0 1-5 5h-22a5 5 0 0 1-5-5z" fill="#FF2E7E" style="filter: drop-shadow(0 0 8px rgba(255,46,126,.7))"/>
+<ellipse cx="41" cy="26" rx="2.600" ry="4.600" fill="#0F0B1E"/><ellipse cx="51" cy="26" rx="2.600" ry="4.600" fill="#0F0B1E"/>
+<path d="M36 48v7M45 48v7M54 48v7" stroke="#FFF6E6" stroke-width="3" stroke-linecap="round"/>
+</svg><p>Toque ao<br>pisar no<br>amarelo</p></div>
+<div><svg width="90" height="90" viewBox="0 0 90 90" aria-hidden="true"><rect x="0" y="62" width="27" height="28" rx="8" fill="#5CE1FF" style="filter: drop-shadow(0 0 8px rgba(92,225,255,.6))"/><rect x="63" y="0" width="27" height="16" rx="8" fill="#FF622B" style="filter: drop-shadow(0 0 8px rgba(255,98,43,.6))"/><rect x="63" y="62" width="27" height="28" rx="8" fill="#BE78FF" style="filter: drop-shadow(0 0 8px rgba(190,120,255,.6))"/><path d="M45 86V66M38 73l7-7 7 7" fill="none" stroke="#FFF6E6" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/><g transform="rotate(-14 46 34)"><ellipse cx="28" cy="36" rx="9" ry="5" fill="#FF8DB1" transform="rotate(20 28 36)"/><ellipse cx="64" cy="36" rx="9" ry="5" fill="#FF8DB1" transform="rotate(-20 64 36)"/><path d="M30 34a16 16 0 0 1 32 0v11a5 5 0 0 1-5 5h-22a5 5 0 0 1-5-5z" fill="#FF2E7E" style="filter: drop-shadow(0 0 8px rgba(255,46,126,.7))"/><ellipse cx="43" cy="34" rx="2.600" ry="4.600" fill="#0F0B1E"/><ellipse cx="53" cy="34" rx="2.600" ry="4.600" fill="#0F0B1E"/></g></svg><p>No voo,<br>segure para<br>subir</p></div>
+<div><svg width="90" height="90" viewBox="0 0 90 90" aria-hidden="true">
+<rect x="0" y="31" width="27" height="28" rx="8" fill="#5CE1FF" style="filter: drop-shadow(0 0 8px rgba(92,225,255,.6))"/><rect x="0" y="62" width="27" height="28" rx="8" fill="#275066"/>
+<rect x="63" y="31" width="27" height="28" rx="8" fill="#3DFF8F" style="filter: drop-shadow(0 0 8px rgba(61,255,143,.6))"/><rect x="63" y="62" width="27" height="28" rx="8" fill="#1E5A45"/>
+<g transform="rotate(14 45 62)"><path d="M32 58a13 13 0 0 1 26 0v11a5 5 0 0 1-5 5h-16a5 5 0 0 1-5-5z" fill="#FF2E7E" style="filter: drop-shadow(0 0 8px rgba(255,46,126,.7))"/><path d="M37 59q3 4 6 0M47 59q3 4 6 0" fill="none" stroke="#0F0B1E" stroke-width="2.200" stroke-linecap="round"/></g>
+<path d="M45 8v18M38 20l7 7 7-7" fill="none" stroke="#FFF6E6" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/>
+</svg><p>Caiu no vão,<br>volta para<br>o começo</p></div>
+    </div>
+    <div class="folga" style="flex-grow:2"></div>
+    <div id="semana" role="group" aria-label="Dia da semana" hidden></div>
+    <button id="btn-jogar" class="btn" type="button">Jogar</button>
+    <div class="folga" style="flex-grow:1.6"></div>
+    <img class="marca" src="img/prismo.svg" alt="prismo" width="104" height="24" />
+  </section>
+  <section id="tela-jogo" class="tela" hidden>
+    <canvas id="campo" role="img" aria-label="Uma pecinha corre sobre um equalizador. Toque na tela ou aperte a barra de espaço para pular."></canvas>
+    <div id="pct">0%</div>
+    <div id="trilho"><div id="barra"></div><i id="recorde" hidden></i></div>
+    <button class="voltar" type="button" id="btn-parar" aria-label="Parar"></button>
+    <img class="marca" src="img/prismo.svg" alt="" width="104" height="24" />
+  </section>
+  <div id="janela" class="janela" hidden>
+    <div class="cartao" role="dialog" aria-modal="true" aria-labelledby="titulo-fim">
+      <h2 id="titulo-fim"></h2>
+      <p id="total"></p>
+      <p id="quedas" hidden></p>
+      <div class="botoes"><button id="btn-denovo" class="btn" type="button">Jogar de novo</button><button id="btn-sair" class="btn" type="button" data-voltar>Sair</button></div>
+    </div>
+  </div>
+</main>
+<script src="motor.js"></script>
+<script src="desafios.js"></script>
+<script src="/jogos/nomes.js"></script>
+<script src="/jogos/easy.js"></script>
+<script src="/jogos/ranking.js?v=3"></script>
+<script>
+"use strict";
+/* ============================================================
+   AJUSTES. As regras (pulo, voo, folga do toque) e os trechos das fases ficam no motor.js
+   ============================================================ */
+const CONFIG = {
+  textos: { dia: "Desafio do dia, ", fim: "Arrasou!", caiu: "Tropeçou!", semQueda: "sem cair", queda: "queda", quedas: "quedas" },
+  volume: .8,
+  tremida: 9,          // força da tremida quando cai
+  recomeca: .7,        // segundos até recomeçar depois de cair
+};
+// ?semana: escolher qualquer fase da primeira semana, para testar. Não pede conta, não guarda e não vale ranking.   ?dia=5: abre o desafio 5
+const Q = new URLSearchParams(location.search), DEMO = Q.has("demo"), SEMANA = Q.has("semana") || Q.has("dia");
+const $ = (id) => document.getElementById(id), T = window.TUNTUM, D = window.TUNTUM_DESAFIOS;
+const calmo = matchMedia("(prefers-reduced-motion: reduce)");
+
+/* ============================================================
+   DESAFIO DO DIA (vira à meia-noite de Brasília)
+   ============================================================ */
+const diaAgora = () => Math.floor((Date.now() - 10800000) / 864e5);
+let dia = diaAgora(), numero = 0, fase = null;
+function escolher(n) {
+  const t = D.lista.length; numero = ((n % t) + t) % t;
+  fase = T.montar(D.lista[numero], numero % 7 === 0 ? 7 : numero % 7);
+}
+const nomeDoDia = (d) => { const x = new Date(d * 864e5); return x.getUTCDate() + " " + ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"][x.getUTCMonth()]; };
+// o que a pessoa já fez hoje, guardado no aparelho
+const CHAVE = "tuntum_prismo_hoje"; let hoje = null;
+function abrirDia() {
+  dia = diaAgora(); if (!SEMANA) escolher(dia - D.primeiroDia);
+  try { hoje = SEMANA || DEMO ? null : JSON.parse(localStorage.getItem(CHAVE) || "null"); } catch (e) { hoje = null; }
+  if (!hoje || hoje.dia !== dia) hoje = { dia, melhor: 0, quedas: 0, fim: false };
+  $("dia").textContent = SEMANA ? "Teste, fase " + numero : CONFIG.textos.dia + nomeDoDia(dia);
+}
+function guardar() { if (!SEMANA && !DEMO) try { localStorage.setItem(CHAVE, JSON.stringify(hoje)); } catch (e) { /* ignora */ } }
+
+/* ============================================================
+   SOM (Web Audio, sempre ligado). A música é tocada coluna por coluna, no relógio do áudio
+   ============================================================ */
+let ac = null, mestre = null, saida = null, ruido = null;
+function ligarSom() {
+  try {
+    if (!ac) {
+      ac = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: "interactive" });
+      const comp = ac.createDynamicsCompressor(); mestre = ac.createGain(); mestre.gain.value = CONFIG.volume; mestre.connect(comp); comp.connect(ac.destination);
+      ruido = ac.createBuffer(1, ac.sampleRate * .4, ac.sampleRate); const d = ruido.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    if (ac.state !== "running") { const p = ac.resume(); if (p) p.catch(() => {}); }
+  } catch (e) { ac = null; }
+}
+function nota(tipo, f, t, dur, vol, corte, f2, para) {
+  if (!ac) return; const o = ac.createOscillator(), g = ac.createGain(); o.type = tipo; o.frequency.setValueAtTime(f, t);
+  if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur * .7);
+  g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol, t + .006); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+  if (corte) { const q = ac.createBiquadFilter(); q.type = "lowpass"; q.frequency.value = corte; o.connect(q); q.connect(g); } else o.connect(g);
+  g.connect(para || saida || mestre); o.start(t); o.stop(t + dur + .02);
+}
+function chiado(t, dur, vol, f, tipo, para) {
+  if (!ac) return; const s = ac.createBufferSource(), q = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = ruido; q.type = tipo || "highpass"; q.frequency.value = f;
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur); s.connect(q); q.connect(g); g.connect(para || saida || mestre); s.start(t); s.stop(t + dur + .02);
+}
+const agora = () => ac ? ac.currentTime + .005 : 0;
+const Som = {
+  botao() { ligarSom(); nota("triangle", 420, agora(), .08, .25, 0, 620, mestre); },
+  ponto(k) { nota("sine", 1320 * Math.pow(2, Math.min(k, 12) / 12), agora(), .16, .13); },
+  nota(k) { nota("triangle", 1047 * Math.pow(2, [0, 2, 4, 7, 9, 12][k % 6] / 12), agora(), .2, .2); },
+  gira(sobe) { nota("sawtooth", sobe ? 140 : 560, agora(), .32, .16, 1600, sobe ? 560 : 140); chiado(agora(), .25, .07, 1800, "bandpass"); },
+  voa() { chiado(agora(), .4, .1, 900, "bandpass"); nota("triangle", 330, agora(), .35, .16, 0, 880); },
+  cai() { nota("sawtooth", 330, agora(), .45, .24, 1200, 60, mestre); chiado(agora(), .3, .22, 500, "lowpass", mestre); },
+};
+const st = (n) => Math.pow(2, n / 12);
+const BAIXO = [55, 43.65, 65.41, 49], ACORDE = [[220, 261.6, 329.6], [220, 261.6, 349.2], [196, 261.6, 329.6], [196, 246.9, 293.7]];
+const MELODIA = [440, 523.3, 587.3, 659.3, 784, 659.3, 587.3, 523.3, 440, 587.3, 784, 880, 784, 659.3, 523.3, 587.3];
+// em 8 colunas (4 batidas): bumbo, caixa, baixo, acorde. Cada ritmo do motor.js tem o seu
+const BATIDAS = {
+  baiao: { bumbo: [0, 3], caixa: [6], baixo: [0, 3, 6], acorde: [2, 5], agudo: "triangulo" },
+  funk: { bumbo: [0, 3, 6], caixa: [4, 7], baixo: [0, 3, 6], acorde: [2], agudo: "chimbal" },
+  samba: { bumbo: [2, 6], caixa: [0, 3, 5], baixo: [0, 2, 6], acorde: [1, 4, 7], agudo: "ganza" },
+  xote: { bumbo: [0, 4], caixa: [2, 6], baixo: [0, 3, 4], acorde: [2, 6, 7], agudo: "triangulo" },
+};
+function tocarColuna(c, t) {
+  if (c < 0 || c > fase.fim) return;
+  const k = st(fase.tom), q = c - T.ENTRADA, bloco = Math.floor(q / T.BLOCO), p = ((q % 8) + 8) % 8, h = ((Math.floor(q / 8) % 4) + 4) % 4, b = BATIDAS[fase.ritmo];
+  if (c === fase.fim) { [440, 523.3, 659.3, 880, 1047].forEach((f, i) => nota("triangle", f * k, t + i * .08, .8, .22)); return; }
+  const col = fase.cols.get(c), voando = fase.tunel.has(c), teto = col && col.lado < 0;
+  if (b.bumbo.includes(p) && !voando || p === 0) nota("sine", 135, t, .24, .72, 0, 44);
+  if (b.caixa.includes(p) && bloco >= 0) chiado(t, .12, voando ? .1 : .22, 1500, "bandpass");
+  if (bloco >= 0 && b.baixo.includes(p)) nota("sawtooth", BAIXO[h] * k, t, .3, .28, teto ? 900 : 420);
+  if (bloco >= 1) {
+    if (b.agudo === "triangulo") nota("triangle", 5200, t, p % 2 ? .05 : .15, p % 2 ? .035 : .06);
+    else { chiado(t, .035, p % 2 ? .05 : .09, 7000); if (b.agudo === "ganza") chiado(t + 15 / fase.bpm, .03, .04, 8000); }
+  }
+  if (bloco >= 2 && b.acorde.includes(p)) ACORDE[h].forEach((f) => nota("sawtooth", f * k, t, .16, .055, 1700));
+  // no voo a música respira: só um arpejo
+  if (voando) nota("triangle", ACORDE[h][c % 3] * 2 * k, t, .22, .13);
+  // cada toque é uma nota da melodia
+  if (fase.pulos.has(c)) { const f = MELODIA[(fase.toques.findIndex((x) => x.c === c) + fase.melodia) % 16] * k; nota(teto ? "sawtooth" : "square", f, t, .3, .15, teto ? 1500 : 2600); nota("triangle", f * 2, t, .2, .08); }
+}
+
+/* ============================================================
+   PARTIDA
+   ============================================================ */
+let E = null, estado = "inicio", tempo = 0, inicioAudio = 0, prox = 0, ultimo = 0, parado = 0, seguidos = 0, colhidas = 0;
+const COL = () => 30 / fase.bpm;
+// efeitos na tela
+let giro = 0, amassa = 0, treme = 0, clarao = 0, corClarao = "#fff", rastro = [], pedacos = [], aneis = [], letras = [], afunda = new Map(), confete = 0;
+function vibrar(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) { /* ignora */ } }
+
+function comecar() {
+  if (saida) { saida.disconnect(); saida = null; }
+  E = T.partida(fase, aoAcontecer); tempo = -.12; prox = 0; parado = 0; seguidos = 0; colhidas = 0; giro = 0; amassa = 0; treme = 0; clarao = 0;
+  rastro = []; pedacos = []; aneis = []; letras = []; afunda = new Map(); confete = 0;
+  if (ac) { saida = ac.createGain(); saida.connect(mestre); inicioAudio = ac.currentTime + .12; }
+  estado = "jogo"; ultimo = performance.now(); pintarRecorde();
+}
+function pintarRecorde() { const r = $("recorde"); r.hidden = !(hoje.melhor > 0 && hoje.melhor < 100); r.style.left = hoje.melhor + "%"; }
+const CORES = { amarelo: "#ffc629", azul: "#2f6bff", verde: "#3dff8f", ceu: "#5ce1ff", laranja: "#ff622b", lilas: "#be78ff" }, ROSA = "#ff2e7e", ESCURO = "#0f0b1e", CREME = "#fff6e6";
+function estilhacar(x, y, cor, n, forca, sobe = 0) { for (let i = 0; i < n; i++) { const a = i / n * 6.283 + Math.random() * .7, v = forca * (.5 + Math.random() * .7); pedacos.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v + sobe, t: 0, dura: .45 + Math.random() * .35, cor, l: 4 + Math.random() * 6, a: Math.random() * 6, va: (Math.random() - .5) * 16 }); } }
+const supe = (c) => { const k = fase.cols.get(c); return k ? (k.lado > 0 ? k.n : T.ALTO - k.n) : 0; };
+
+function aoAcontecer(o, d) {
+  if (o === "pulo" || o === "gira" || o === "voa") {
+    const y = supe(d.c); aneis.push({ x: d.c, y, t: 0, cor: CORES.amarelo }); estilhacar(d.c, y, CORES.amarelo, 7, 4.5); amassa = -.24;
+    if (d.noPonto) { seguidos++; Som.ponto(seguidos); aneis.push({ x: d.c, y, t: -.06, cor: CREME }); if (seguidos % 5 === 0) { letras.push({ x: d.c, y: E.y + E.lado, t: 0, txt: "x" + seguidos }); vibrar(12); } } else seguidos = 0;
+    if (o === "gira") { Som.gira(E.ar.lado < 0); clarao = .16; corClarao = CORES.lilas; vibrar(15); treme = Math.max(treme, .25); }
+    if (o === "voa") { Som.voa(); clarao = .14; corClarao = CORES.ceu; }
+  } else if (o === "pulinho") amassa = -.16;
+  else if (o === "pousa") { amassa = .24; for (const [q, f] of [[0, 1], [-1, .5], [1, .5]]) afunda.set(d.c + q, f); estilhacar(d.c, supe(d.c), CREME, 4, 2.4); }
+  else if (o === "nota") { Som.nota(colhidas++); estilhacar(d.x, d.y, CREME, 6, 3.6); }
+  else if (o === "morreu") {
+    estado = "caiu"; parado = 0; treme = 1; seguidos = 0; vibrar([25, 30, 45]);
+    if (saida && ac) { saida.gain.setValueAtTime(1, ac.currentTime); saida.gain.linearRampToValueAtTime(0, ac.currentTime + .06); saida = null; } Som.cai();
+    estilhacar(E.X, Math.max(-1, E.y), ROSA, 14, 7.5, 2); estilhacar(E.X, Math.max(-1, E.y), CREME, 5, 5, 2);
+    if (!hoje.fim) hoje.quedas++; const p = porcento(); if (p > hoje.melhor) hoje.melhor = p; guardar();
+  } else if (o === "fim") {
+    estado = "chegou"; parado = 0; confete = 1; hoje.melhor = 100; hoje.fim = true; guardar(); registrar(); vibrar([20, 40, 20, 40, 60]);
+    for (let i = 0; i < 5; i++) estilhacar(E.X + i * 1.4 - 1.5, 2 + i % 3, Object.values(CORES)[i], 9, 7, 3);
+  }
+}
+const porcento = () => Math.max(0, Math.min(100, Math.floor(E.X / fase.fim * 100)));
+
+function andar(dt) {
+  if (estado === "caiu") { parado += dt; if (parado > CONFIG.recomeca) comecar(); return; }
+  if (estado === "chegou") { parado += dt; if (parado > 1.5) mostrarFim(); return; }
+  if (estado !== "jogo") return;
+  tempo += dt;
+  if (ac && ac.state === "running") {
+    // a pecinha segue o relógio da música, descontando o atraso do alto-falante
+    const real = ac.currentTime - inicioAudio - Math.min(.25, ac.outputLatency || ac.baseLatency || 0), d = real - tempo; tempo += Math.abs(d) > .12 ? d : d * .08;
+    for (; prox * COL() + inicioAudio < ac.currentTime + .18; prox++) { const q = prox * COL() + inicioAudio; if (q > ac.currentTime - .03) tocarColuna(prox, Math.max(q, ac.currentTime)); }
+  }
+  E.ir(Math.max(E.X, tempo / COL()));
+}
+
+/* ============================================================
+   DESENHO
+   ============================================================ */
+const P = 44, L = 39, tela = $("campo"), g = tela.getContext("2d");
+let W = 390, H = 844, dens = 2, chao = 500, PX = 96, sprites = {};
+const FUNDOS = ["#0f0b1e", "#0a1026", "#1a0a22", "#081a20", "#1c0d14"];
+function medir() {
+  const w = innerWidth, h = innerHeight, e = Math.min(w / 390, h / 690, 1.6); H = Math.min(h / e, 900); W = Math.max(390, Math.min(w / e, 640));
+  const p = $("palco"); p.style.height = H + "px"; p.style.transform = `scale(${e}) translate(-50%, -50%)`;
+  // a janela do final é fixa, mas dentro do palco: precisa cobrir a tela inteira
+  const j = $("janela").style, sx = (w / e - 390) / 2, sy = (h / e - H) / 2; j.inset = `${-sy}px ${-sx}px`;
+  dens = Math.min((devicePixelRatio || 1) * e, 3); tela.width = Math.round(W * dens); tela.height = Math.round(H * dens); tela.style.width = W + "px"; tela.style.left = (390 - W) / 2 + "px";
+  chao = Math.max(430, Math.round(116 + (H - 190) * .62)); PX = 96 + (W - 390) * .3; sprites = {};
+  for (const k in CORES) sprites[k] = fazer(67, (c) => { c.shadowColor = CORES[k]; c.shadowBlur = 15 * dens; c.fillStyle = CORES[k]; c.beginPath(); c.roundRect(14, 14, L, L, 10); c.fill(); });
+  sprites.eu = fazer(90, (c) => { c.shadowColor = ROSA; c.shadowBlur = 18 * dens; c.fillStyle = ROSA; corpo(c, 45, 67); c.fill(); });
+}
+function fazer(t, f) { const c = document.createElement("canvas"); c.width = c.height = Math.ceil(t * dens); const x = c.getContext("2d"); x.scale(dens, dens); f(x); return c; }
+// a pecinha, com a base em y
+function corpo(c, x, y) { c.beginPath(); c.moveTo(x - 21, y - 22); c.arc(x, y - 22, 21, Math.PI, 0); c.lineTo(x + 21, y - 7); c.arcTo(x + 21, y, x + 14, y, 7); c.lineTo(x - 14, y); c.arcTo(x - 21, y, x - 21, y - 7, 7); c.closePath(); }
+const casa = (x, y, l = L, r = 10) => { g.beginPath(); g.roundRect(x, y, l, l, r); g.fill(); };
+const FADE = [0, .42, .26, .16, .1];
+
+function desenhar(ms) {
+  const X = E.X, px = (c) => PX + (c - X) * P, py = (r) => chao - r * P, mexe = !calmo.matches, pulso = mexe ? Math.pow(1 - (X / 2 % 1 + 1) % 1, 3) : 0;
+  g.setTransform(dens, 0, 0, dens, 0, 0); g.clearRect(0, 0, W, H); g.save(); g.beginPath(); g.rect(0, 116, W, H - 116 - 60); g.clip();
+  if (treme > 0 && mexe) g.translate((Math.random() - .5) * treme * CONFIG.tremida, (Math.random() - .5) * treme * CONFIG.tremida);
+  const a = Math.floor(X - PX / P - 1), b = Math.ceil(X + (W - PX) / P + 1), cima = Math.ceil((chao - 116) / P), baixo = Math.ceil((H - 60 - chao) / P);
+  // o fundo é um equalizador apagado, que acende na batida
+  for (let c = a; c <= b; c++) {
+    const nivel = 2 + 3.2 * Math.abs(Math.sin(c * 1.7) * Math.sin(c * .6 + Math.floor(X / 2) * 1.3)) + pulso * 1.6;
+    for (let r = -baixo + 1; r <= cima; r++) { g.fillStyle = r > 0 && r < nivel ? `rgba(120, 100, 220, ${.09 + pulso * .09})` : "rgba(120, 100, 220, .065)"; casa(px(c) - L / 2, py(r)); }
+  }
+  // pilha de quadradinhos: a ponta brilha, o resto vai apagando
+  function pilha(c, r, lado, cor, toque) {
+    const x = px(c), d = (afunda.get(c) || 0) * 9 * lado, topo = lado > 0 ? py(r) + d : py(r) - L + d - 5, n = lado > 0 ? baixo + r : cima - r + 1;
+    g.fillStyle = ESCURO; for (let l = 0; l < n; l++) casa(x - L / 2, topo + l * P * lado);
+    g.fillStyle = CORES[cor]; for (let l = 1; l < n; l++) { g.globalAlpha = Math.min(1, (FADE[l] ?? .1) * (1 + pulso * .55)); casa(x - L / 2, topo + l * P * lado); } g.globalAlpha = 1;
+    const s = 67 * (toque ? 1 + pulso * .09 : 1); g.drawImage(sprites[cor], x - s / 2, topo + L / 2 - s / 2, s, s);
+    if (toque === "gira" || toque === "voa") { // setinha: para onde ela vai
+      const m = topo + L / 2; g.strokeStyle = ESCURO; g.lineWidth = 4.5; g.lineCap = g.lineJoin = "round"; g.beginPath();
+      if (toque === "gira") { g.moveTo(x - 8, m + 4 * lado); g.lineTo(x, m - 5 * lado); g.lineTo(x + 8, m + 4 * lado); } else for (const q of [-5, 5]) { g.moveTo(x - 8, m + q + 3); g.lineTo(x, m + q - 4); g.lineTo(x + 8, m + q + 3); }
+      g.stroke();
+    }
+  }
+  for (let c = a; c <= b; c++) {
+    const k = fase.cols.get(c), t = fase.tunel.get(c); if (k) pilha(c, k.lado > 0 ? k.n : T.ALTO - k.n, k.lado, k.cor, k.toque);
+    if (t) { pilha(c, t.lo, 1, t.cor); pilha(c, t.hi, -1, t.cor); }
+  }
+  // recorde do dia: um risco no lugar mais longe
+  if (hoje.melhor > 0 && hoje.melhor < 100) { const x = px((hoje.melhor + 1) / 100 * fase.fim); if (x > 0 && x < W) { g.fillStyle = "rgba(255, 246, 230, .32)"; g.beginPath(); g.roundRect(x - 2, 124, 4, H - 200, 2); g.fill(); } }
+  // notinhas do voo
+  g.fillStyle = CREME; for (const n of fase.notas) if (n.x > a && n.x < b && !E.pegou(n)) { g.save(); g.translate(px(n.x), py(n.y)); g.rotate(.785 + Math.sin(ms / 300 + n.x) * .25); const s = 13 + pulso * 4; casa(-s / 2, -s / 2, s, 4); g.restore(); }
+  for (const q of aneis) if (q.t >= 0) { const v = q.t / .4; g.globalAlpha = 1 - v; g.strokeStyle = q.cor; g.lineWidth = 5 * (1 - v) + 1; const s = L + v * 62; g.beginPath(); g.roundRect(px(q.x) - s / 2, py(q.y) + (q.y > 3.5 ? -L / 2 : L / 2) - s / 2, s, s, 10 + v * 18); g.stroke(); }
+  // rastro: quanto mais acertos no ponto, mais colorido
+  if (mexe) rastro.forEach((r, i) => { g.globalAlpha = .05 + i / rastro.length * (seguidos > 4 ? .34 : .2); g.fillStyle = seguidos > 4 ? Object.values(CORES)[(Math.round(r.x * 3) % 6 + 6) % 6] : ROSA; g.save(); g.translate(px(r.x), py(r.y)); g.rotate(r.a); corpo(g, 0, 22); g.fill(); g.restore(); }); g.globalAlpha = 1;
+  if (estado !== "caiu") {
+    g.save(); g.translate(PX, py(E.y)); g.rotate(giro); g.translate(0, 22); g.scale(1 + amassa, 1 - amassa); g.translate(0, -22);
+    if (E.voo || E.ar && E.ar.tipo === "pouso") { // asinhas
+      g.fillStyle = "#ff8db1"; const b2 = mexe ? Math.sin(ms / (E.segura ? 38 : 90)) * .6 : 0; for (const q of [-1, 1]) { g.save(); g.translate(q * 17, -4); g.rotate(q * (-.35 + b2)); g.beginPath(); g.ellipse(q * 13, 0, 15, 8, 0, 0, 7); g.fill(); g.restore(); }
+    }
+    g.drawImage(sprites.eu, -45, -45, 90, 90); g.fillStyle = g.strokeStyle = ESCURO;
+    if (estado === "chegou" || !E.ar && !E.voo && Math.floor(ms / 130) % 31 === 0) { g.lineWidth = 3; g.lineCap = "round"; for (const x of [-5, 9]) { g.beginPath(); g.moveTo(x - 4, -2); g.quadraticCurveTo(x, 3, x + 4, -2); g.stroke(); } }
+    else { const o = E.voo ? -E.vy * 3 : 0; for (const x of [-4, 9]) { g.beginPath(); g.ellipse(x, o, 3.5, 6.2, 0, 0, 7); g.fill(); } }
+    g.restore();
+  }
+  for (const q of pedacos) { g.globalAlpha = Math.max(0, 1 - q.t / q.dura); g.fillStyle = q.cor; g.save(); g.translate(px(q.x), py(q.y)); g.rotate(q.a); casa(-q.l / 2, -q.l / 2, q.l, 2.5); g.restore(); }
+  for (const q of letras) { const v = q.t / .8; g.globalAlpha = 1 - v * v; g.fillStyle = CREME; g.font = "800 26px Unbounded, sans-serif"; g.textAlign = "center"; g.fillText(q.txt, px(q.x), py(q.y + 1 + v * 1.2)); }
+  g.globalAlpha = 1; g.restore();
+  if (clarao > 0 && mexe) { g.globalAlpha = clarao; g.fillStyle = corClarao; g.fillRect(0, 0, W, H); g.globalAlpha = 1; }
+}
+let pctAntes = -1, fundoAntes = "";
+function quadro(ms) {
+  requestAnimationFrame(quadro); if ($("tela-jogo").hidden || !E) return;
+  const dt = Math.min(.05, Math.max(0, (ms - ultimo) / 1000)); ultimo = ms; andar(dt);
+  // efeitos perdem a força com o tempo
+  amassa *= Math.pow(.0008, dt); treme = Math.max(0, treme - dt * 2.6); clarao = Math.max(0, clarao - dt * .6);
+  const alvo = E.voo ? -E.vy * .55 : E.lado < 0 || E.ar && E.ar.lado < 0 ? Math.PI : 0, a = E.ar, extra = a && a.tipo === "pulo" ? ((E.X - a.de) / (a.ate - a.de) - .5) * .34 * a.lado : 0;
+  if (a && a.tipo === "gira") { const v = Math.min(1, (E.X - a.de) / (a.ate - a.de)); giro = (a.l0 < 0 ? Math.PI : 0) + v * Math.PI; if (v > .98) giro = a.lado < 0 ? Math.PI : 0; } else giro += (alvo + extra - giro) * Math.min(1, dt * 22);
+  for (const q of pedacos) { q.t += dt; q.x += q.vx * dt; q.y += q.vy * dt; q.vy -= 13 * dt; q.a += q.va * dt; } pedacos = pedacos.filter((q) => q.t < q.dura);
+  for (const q of aneis) q.t += dt; aneis = aneis.filter((q) => q.t < .4); for (const q of letras) q.t += dt; letras = letras.filter((q) => q.t < .8);
+  for (const [c, v] of afunda) { const n = v * Math.pow(.002, dt); n < .02 ? afunda.delete(c) : afunda.set(c, n); }
+  if (estado === "jogo") { const r = rastro[rastro.length - 1]; if (!r || E.X - r.x > .26) rastro.push({ x: E.X, y: E.y, a: giro }); if (rastro.length > (seguidos > 4 ? 9 : 5)) rastro.shift(); if (E.voo && E.segura && Math.random() < dt * 26) estilhacar(E.X - .4, E.y - .4, CORES.ceu, 1, 1.6, -2); }
+  if (estado === "chegou" && confete > 0) { confete -= dt; if (Math.random() < dt * 30) estilhacar(E.X + Math.random() * 6 - 1, 5.5, Object.values(CORES)[Math.floor(Math.random() * 6)], 3, 3); }
+  desenhar(ms);
+  const p = porcento(); if (p !== pctAntes) { pctAntes = p; const e = $("pct"); e.textContent = p + "%"; if (p && p % 25 === 0) { e.classList.remove("sobe"); void e.offsetWidth; e.classList.add("sobe"); } }
+  $("barra").style.width = Math.min(100, E.X / fase.fim * 100) + "%";
+  const f = FUNDOS[Math.max(0, Math.floor((E.X - T.ENTRADA) / T.BLOCO / 2)) % FUNDOS.length]; if (f !== fundoAntes) { fundoAntes = f; document.body.style.backgroundColor = f; }
+}
+
+/* ============================================================
+   RANKING DO DIA (../ranking.js): quem chegou vem antes, com menos quedas primeiro; depois, quem foi mais longe
+   ============================================================ */
+const T1 = CONFIG.textos, quedasTxt = (n) => n ? n + " " + (n === 1 ? T1.queda : T1.quedas) : T1.semQueda;
+const valor = () => hoje.fim ? 20000 - Math.min(9000, hoje.quedas) : hoje.melhor * 100;
+const Ranking = SEMANA ? null : window.PRISMO_RANKING.criar({ id: "tuntum", login: true, diario: true, texto: (p) => p > 10000 ? quedasTxt(20000 - p) : Math.floor(p / 100) + "%", exemplo: [["BIA", 19996], ["TOMAS", 19989], ["NINA", 8700], ["LEO", 6200], ["RAFA", 4100]], som: () => Som.botao() });
+function registrar() { if (Ranking && valor() > 0) Ranking.registrar(valor()); }
+
+/* ============================================================
+   TELAS E BOTÕES
+   ============================================================ */
+function mostrar(t) { for (const k of ["inicio", "jogo"]) $("tela-" + k).hidden = k !== t; if (t === "inicio") document.body.style.backgroundColor = fundoAntes = ""; }
+function jogar() {
+  if (dia !== diaAgora()) abrirDia(); ligarSom(); if (document.activeElement) document.activeElement.blur();
+  $("janela").hidden = true; mostrar("jogo"); medir(); comecar();
+  if (!history.state || !history.state.partida) history.pushState({ partida: true }, ""); // o voltar do celular abre o resultado antes de sair
+}
+function mostrarFim() {
+  if (saida && estado !== "chegou") { saida.disconnect(); saida = null; }
+  $("titulo-fim").textContent = estado === "chegou" ? T1.fim : T1.caiu; estado = "fim"; registrar();
+  $("total").textContent = hoje.melhor + "%"; $("quedas").hidden = !hoje.fim; $("quedas").textContent = quedasTxt(hoje.quedas);
+  $("janela").hidden = false; $("btn-denovo").focus({ preventScroll: true }); if (Ranking) Ranking.mostrar();
+}
+function parar() { if (estado !== "jogo" && estado !== "caiu") return; const p = estado === "jogo" ? porcento() : 0; if (p > hoje.melhor) hoje.melhor = p; guardar(); mostrarFim(); }
+let indo = false;
+function sair() {
+  if (SEMANA) { history.state && history.state.partida ? history.back() : 0; $("janela").hidden = true; mostrar("inicio"); estado = "inicio"; return; }
+  if (indo) return; if (!history.state || !history.state.partida) { window.EASY_PRISMY.sair(); return; }
+  indo = true; history.back(); setTimeout(() => window.EASY_PRISMY.sair(), 400);
+}
+addEventListener("popstate", () => { if (indo) { window.EASY_PRISMY.sair(); return; } parar(); });
+document.querySelectorAll(".voltar").forEach((b) => { b.innerHTML = '<svg width="14" height="22" viewBox="0 0 16 26" aria-hidden="true"><path d="M13 3L3 13l10 10" fill="none" stroke="#fff6e6" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'; });
+document.querySelectorAll("[data-voltar]").forEach((b) => b.addEventListener("click", () => { Som.botao(); if (SEMANA && estado === "inicio") window.EASY_PRISMY.sair(); else sair(); }));
+$("btn-parar").addEventListener("click", () => { Som.botao(); parar(); });
+$("btn-jogar").addEventListener("click", () => { ligarSom(); if (Ranking) Ranking.jogar(jogar); else { Som.botao(); jogar(); } });
+$("btn-denovo").addEventListener("click", () => { Som.botao(); jogar(); });
+// toque: aperta para pular, segura para voar
+let dedo = null;
+$("tela-jogo").addEventListener("pointerdown", (e) => { if (e.target.closest("button") || estado !== "jogo") return; e.preventDefault(); if (ac && ac.state !== "running") ac.resume(); dedo = e.pointerId; E.tocar(); });
+for (const o of ["pointerup", "pointercancel"]) addEventListener(o, (e) => { if (e.pointerId === dedo) { dedo = null; if (E) E.soltar(); } });
+const TECLAS = [" ", "ArrowUp", "Enter"];
+addEventListener("keydown", (e) => {
+  if (estado !== "jogo" && estado !== "caiu") return; if (e.key === "Escape") { parar(); return; }
+  if (TECLAS.includes(e.key) && !e.target.closest("button")) { e.preventDefault(); if (!e.repeat && estado === "jogo") E.tocar(); }
+});
+addEventListener("keyup", (e) => { if (TECLAS.includes(e.key) && E) E.soltar(); });
+// trocou de aplicativo: a música para e a fase recomeça quando a pessoa volta, sem contar queda
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) { if (estado === "jogo") { const p = porcento(); if (p > hoje.melhor) { hoje.melhor = p; guardar(); } } if (estado === "jogo" || estado === "caiu") { registrar(); if (saida) { saida.disconnect(); saida = null; } if (ac) ac.suspend(); } }
+  else { if (ac) ac.resume(); if (estado === "jogo" || estado === "caiu") comecar(); else if (estado === "inicio" && dia !== diaAgora()) abrirDia(); }
+});
+addEventListener("pageshow", (e) => { if (e.persisted) location.reload(); });
+addEventListener("resize", () => { if (!document.activeElement.matches("input")) medir(); });
+document.addEventListener("contextmenu", (e) => { if (!e.target.closest("input")) e.preventDefault(); });
+if (SEMANA) {
+  const i = Q.has("dia") ? Math.max(0, +Q.get("dia") || 0) : 1; escolher(i);
+  if (!Q.has("dia")) { $("semana").hidden = false; $("semana").innerHTML = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"].map((n, k) => `<button type="button" data-n="${k + 1}" aria-pressed="${k === 0}" aria-label="${n}">${n[0]}</button>`).join("");
+    $("semana").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; Som.botao(); escolher(+b.dataset.n); abrirDia(); for (const o of $("semana").children) o.setAttribute("aria-pressed", o === b); }); }
+}
+abrirDia(); medir(); requestAnimationFrame(quadro);
+</script>
+</body>
+</html>

@@ -8,6 +8,7 @@
 //     texto(pontos): como o valor aparece na lista
 //     login: true = jogo com login. Não tem campo de nome: usa o apelido da conta PRISMO e, se a pessoa ainda não entrou,
 //                   o botão abre a janela de entrar (maquina/conta.js, a mesma do site). É o padrão dos jogos novos
+//     diario: true = ranking do dia em vez do mês. Grava em jogos/<id>-desafio-AAAA-MM-DD, como os outros desafios do dia
 //   Ranking.jogar(f)      confere o nome e chama f
 //   Ranking.registrar(p)  guarda no aparelho e manda para o banco (se a pessoa sair antes, vai na próxima visita)
 //   Ranking.mostrar(p)    desenha a lista. p (opcional) = pontos que acabou de ganhar, só para mostrar "+3 pts"
@@ -16,7 +17,7 @@
   "use strict";
   const TX = {
     semNome: "Escreva seu nome para jogar", entrar: "Entrar para jogar", semLogin: "Não deu para abrir o login. Tente de novo.", nomeReservado: "Esse nome já é de outra pessoa. Escolha outro.",
-    carregando: "Carregando o ranking...", ninguem: "Ninguém no ranking deste mês ainda",
+    carregando: "Carregando o ranking...", ninguem: "Ninguém no ranking deste mês ainda", ninguemHoje: "Ninguém no ranking de hoje ainda",
     semRanking: "Não deu para carregar o ranking", tentar: "Tentar de novo",
   };
   const ESTILO = `
@@ -66,9 +67,10 @@ input.treme { animation: treme .4s; box-shadow: 0 0 0 calc(var(--u) * 3) var(--r
     })().catch((e) => { pronto = null; throw e; });
   }
 
-  function criar({ id, soma = false, texto = (p) => p.toLocaleString("pt-BR"), exemplo = [], som = () => {}, login = false }) {
+  function criar({ id, soma = false, texto = (p) => p.toLocaleString("pt-BR"), exemplo = [], som = () => {}, login = false, diario = false }) {
     const CHAVE = id + "_prismo_ranking"; // { mes, nome, pontos (já no banco), falta (ainda não gravado) }
     const estilo = cria("style"); estilo.textContent = ESTILO; document.head.append(estilo);
+    const periodo = diario ? dataISO : mesAgora, pasta = (c) => id + (diario ? "-desafio-" : "-") + c.mes; // no ranking do dia, "mes" guarda a data inteira
     let conta = null; try { conta = DEMO ? null : JSON.parse(localStorage.getItem(CHAVE) || "null"); } catch (e) { /* ignora */ }
     const guardar = () => { if (!DEMO) try { localStorage.setItem(CHAVE, JSON.stringify(conta)); } catch (e) { /* ignora */ } };
     const total = (c) => soma ? c.pontos + c.falta : Math.max(c.pontos, c.falta);
@@ -123,13 +125,13 @@ input.treme { animation: treme .4s; box-shadow: 0 0 0 calc(var(--u) * 3) var(--r
     campo.addEventListener("blur", () => setTimeout(() => { scrollTo(0, 0); dispatchEvent(new Event("resize")); }, 120));
 
     /* ---- gravar ---- */
-    function minha() { const mes = mesAgora(); if (!conta || conta.mes !== mes || conta.nome !== jogador) conta = { mes, nome: jogador, pontos: 0, falta: 0 }; return conta; }
+    function minha() { const mes = periodo(); if (!conta || conta.mes !== mes || conta.nome !== jogador) conta = { mes, nome: jogador, pontos: 0, falta: 0 }; return conta; }
     let fila = Promise.resolve(), lido = null; // lido: { mes, t, lista }
     async function gravar() {
       const c = conta; if (DEMO || !c || !c.falta) return;
       const { fs: f, db } = await conectar(), falta = c.falta;
       if (window.PRISMO_NOMES && !(await window.PRISMO_NOMES.checar(c.nome)).livre) throw new Error("nomeReservado");
-      const ref = f.doc(f.collection(db, "jogos", id + "-" + c.mes, "ranking"), c.nome), la = await f.getDoc(ref), tinha = la.exists() ? Number(la.data().pontos) || 0 : 0;
+      const ref = f.doc(f.collection(db, "jogos", pasta(c), "ranking"), c.nome), la = await f.getDoc(ref), tinha = la.exists() ? Number(la.data().pontos) || 0 : 0;
       const novo = Math.min(99999, soma ? tinha + falta : Math.max(tinha, falta));
       if (novo > tinha) await f.setDoc(ref, { nome: c.nome, pontos: novo, semana: dataISO(), quando: f.serverTimestamp() });
       c.pontos = novo; c.falta = soma ? c.falta - falta : c.falta > novo ? c.falta : 0; if (conta === c) guardar();
@@ -145,7 +147,7 @@ input.treme { animation: treme .4s; box-shadow: 0 0 0 calc(var(--u) * 3) var(--r
     /* ---- mostrar ---- */
     async function buscar() {
       if (DEMO) { const c = minha(), l = exemplo.map(([nome, pontos]) => ({ nome, pontos, quando: 0 })); if (total(c)) l.push({ nome: c.nome, pontos: total(c), quando: 1 }); return montar(l.sort(ordem)); }
-      await enviar(); const c = minha(), { fs: f, db } = await conectar(), col = f.collection(db, "jogos", id + "-" + c.mes, "ranking");
+      await enviar(); const c = minha(), { fs: f, db } = await conectar(), col = f.collection(db, "jogos", pasta(c), "ranking");
       if (!lido || lido.mes !== c.mes || Date.now() - lido.t > 60000) {
         const s = await f.getDocs(f.query(col, f.orderBy("pontos", "desc"), f.limit(20)));
         lido = { mes: c.mes, t: Date.now(), lista: s.docs.map((d) => { const x = d.data({ serverTimestamps: "estimate" }); return { nome: String(x.nome || ""), pontos: Number(x.pontos) || 0, quando: x.quando && x.quando.toMillis ? x.quando.toMillis() : 0 }; }) };
@@ -170,7 +172,7 @@ input.treme { animation: treme .4s; box-shadow: 0 0 0 calc(var(--u) * 3) var(--r
         const { lista, eu } = await comPrazo(buscar(), 12000); if (n !== pedido) return;
         const li = lista.map((x, i) => linha({ ...x, pos: i + 1 }, eu && x.nome === eu.nome));
         if (eu && eu.pos > 5) li.push(linha(eu, true, true));
-        if (li.length) ol.replaceChildren(...li); else recado(TX.ninguem);
+        if (li.length) ol.replaceChildren(...li); else recado(diario ? TX.ninguemHoje : TX.ninguem);
       } catch (e) { console.error(e); if (n === pedido) { if (e && e.message === "nomeReservado") recado(TX.nomeReservado); else recado(TX.semRanking, true); } }
     }
     if (conta && conta.falta) enviar().catch(() => { /* fica para a próxima */ }); // sobrou da última visita

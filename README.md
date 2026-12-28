@@ -18,6 +18,7 @@ Cada jogo fica numa pasta própria, com um `index.html` que roda sozinho no nave
 | Blocos 2 (no estilo Easy Prismy, 60 segundos, ganha quem pontua mais; não é o Blocos em pixel art) | `tetris2/` | https://www.prismo.space/jogos/tetris2/ |
 | Fry Fly (a batata escorrega até a saída antes do óleo; quebra-cabeça em fases, no estilo Easy Prismy) | `fry-fly/` | https://www.prismo.space/jogos/fry-fly/ |
 | Buuuuuh! (a batatinha escorrega por 50 labirintos escuros, e cada um forma um desenho; em teste, sem card na Easy Prismy) | `buuuuuh/` | https://www.prismo.space/jogos/buuuuuh/ |
+| Tuntum (desafio do dia: pular na batida da música, com voo e gravidade invertida; em teste, sem card na Easy Prismy) | `tuntum/` | https://www.prismo.space/jogos/tuntum/ |
 | Bololô (soltar formas na caixa: duas iguais viram outra, maior; no ar pela Easy Prismy) | `bololo/` | https://www.prismo.space/jogos/bololo/ |
 | Chora, Hermano! (futebol estilo Arkanoid) | `chora-hermano/` | https://www.prismo.space/jogos/chora-hermano/ |
 | Flechinha (Pitú arqueira, balões) | `flechinha/` | https://www.prismo.space/jogos/flechinha/ |
@@ -75,6 +76,13 @@ Se a pessoa sair antes de gravar, os pontos ficam no aparelho e vão na próxima
 O Chiclete tem dois modos: com tempo (60 segundos, em `CONFIG.segundos`) e sem tempo, que fica guardado no aparelho.
 
 **Jogos novos têm login.** Em vez do campo de nome, usam o apelido da conta: `PRISMO_RANKING.criar({ ..., login: true })`. Quem ainda não entrou vê o botão "Entrar para jogar", que abre a janela de login do site (`maquina/conta.js`). O Bololô é o primeiro.
+
+O Tuntum tem uma fase por dia, igual para todos, com login e ranking do dia (`diario: true` no `ranking.js`: `jogos/tuntum-desafio-AAAA-MM-DD`). Quem termina vale 20000 menos as quedas do dia; quem não termina vale a porcentagem vezes 100.
+
+- `tuntum/motor.js`: monta as fases e cuida das regras. Não desenha nem toca. Mudar `montar()` muda todas as fases já sorteadas, então rode o gerador de novo.
+- `tuntum/desafios.js`: 730 sementes, uma por dia a partir de 27/12/2026 (domingo). Gerado por `node tuntum/ferramentas/gerar.js`, que faz um robô jogar cada fase e confere a dificuldade do dia da semana.
+- `tuntum/index.html`: telas, música (um ritmo por fase: baião, funk, samba ou xote), desenho e efeitos.
+- `?semana` deixa escolher de segunda a domingo e `?dia=5` abre o desafio 5. Os dois são para teste: sem conta e sem ranking.
 
 No Cobogó, cada casa da grade tem 4 quartos, porque uma peça pode ocupar metade dela na diagonal. As peças e a chance de cada uma ficam em `FORMAS`; elas crescem conforme a pessoa fecha linhas (o máximo chega na linha 20), e as três da vez sempre têm um jeito de encaixar. Pontos em `CONFIG.pontosPorLinha`: uma linha vale 10, duas de uma vez 30, três 60. A partida em andamento fica guardada no aparelho.
 
