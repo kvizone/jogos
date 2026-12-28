@@ -1,7 +1,7 @@
 // Elenco do Plushover.
 // Todo mundo usa o MESMO corpo (tronco, braços, pernas e cabeça do mesmo tamanho e no mesmo lugar).
 // O que muda é cor, orelha, carinha e rabo. Por isso qualquer roupa serve em qualquer personagem.
-import { traco, THREE, ROSA, AZUL, AMARELO, CREME, toon, malha, esfera, casca, tinta, oval, linhaCurva, bigodes, rabo, bola, par, pinta, cone, olho, olhos, rosado, sorriso, tubo, assar, pelo, costura, esferaP, caixaArred } from './base.js?v=6';
+import { traco, THREE, ROSA, AZUL, AMARELO, CREME, toon, malha, esfera, casca, tinta, oval, linhaCurva, bigodes, rabo, bola, par, pinta, cone, olho, olhos, rosado, sorriso, tubo, assar, pelo, costura, esferaP, caixaArred } from './base.js?v=7';
 
 export const ALTURA_CHAO = 0.33;               // distância do centro do corpo até o chão
 const TRONCO = { p: [0, -0.13, 0], e: [0.175, 0.155, 0.15] };

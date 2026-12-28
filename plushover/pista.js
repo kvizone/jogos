@@ -1,9 +1,9 @@
 // A pista do Plushover: monta os módulos sorteados em fila e responde onde é chão, o que se mexe e o que aparece.
 // d = distância percorrida (o mundo anda para -z). x = lado. y = altura.
-import { THREE, traco, ROSA, AZUL, AMARELO, CREME, matContorno, esferaB, assar, comMapa } from './base.js?v=6';
-import { criarBoneco } from './bonecos.js?v=6';
-import { ROXO, L, bloco, cil, peca, torno, seta, placa, xadrez, somb, contato, noChao, adesivo, tela, chao, lajota, emGrupo, ceu, corpo, sai } from './pecas.js?v=6';
-import { MODULOS, CATEGORIAS, sorteia, desenhaGarra, poseGarra } from './modulos.js?v=6';
+import { THREE, traco, ROSA, AZUL, AMARELO, CREME, matContorno, esferaB, assar, comMapa } from './base.js?v=7';
+import { criarBoneco } from './bonecos.js?v=7';
+import { ROXO, L, bloco, cil, peca, torno, seta, placa, xadrez, somb, contato, noChao, adesivo, tela, chao, lajota, emGrupo, ceu, corpo, sai } from './pecas.js?v=7';
+import { MODULOS, CATEGORIAS, sorteia, desenhaGarra, poseGarra } from './modulos.js?v=7';
 export { corpo, sai, adesivo, noChao, lajota, tela, L, bloco, cil, peca, ceu, desenhaGarra, poseGarra, MODULOS, CATEGORIAS, sorteia };
 await Promise.race([document.fonts?.load?.('800 40px Unbounded'), new Promise((r) => setTimeout(r, 2500))]).catch(() => {});   // as placas são pintadas com esta letra
 export const mundo = new THREE.Scene(), NADA = -99;
@@ -13,9 +13,6 @@ const semSorteio = (n) => { let s = n >>> 0 || 1; return () => { s = (s + 0x6d2b
 
 // ---------- o que nunca muda: largada, chegada e o céu em volta ----------
 const G = () => new THREE.Group(), ligado = (f) => { traco.v = 0; traco.auto = 0.05; try { return f(); } finally { traco.v = 1; traco.auto = 0; } };
-// varal de bandeirinhas de um ponto a outro
-const bandeira = (() => { const s = new THREE.Shape(); s.moveTo(-0.3, 0); s.lineTo(0.3, 0); s.lineTo(0, -0.62); s.closePath(); const g = new THREE.ExtrudeGeometry(s, { depth: 0.05, bevelEnabled: false }); g.translate(0, 0, -0.025); return g; })();
-export function varal(a, b, cai, pai, n = 9) { const cores = [ROSA, AMARELO, 0x53d37e, CREME, ROXO], A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), pt = (k) => A.clone().lerp(B, k).add(new THREE.Vector3(0, -cai * 4 * k * (1 - k), 0)), cv = new THREE.CatmullRomCurve3(Array.from({ length: 9 }, (_, i) => pt(i / 8))); peca(new THREE.TubeGeometry(cv, 16, 0.045, 5), AZUL, [0, 0, 0], 0, pai); for (let i = 0; i < n; i++) { const k = (i + 0.5) / n, p = pt(k), q = pt(k + 0.02), f = peca(bandeira, cores[i % 5], [p.x, p.y, p.z], 0, pai); f.rotation.set(0, Math.atan2(-(q.z - p.z), q.x - p.x), Math.atan2(q.y - p.y, Math.hypot(q.x - p.x, q.z - p.z))); } }
 const nada = () => ({ pisos: [], sup: [], obs: [], garras: [], solidos: [], cor: AMARELO, tipo: 'losango' });
 const fecha = (m) => { m.g.add(assar(m.est)); m.g.add(m.tex); };
 const larg = Object.assign(nada(), { g: G(), est: G(), tex: G(), d0: 0, y0: 0, comp: 10 }), cheg = Object.assign(nada(), { cor: 0xffe3b0, g: G(), est: G(), tex: G(), d0: 0, y0: 0, comp: 38 });
@@ -24,7 +21,7 @@ ligado(() => {
   const pilar = (x, d, a, y0, cor = AZUL) => { larg.solidos.push({ x, l: d, r: 0.95, y0: -1, y1: 12 }); peca(torno([[0, 0], [0.95, 0], [1, 0.12], [0.95, 0.4], [0.62, 0.55], [0.6, 0.7]]), AMARELO, [x, y0, -d]); peca(cil(0.52, 0.56, a, 24), cor, [x, y0 + a / 2, -d]); contato(x, d, y0, 1.7); };
   for (const x of [-7.4, 7.4]) for (const d of [-8.6, 9.4]) pilar(x, d, 12, -0.2);
   for (const z of [-9.4, 8.6]) { bloco(17.4, 2.8, 1.7, ROSA, [0, 12.6, z], 0.6); for (const y of [11.35, 13.85]) bloco(17.7, 0.42, 2, AMARELO, [0, y, z], 0.2); } for (const x of [-7.6, 7.6]) { bloco(1.7, 2.8, 17.6, ROSA, [x, 12.6, -0.4], 0.6); for (const y of [11.35, 13.85]) bloco(2, 0.42, 17.8, AMARELO, [x, y, -0.4], 0.2); }
-  for (const x of [-7.4, 7.4]) for (const d of [-8.6, 9.4]) for (const y of [2.4, 5, 7.6]) { peca(cil(0.6, 0.6, 0.5, 24), CREME, [x, y, -d]); } for (const d of [-8.6, 9.4]) varal([-6.8, 11, -d], [6.8, 11, -d], 1, undefined, 11); for (const x of [-7.4, 7.4]) varal([x, 11, 8.3], [x, 11, -9.1], 1.1, undefined, 13);
+  for (const x of [-7.4, 7.4]) for (const d of [-8.6, 9.4]) for (const y of [2.4, 5, 7.6]) { peca(cil(0.6, 0.6, 0.5, 24), CREME, [x, y, -d]); }
   placa('PLUSHOVER', 14, 2, [0, 12.6, -10.28], 150, Math.PI); fecha(larg);
   // chegada: três degraus e o arco. Aqui l = 0 é o pé do primeiro degrau, e a linha fica em l = 16
   emGrupo(cheg.est, cheg.tex); [[0, 4, AMARELO, 0.8], [4, 8, ROSA, 1.6], [8, 12, 0x3aa7e0, 2.4]].forEach(([a, b, cor, y]) => chao(cheg, a, b, { cor, y, tipo: 'faixa' })); chao(cheg, 12, 38, { y: 3.2 }); for (const [l, y] of [[0, 0], [4, 0.8], [8, 1.6], [12, 2.4]]) noChao(new THREE.PlaneGeometry(L - 0.4, 1.5), somb.faixa, 0, l - 0.75, y + 0.03, undefined, 2);
@@ -33,7 +30,7 @@ ligado(() => {
 { const cs = [ROSA, CREME, AZUL, CREME, ROSA], P = [[7.4, -0.1], [7.4, 4], [7.3, 7.4], [5.6, 10.2], [2.4, 11.6], [0, 11.8], [-2.4, 11.6], [-5.6, 10.2], [-7.3, 7.4], [-7.4, 4], [-7.4, -0.1]], cv = new THREE.CatmullRomCurve3(P.map(([x, y]) => new THREE.Vector3(x, y, 0)));
   cs.forEach((c, i) => { const q = new THREE.CatmullRomCurve3(Array.from({ length: 9 }, (_, k) => cv.getPointAt((i + k / 8) / 5))); peca(new THREE.TubeGeometry(q, 14, 0.85, 14), c, [0, 0, 0], 0, arco, [1, 1, 1], 'liso'); }); for (const x of [-7.4, 7.4]) contato(x, 0, 0, 1.9);
   bloco(13.2, 2.5, 1.2, ROSA, [0, 7.4, 0], 0.6); bloco(13.6, 2.1, 0.9, AMARELO, [0, 7.4, 0 - 0.2], 0.6); placa('CHEGADA', 12, 2.1, [0, 7.4, 0 + 0.63], 172); }
-  varal([-6.6, 6, 0.3], [6.6, 6, 0.3], 0.9, arco, 11); for (const x of [-7.4, 7.4]) { peca(torno([[0, -0.1], [1.25, -0.1], [1.3, 0.05], [1.2, 0.4], [0.98, 0.52], [0, 0.55]], 24), AMARELO, [x, 0, 0], 0, arco); }
+  for (const x of [-7.4, 7.4]) { peca(torno([[0, -0.1], [1.25, -0.1], [1.3, 0.05], [1.2, 0.4], [0.98, 0.52], [0, 0.55]], 24), AMARELO, [x, 0, 0], 0, arco); }
   arco.position.set(0, 3.2, -16); arcoT.position.copy(arco.position); cheg.est.add(arco); cheg.tex.add(arcoT); fecha(cheg);
 });
 const LINHA = 16, enfeite = ligado(() => [[-4, 9.2, 4], [4, 8.6, 2]].map(([x, y, d], i) => { const { g, dedos } = desenhaGarra(); g.scale.setScalar(1.1); g.position.set(x, y, -d); poseGarra(dedos, 1); mundo.add(g); return { g, x, i }; }));
@@ -74,9 +71,9 @@ export function salaDeEspera() {   // montada uma vez só e guardada
   for (const s of [-1, 1]) for (const z of [-6.8]) { peca(cil(0.42, 0.42, 16, 24), ROSA, [s * 6.7, 7.9, z], 0, fixo); peca(torno([[0, 0], [0.86, 0], [0.9, 0.14], [0.8, 0.5], [0.5, 0.7], [0, 0.72]], 24), AMARELO, [s * 6.7, 0, z], 0, fixo); }
   bloco(14.4, 1.1, 1, ROSA, [0, 12.6, -6.8], 0.4, fixo); bloco(14.6, 0.34, 1.16, AMARELO, [0, 12, -6.8], 0.16, fixo); bloco(13.4, 0.5, 0.6, AZUL, [0, 13.4, -3.6], 0.22, fixo);
   for (const s of [-1, 1]) for (const y of [2.2, 5, 7.8, 10.6]) peca(cil(0.46, 0.46, 0.5, 20), CREME, [s * 6.7, y, -6.8], 0, fixo);
-  // moldura do arco, toldo listrado e bandeirinhas
+  // moldura do arco, toldo listrado
   const arco = (r, y0, cor, esp) => { const c = new THREE.CatmullRomCurve3(Array.from({ length: 25 }, (_, i) => { const a = Math.PI * (1 - i / 24); return new THREE.Vector3(Math.cos(a) * r, y0 + Math.sin(a) * r, -7.25); })); peca(new THREE.TubeGeometry(c, 44, esp, 8), cor, [0, 0, 0], 0, fixo); for (const s of [-1, 1]) peca(cil(esp, esp, y0, 12), cor, [s * r, y0 / 2, -7.25], 0, fixo); }; arco(6.45, 0.35, AMARELO, 0.16); arco(5.75, 0.35, CREME, 0.1);
-  const lua = (() => { const q = new THREE.Shape(); q.absarc(0, 0, 0.55, Math.PI, 0); q.closePath(); return new THREE.ExtrudeGeometry(q, { depth: 0.12, bevelEnabled: false, curveSegments: 12 }); })(); for (let i = -6; i <= 6; i++) { const c = i % 2 ? CREME : ROSA; bloco(1.08, 1.3, 0.3, c, [i * 1.1, 9.3, -5.9], 0.12, fixo, 1); peca(lua, c, [i * 1.1, 8.7, -5.96], 0, fixo); } varal([-6.4, 8, -5.6], [6.4, 8, -5.6], 1, fixo, 13);
+  const lua = (() => { const q = new THREE.Shape(); q.absarc(0, 0, 0.55, Math.PI, 0); q.closePath(); return new THREE.ExtrudeGeometry(q, { depth: 0.12, bevelEnabled: false, curveSegments: 12 }); })(); for (let i = -6; i <= 6; i++) { const c = i % 2 ? CREME : ROSA; bloco(1.08, 1.3, 0.3, c, [i * 1.1, 9.3, -5.9], 0.12, fixo, 1); peca(lua, c, [i * 1.1, 8.7, -5.96], 0, fixo); }
   // brilho do vidro nas laterais
   for (const s of [-1, 1]) pinta(12.6, 9, (x, w, h) => { x.clearRect(0, 0, w, h); x.fillStyle = 'rgba(255,255,255,.13)'; for (const [a, b] of [[0.16, 0.16], [0.4, 0.05]]) { x.beginPath(); x.moveTo(w * (a + 0.2), 0); x.lineTo(w * (a + b + 0.2), 0); x.lineTo(w * (a + b), h); x.lineTo(w * a, h); x.fill(); } }, 24, [s * 6.6, 5, 0], -s * Math.PI / 2);
   // prêmios empilhados nos cantos
@@ -85,7 +82,7 @@ export function salaDeEspera() {   // montada uma vez só e guardada
   g.add(assar(fixo)); const c = desenhaGarra(); c.g.scale.setScalar(0.95); g.add(c.g); return espera = { g, garra: c }; });
 }
 // pedestal de cada vaga. Vaga vazia fica apagada, esperando alguém
-export function enfeitaPodio(pai) { ligado(() => { const g = new THREE.Group(); [['1', 0, 2, 1.12], ['2', -2.35, 1.4, 0.72], ['3', 2.35, 0.9, 0.46]].forEach(([n, x, a, y]) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.8), comMapa(tela(1.1, 0.8, (q, w, h) => { q.fillStyle = '#fff6e6'; q.font = `800 ${Math.round(h * 0.8)}px Unbounded, sans-serif`; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText(n, w / 2, h * 0.54); }, 130))); m.position.set(x, y, 1.115); m.renderOrder = 2; pai.add(m); bloco(2.3, 0.2, 2.3, [0xffd06b, 0xb5e6f8, 0xffb3d3][n - 1], [x, a - 0.02, 0], 0.09, g, 1); }); varal([-7, 5.6, -2.5], [0, 5.2, -2.5], 0.9, g, 9); varal([0, 5.2, -2.5], [7, 5.6, -2.5], 0.9, g, 9); pai.add(assar(g)); }); }
+export function enfeitaPodio(pai) { ligado(() => { const g = new THREE.Group(); [['1', 0, 2, 1.12], ['2', -2.35, 1.4, 0.72], ['3', 2.35, 0.9, 0.46]].forEach(([n, x, a, y]) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.8), comMapa(tela(1.1, 0.8, (q, w, h) => { q.fillStyle = '#fff6e6'; q.font = `800 ${Math.round(h * 0.8)}px Unbounded, sans-serif`; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText(n, w / 2, h * 0.54); }, 130))); m.position.set(x, y, 1.115); m.renderOrder = 2; pai.add(m); bloco(2.3, 0.2, 2.3, [0xffd06b, 0xb5e6f8, 0xffb3d3][n - 1], [x, a - 0.02, 0], 0.09, g, 1); }); pai.add(assar(g)); }); }
 export function pedestal(x, z, cor, pai, y = 0) { return ligado(() => { const g = new THREE.Group(); peca(torno([[0, -0.02], [1.12, 0], [1.2, 0.08], [1.2, 0.26], [1.08, 0.34], [0, 0.35]], 24), cor ? CREME : 0xd77bb0, [0, 0, 0], 0, g); peca(torno([[0, 0.3], [0.94, 0.3], [0.98, 0.38], [0.96, 0.54], [0.86, 0.6], [0, 0.6]], 24), cor || 0xe995c2, [0, 0, 0], 0, g); if (cor) peca(new THREE.TorusGeometry(1.18, 0.05, 6, 36), AMARELO, [0, 0.17, 0], 0, g).rotation.x = Math.PI / 2; const a = assar(g); a.position.set(x, y, z); pai.add(a); return a; }); }
 
 // ---------- a pista da vez ----------

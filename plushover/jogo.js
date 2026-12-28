@@ -1,9 +1,9 @@
 // Plushover: regras da corrida, telas e controles.
-import { THREE, AMARELO, ROSA, AZUL, CREME, toon, iluminar } from './base.js?v=6';
-import { ELENCO, ROUPAS, criarBoneco, animar } from './bonecos.js?v=6';
-import * as M from './pista.js?v=6';
-import * as C from './camera.js?v=6';
-import * as N from './rede.js?v=6';
+import { THREE, AMARELO, ROSA, AZUL, CREME, toon, iluminar } from './base.js?v=7';
+import { ELENCO, ROUPAS, criarBoneco, animar } from './bonecos.js?v=7';
+import * as M from './pista.js?v=7';
+import * as C from './camera.js?v=7';
+import * as N from './rede.js?v=7';
 const $ = (i) => document.getElementById(i), sorte = (a) => a[Math.floor(Math.random() * a.length)];
 const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const VEL = 6.7, PULO = 8.6, GRAV = 23, IDS = ['gata', 'pitu', 'madame', 'pacoca', 'quiabo'], LISTA = ['bone', 'oculos', 'coroa', 'jaqueta', 'abelha'];   // o que está liberado nesta versão
