@@ -16,7 +16,7 @@ Cada jogo fica numa pasta própria, com um `index.html` que roda sozinho no nave
 | Chiclete (ligar bolinhas da mesma cor, à vontade, com ou sem tempo; em teste, fora do site) | `chiclete/` | https://www.prismo.space/jogos/chiclete/ |
 | Cobogó (encaixar triângulos, quadrados e paralelogramos e fechar linhas e colunas; jogo livre; no ar pela Easy Prismy) | `cobogo/` | https://www.prismo.space/jogos/cobogo/ |
 | Tetris de 60 segundos (no estilo Easy Prismy, ganha quem pontua mais; não é o Tetris em pixel art) | `tetris2/` | https://www.prismo.space/jogos/tetris2/ |
-| Fry Fly de escorregar (no estilo Easy Prismy, quebra-cabeça em fases; não é o Fry Fly de pular) | `fry-fly2/` | https://www.prismo.space/jogos/fry-fly2/ |
+| Fry Fly (a batata escorrega até a saída antes do óleo; quebra-cabeça em fases, no estilo Easy Prismy) | `fry-fly/` | https://www.prismo.space/jogos/fry-fly/ |
 | Chora, Hermano! (futebol estilo Arkanoid) | `chora-hermano/` | https://www.prismo.space/jogos/chora-hermano/ |
 | Flechinha (Pitú arqueira, balões) | `flechinha/` | https://www.prismo.space/jogos/flechinha/ |
 | Torre de Lanche (empilhar hambúrguer) | `torre-de-lanche/` | https://www.prismo.space/jogos/torre-de-lanche/ |
@@ -66,9 +66,9 @@ O Cobogó é só de jogo livre, sem nome e sem ranking. Cada casa da grade tem 4
 
 O `tetris2/` é outro jogo, separado do `tetris/` (pixel art). A partida dura 60 segundos (`CONFIG.segundos`), só linha fechada vale ponto, e se a pilha chega no topo o tabuleiro esvazia e a partida continua. O ranking é do mês, em `jogos/tetris2-AAAA-MM`, com a melhor pontuação de cada nome. `?demo` mostra um ranking de exemplo.
 
-O `fry-fly2/` é outro jogo, separado do `fry-fly/` (de pular). A batata escorrega até bater, e cada jogada faz o óleo subir uma linha. São 120 fases em `FASES`, todas com solução conferida, e depois elas se repetem espelhadas. As 3 primeiras são fáceis; da 4 em diante têm becos sem saída. Não tem nome nem ranking, e a fase fica guardada no aparelho.
+No Fry Fly, a batata escorrega até bater, e cada jogada faz o óleo subir uma linha. São 120 fases em `FASES`, todas com solução conferida, e depois elas se repetem espelhadas. As 3 primeiras são fáceis; da 4 em diante têm becos sem saída. Não tem nome nem ranking, e a fase fica guardada no aparelho. A primeira versão, de pular, saiu em 27/12/2026 (está no commit `380475c`).
 
-Nesses dez jogos (Linguiça, Ladrilho, Queeeeen!, Soneca, Jujuba, Borboleta, Chiclete, Cobogó, Tetris de 60 segundos e Fry Fly de escorregar), nenhum leva para o outro: a seta e o botão Sair voltam para a página principal dos minijogos. O endereço dela fica em um lugar só, no `easy.js` (`pagina`). Hoje é a Easy Prismy.
+Nesses dez jogos (Linguiça, Ladrilho, Queeeeen!, Soneca, Jujuba, Borboleta, Chiclete, Cobogó, Tetris de 60 segundos e Fry Fly), nenhum leva para o outro: a seta e o botão Sair voltam para a página principal dos minijogos. O endereço dela fica em um lugar só, no `easy.js` (`pagina`). Hoje é a Easy Prismy.
 
 A **Easy Prismy** (`easy-prismy/`) só lê o banco, não grava nada:
 
