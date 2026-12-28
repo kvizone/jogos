@@ -1,10 +1,10 @@
 // A pista do Plushover: monta os módulos sorteados em fila e responde onde é chão, o que se mexe e o que aparece.
 // d = distância percorrida (o mundo anda para -z). x = lado. y = altura.
-import { THREE, traco, ROSA, AZUL, AMARELO, CREME, matContorno, esferaB, assar, comMapa } from './base.js?v=4';
-import { criarBoneco } from './bonecos.js?v=4';
-import { ROXO, L, bloco, cil, peca, torno, seta, placa, xadrez, somb, contato, noChao, adesivo, tela, chao, emGrupo, ceu } from './pecas.js?v=4';
-import { MODULOS, CATEGORIAS, sorteia, desenhaGarra, poseGarra } from './modulos.js?v=4';
-export { L, bloco, cil, peca, ceu, desenhaGarra, poseGarra, MODULOS, CATEGORIAS, sorteia };
+import { THREE, traco, ROSA, AZUL, AMARELO, CREME, matContorno, esferaB, assar, comMapa } from './base.js?v=5';
+import { criarBoneco } from './bonecos.js?v=5';
+import { ROXO, L, bloco, cil, peca, torno, seta, placa, xadrez, somb, contato, noChao, adesivo, tela, chao, emGrupo, ceu, corpo, sai } from './pecas.js?v=5';
+import { MODULOS, CATEGORIAS, sorteia, desenhaGarra, poseGarra } from './modulos.js?v=5';
+export { corpo, sai, L, bloco, cil, peca, ceu, desenhaGarra, poseGarra, MODULOS, CATEGORIAS, sorteia };
 await Promise.race([document.fonts?.load?.('800 40px Unbounded'), new Promise((r) => setTimeout(r, 2500))]).catch(() => {});   // as placas são pintadas com esta letra
 export const mundo = new THREE.Scene(), NADA = -99;
 // sorteio com semente: na sala, todos os aparelhos sorteiam a mesma coisa
@@ -13,18 +13,18 @@ const semSorteio = (n) => { let s = n >>> 0 || 1; return () => { s = (s + 0x6d2b
 
 // ---------- o que nunca muda: largada, chegada e o céu em volta ----------
 const G = () => new THREE.Group(), ligado = (f) => { traco.v = 0; traco.auto = 0.05; try { return f(); } finally { traco.v = 1; traco.auto = 0; } };
-const nada = () => ({ pisos: [], sup: [], obs: [], garras: [], cor: AMARELO, tipo: 'losango' });
+const nada = () => ({ pisos: [], sup: [], obs: [], garras: [], solidos: [], cor: AMARELO, tipo: 'losango' });
 const fecha = (m) => { m.g.add(assar(m.est)); m.g.add(m.tex); };
 const larg = Object.assign(nada(), { g: G(), est: G(), tex: G(), d0: 0, y0: 0, comp: 10 }), cheg = Object.assign(nada(), { cor: 0xffe3b0, g: G(), est: G(), tex: G(), d0: 0, y0: 0, comp: 38 });
 ligado(() => {
   emGrupo(larg.est, larg.tex); chao(larg, -9, 10); for (let i = 0; i < 5; i++) adesivo(2, 3.6, (x, w, h) => { x.fillStyle = 'rgba(255,246,230,.75)'; x.beginPath(); x.roundRect(4, 4, w - 8, h - 8, 26); x.fill(); x.fillStyle = '#f8135b'; x.font = '800 84px Unbounded, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(i + 1), w / 2, h / 2 + 4); }, (i - 2) * 2.6, 3, 0.03); xadrez(7.2, 0.03);
-  const pilar = (x, d, a, y0, cor = AZUL) => { peca(torno([[0, 0], [0.95, 0], [1, 0.12], [0.95, 0.4], [0.62, 0.55], [0.6, 0.7]]), AMARELO, [x, y0, -d]); peca(cil(0.52, 0.56, a, 24), cor, [x, y0 + a / 2, -d]); contato(x, d, y0, 1.7); };
+  const pilar = (x, d, a, y0, cor = AZUL) => { larg.solidos.push({ x, l: d, r: 0.95, y0: -1, y1: 12 }); peca(torno([[0, 0], [0.95, 0], [1, 0.12], [0.95, 0.4], [0.62, 0.55], [0.6, 0.7]]), AMARELO, [x, y0, -d]); peca(cil(0.52, 0.56, a, 24), cor, [x, y0 + a / 2, -d]); contato(x, d, y0, 1.7); };
   for (const x of [-7.4, 7.4]) for (const d of [-8.6, 9.4]) pilar(x, d, 12, -0.2);
   for (const z of [-9.4, 8.6]) { bloco(17.4, 2.8, 1.7, ROSA, [0, 12.6, z], 0.6); for (const y of [11.35, 13.85]) bloco(17.7, 0.42, 2, AMARELO, [0, y, z], 0.2); } for (const x of [-7.6, 7.6]) { bloco(1.7, 2.8, 17.6, ROSA, [x, 12.6, -0.4], 0.6); for (const y of [11.35, 13.85]) bloco(2, 0.42, 17.8, AMARELO, [x, y, -0.4], 0.2); }
   placa('PLUSHOVER', 14, 2, [0, 12.6, -10.28], 150, Math.PI); fecha(larg);
   // chegada: três degraus e o arco. Aqui l = 0 é o pé do primeiro degrau, e a linha fica em l = 16
   emGrupo(cheg.est, cheg.tex); [[0, 4, AMARELO, 0.8], [4, 8, ROSA, 1.6], [8, 12, 0x3aa7e0, 2.4]].forEach(([a, b, cor, y]) => chao(cheg, a, b, { cor, y, tipo: 'faixa' })); chao(cheg, 12, 38, { y: 3.2 }); for (const [l, y] of [[0, 0], [4, 0.8], [8, 1.6], [12, 2.4]]) noChao(new THREE.PlaneGeometry(L - 0.4, 1.5), somb.faixa, 0, l - 0.75, y + 0.03, undefined, 2);
-  const arco = G(), arcoT = G(); xadrez(16, 3.23); emGrupo(arco, arcoT);
+  for (const x of [-7.4, 7.4]) cheg.solidos.push({ x, l: 16, r: 0.86, y0: 3, y1: 12 }); const arco = G(), arcoT = G(); xadrez(16, 3.23); emGrupo(arco, arcoT);
   // chegada: arco inflado, em faixas largas
 { const cs = [ROSA, CREME, AZUL, CREME, ROSA], P = [[7.4, -0.1], [7.4, 4], [7.3, 7.4], [5.6, 10.2], [2.4, 11.6], [0, 11.8], [-2.4, 11.6], [-5.6, 10.2], [-7.3, 7.4], [-7.4, 4], [-7.4, -0.1]], cv = new THREE.CatmullRomCurve3(P.map(([x, y]) => new THREE.Vector3(x, y, 0)));
   cs.forEach((c, i) => { const q = new THREE.CatmullRomCurve3(Array.from({ length: 9 }, (_, k) => cv.getPointAt((i + k / 8) / 5))); peca(new THREE.TubeGeometry(q, 14, 0.85, 14), c, [0, 0, 0], 0, arco, [1, 1, 1], 'liso'); }); for (const x of [-7.4, 7.4]) contato(x, 0, 0, 1.9);
@@ -87,7 +87,7 @@ export function montar(semente, lista = null) {
     let ic = Math.floor(sorte() * CORES.length); if (ic === cAnt) ic = (ic + 1) % CORES.length; cAnt = ic; const M = MODULOS[id];
     const desc = Object.assign(nada(), { g: G(), est: G(), tex: G(), d0: d, y0: y, comp: DESC, cor: 0xfff0d2 }); emGrupo(desc.est, desc.tex); chao(desc, 0, DESC, { beira: AMARELO, liso: true }); seta(0, DESC / 2, '#f8135b', 0.03); fecha(desc); desc.g.position.set(0, y, -d); mundo.add(desc.g); trechos.push(desc); checks.push(d + DESC / 2); d += DESC;
     const m = Object.assign(nada(), { id, nome: M.nome, dados: M, g: G(), est: G(), tex: G(), d0: d, y0: y, comp: M.comp, cor: CORES[ic], tipo: TIPOS[(i + ic) % 3], acaso }); emGrupo(m.est, m.tex); M.faz(m); fecha(m); m.g.position.set(0, y, -d); mundo.add(m.g); trechos.push(m);
-    for (const g of m.garras) { Object.assign(g, { m, y0: y, d: d + g.l, d00: d + g.l00, d0: d + g.l0, d1: d + g.l1, dVolta: d + g.volta, check: d - DESC / 2 }); garras.push(g); }
+    for (const g of m.garras) { Object.assign(g, { m, y0: y, d: d + g.l, d00: d + g.l00, d0: d + g.l0, d1: d + g.l1, v0: d + g.v0, dVolta: d + g.volta, check: d - DESC / 2 }); garras.push(g); }
     quadros.push({ d: d + 1.5, ...M.cam }, { d: d + M.comp - 2.5, ...M.cam }); if (M.dy) { perfis.push([d + 2, y], [d + M.comp - 2, y + M.dy]); y += M.dy; } d += M.comp;
   }));
   cheg.d0 = d; cheg.y0 = y; cheg.g.position.set(0, y, -d); trechos.push(cheg); checks.push(d - 0.6 > checks[checks.length - 1] + 6 ? d + 1.6 : d); META = d + LINHA; FIM = d + cheg.comp; yMeta = y + 3.2; perfis.push([d - 1, y], [d + 13, yMeta], [d + 80, yMeta]); quadros.push({ d: d + 4, alt: 6, dist: 9.6, frente: 5.4, fov: 60 }, { d: META, alt: 4.8, dist: 9, frente: 5.4, fov: 58 });
@@ -107,6 +107,23 @@ export function chaoEm(x, d, quem) {
 }
 export function mexer(t, dt, gente) { for (const m of trechos) for (const o of m.obs) o.mexe(dt, t, gente); }
 export function bater(c, K, dt) { for (const m of trechos) { if (!m.obs.length) continue; const l = c.d - m.d0; if (l < -2 || l > m.comp + 2) continue; for (const o of m.obs) if (o.bate && !c.presa) o.bate(c, c.d - m.d0, c.y - m.y0, K, dt); } }
+// ---------- corpo sólido: ninguém entra em degrau, beirada, poste, caixa ou barraca ----------
+const ALTO = 1.5, PASSO = 0.34;
+function fora(c, m, f, RAIO = Math.min(0.7, corpo(c))) {   // f: círculo (r) ou retângulo (hx, hl), entre as alturas y0 e y1
+  const cy = c.y - m.y0; if (cy >= f.y1 - PASSO || cy + ALTO <= f.y0) return; const dx = c.x - f.x, dl = c.d - m.d0 - f.l; let nx, nl, falta;
+  if (f.r !== undefined) { const q = Math.hypot(dx, dl); if (q >= f.r + RAIO) return; nx = q > 0.001 ? dx / q : 1; nl = q > 0.001 ? dl / q : 0; falta = f.r + RAIO - q; }
+  else { const px = Math.max(-f.hx, Math.min(f.hx, dx)), pl = Math.max(-f.hl, Math.min(f.hl, dl)), ex = dx - px, el = dl - pl, q = Math.hypot(ex, el);
+    if (q >= RAIO) return; if (q < 0.001) { const cabeca = cy + ALTO - f.y0; if (cabeca < 0.5 && cy < f.y0) { c.y -= cabeca; c.vy = Math.min(0, c.vy); return; } const a = f.hx - Math.abs(dx), b = f.hl - Math.abs(dl); if (a < b) { nx = Math.sign(dx) || 1; nl = 0; falta = a + RAIO; } else { nx = 0; nl = Math.sign(dl) || 1; falta = b + RAIO; } } else { nx = ex / q; nl = el / q; falta = RAIO - q; } }
+  sai(c, nx, nl, falta, 0.13);
+}
+const perto2 = (c, m) => c.d - m.d0 > -2 && c.d - m.d0 < m.comp + 2, ret = { x: 0, l: 0, hx: 0, hl: 0, y0: 0, y1: 0 };
+export function solidos(c) {
+  if (c.presa) return;
+  for (const m of trechos) { if (!perto2(c, m)) continue; for (const f of m.solidos) fora(c, m, f);
+    for (const p of m.pisos) { ret.x = (p.x0 + p.x1) / 2; ret.l = (p.l0 + p.l1) / 2; ret.hx = (p.x1 - p.x0) / 2; ret.hl = (p.l1 - p.l0) / 2; ret.y1 = p.y; ret.y0 = p.y - 3.4; fora(c, m, ret, c.y < p.y + m.y0 - 0.9 ? 0.75 : 0.5); }
+    for (const o of m.obs) { if (o.forma && c.em !== o) { const f = o.forma(c.x); if (f) fora(c, m, f, 0.5); } if (o.formas) for (const f of o.formas()) fora(c, m, f); } }
+}
+export const desviaBarraca = (g) => { for (let i = 0; i < 2; i++) for (const [a, l] of g.m.abrigos || []) if (Math.abs(g.d - g.m.d0 - l) < 3.1 && Math.abs(g.x - a) < 3.5) g.x = a - Math.sign(a) * 3.5; };
 export const muroEm = (d) => { for (const m of trechos) if (m.muro && d > m.d0 + m.muro.l0 && d < m.d0 + m.muro.l1) return m.muro.x; return 0; };
 export const abrigado = (g, x, d) => !!g.m.abrigos?.some(([a, l]) => Math.abs(x - a) < 2.1 && Math.abs(d - g.m.d0 - l) < 1.75);
 

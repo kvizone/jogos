@@ -1,9 +1,9 @@
 // Plushover: regras da corrida, telas e controles.
-import { THREE, AMARELO, ROSA, AZUL, CREME, toon, iluminar } from './base.js?v=4';
-import { ELENCO, ROUPAS, criarBoneco, animar } from './bonecos.js?v=4';
-import * as M from './pista.js?v=4';
-import * as C from './camera.js?v=4';
-import * as N from './rede.js?v=4';
+import { THREE, AMARELO, ROSA, AZUL, CREME, toon, iluminar } from './base.js?v=5';
+import { ELENCO, ROUPAS, criarBoneco, animar } from './bonecos.js?v=5';
+import * as M from './pista.js?v=5';
+import * as C from './camera.js?v=5';
+import * as N from './rede.js?v=5';
 const $ = (i) => document.getElementById(i), sorte = (a) => a[Math.floor(Math.random() * a.length)];
 const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const VEL = 6.7, PULO = 8.6, GRAV = 23, IDS = ['gata', 'pitu', 'madame', 'pacoca', 'quiabo'], LISTA = ['bone', 'oculos', 'coroa', 'jaqueta', 'abelha'];   // o que está liberado nesta versão
@@ -88,8 +88,8 @@ function pensar(c, dt) {
   const a = c.ia, o = { x: 0, d: 1, pulo: false }; a.troca -= dt; if (a.troca < 0) { a.troca = 0.9 + Math.random(); a.solto = (Math.random() * 2 - 1) * 4.6; a.atento = !window.__cego && Math.random() > 0.2; } a.alvo = a.solto ?? a.alvo;
   const m1 = M.trechoEm(c.d + 0.8); if (m1 !== a.m) { a.m = m1; a.rolo = a.esq2 = undefined; a.firme = 0; } if (m1?.dados?.ia && !window.__cego) m1.dados.ia(c, c.d - m1.d0, a, o, tP); let alvo = a.alvo;
   if (a.atento) for (const m of M.trechos) { if (c.d < m.d0 - 6 || c.d > m.d0 + m.comp + 2) continue; const l = c.d - m.d0;
-    for (const g of m.bastoes || []) if (c.chao && !(g.H > 1) && Math.abs(l - g.l) < g.R + 1) for (const k of [0.1, 0.18, 0.27]) if (g.dist(g.a + g.w * k, c.x + c.vx * k, l + c.vd * k)[0] < 0.9) { const alta = m.bastoes.find((q) => q.H > 1); if (!alta || [0.15, 0.35, 0.55].every((e) => alta.dist(alta.a + alta.w * e, c.x + c.vx * e, l + c.vd * e)[0] > 0.9)) o.pulo = true; }
-    for (const p of m.obs) if (p.martelo !== undefined) { const f = p.l - l, r = p.martelo ? 2.9 : 2; if (f > 0.9 && f < 3.1) { const k = f / VEL, x = p.x + p.vx * k * 0.9; if (Math.abs(x - c.x) < r && p.y < 3.4) o.d = 0; } }
+    for (const g of m.bastoes || []) if (c.chao && !(g.H > 1) && Math.abs(l - g.l) < g.R + 1) for (const k of [0.1, 0.18, 0.27]) if (g.dist(g.a + g.w * k, c.x + c.vx * k, l + c.vd * k)[0] < 1) { const alta = m.bastoes.find((q) => q.H > 1); if (!alta || [0.15, 0.35, 0.55].every((e) => alta.dist(alta.a + alta.w * e, c.x + c.vx * e, l + c.vd * e)[0] > 0.9)) o.pulo = true; }
+    for (const p of m.obs) if (p.martelo !== undefined) { const f = p.l - l, r = p.martelo ? 3 : 2.2; if (f > 0.9 && f < 3.1) { const k = f / VEL, x = p.x + p.vx * k * 0.9; if (Math.abs(x - c.x) < r && p.y < 3.4) o.d = 0; } }
   }
   if (a.atento) for (const g of M.garras) if ((g.est === 'mira' || g.est === 'trava' || g.est === 'desce') && Math.abs(g.x - c.x) < 2 && g.d - c.d > -1 && g.d - c.d < 5) { alvo = c.x + (Math.abs(c.x) > 4 ? -Math.sign(c.x) : c.x > g.x ? 1 : -1) * 3.4; if (g.d - c.d < 2.4 && g.est !== 'mira') o.d = 0.2; }
   o.x = Math.max(-1, Math.min(1, (Math.max(-6, Math.min(6, alvo)) - c.x) * (a.firme || 1.2)));
@@ -125,18 +125,24 @@ const K = { tomba, som: SOM, rede: false };
 function colisoes(dt) {
   for (const c of gente) { if (c.presa || c.fim || c.longe) continue;
     K.rede = !!rede; M.bater(c, K, dt);
+    for (const q of M.garras) if (q.presa !== c && q.h < 2.6 && (q.est === 'desce' || q.est === 'fecha' || q.est === 'sobe') && Math.abs(c.y - q.y0) < 2) { const dx = c.x - q.x, dd = c.d - q.d, e = Math.hypot(dx, dd) || 0.01; M.sai(c, dx / e, dd / e, 1.45 + M.corpo(c) - e); }
   }
-  for (let i = 0; i < gente.length; i++) for (let j = i + 1; j < gente.length; j++) { const a = gente[i], b = gente[j]; if (a.presa || b.presa || a.fim || b.fim) continue; const dx = b.x - a.x, dd = b.d - a.d, q = Math.hypot(dx, dd); if (q < 0.98 && q > 0.001 && Math.abs(a.y - b.y) < 1.1) { if (a.sumiu || b.sumiu || (a.longe && b.longe)) continue; const k = (0.98 - q) / 2, nx = dx / q, nd = dd / q; if (!a.longe) { a.x -= nx * k; a.d -= nd * k; } if (!b.longe) { b.x += nx * k; b.d += nd * k; } const v = (a.vx - b.vx) * nx + (a.vd - b.vd) * nd; if (v > 0) { a.vx -= nx * v * 0.35; a.vd -= nd * v * 0.35; b.vx += nx * v * 0.35; b.vd += nd * v * 0.35; } } }
+  for (let i = 0; i < gente.length; i++) for (let j = i + 1; j < gente.length; j++) {
+    const a = gente[i], b = gente[j]; if (a.presa || b.presa || a.sumiu || b.sumiu || (a.longe && b.longe) || Math.abs(a.y - b.y) > 1.38) continue; let dx = b.x - a.x, dd = b.d - a.d, q = Math.hypot(dx, dd); const S2 = M.corpo(a) + M.corpo(b) + 0.06; if (q >= S2) continue; if (q < 0.01) { dx = 0.01; dd = 0; q = 0.01; }
+    const nx = dx / q, nd = dd / q, f = Math.min(0.12, S2 - q), pa = a.longe ? 0 : b.longe ? 0.8 : 0.5, pb = b.longe ? 0 : a.longe ? 0.8 : 0.5; a.x -= nx * f * pa; a.d -= nd * f * pa; b.x += nx * f * pb; b.d += nd * f * pb;
+    const v = (a.vx - b.vx) * nx + (a.vd - b.vd) * nd; if (v > 0) { if (!a.longe) { a.vx -= nx * v * 0.35; a.vd -= nd * v * 0.35; } if (!b.longe) { b.vx += nx * v * 0.35; b.vd += nd * v * 0.35; } }
+  }
+  for (const c of gente) if (!c.longe) M.solidos(c);   // por último: o cenário sempre ganha
 }
 function moverGarras(dt) {
   const m = minha();
-  for (const g of M.garras) { g.t -= dt; const vale = (c) => !c.presa && !c.fim && c.d > g.d0 && c.d < g.d1 && c.y > g.y0 - 1.5 && c.y < g.y0 + 3 && !M.abrigado(g, c.x, c.d), pertoDeMim = m && Math.abs(g.d - m.d) < 11;
+  for (const g of M.garras) { g.t -= dt; const vale = (c) => !c.presa && !c.fim && c.d > g.v0 && c.d < g.d1 && c.y > g.y0 - 1.5 && c.y < g.y0 + 3 && !M.abrigado(g, c.x, c.d), pertoDeMim = m && Math.abs(g.d - m.d) < 11;
     if (g.est === 'espera') { g.h += (10 - g.h) * Math.min(1, 4 * dt); g.abre += (1 - g.abre) * Math.min(1, 8 * dt); if (g.t < 0 && fase === 'corre' && (!rede || (mando() && g.t < -(g.pediu || 0)))) { const l = gente.filter((c) => vale(c) && !c.sumiu); if (l.length) { g.quem = sorte(l); if (rede) { g.pediu = 1.5 - g.t; N.lance('garra', `${M.garras.indexOf(g)},${g.quem.n}`); } else { g.est = 'mira'; g.t = g.mira; } } } }
-    else if (g.est === 'mira') { const q = g.quem; if (vale(q)) { const k = Math.min(1, 6 * dt); const f = g.trava + 0.52; g.x += (Math.max(-6, Math.min(6, q.x + q.vx * f * 0.8)) - g.x) * k; g.d += (Math.max(g.d0, Math.min(g.d1, q.d + q.vd * f)) - g.d) * k; } g.h += (8 - g.h) * Math.min(1, 6 * dt); if (g.t < 0) { g.est = 'trava'; g.t = g.trava; if (pertoDeMim) SOM.conta(); } }
+    else if (g.est === 'mira') { const q = g.quem; if (vale(q)) { const k = Math.min(1, 6 * dt); const f = g.trava + 0.52; g.x += (Math.max(-6, Math.min(6, q.x + q.vx * f * 0.8)) - g.x) * k; g.d += (Math.max(g.d0, Math.min(g.d1, q.d + q.vd * f)) - g.d) * k; M.desviaBarraca(g); } g.h += (8 - g.h) * Math.min(1, 6 * dt); if (g.t < 0) { g.est = 'trava'; g.t = g.trava; if (pertoDeMim) SOM.conta(); } }
     else if (g.est === 'trava') { if (g.t < 0) { g.est = 'desce'; g.vh = 0; if (pertoDeMim) SOM.garra(); } }
-    else if (g.est === 'desce') { g.vh += 90 * dt; g.h -= g.vh * dt; if (g.h <= 0.6) { g.h = 0.6; g.est = 'fecha'; g.t = 0.3; if (m && Math.abs(g.d - m.d) < 7) C.treme(0.22); const q = gente.filter((c) => !c.presa && !c.fim && c.y < g.y0 + 1.8 && Math.hypot(c.x - g.x, c.d - g.d) < 1.4 && !M.abrigado(g, c.x, c.d))[0]; if (q) { g.presa = q; g.minha = q.minha; if (!q.longe) Object.assign(q, { presa: true, vx: 0, vd: 0, vy: 0, tombo: 0, mergulho: false, barriga: 0, chao: false }); } } }
-    else if (g.est === 'fecha') { g.abre += (0 - g.abre) * Math.min(1, 16 * dt); if (g.t < 0) { g.est = 'sobe'; g.t = 1.35; } }
-    else if (g.est === 'sobe') { g.h += (5.4 - g.h) * Math.min(1, 3 * dt); if (g.presa) g.d += (g.dVolta - g.d) * Math.min(1, 2.4 * dt); if (g.t < 0) { if (g.presa) { const q = g.presa; if (!q.longe) Object.assign(q, { presa: false, vy: 0, inv: 1, check: Math.max(q.check, g.check) }); g.presa = null; } g.minha = false; g.est = 'espera'; g.t = 1 + Math.random(); g.pediu = 0; } }
+    else if (g.est === 'desce') { g.vh += 90 * dt; g.h -= g.vh * dt; if (g.h <= 0.6) { g.h = 0.6; g.est = 'fecha'; g.t = 0.3; if (m && Math.abs(g.d - m.d) < 7) C.treme(0.22); const q = gente.filter((c) => !c.presa && !c.fim && c.y < g.y0 + 1.8 && Math.hypot(c.x - g.x, c.d - g.d) < 1.65 && !M.abrigado(g, c.x, c.d))[0]; if (q) { g.presa = q; g.minha = q.minha; if (!q.longe) Object.assign(q, { presa: true, vx: 0, vd: 0, vy: 0, tombo: 0, mergulho: false, barriga: 0, chao: false }); } } }
+    else if (g.est === 'fecha') { g.abre += (0 - g.abre) * Math.min(1, 16 * dt); if (g.t < 0) { g.est = 'sobe'; g.t = 1.7; } }
+    else if (g.est === 'sobe') { g.h += (5.4 - g.h) * Math.min(1, 3 * dt); if (g.presa && g.h > 4.4) { g.d += (g.dVolta - g.d) * Math.min(1, 4 * dt); M.desviaBarraca(g); } if (g.t < 0) { if (g.presa) { const q = g.presa; if (!q.longe) Object.assign(q, { presa: false, vy: 0, inv: 1, check: Math.max(q.check, g.check) }); g.presa = null; } g.minha = false; g.est = 'espera'; g.t = 1 + Math.random(); g.pediu = 0; } }
     if (g.presa && !g.presa.longe) { const q = g.presa, k = Math.min(1, 18 * dt); q.x += (g.x - q.x) * k; q.d += (g.d - q.d) * k; q.y += (g.y0 + g.h - 0.55 - q.y) * k; }
   }
 }
@@ -160,7 +166,7 @@ let falta = 0; function conta(dt) { falta -= dt; if (falta > 0) return; falta = 
 // Os outros são mostrados um pouquinho no passado. Esse atraso se ajusta sozinho à internet de cada um, para nunca faltar movimento.
 const curva = (p0, v0, p1, v1, h, k) => { const D = p1 - p0; if (Math.abs(v0 * h) > 2 * Math.abs(D) + 0.6 || Math.abs(v1 * h) > 2 * Math.abs(D) + 0.6) return p0 + D * k; const k2 = k * k, k3 = k2 * k; return (2 * k3 - 3 * k2 + 1) * p0 + (k3 - 2 * k2 + k) * h * v0 + (3 * k2 - 2 * k3) * p1 + (k3 - k2) * h * v1; };
 function segue(c) {
-  if (c.sumiu) { c.y = -200; return; } const f = c.fila; if (!f.length) return; const quer = Math.max(0.16, Math.min(0.9, (c.pior ?? 0.2) + 0.13)); c.lag ??= quer; c.lag += Math.max(-0.05 / 90, Math.min(0.35 / 90, quer - c.lag));
+  if (c.sumiu) { c.y = -200; return; } const f = c.fila; if (!f.length) return; const quer = Math.max(0.16, Math.min(2, (c.pior ?? 0.2) + 0.13)); c.lag ??= quer; c.lag += Math.max(-0.05 / 90, Math.min(0.35 / 90, quer - c.lag));
   const t = relogio - c.lag; while (f.length > 2 && f[1].t <= t) f.shift(); const a = f[0], b = f[1]; let x, d, y, vx, vd, s = a, corte = false;
   if (b && t >= a.t && t <= b.t) { const h = Math.max(0.001, b.t - a.t), k = (t - a.t) / h; corte = Math.hypot(b.x - a.x, b.d - a.d) > 5 || b.y - a.y > 5; if (corte) { ({ x, d, y, vx, vd } = b); s = b; } else { x = curva(a.x, a.vx, b.x, b.vx, h, k); d = curva(a.d, a.vd, b.d, b.vd, h, k); y = !(a.b & 1) && !(b.b & 1) ? curva(a.y, a.vy, b.y, b.vy, h, k) : a.y + (b.y - a.y) * k; vx = a.vx + (b.vx - a.vx) * k; vd = a.vd + (b.vd - a.vd) * k; if (k > 0.5) s = b; } }
   else { const u = b && t > b.t ? b : a, e = Math.max(0, Math.min(0.4, t - u.t)), m = e - e * e * 1.25; s = u; x = u.x + u.vx * m; d = u.d + u.vd * m; y = u.b & 1 ? u.y : u.y + u.vy * m; vx = u.vx * (1 - e * 2.5); vd = u.vd * (1 - e * 2.5); }
@@ -182,7 +188,7 @@ const estado = {};
 function posar(c, dt, al) {
   const x = c.px + (c.x - c.px) * al, d = c.pd + (c.d - c.pd) * al, y = c.py + (c.y - c.py) * al, v = Math.hypot(c.vx, c.vd), b = c.b; Object.assign(c, { ix: x, id: d, iy: y });
   c.passo += v * dt * 2.25; const cor = c.chao && v > 0.7 && c.tombo <= 0; const alvo = c.fim && c.parou ? Math.PI : v > 0.7 && c.tombo <= 0 && !c.empurra ? Math.atan2(c.vx, -c.vd) : c.rumo; const df = Math.atan2(Math.sin(alvo - c.rumo), Math.cos(alvo - c.rumo)); c.rumo += df * Math.min(1, 14 * dt);
-  b.raiz.position.set(x, y, -d); b.raiz.rotation.y = c.rumo; const g = b.giro, k = Math.min(1, 16 * dt);
+  b.raiz.position.set(x, y, -d); const pe = c.chao && c.em, tz = pe && pe.tilt ? pe.a : pe && pe.rolo ? -Math.asin(Math.max(-0.8, Math.min(0.8, (x - pe.x) / pe.r))) * 0.7 : 0, tx = pe && pe.rampa ? -pe.ang : 0, kt = Math.min(1, 14 * dt); c.tz = (c.tz || 0) + (tz - (c.tz || 0)) * kt; c.tx = (c.tx || 0) + (tx - (c.tx || 0)) * kt; b.raiz.rotation.set(0, 0, 0); b.raiz.rotateX(c.tx); b.raiz.rotateZ(c.tz); b.raiz.rotateY(c.rumo); const g = b.giro, k = Math.min(1, 16 * dt);
   if (c.tombo > 0 && !c.barriga) { c.rx += c.gx * dt; c.rz += c.gz * dt; g.rotation.set(c.rx * 1.2, 0, c.rz * 1.2); } else { c.rx = c.rz = 0; for (const e of ['x', 'z']) g.rotation[e] = Math.atan2(Math.sin(g.rotation[e]), Math.cos(g.rotation[e])); const inc = c.mergulho || c.barriga ? 1.35 : c.empurra ? 0.4 : cor ? 0.12 + Math.min(0.12, v * 0.012) : 0; g.rotation.x += (inc - g.rotation.x) * k; const lado = c.presa ? Math.sin(tempo * 7) * 0.22 : cor ? Math.sin(c.passo) * 0.07 : 0; g.rotation.z += (lado - g.rotation.z) * k; }
   const am = c.amassa; g.scale.set(1 + am * 0.45, 1 - am * 0.6, 1 + am * 0.45); g.position.y = b.base * (1 - am * 0.6) + (cor ? Math.abs(Math.sin(c.passo)) * 0.1 : 0) - (c.barriga ? 0.32 : 0);
   Object.assign(estado, { correndo: cor, passo: c.passo, ar: !c.chao && !c.presa, mergulho: c.mergulho || c.barriga, presa: c.presa || !!c.caiDoCeu, festa: c.fim && c.parou, empurra: c.empurra > 0 || (c.minha && ent.segura && fase === 'corre' && !c.presa), parado: !cor, tempo: tempo + c.i, vy: c.vy }); animar(b, estado, dt);

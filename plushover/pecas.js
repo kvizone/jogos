@@ -1,6 +1,6 @@
 // Ferramentas de cenário do Plushover: blocos fofos, peças torneadas, adesivos e pisos.
 // Tudo que é criado entra no "grupo da vez" (emGrupo), assim cada módulo monta o seu pedaço.
-import { THREE, comMapa, ROSA, AZUL, AMARELO, CREME, toon, matContorno, malha, caixaArred } from './base.js?v=4';
+import { THREE, comMapa, ROSA, AZUL, AMARELO, CREME, toon, matContorno, malha, caixaArred } from './base.js?v=5';
 export const ROXO = 0x7b5cff, VERDE = 0x53d37e, CEU = 0x8fd9f2, VERM = 0xff472f, ROSAC = 0xff8fc0, LILAS = 0xb9a3ff, L = 14;
 let fixo = new THREE.Group(), texturas = new THREE.Group(); export const emGrupo = (f, t) => { fixo = f; texturas = t; };
 export const claro = (c, k) => new THREE.Color(c).lerp(new THREE.Color(0xffffff), k).getHex(), escuro = (c, k) => new THREE.Color(c).lerp(new THREE.Color(0x1b1450), k).getHex();
@@ -39,6 +39,12 @@ export function chao(m, l0, l1, { x0 = -L / 2, x1 = L / 2, y = 0, cor = m.cor, t
   if (!liso && w > 2 && p > 2) { const mapa = lajota(cor, tipo); mapa.repeat.set((w - 1.5) / 4, (p - 1.4) / 4); noChao(new THREE.PlaneGeometry(w - 1.5, p - 1.4), comMapa(mapa), cx, c, y + 0.012, texturas, 0); }
   for (const s of [-1, 1]) bloco(0.62, 0.42, p - 0.1, beira, [cx + s * (w / 2 - 0.32), y - 0.13, -c], 0.2); for (const l of [l0 + 0.36, l1 - 0.36]) bloco(w - 0.1, 0.42, 0.62, beira, [cx, y - 0.13, -l], 0.2);
   const n = Math.max(1, Math.round((p - 0.4) / 3.4)), lp = (p - 0.3) / n; for (let i = 0; i < n; i++) for (const s of [-1, 1]) bloco(0.7, 1.35, lp - 0.05, i % 2 ? s1 : s2, [cx + s * (w / 2 - 0.12), y - 1.05, -(l0 + 0.15 + lp * (i + 0.5))], 0.3, fixo, 1);
-  const k = p < 5 ? 1 : Math.max(1, Math.round(w / 3.5)), lx = (w - 0.3) / k; for (let i = 0; i < k; i++) for (const l of [l0 + 0.2, l1 - 0.2]) bloco(lx - 0.05, 1.35, 0.7, i % 2 ? s2 : s1, [x0 + 0.15 + lx * (i + 0.5), y - 1.05, -l], 0.3, fixo, 1);
+  const k = p < 5 ? 1 : Math.max(1, Math.round(w / 3.5)), lx = (w - 0.3) / k; for (let i = 0; i < k; i++) for (const l of [l0 + 0.37, l1 - 0.37]) bloco(lx - 0.05, 1.35, 0.7, i % 2 ? s2 : s1, [x0 + 0.15 + lx * (i + 0.5), y - 1.05, -l], 0.3, fixo, 1);
   if (w > 3.4) bloco(w - 2, 2, Math.max(1.4, p - 2), AZUL, [cx, y - 2.4, -c], 0.6, fixo, 1);
 }
+
+// ---------- corpo do bichinho: mesma medida do desenho ----------
+// em pé ele tem 0,55 de raio; rolando no ar ou de barriga ocupa mais espaço
+export const corpo = (c) => (c.barriga || c.mergulho ? 0.66 : c.tombo > 0 ? 0.78 : 0.55), ALTURA = 1.5;
+// tira o bichinho de dentro de um objeto, um pouquinho por vez, e zera a velocidade que o levava para lá
+export function sai(c, nx, nl, falta, max = 0.15) { if (falta <= 0) return; const k = Math.min(max, falta), v = c.vx * nx + c.vd * nl; c.x += nx * k; c.d += nl * k; if (v < 0) { c.vx -= v * nx; c.vd -= v * nl; } }
