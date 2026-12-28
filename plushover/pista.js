@@ -1,9 +1,9 @@
 // A pista do Plushover: monta os módulos sorteados em fila e responde onde é chão, o que se mexe e o que aparece.
 // d = distância percorrida (o mundo anda para -z). x = lado. y = altura.
-import { THREE, traco, ROSA, AZUL, AMARELO, CREME, matContorno, esferaB, assar } from './base.js?v=3';
-import { criarBoneco } from './bonecos.js?v=3';
-import { ROXO, L, bloco, cil, peca, torno, seta, placa, xadrez, somb, contato, noChao, adesivo, chao, emGrupo, ceu } from './pecas.js?v=3';
-import { MODULOS, CATEGORIAS, sorteia, desenhaGarra, poseGarra } from './modulos.js?v=3';
+import { THREE, traco, ROSA, AZUL, AMARELO, CREME, matContorno, esferaB, assar, comMapa } from './base.js?v=4';
+import { criarBoneco } from './bonecos.js?v=4';
+import { ROXO, L, bloco, cil, peca, torno, seta, placa, xadrez, somb, contato, noChao, adesivo, tela, chao, emGrupo, ceu } from './pecas.js?v=4';
+import { MODULOS, CATEGORIAS, sorteia, desenhaGarra, poseGarra } from './modulos.js?v=4';
 export { L, bloco, cil, peca, ceu, desenhaGarra, poseGarra, MODULOS, CATEGORIAS, sorteia };
 await Promise.race([document.fonts?.load?.('800 40px Unbounded'), new Promise((r) => setTimeout(r, 2500))]).catch(() => {});   // as placas são pintadas com esta letra
 export const mundo = new THREE.Scene(), NADA = -99;
@@ -34,15 +34,47 @@ ligado(() => {
 const LINHA = 16, enfeite = ligado(() => [[-4, 9.2, 4], [4, 8.6, 2]].map(([x, y, d], i) => { const { g, dedos } = desenhaGarra(); g.scale.setScalar(1.1); g.position.set(x, y, -d); poseGarra(dedos, 1); mundo.add(g); return { g, x, i }; }));
 traco.v = 0; traco.auto = 0.05;
 // ---------- em volta ----------
-const nuvens = [];
-{ let s = 77; const r = () => (s = (s * 16807) % 2147483647) / 2147483647; const mk = (e) => { const g = new THREE.Group(); for (const [x, y, z, q] of [[0, 0, 0, 1.3], [1.4, -0.2, 0.2, 0.95], [-1.4, -0.25, 0.1, 0.9], [0.6, 0.65, -0.2, 0.85], [-0.6, 0.45, 0.3, 0.8], [2.3, -0.5, 0, 0.6], [-2.2, -0.5, 0, 0.6]]) peca(esferaB, 0xffffff, [x * e, y * e, z * e], 0, g, [q * e, q * e * 0.82, q * e * 0.85]); const w = traco.auto; traco.auto = 0; const a = assar(g); traco.auto = w; a.children.forEach((m) => { m.castShadow = m.receiveShadow = false; }); return a; };
+const nuvens = []; let nuvem = null, estrela = null;
+{ let s = 77; const r = () => (s = (s * 16807) % 2147483647) / 2147483647; const mk = (e) => { const g = new THREE.Group(); for (const [x, y, z, q] of [[0, 0, 0, 1.3], [1.4, -0.2, 0.2, 0.95], [-1.4, -0.25, 0.1, 0.9], [0.6, 0.65, -0.2, 0.85], [-0.6, 0.45, 0.3, 0.8], [2.3, -0.5, 0, 0.6], [-2.2, -0.5, 0, 0.6]]) peca(esferaB, 0xffffff, [x * e, y * e, z * e], 0, g, [q * e, q * e * 0.82, q * e * 0.85]); const w = traco.auto; traco.auto = 0; const a = assar(g); traco.auto = w; a.children.forEach((m) => { m.castShadow = m.receiveShadow = false; }); return a; }; nuvem = mk;
   for (let i = 0; i < 44; i++) { const g = mk(1.2 + r() * 1.5); const x = (i % 2 ? 1 : -1) * (21 + r() * 20); g.position.set(x, -11 + r() * 17, -(i * 6.8 - 12)); mundo.add(g); nuvens.push({ g, x, f: r() * 6 }); }
-  const est = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2 + Math.PI / 2, q = i % 2 ? 0.5 : 1; est[i ? 'lineTo' : 'moveTo'](Math.cos(a) * q, Math.sin(a) * q); } est.closePath(); const ge = new THREE.ExtrudeGeometry(est, { depth: 0.24, bevelEnabled: true, bevelSize: 0.16, bevelThickness: 0.16, bevelSegments: 5 }); ge.center();
+  const est = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2 + Math.PI / 2, q = i % 2 ? 0.5 : 1; est[i ? 'lineTo' : 'moveTo'](Math.cos(a) * q, Math.sin(a) * q); } est.closePath(); const ge = new THREE.ExtrudeGeometry(est, { depth: 0.24, bevelEnabled: true, bevelSize: 0.16, bevelThickness: 0.16, bevelSegments: 5 }); ge.center(); estrela = ge;
   for (let i = 0; i < 24; i++) { const g = new THREE.Group(); peca(ge, [AMARELO, ROSA, ROXO][i % 3], [0, 0, 0], 0, g, [0.85, 0.85, 0.85], 'liso'); const a = assar(g), x = (i % 2 ? -1 : 1) * (11 + r() * 3); a.position.set(x, 2.4 + r() * 4, -(14 + i * 9)); mundo.add(a); nuvens.push({ g: a, x, f: r() * 6, gira: 1 }); }
   // plateia: pelúcias gigantes sentadas nas nuvens
   traco.auto = 0; traco.v = 1; [['pitu', -21, -3, 44, 0.9], ['pacoca', 22, -5, 78, -0.9], ['gata', -22, -5, 116, 0.8], ['quiabo', 21, -4, 150, -0.8], ['madame', -21, -5, 188, 0.8]].forEach(([id, x, y, d, ry]) => { const b = criarBoneco(id, {}, 11); b.raiz.position.set(x, y - 2, -d); b.raiz.rotation.y = ry; b.pernas.forEach((p) => { p.rotation.x = -1.45; }); b.raiz.traverse((o) => { o.castShadow = o.receiveShadow = false; }); mundo.add(b.raiz); const n = mk(3.4); n.position.set(x, y - 2.2, -d); mundo.add(n); nuvens.push({ g: n, x, f: 0, fixa: 1 }); nuvens.push({ boneco: b, f: d }); }); traco.v = 0; traco.auto = 0.05; }
 traco.v = 1; traco.auto = 0; mundo.add(larg.g, cheg.g); mundo.background = ceu('#7fd0f0', '#97dcf6', 0.4, null); mundo.fog = new THREE.Fog(0xa9e0f6, 42, 86);
 const plateia = mundo.children.filter((o) => Math.abs(o.position.x) > 18 && o !== larg.g && o !== cheg.g);
+
+// ---------- a pista da tela de início ----------
+// a turma corre parada no lugar e o chão é que passa por baixo. v = velocidade em metros por segundo
+export function esteiraInicio(pai) {
+  const LG = 7.6, F = 8, Z0 = 14, COMP = 88, t = tela(LG, F, (x, w, h) => { const q = w / 4, a = h / 4; for (let i = 0; i < 4; i++) for (let k = 0; k < 4; k++) { x.fillStyle = (i + k) % 2 ? '#ffc04a' : '#ffb11f'; x.fillRect(i * q, k * a, q + 1, a + 1); } x.fillStyle = '#ffdc94'; x.fillRect(0, 0, w, h * 0.09); x.fillStyle = '#f2930f'; x.fillRect(0, h * 0.09, w, h * 0.06); }, 64); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, COMP / F);
+  const p = new THREE.Mesh(new THREE.PlaneGeometry(LG, COMP), comMapa(t)); p.rotation.x = -Math.PI / 2; p.position.set(0, 0.01, Z0 - COMP / 2); p.receiveShadow = true; pai.add(p);
+  const anda = new THREE.Group(), gomo = 2, n = Math.ceil(COMP / gomo) + 2, monta = new THREE.Group(); for (let i = 0; i < n; i++) for (const s of [-1, 1]) bloco(0.8, 1.15, gomo - 0.06, i % 2 ? CREME : ROSA, [s * (LG / 2 + 0.3), -0.3, -i * gomo], 0.3, monta, 2); anda.add(assar(monta)); pai.add(anda); bloco(LG, 1.2, COMP, AMARELO, [0, -0.62, Z0 - COMP / 2], 0.2, pai);
+  const nuv = [-1, 1, -1, 1, -1, 1, -1, 1].map((s, i) => { const g = nuvem(1.1 + (i * 0.37) % 0.7); g.position.set(s * (8.5 + (i * 2.3) % 4), -2.4 + (i * 1.7) % 2.2, 0); pai.add(g); return { g, z: -i * 9 }; }); let d = 0;
+  return (m) => { d += m; t.offset.y = -(d / F) % 1; anda.position.z = Z0 + gomo * 2 - d % (gomo * 2); for (const q of nuv) { const z = ((q.z - d * 0.55) % 72 + 72) % 72; q.g.position.z = z - 62; q.g.scale.setScalar(Math.min(1, (72 - z) / 6, z / 10)); } };
+}
+
+// ---------- a sala de espera: a turma dentro da máquina de pelúcia ----------
+const presente = (pai, x, y, z, e, cor, fita, ry) => { const g = new THREE.Group(); bloco(2, 1.7, 2, cor, [0, 0.85, 0], 0.2, g); bloco(0.42, 1.76, 2.06, fita, [0, 0.85, 0], 0.1, g, 1); bloco(2.06, 1.76, 0.42, fita, [0, 0.85, 0], 0.1, g, 1); for (const s of [-1, 1]) peca(esferaB, fita, [s * 0.4, 1.95, 0], 0, g, [0.42, 0.24, 0.2]).rotation.z = s * 0.4; g.scale.setScalar(e); g.position.set(x, y, z); g.rotation.y = ry; pai.add(g); };
+let espera = null;
+export function salaDeEspera() {   // montada uma vez só e guardada
+  if (espera) return espera; return ligado(() => { const g = new THREE.Group(), fixo = new THREE.Group(), pinta = (l, a, f, px, pos, ry = 0, extra) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(l, a), comMapa(tela(l, a, f, px), extra)); m.position.set(...pos); m.rotation.y = ry; g.add(m); return m; };
+  // parede do fundo: listras largas, um arco claro atrás da turma e um rodapé
+  pinta(34, 24, (x, w, h) => { const n = 17; for (let i = 0; i < n; i++) { x.fillStyle = i % 2 ? '#5a37dc' : '#6643ea'; x.fillRect(i * w / n, 0, w / n + 1, h); } x.fillStyle = '#7f63fb'; x.beginPath(); x.arc(w / 2, h * 0.74, w * 0.2, Math.PI, 0); x.lineTo(w * 0.7, h); x.lineTo(w * 0.3, h); x.fill(); x.fillStyle = '#9880ff'; x.beginPath(); x.arc(w / 2, h * 0.74, w * 0.165, Math.PI, 0); x.lineTo(w * 0.665, h); x.lineTo(w * 0.335, h); x.fill(); }, 30, [0, 6, -7.4]);
+  const piso = noChao(new THREE.PlaneGeometry(13, 20), comMapa(tela(13, 20, (x, w, h) => { const q = w / 6.5; for (let i = 0; i < 7; i++) for (let k = 0; k < 10; k++) { x.fillStyle = (i + k) % 2 ? '#ff9cc8' : '#ff86bb'; x.fillRect(i * q, k * q, q + 1, q + 1); } }, 40)), 0, -3.2, 0.012, g, 0); piso.receiveShadow = true;
+  bloco(13.8, 2.4, 21, 0xff86bb, [0, -1.2, 2.8], 0.4, fixo); for (const s of [-1, 1]) bloco(0.8, 0.55, 21, CREME, [s * 6.75, -0.12, 2.8], 0.25, fixo); bloco(13.8, 0.9, 0.7, AZUL, [0, 0.4, -7], 0.28, fixo);
+  // colunas, vigas e o trilho da garra
+  for (const s of [-1, 1]) for (const z of [-6.8]) { peca(cil(0.42, 0.42, 16, 24), ROSA, [s * 6.7, 7.9, z], 0, fixo); peca(torno([[0, 0], [0.86, 0], [0.9, 0.14], [0.8, 0.5], [0.5, 0.7], [0, 0.72]], 24), AMARELO, [s * 6.7, 0, z], 0, fixo); }
+  bloco(14.4, 1.1, 1, ROSA, [0, 12.6, -6.8], 0.4, fixo); bloco(14.6, 0.34, 1.16, AMARELO, [0, 12, -6.8], 0.16, fixo); bloco(13.4, 0.5, 0.6, AZUL, [0, 13.4, -3.6], 0.22, fixo);
+  // brilho do vidro nas laterais
+  for (const s of [-1, 1]) pinta(12.6, 9, (x, w, h) => { x.clearRect(0, 0, w, h); x.fillStyle = 'rgba(255,255,255,.13)'; for (const [a, b] of [[0.16, 0.16], [0.4, 0.05]]) { x.beginPath(); x.moveTo(w * (a + 0.2), 0); x.lineTo(w * (a + b + 0.2), 0); x.lineTo(w * (a + b), h); x.lineTo(w * a, h); x.fill(); } }, 24, [s * 6.6, 5, 0], -s * Math.PI / 2);
+  // prêmios empilhados nos cantos
+  presente(fixo, -5.1, 0, -4.9, 0.95, 0x3aa7e0, AMARELO, 0.3); presente(fixo, -3.3, 0, -5.7, 0.7, AMARELO, ROSA, -0.35); presente(fixo, -4.9, 1.62, -5, 0.62, ROSA, CREME, -0.2); presente(fixo, 5, 0, -5, 0.9, 0x53d37e, CREME, -0.35); presente(fixo, 3.2, 0, -5.8, 0.66, ROSA, AMARELO, 0.4); presente(fixo, 5.1, 1.53, -5, 0.66, AMARELO, 0x3aa7e0, 0.5);
+  for (const [x, y, z, r, c] of [[-5.6, 0.95, -2.7, -0.35, AMARELO], [5.6, 0.95, -2.5, 0.4, 0x8fd9f2]]) { const m = peca(estrela, c, [x, y, z], 0, fixo, [0.95, 0.95, 0.95]); m.rotation.set(-0.25, -r, r * 0.6); }
+  g.add(assar(fixo)); const c = desenhaGarra(); c.g.scale.setScalar(0.95); g.add(c.g); return espera = { g, garra: c }; });
+}
+// pedestal de cada vaga. Vaga vazia fica apagada, esperando alguém
+export function pedestal(x, z, cor, pai) { const g = new THREE.Group(); peca(torno([[0, -0.02], [1.12, 0], [1.2, 0.08], [1.2, 0.26], [1.08, 0.34], [0, 0.35]], 24), cor ? CREME : 0xd77bb0, [0, 0, 0], 0.05, g); peca(torno([[0, 0.3], [0.94, 0.3], [0.98, 0.38], [0.96, 0.54], [0.86, 0.6], [0, 0.6]], 24), cor || 0xe995c2, [0, 0, 0], 0.05, g); g.position.set(x, 0, z); pai.add(g); }
 
 // ---------- a pista da vez ----------
 export let trechos = [], garras = [], checks = [0], META = 100, FIM = 120, yMeta = 0, quadros = [], perfis = [[-20, 0], [400, 0]], ordem = [];

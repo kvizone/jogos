@@ -1,9 +1,9 @@
 // Plushover: regras da corrida, telas e controles.
-import { THREE, AMARELO, ROSA, AZUL, CREME, toon, iluminar } from './base.js?v=3';
-import { ELENCO, ROUPAS, criarBoneco, animar } from './bonecos.js?v=3';
-import * as M from './pista.js?v=3';
-import * as C from './camera.js?v=3';
-import * as N from './rede.js?v=3';
+import { THREE, AMARELO, ROSA, AZUL, CREME, toon, iluminar } from './base.js?v=4';
+import { ELENCO, ROUPAS, criarBoneco, animar } from './bonecos.js?v=4';
+import * as M from './pista.js?v=4';
+import * as C from './camera.js?v=4';
+import * as N from './rede.js?v=4';
 const $ = (i) => document.getElementById(i), sorte = (a) => a[Math.floor(Math.random() * a.length)];
 const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const VEL = 6.7, PULO = 8.6, GRAV = 23, IDS = ['gata', 'pitu', 'madame', 'pacoca', 'quiabo'], LISTA = ['bone', 'oculos', 'coroa', 'jaqueta', 'abelha'];   // o que está liberado nesta versão
@@ -194,27 +194,31 @@ function festejar() { chover(M.mundo, 0, M.yMeta + 7, -M.META - 4.5, 14); }
 function confete(dt, piso) { for (const c of confetes) if (c.m.visible) { c.v.y = Math.max(-2.4, c.v.y - 5 * dt); c.m.position.addScaledVector(c.v, dt); c.m.rotation.set(tempo * 4 + c.g, tempo * 3 + c.g, 0); if (c.m.position.y < piso) c.m.visible = false; } }
 
 // ---------- palco das telas ----------
-const palco = new THREE.Scene(), solP = iluminar(palco, rend, 9, 1024), limpa = () => { palco.clear(); palco.add(solP, solP.target); }; let bonecos = [], garraP = null, girando = 0, giroV = 0;
+const palco = new THREE.Scene(), solP = iluminar(palco, rend, 9, 1024), limpa = () => { palco.clear(); palco.add(solP, solP.target); }; let bonecos = [], correChao = null, ritmo = 1, garraP = null, girando = 0, giroV = 0;
 const FUNDO = { azul: M.ceu('#8fd9f2', '#a4e2f7', 0.36), roxo: M.ceu('#7b5cff', '#8b70ff', 0.42) };
 const poePalco = (id, roupa, x, y, z, rumo, pose) => { const b = criarBoneco(id, roupa); b.raiz.position.set(x, y, z); b.raiz.rotation.y = rumo; palco.add(b.raiz); const s = sombra(); s.position.set(x, y + 0.03, z); palco.add(s); bonecos.push({ b, pose, rumo, i: bonecos.length, passo: Math.random() * 6 }); return b; };
 function armaPalco(novo) {
-  const pe = innerWidth < innerHeight, est = innerHeight / innerWidth; if (novo) { limpa(); bonecos = []; garraP = null; girando = 0; giroV = 0; confetes.forEach((c) => { c.m.visible = false; }); }
+  const pe = innerWidth < innerHeight, est = innerHeight / innerWidth; if (novo) { limpa(); bonecos = []; correChao = null; garraP = null; girando = 0; giroV = 0; confetes.forEach((c) => { c.m.visible = false; }); }
   if (tela === 'inicio') {
-    if (novo) { palco.background = FUNDO.azul; { M.bloco(60, 1.4, 34, AMARELO, [0, -0.7, 4], 0.4, palco); [['gata', 0, 4.3, -0.05], ['madame', -1.8, 2.2, 0.15], ['pitu', 1.8, 2, -0.2], ['pacoca', 2.5, -1.4, -0.25], ['quiabo', -2.4, -1.6, 0.25]].forEach(([id, x, z, r]) => poePalco(id, {}, x, 0, z, r, 'correndo')); garraP = M.desenhaGarra(); garraP.g.scale.setScalar(1.15); palco.add(garraP.g); } }
-    C.cameraPalco(pe ? [0, 3.4, 15.6] : [0, 3, 13], pe ? [0, 1.9, 0] : [0, 2, 0], pe ? 48 : 38, pe ? { sobe: 0.13 } : { lado: -0.2 });
+    if (novo) { palco.background = FUNDO.azul; { correChao = M.esteiraInicio(palco); correChao(0); [['gata', 0, 4.3, -0.05], ['madame', -1.8, 2.2, 0.15], ['pitu', 1.8, 2, -0.2], ['pacoca', 2.5, -1.4, -0.25], ['quiabo', -2.4, -1.6, 0.25]].forEach(([id, x, z, r]) => poePalco(id, {}, x, 0, z, r, 'correndo')); garraP = M.desenhaGarra(); garraP.g.scale.setScalar(1.15); palco.add(garraP.g); } }
+    C.cameraPalco(pe ? [0, 3.4, 15.6] : [0, 3, 13], pe ? [0, 1.9, 0] : [0, 2, 0], pe ? 48 : 38, pe ? { sobe: est < 1.9 ? 0.2 : 0.15 } : { lado: -0.2 });
   } else if (tela === 'bicho') {
     if (novo) { palco.background = FUNDO.azul; M.peca(M.cil(0.98, 1.02, 0.16, 48), AZUL, [0, -0.08, 0], 0.07, palco); poePalco(eu.bicho, eu.roupa, 0, 0, 0, 0, 'festa'); }
     C.cameraPalco([0, 1.55, 7], [0, 0.72, 0], pe ? Math.max(38, 21 * est) : 30, pe ? { sobe: 0.285 } : { lado: 0.2, sobe: 0.02 });
   } else if (tela === 'sala') {
-    if (novo) palco.background = FUNDO.roxo; C.cameraPalco([0, 5.2, 13.6], [0, 0.6, 0], pe ? Math.max(38, 23.5 * est) : 36, pe ? { sobe: -0.09 } : { lado: -0.17 }); meuLugar();
+    if (novo) palco.background = new THREE.Color(0x4a2bc4); C.cameraPalco([0, 5.4, 13.8], [0, 1.2, 0], pe ? Math.max(38, 26.5 * est) : 36, pe ? { sobe: -0.09 } : { lado: -0.215 }); meuLugar();
   } else if (tela === 'fim') {
     C.cameraPalco([0, 4.4, 13], [0, 1.5, 0], pe ? Math.max(46, 28 * est) : 42, pe ? { sobe: 0.225 } : { lado: 0.18 });
   }
 }
-const VAGAS = [[0, -3.2], [-2.35, -1.6], [2.35, -1.6], [-1.35, 1.7], [1.35, 1.7]], CORV = [AMARELO, ROSA, 0x8fd9f2, 0x53d37e, 0xffcf6b];
+const VAGAS = [[0, 2.5], [-2.15, 0.6], [2.15, 0.6], [-1.3, -2.7], [1.3, -2.7]], CORV = [AMARELO, ROSA, 0x8fd9f2, 0x53d37e, 0xffcf6b];
 // botão invisível em cima da própria personagem, com o lapisinho: é por ele que a pessoa troca de bichinho
-const vP = new THREE.Vector3(); function meuLugar() { const i = sala.findIndex((j) => j.minha), b = $('b-meu'); b.hidden = i < 0; if (i < 0) return; C.cam.updateMatrixWorld(); const [x, z] = VAGAS[i], tela2 = (y) => { vP.set(x, y, z).project(C.cam); return [(vP.x + 1) / 2 * innerWidth, (1 - vP.y) / 2 * innerHeight]; }, a = tela2(1.95), c = tela2(-0.1), h = c[1] - a[1]; b.style.cssText = `left:${a[0]}px;top:${(a[1] + c[1]) / 2}px;width:${Math.max(70, h * 0.86)}px;height:${Math.max(80, h)}px`; }
-function desenhaSala() { limpa(); bonecos = []; VAGAS.forEach(([x, z], i) => { const j = sala[i]; M.peca(M.cil(0.92, 1.04, 0.6, 36), j ? CORV[i] : 0x9c86ff, [x, -0.3, z], 0.08, palco); if (j) { poePalco(j.bicho, j.roupa, x, 0, z, 0, i % 2 ? 'parado' : 'festa'); const t = etiqueta(j.nome); t.position.set(x, i > 2 ? -0.95 : 2.35, i > 2 ? z + 1.3 : z); palco.add(t); } }); }
+const vP = new THREE.Vector3(); function meuLugar() { const i = sala.findIndex((j) => j.minha), b = $('b-meu'); b.hidden = i < 0; if (i < 0) return; C.cam.updateMatrixWorld(); const [x, z] = VAGAS[i], tela2 = (y) => { vP.set(x, y, z).project(C.cam); return [(vP.x + 1) / 2 * innerWidth, (1 - vP.y) / 2 * innerHeight]; }, a = tela2(1.95 + ALTO), c = tela2(ALTO - 0.1), h = c[1] - a[1]; b.style.cssText = `left:${a[0]}px;top:${(a[1] + c[1]) / 2}px;width:${Math.max(70, h * 0.86)}px;height:${Math.max(80, h)}px`; }
+const ALTO = 0.6; let garraS = null, vistosS = new Set();
+function desenhaSala() {
+  limpa(); bonecos = []; const s = M.salaDeEspera(); garraS = s.garra; palco.add(s.g); const agora = new Set();
+  VAGAS.forEach(([x, z], i) => { const j = sala[i]; M.pedestal(x, z, j ? CORV[i] : 0, palco); if (!j) return; const ch = String(j.n); agora.add(ch); poePalco(j.bicho, j.roupa, x, ALTO, z, 0, i % 2 ? 'parado' : 'festa'); if (vistosS.size && !vistosS.has(ch)) bonecos[bonecos.length - 1].chega = 0; const t = etiqueta(j.nome); t.position.set(x, z > 0 ? 0.1 : ALTO + 2.3, z > 0 ? z + 1.35 : z); if (z < 1.5 && z > 0) { t.scale.multiplyScalar(0.8); t.position.x *= 0.97; } palco.add(t); }); vistosS = agora;
+}
 function desenhaPodio(ordem) { limpa(); bonecos = []; palco.background = FUNDO.azul; M.bloco(40, 1.4, 22, CREME, [0, -0.7, 0], 0.4, palco); [[0, 2, AMARELO], [-2.35, 1.4, 0x8fd9f2], [2.35, 0.9, 0xff8fc0]].forEach(([x, a, cor], i) => { M.bloco(2.2, a, 2.2, cor, [x, a / 2, 0], 0.25, palco); const c = ordem[i]; if (c) poePalco(c.bicho, c.roupa, x, a, 0, 0, 'festa'); }); if (ordem[3]) poePalco(ordem[3].bicho, ordem[3].roupa, -1.5, 0, 2.7, 0.15, 'parado'); if (ordem[4]) poePalco(ordem[4].bicho, ordem[4].roupa, 1.5, 0, 2.7, -0.15, 'parado'); chover(palco, 0, 5, 0, 12); }
 
 // ---------- telas ----------
@@ -232,9 +236,12 @@ function negou(texto) { const f = $('f-sala'), t = $('tela'); aviso('s-erro', te
 function temNome() { eu.nome = $('s-nome').value.trim().replace(/\s+/g, ' ').slice(0, 12); if (eu.nome) { guarda(); return true; } negou('Escreva o seu nome.'); $('s-nome').focus(); return false; }
 $('s-nome').value = eu.nome; $('s-nome').addEventListener('input', () => aviso('s-erro', '')); $('s-nome').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('s-nome').blur(); } });
 // ---------- criar sala ou entrar com código ----------
-let online = false; const FRASE = { nao: 'Não achei essa sala. Confira o código.', cheia: 'Essa sala já está cheia.', fora: 'Não deu para conectar. Tente de novo.' };
+let online = false, bots = null; const FRASE = { nao: 'Não achei essa sala. Confira o código.', cheia: 'Essa sala já está cheia.', fora: 'Não deu para conectar. Tente de novo.' };
 const cartao = () => ({ nome: eu.nome, bicho: eu.bicho, roupa: { ...eu.roupa } }), novoCod = () => Array.from({ length: 4 }, () => sorte([...'BCDFGHJLMNPRSTVZAEIOU'])).join('');
-function sairDaSala() { clearTimeout(semDona); semDona = 0; N.sai(); online = false; rede = null; sala = []; fase = 'fora'; }
+// sem sala: quatro bots, cada um com o nome da própria personagem
+function montaBots() { const outros = IDS.filter((b) => b !== eu.bicho); sala = [{ n: 0, ...cartao(), nome: eu.nome || 'Você', minha: true }, ...outros.map((b, i) => ({ n: i + 1, nome: ELENCO[b].nome, bicho: b, roupa: bots[b] || {} }))]; }
+$('b-bots').onclick = () => { eu.nome = $('s-nome').value.trim().replace(/\s+/g, ' ').slice(0, 12); guarda(); document.activeElement?.blur(); aviso('s-erro', ''); bots = {}; const l = [...LISTA].sort(() => Math.random() - 0.5); IDS.forEach((b, i) => { bots[b] = i % 5 < 3 ? { [ROUPAS[l[i]].lugar]: l[i] } : {}; }); montaBots(); vai('sala'); };
+function sairDaSala() { clearTimeout(semDona); semDona = 0; N.sai(); online = false; bots = null; vistosS = new Set(); rede = null; sala = []; fase = 'fora'; }
 async function conecta(b, texto, faz) { const t = b.querySelector('span') || b, antes = t.textContent; aviso('s-erro', ''); for (const q of [$('b-criar'), $('b-entrar')]) q.disabled = true; t.textContent = texto; let q; try { q = await faz(); } catch { N.sai(); q = 'fora'; } t.textContent = antes; for (const k of [$('b-criar'), $('b-entrar')]) k.disabled = false; if (q !== 'ok') { negou(FRASE[q]); return; } online = true; codSala = N.R.cod; $('s-cod').value = ''; deRede(); vai('sala'); }
 $('b-criar').onclick = () => { if (!temNome()) return; document.activeElement?.blur(); SOM.toque(); conecta($('b-criar'), 'CRIANDO', async () => { await N.cria(novoCod, cartao()); return 'ok'; }); };
 $('s-cod').addEventListener('input', (e) => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4); aviso('s-erro', ''); });
@@ -253,17 +260,17 @@ function pintaBicho() {
 $('b-armario').onclick = () => { aba = aba === 'roupas' ? 'bichos' : 'roupas'; SOM.toque(); pintaBicho(); };
 $('b-pronto').onclick = () => vai('sala');
 // sala: quem entra com o código aparece aqui na hora. 
-function deRede() { sala = N.R.lista.map((j) => { const roupa = {}; for (const p of String(j.roupa || '').split(',')) if (ROUPAS[p]) roupa[ROUPAS[p].lugar] = p; return { n: j.n, nome: String(j.nome).slice(0, 14), bicho: ELENCO[j.bicho] ? j.bicho : 'gata', roupa, minha: j.minha, longe: !j.minha }; }); }
+function deRede() { if (bots) { montaBots(); return; } sala = N.R.lista.map((j) => { const roupa = {}; for (const p of String(j.roupa || '').split(',')) if (ROUPAS[p]) roupa[ROUPAS[p].lugar] = p; return { n: j.n, nome: String(j.nome).slice(0, 14), bicho: ELENCO[j.bicho] ? j.bicho : 'gata', roupa, minha: j.minha, longe: !j.minha }; }); }
 // a dona precisa ficar 8 s fora para a sala fechar: a internet dela pode só ter piscado
 let semDona = 0; function donaSumiu() { semDona = 0; if (!online || N.temDona() || N.souDona()) return; if (tela === 'corrida' || tela === 'fim') { semDona = setTimeout(donaSumiu, 4000); return; } sairDaSala(); iris(() => { abre('inicio'); aviso('s-erro', 'Quem criou a sala saiu.'); }); }
 N.R.aoMudar = () => { if (!online) return; const tinha = sala.length; if (rede && tela === 'corrida') { for (const c of gente) if (c.longe && !N.R.lista.some((j) => j.n === c.n)) { c.sumiu = true; if (c.chip) c.chip.parentElement.hidden = true; } return; } deRede(); if (!['sala', 'bicho'].includes(tela) || !N.R.info) return; if (N.temDona() || N.souDona()) { clearTimeout(semDona); semDona = 0; } else if (!semDona) semDona = setTimeout(donaSumiu, 8000); if (tela !== 'sala') return; desenhaSala(); pintaSala(); meuLugar(); if (sala.length > tinha) SOM.mola(); };
 N.R.aoLargar = (l, pista) => { if (!online || !['sala', 'bicho', 'fim', 'corrida'].includes(tela)) return; deRede(); if (sala.length < 2) return; iris(() => { rede = { zero: l - ABRE * 1000, passos: 0, pista }; formar(sala); abre('corrida'); montaChips(); largada(); }); };
 let codSala = '';
 const caixas = (e, t) => { e.innerHTML = ''; for (const l of t) { const q = document.createElement('span'); q.textContent = l; e.append(q); } };
-function pintaSala() { caixas($('cx-sala'), codSala); const dona = N.souDona(), n = sala.length; $('b-comecar').disabled = !dona || n < 2; $('b-comecar').textContent = dona ? 'COMEÇAR' : 'AGUARDE A LARGADA'; $('q-sala').textContent = n < 2 ? 'Mande o código para chamar alguém' : `${n} de 5`; }
+function pintaSala() { $('t-sala').classList.toggle('bots', !!bots); if (bots) { $('q-sala').textContent = ''; $('b-comecar').disabled = false; $('b-comecar').textContent = 'COMEÇAR'; return; } caixas($('cx-sala'), codSala); const dona = N.souDona(), n = sala.length; $('b-comecar').disabled = !dona || n < 2; $('b-comecar').textContent = dona ? 'COMEÇAR' : 'AGUARDE A LARGADA'; $('q-sala').textContent = n < 2 ? '' : `${n} de 5`; }
 $('b-mandar').onclick = async () => { let ok = false; const url = `${location.origin}${location.pathname}?sala=${codSala}`; if (online && navigator.share && matchMedia('(pointer: coarse)').matches) { try { await navigator.share({ title: 'Plushover', text: `Vem correr comigo no Plushover! Código da sala: ${codSala}`, url }); return; } catch (e) { if (e.name === 'AbortError') return; } } try { await navigator.clipboard.writeText(codSala); ok = true; } catch {} $('b-mandar').lastChild.textContent = ok ? 'CÓDIGO COPIADO' : codSala; setTimeout(() => { $('b-mandar').lastChild.textContent = 'MANDAR CÓDIGO'; }, 1600); };
-$('b-comecar').onclick = async () => { SOM.toque(); const b = $('b-comecar'); b.disabled = true; await N.larga().catch(() => { b.disabled = false; }); };
-const praSala = () => { if (online && !semDona && !N.temDona() && !N.souDona()) semDona = setTimeout(donaSumiu, 1500); fase = 'fora'; rede = null; vai(online ? 'sala' : 'inicio'); }; $('b-sair').onclick = praSala; $('b-denovo').onclick = praSala; $('b-fimsair').onclick = () => { sairDaSala(); vai('inicio'); };
+$('b-comecar').onclick = async () => { SOM.toque(); if (bots) { if (!ocupado) iris(() => { rede = null; montaBots(); formar(sala); abre('corrida'); montaChips(); largada(); }); return; } const b = $('b-comecar'); b.disabled = true; await N.larga().catch(() => { b.disabled = false; }); };
+const praSala = () => { if (online && !semDona && !N.temDona() && !N.souDona()) semDona = setTimeout(donaSumiu, 1500); fase = 'fora'; rede = null; vai(online || bots ? 'sala' : 'inicio'); }; $('b-sair').onclick = praSala; $('b-denovo').onclick = praSala; $('b-fimsair').onclick = () => { sairDaSala(); vai('inicio'); };
 function terminou() { iris(() => {   // quem ainda estava correndo termina a corrida com a tela coberta
   if (rede) { fase = 'fora'; abre('fim'); resultado(); return; } let n = 0; const mudo = ac; ac = null; while (gente.some((c) => !c.fim) && n++ < 90 * 90) passo(1 / 90); ac = mudo; for (const c of [...gente].filter((q) => !q.fim).sort((a, b) => b.d - a.d)) { c.fim = ++chegou; c.t = null; } fase = 'fora'; abre('fim'); resultado(); }); }
 function resultado() { const o = gente.filter((c) => c.fim || !c.sumiu).sort((a, b) => (a.fim ? 0 : 1) - (b.fim ? 0 : 1) || (a.fim && b.fim ? (rede ? a.t - b.t : a.fim - b.fim) : b.d - a.d)); desenhaPodio(o); armaPalco(); const r = $('res'); r.innerHTML = ''; o.forEach((c, i) => { const p = document.createElement('p'); if (c.minha) p.className = 'eu'; const a = document.createElement('i'), b = document.createElement('b'), t = document.createElement('s'); a.textContent = `${i + 1}º`; b.textContent = c.nome; t.textContent = c.t ? c.t.toFixed(1).replace('.', ',') + ' s' : ''; if (rede && !c.fim) a.textContent = '...'; p.append(a, b, t); r.append(p); }); }
@@ -303,9 +310,12 @@ function cena(dt) {
 }
 function desenhaPalco(dt) {
   if (tela === 'bicho') { if (dedo === null) { giroV *= Math.exp(-3 * dt); girando += giroV * 0.5; if (Math.abs(giroV) < 0.002) girando += Math.sin(tempo * 0.6) * 0.0016; } }
+  if (correChao) { const caido = bonecos.some((q) => q.susto > 0 && q.susto < 1.15); ritmo += ((caido ? 0 : 1) - ritmo) * Math.min(1, (caido ? 14 : 5) * dt); correChao(calmo ? 0 : 4.9 * ritmo * dt); }   // quando a turma cai, o chão para junto
   for (const q of bonecos) { const f = q.pose === 'correndo'; q.passo += dt * 11; animar(q.b, { correndo: f, festa: q.pose === 'festa' && Math.sin(tempo * 0.8 + q.i * 2) > (tela === 'bicho' ? 0.55 : 0), parado: !f, passo: q.passo, tempo: tempo + q.i }, dt); q.b.raiz.rotation.y = q.rumo + (tela === 'bicho' ? girando : 0); q.b.giro.rotation.x = f ? 0.14 : 0; q.b.giro.position.y = q.b.base + (f ? Math.abs(Math.sin(q.passo)) * 0.1 : 0); const r = Math.sin(tempo * 3 + q.i) * 0.012; q.b.giro.scale.set(1 + r, 1 - r, 1 + r); q.b.giro.rotation.z = 0;
     if (q.susto !== undefined) { q.susto += dt; const t = q.susto; if (t > 1.5) q.susto = undefined; else if (t > 0) { const cai = t < 0.22 ? (t / 0.22) ** 2 : t < 0.95 ? 1 : Math.max(0, 1 - (t - 0.95) / 0.35), bate = t > 0.22 && t < 0.5 ? Math.sin((t - 0.22) / 0.28 * Math.PI) * 0.12 : 0; q.b.giro.rotation.z = q.lado * (cai * 1.42 - bate); q.b.giro.position.y = q.b.base * (1 - cai * 0.36) + Math.max(0, Math.sin(Math.min(1, t / 0.22) * Math.PI)) * 0.5; q.b.cab.rotation.y = 0; } else q.b.cab.rotation.y = 0; }
     if (q.pulo !== undefined) { q.pulo += dt; const t = q.pulo; if (t > 0) { const u = (t % 0.5) / 0.5, h = Math.sin(u * Math.PI), am = u < 0.12 || u > 0.9 ? 0.16 : -0.08; q.b.giro.position.y = q.b.base * (1 - Math.max(0, am) * 0.6) + h * 1.05; q.b.giro.scale.set(1 + am, 1 - am, 1 + am); q.b.giro.rotation.x = 0; q.b.giro.rotation.y = Math.floor(t / 0.5) % 2 ? u * Math.PI * 2 : 0; animar(q.b, { festa: true, parado: true, passo: 0, tempo: tempo + q.i }, dt); } } }
+  for (const q of bonecos) if (q.chega !== undefined) { q.chega += dt; const t = q.chega, c = 0.42; if (t > 0.95) { q.chega = undefined; q.b.raiz.position.y = ALTO; } else { q.b.raiz.position.y = ALTO + (t < c ? 7 * (1 - (t / c) ** 2) : 0); const a = t < c ? -0.12 : Math.sin((t - c) / 0.53 * Math.PI * 3) * 0.3 * (1 - (t - c) / 0.53); q.b.giro.scale.set(1 + a * 0.6, 1 - a, 1 + a * 0.6); } }   // quem entra na sala cai da garra
+  if (tela === 'sala' && garraS) { const x = Math.sin(tempo * 0.55) * 2.6; garraS.g.position.set(x, (bots || innerWidth > innerHeight ? 5.9 : 3.9) + Math.sin(tempo * 1.1) * 0.25, -3.6); garraS.g.rotation.z = -Math.cos(tempo * 0.55) * 0.05; M.poseGarra(garraS.dedos, 0.55 + Math.sin(tempo * 1.1) * 0.35); }
   if (garraP) { const pe = innerWidth < innerHeight; garraP.g.position.set(Math.sin(tempo * 0.7) * 1.5 + 0.2, (pe ? 3.5 : 3.2) + Math.sin(tempo * 1.4) * 0.35, -1.8); garraP.g.rotation.z = Math.cos(tempo * 0.7) * 0.05; M.poseGarra(garraP.dedos, 0.6 + Math.sin(tempo * 1.4) * 0.4); } confete(dt, 0); rend.render(palco, C.cam);
 }
 rend.compile(M.mundo, C.cam); addEventListener('resize', tamanho); fotografa(); tamanho(); { const q = (new URLSearchParams(location.search).get('sala') || '').toUpperCase(); if (/^[A-Z]{4}$/.test(q)) { pedida = q; try { history.replaceState(null, '', location.pathname); } catch {} } }
