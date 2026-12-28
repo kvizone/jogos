@@ -10,9 +10,9 @@ Cada jogo fica numa pasta própria, com um `index.html` que roda sozinho no nave
 | Ladrilho (desafio do dia: cobrir a grade com retângulos do tamanho certo; em teste, fora do site) | `ladrilho/` | https://www.prismo.space/jogos/ladrilho/ |
 | Linguiça (desafio do dia: ligar os números em ordem e preencher a grade; em teste, fora do site) | `linguica/` | https://www.prismo.space/jogos/linguica/ |
 | Queeeeen! (desafio do dia: uma rainha por linha, coluna e cor, sem encostar; em teste, fora do site) | `queeeeen/` | https://www.prismo.space/jogos/queeeeen/ |
-| Soneca (jogo livre: tocar muda o quadradinho e os vizinhos, até todos dormirem; em teste, fora do site) | `soneca/` | https://www.prismo.space/jogos/soneca/ |
-| Jujuba (jogo livre: trocar de cor e grudar nos vizinhos até cobrir a grade, com limite de jogadas; em teste, fora do site) | `jujuba/` | https://www.prismo.space/jogos/jujuba/ |
-| Borboleta (jogo livre: descobrir as peças que ficam iguais de cabeça para baixo; em teste, fora do site) | `borboleta/` | https://www.prismo.space/jogos/borboleta/ |
+| Soneca (jogo livre: tocar muda o quadradinho e os vizinhos, até todos dormirem; no ar pela Easy Prismy) | `soneca/` | https://www.prismo.space/jogos/soneca/ |
+| Jujuba (jogo livre: trocar de cor e grudar nos vizinhos até cobrir a grade, com limite de jogadas; no ar pela Easy Prismy) | `jujuba/` | https://www.prismo.space/jogos/jujuba/ |
+| Borboleta (jogo livre: descobrir as peças que ficam iguais de cabeça para baixo; no ar pela Easy Prismy) | `borboleta/` | https://www.prismo.space/jogos/borboleta/ |
 | Chiclete (ligar bolinhas da mesma cor, à vontade, com ou sem tempo; em teste, fora do site) | `chiclete/` | https://www.prismo.space/jogos/chiclete/ |
 | Cobogó (encaixar triângulos, quadrados e paralelogramos e fechar linhas e colunas; jogo livre; no ar pela Easy Prismy) | `cobogo/` | https://www.prismo.space/jogos/cobogo/ |
 | Tetris de 60 segundos (no estilo Easy Prismy, ganha quem pontua mais; não é o Tetris em pixel art) | `tetris2/` | https://www.prismo.space/jogos/tetris2/ |
@@ -54,15 +54,24 @@ Queeeeen!, Ladrilho e Linguiça têm um desafio por dia (horário de Brasília) 
 - **Desistir:** mostra a solução e o ranking, mas a pessoa não entra nele.
 - **Fazer desafios novos:** compile e rode `<jogo>/ferramentas/gerador.c` e separe por dia com `ferramentas-desafios/semana.py`. O `ferramentas-desafios/confere.py` confere a solução única com outro método (ele lê `queeeeen.js`, `ladrilho.js` e `linguica.js` na mesma pasta).
 
-Soneca, Jujuba e Borboleta são só de jogo livre: sem desafio do dia, sem nome e sem ranking. O Borboleta sorteia um tabuleiro de `borboleta/desafios.js` (feito com `borboleta/ferramentas/gerador.c`; `borboleta/?tabuleiro=5` abre um certo). Soneca e Jujuba têm níveis, guardados no aparelho.
+Soneca, Jujuba, Borboleta, Chiclete, Cobogó e Fry Fly não têm desafio do dia, mas têm nome e ranking do mês, feitos pelo `ranking.js` (um arquivo só para os seis). Cada um grava em `jogos/<jogo>-AAAA-MM`:
+
+- **Soneca e Jujuba:** cada vitória vale o número do nível, e os pontos se somam no mês.
+- **Fry Fly:** quantas fases a pessoa venceu no mês. Pular não conta.
+- **Borboleta:** o melhor tempo (no banco, 90000 menos os segundos).
+- **Chiclete e Cobogó:** a melhor partida. No Chiclete, só a com tempo.
+
+Se a pessoa sair antes de gravar, os pontos ficam no aparelho e vão na próxima visita. `?demo` mostra um ranking de exemplo; `?nivel=` e `?tabuleiro=` são para teste e não contam.
+
+ O Borboleta sorteia um tabuleiro de `borboleta/desafios.js` (feito com `borboleta/ferramentas/gerador.c`; `borboleta/?tabuleiro=5` abre um certo). Soneca e Jujuba têm níveis, guardados no aparelho.
 
 - **Soneca:** 10 níveis, que sobem a cada vitória (`niveis` no `CONFIG`: lado da grade e quantos toques faltam). Os tabuleiros são criados na hora, sempre com solução, e os que se resolvem sozinhos são descartados. São 2 dicas por partida. `soneca/?nivel=5` abre em um nível.
 - **Jujuba:** 7 níveis, que sobem a cada vitória, com 130 tabuleiros cada em `jujuba/desafios.js` (feitos com `jujuba/ferramentas/gerador.c`). Tem limite de jogadas: o melhor resultado conhecido do tabuleiro mais a `folga` do nível (no `CONFIG`). Quem perde tenta o mesmo tabuleiro. `jujuba/?nivel=5` abre em um nível.
 - **Borboleta:** grade 7x7, com 631 tabuleiros, todos com solução única e sem os fáceis (`DUVIDA`, no gerador). As 2 dicas montam uma peça inteira cada.
 
-O Chiclete é só de jogo livre, sem nome e sem ranking, em dois modos: com tempo (60 segundos, em `CONFIG.segundos`) e sem tempo, que fica guardado no aparelho. O ranking mensal saiu em 27/12/2026, por enquanto. Para trazer de volta, o código está no commit `8672565`.
+O Chiclete tem dois modos: com tempo (60 segundos, em `CONFIG.segundos`) e sem tempo, que fica guardado no aparelho.
 
-O Cobogó é só de jogo livre, sem nome e sem ranking. Cada casa da grade tem 4 quartos, porque uma peça pode ocupar metade dela na diagonal. As peças e a chance de cada uma ficam em `FORMAS`; elas crescem conforme a pessoa fecha linhas (o máximo chega na linha 20), e as três da vez sempre têm um jeito de encaixar. Pontos em `CONFIG.pontosPorLinha`: uma linha vale 10, duas de uma vez 30, três 60. A partida em andamento fica guardada no aparelho.
+No Cobogó, cada casa da grade tem 4 quartos, porque uma peça pode ocupar metade dela na diagonal. As peças e a chance de cada uma ficam em `FORMAS`; elas crescem conforme a pessoa fecha linhas (o máximo chega na linha 20), e as três da vez sempre têm um jeito de encaixar. Pontos em `CONFIG.pontosPorLinha`: uma linha vale 10, duas de uma vez 30, três 60. A partida em andamento fica guardada no aparelho.
 
 O `tetris2/` é outro jogo, separado do `tetris/` (pixel art). A partida dura 60 segundos (`CONFIG.segundos`), só linha fechada vale ponto, e se a pilha chega no topo o tabuleiro esvazia e a partida continua. O ranking é do mês, em `jogos/tetris2-AAAA-MM`, com a melhor pontuação de cada nome. `?demo` mostra um ranking de exemplo.
 

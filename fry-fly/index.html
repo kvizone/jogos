@@ -158,7 +158,9 @@
     </section>
   </main>
   <div id="janela" class="janela" hidden><div class="cartao" role="dialog" aria-modal="true" aria-labelledby="titulo-fim"><h2 id="titulo-fim">Virou frita!</h2><svg id="quadro" viewBox="0 0 160 124" aria-hidden="true"></svg><div class="botoes"><button id="btn-denovo" class="btn" type="button">Tentar de novo</button><button id="btn-outro" class="btn" type="button">Sair</button></div></div></div>
+  <script src="/jogos/nomes.js"></script>
   <script src="/jogos/easy.js"></script>
+  <script src="/jogos/ranking.js"></script>
   <script>
     "use strict";
     const C = { azul: "#0134a7", preto: "#171614", verde: "#53d37e", amarelo: "#ffb11f", rosa: "#f8135b", laranja: "#ff472f", creme: "#fff6e6", vazio: "#f0e6d9", ceu: "#8db4ff", batata: "#dda05a", aviso: "#ffdc9a" };
@@ -354,7 +356,7 @@
       if (py < cobertas(f, jogadas)) fritar();
     }
     function ganhou() {
-      const c = conta; estado = "ganhou"; Som.ganha(); vibrar([15, 30, 15]); fase++; try { localStorage.setItem(CHAVE, fase); } catch (e) { /* ignora */ }
+      const c = conta; estado = "ganhou"; Ranking.registrar(1); Som.ganha(); vibrar([15, 30, 15]); fase++; try { localStorage.setItem(CHAVE, fase); } catch (e) { /* ignora */ }
       relogio = 0; setTimeout(() => { if (conta === c) abrirFase(true); }, 750);
     }
     /* ============================================================
@@ -413,7 +415,7 @@
     function abrirFim() {
       if (show.aberto || estado !== "fritou") return; show.aberto = true; const c = conta;
       $("bolhas").innerHTML = $("pingos").innerHTML = ""; $("batata").style.visibility = "hidden"; $("cena").style.transform = "";
-      $("btn-outro").textContent = tentativas >= 3 ? "Pular fase" : "Sair"; $("janela").hidden = false; $("btn-denovo").focus({ preventScroll: true });
+      $("btn-outro").textContent = tentativas >= 3 ? "Pular fase" : "Sair"; $("janela").hidden = false; Ranking.mostrar(); $("btn-denovo").focus({ preventScroll: true });
       for (let i = 0; i < 5; i++) setTimeout(() => { if (conta === c) Som.encaixa(i); }, 260 + i * 90);
     }
 
@@ -441,6 +443,11 @@
     }
 
     /* ============================================================
+       RANKING DO MÊS (../ranking.js): quantas fases a pessoa venceu no mês. Pular não conta
+       ============================================================ */
+    const Ranking = window.PRISMO_RANKING.criar({ id: "fry-fly", soma: true, texto: (p) => p + (p === 1 ? " fase" : " fases"), exemplo: [["LEO", 37], ["NINA", 29], ["BIA", 18], ["TOMAS", 11], ["IVO", 5]], som: () => Som.botao() });
+
+    /* ============================================================
        CONTROLES
        ============================================================ */
     let dedo = null; const cena = $("cena"), ladoDe = (e) => { const dx = e.clientX - dedo.x, dy = e.clientY - dedo.y; return Math.hypot(dx, dy) < 18 ? null : Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "dir" : "esq") : dy > 0 ? "baixo" : "cima"; };
@@ -450,12 +457,12 @@
     cena.addEventListener("pointercancel", () => { dedo = null; sombra(null); });
     window.addEventListener("keydown", (e) => { if (tela !== "jogo" || !$("janela").hidden) return; const l = { ArrowUp: "cima", ArrowDown: "baixo", ArrowLeft: "esq", ArrowRight: "dir" }[e.key]; if (l) { e.preventDefault(); if (!e.repeat) jogar(l); } });
     cena.addEventListener("pointerdown", () => { if (estado === "fritou" && relogio > .4) abrirFim(); }); // tocar pula a animação
-    $("btn-jogar").addEventListener("click", () => { Som.botao(); abrirFase(true); });
+    $("btn-jogar").addEventListener("click", () => Ranking.jogar(() => abrirFase(true)));
     $("btn-denovo").addEventListener("click", () => { Som.botao(); abrirFase(false); });
     const sair = () => { conta++; Som.botao(); window.EASY_PRISMY.sair(); }; // volta para a tela principal dos minijogos. A fase fica guardada
     $("btn-outro").addEventListener("click", () => { if (tentativas >= 3) { Som.botao(); fase++; try { localStorage.setItem(CHAVE, fase); } catch (e) { /* ignora */ } abrirFase(true); } else sair(); });
     $("btn-voltar").addEventListener("click", sair); $("btn-sair").addEventListener("click", sair);
-    document.addEventListener("contextmenu", (e) => e.preventDefault()); window.addEventListener("resize", medir);
+    document.addEventListener("contextmenu", (e) => { if (e.target !== Ranking.campo) e.preventDefault(); }); window.addEventListener("resize", () => { if (document.activeElement !== Ranking.campo) medir(); });
 
     $("oleo").innerHTML = onda(0, 3000); medir(); desenharInicio();
     let antes = 0; requestAnimationFrame(function volta(t) { const dt = Math.min(.05, (t - (antes || t)) / 1000); antes = t; quadro(dt); requestAnimationFrame(volta); });

@@ -131,7 +131,9 @@
     </div>
   </div>
 
+  <script src="/jogos/nomes.js"></script>
   <script src="/jogos/easy.js"></script>
+  <script src="/jogos/ranking.js"></script>
   <script>
     "use strict";
     /* ============================================================
@@ -304,7 +306,9 @@
     }
     setInterval(relogio, 200);
 
+    let valeu = 0; // pontos desta partida
     function comecar() {
+      valeu = 0;
       hoje = { casas: Array(T).fill(0), seg: 0, fim: false };
       casas = hoje.casas; historico = []; travado = false; cursor = tocada = -1; viraram = [];
       $("nivel").textContent = CONFIG.textos.nivel + nivel; $("janela").hidden = true; $("tela-jogo").classList.remove("acabou-jogo");
@@ -322,6 +326,7 @@
     let gesto = null;
     function fechar(n) {
       travado = true; gesto = null; relogio(); hoje.fim = true; hoje.seg = Math.max(1, Math.round(hoje.seg));
+      valeu = nivelNaUrl ? 0 : nivel; Ranking.registrar(valeu); // com ?nivel=5 é teste, não conta
       $("relogio").textContent = tempoTexto(hoje.seg); $("btn-desfazer").disabled = $("btn-dica").disabled = true;
       desenharGrade(true); Som.fechou(n); vibrar([20, 40, 20, 40, 60]);
       setTimeout(() => { if (tela === "jogo") mostrarFim(); }, 1900);
@@ -381,6 +386,7 @@
     }
     function mostrarFim() {
       const x = CONFIG.textos, subiu = !hoje.desistiu && nivel < ULTIMO; if (!hoje.desistiu) subirNivel();
+      Ranking.mostrar(valeu);
       $("tela-jogo").classList.add("acabou-jogo");
       $("titulo-fim").textContent = hoje.desistiu ? x.desistiu : x.fechou;
       $("tempo-final").textContent = tempoTexto(hoje.seg); $("tempo-final").hidden = !!hoje.desistiu;
@@ -390,9 +396,14 @@
     function jogarOutro() { Som.botao(); abrirDesafio(); comecar(); }
 
     /* ============================================================
+       RANKING DO MÊS (../ranking.js): cada vitória vale o número do nível, e os pontos se somam
+       ============================================================ */
+    const Ranking = window.PRISMO_RANKING.criar({ id: "soneca", soma: true, texto: (p) => p.toLocaleString("pt-BR") + (p === 1 ? " pt" : " pts"), exemplo: [["BIA", 48], ["TOMAS", 41], ["NINA", 30], ["LEO", 17], ["RAFA", 9]], som: () => Som.botao() });
+
+    /* ============================================================
        BOTÕES
        ============================================================ */
-    $("btn-jogar").addEventListener("click", () => { Som.botao(); comecar(); });
+    $("btn-jogar").addEventListener("click", () => Ranking.jogar(comecar));
     $("btn-desfazer").addEventListener("click", desfazer);
     $("btn-dica").addEventListener("click", dica);
     $("btn-desistir").addEventListener("click", desistir);
@@ -401,8 +412,8 @@
       b.addEventListener("click", () => { Som.botao(); window.EASY_PRISMY.sair(); }); // volta para a tela principal dos minijogos
     });
     $("btn-outro").addEventListener("click", jogarOutro);
-    window.addEventListener("resize", medir);
-    document.addEventListener("contextmenu", (e) => e.preventDefault());
+    window.addEventListener("resize", () => { if (document.activeElement !== Ranking.campo) medir(); }); // o teclado aberto não encolhe a tela
+    document.addEventListener("contextmenu", (e) => { if (e.target !== Ranking.campo) e.preventDefault(); });
 
     medir(); abrirDesafio(); desenharInicio();
   </script>

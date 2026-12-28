@@ -130,7 +130,9 @@
     </div>
   </div>
 
+  <script src="/jogos/nomes.js"></script>
   <script src="/jogos/easy.js"></script>
+  <script src="/jogos/ranking.js"></script>
   <script src="desafios.js?v=2"></script>
   <script>
     "use strict";
@@ -164,7 +166,8 @@
     let numero = -1;
     function sortear() { const antes = numero; do numero = Math.floor(Math.random() * DESAFIOS.length); while (numero === antes); }
     sortear();
-    const pedidoNaUrl = Number(new URLSearchParams(location.search).get("tabuleiro")); if (DESAFIOS[pedidoNaUrl]) numero = pedidoNaUrl;
+    const pedidoNaUrl = parseInt(new URLSearchParams(location.search).get("tabuleiro"), 10); // sem nada no endereço, fica o sorteado
+    if (DESAFIOS[pedidoNaUrl]) numero = pedidoNaUrl;
     let solucao, pecas; // pecas: [{ l, c (centro, em meias casas), cor, nucleo (casas que tocam na bolinha) }]
     let donos;          // casa do núcleo -> peça
     const vizinhas = (c, n = N) => [c - n, c + n, c % n ? c - 1 : -1, c % n < n - 1 ? c + 1 : -1].filter((v) => v >= 0 && v < n * n);
@@ -341,6 +344,7 @@
       travado = true; gesto = null; relogio(); hoje.fim = true; hoje.seg = Math.max(1, Math.round(hoje.seg));
       $("relogio").textContent = tempoTexto(hoje.seg); $("btn-desfazer").disabled = $("btn-dica").disabled = true;
       desenharGrade(true); Som.fechou(n); vibrar([20, 40, 20, 40, 60]);
+      if (!DESAFIOS[pedidoNaUrl]) Ranking.registrar(Math.max(1, 90000 - hoje.seg)); // com ?tabuleiro=5 é teste, não conta
       setTimeout(() => { if (tela === "jogo") mostrarFim(); }, 1900);
     }
     function negar() { Som.nao(); vibrar(30); const g = $("grade"); g.classList.remove("nao"); void g.getBoundingClientRect(); g.classList.add("nao"); }
@@ -461,14 +465,19 @@
       $("titulo-fim").textContent = hoje.desistiu ? x.desistiu : x.fechou;
       $("tempo-final").textContent = tempoTexto(hoje.seg); $("tempo-final").hidden = !!hoje.desistiu;
       $("btn-outro").textContent = x.outro; $("btn-sair").textContent = x.sair;
-      $("janela").hidden = false; $("btn-outro").focus({ preventScroll: true });
+      Ranking.mostrar(); $("janela").hidden = false; $("btn-outro").focus({ preventScroll: true });
     }
     function jogarOutro() { Som.botao(); sortear(); abrirDesafio(); comecar(); }
 
     /* ============================================================
+       RANKING DO MÊS (../ranking.js): vale o melhor tempo. No banco, pontos = 90000 menos os segundos
+       ============================================================ */
+    const Ranking = window.PRISMO_RANKING.criar({ id: "borboleta", texto: (p) => tempoTexto(90000 - p), exemplo: [["DUDA", 89903], ["BIA", 89871], ["NINA", 89822], ["RAFA", 89780], ["IVO", 89702]], som: () => Som.botao() });
+
+    /* ============================================================
        BOTÕES
        ============================================================ */
-    $("btn-jogar").addEventListener("click", () => { Som.botao(); comecar(); });
+    $("btn-jogar").addEventListener("click", () => Ranking.jogar(comecar));
     $("btn-desfazer").addEventListener("click", desfazer);
     $("btn-dica").addEventListener("click", dica);
     $("btn-desistir").addEventListener("click", desistir);
@@ -477,8 +486,8 @@
       b.addEventListener("click", () => { Som.botao(); window.EASY_PRISMY.sair(); }); // volta para a tela principal dos minijogos
     });
     $("btn-outro").addEventListener("click", jogarOutro);
-    window.addEventListener("resize", medir);
-    document.addEventListener("contextmenu", (e) => e.preventDefault());
+    window.addEventListener("resize", () => { if (document.activeElement !== Ranking.campo) medir(); }); // o teclado aberto não encolhe a tela
+    document.addEventListener("contextmenu", (e) => { if (e.target !== Ranking.campo) e.preventDefault(); });
 
     medir(); abrirDesafio(); desenharInicio();
   </script>

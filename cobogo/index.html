@@ -128,7 +128,9 @@
     </div>
   </div>
 
+  <script src="/jogos/nomes.js"></script>
   <script src="/jogos/easy.js"></script>
+  <script src="/jogos/ranking.js"></script>
   <script>
     "use strict";
     /* ============================================================
@@ -452,28 +454,33 @@
       pintarPontos(); desenharGrade(); if (salva) desenharSuporte("chega"); else trazerTres(); guardar(); $("mesa").focus({ preventScroll: true });
     }
     function acabou() {
-      travado = true; jogo.fim = true; vibrar([20, 40, 60]); setTimeout(() => Som.fim(), 500);
+      travado = true; jogo.fim = true; vibrar([20, 40, 60]); Ranking.registrar(jogo.pontos); setTimeout(() => Som.fim(), 500);
       setTimeout(() => { if (tela === "jogo" && jogo.fim) mostrarFim(); }, 1500);
     }
 
     /* ============================================================
        FINAL
        ============================================================ */
-    function mostrarFim() { $("total").textContent = jogo.pontos; $("janela").hidden = false; $("btn-denovo").focus({ preventScroll: true }); }
+    function mostrarFim() { $("total").textContent = jogo.pontos; $("janela").hidden = false; $("btn-denovo").focus({ preventScroll: true }); Ranking.mostrar(); }
+
+    /* ============================================================
+       RANKING DO MÊS (../ranking.js): vale a melhor partida
+       ============================================================ */
+    const Ranking = window.PRISMO_RANKING.criar({ id: "cobogo", exemplo: [["NINA", 1240], ["BIA", 980], ["RAFA", 710], ["LEO", 460], ["DUDA", 230]], som: () => Som.botao() });
 
     /* ============================================================
        BOTÕES
        ============================================================ */
     $("chao").innerHTML = Array.from({ length: T }, (_, c) => `<rect x="${c % N * P + 2.5}" y="${Math.floor(c / N) * P + 2.5}" width="${P - 5}" height="${P - 5}" rx="10" fill="${C.vazio}"/>`).join("");
     $("btn-jogar").textContent = CONFIG.textos[ler() ? "continuar" : "jogar"];
-    $("btn-jogar").addEventListener("click", () => { Som.botao(); comecar(ler()); });
+    $("btn-jogar").addEventListener("click", () => Ranking.jogar(() => comecar(ler())));
     $("btn-denovo").addEventListener("click", () => { Som.botao(); comecar(); });
     document.querySelectorAll("[data-voltar]").forEach((b) => {
       if (b.id !== "btn-sair") b.innerHTML = '<svg viewBox="0 0 16 26" aria-hidden="true"><path d="M13 3L3 13l10 10" fill="none" stroke="#171614" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
       b.addEventListener("click", () => { Som.botao(); window.EASY_PRISMY.sair(); }); // volta para a tela principal dos minijogos
     });
-    window.addEventListener("resize", medir);
-    document.addEventListener("contextmenu", (e) => e.preventDefault());
+    window.addEventListener("resize", () => { if (document.activeElement !== Ranking.campo) medir(); }); // o teclado aberto não encolhe a tela
+    document.addEventListener("contextmenu", (e) => { if (e.target !== Ranking.campo) e.preventDefault(); });
 
     medir(); desenharInicio();
   </script>

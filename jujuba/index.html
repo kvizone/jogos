@@ -132,7 +132,9 @@
     </div>
   </div>
 
+  <script src="/jogos/nomes.js"></script>
   <script src="/jogos/easy.js"></script>
+  <script src="/jogos/ranking.js"></script>
   <script src="desafios.js"></script>
   <script>
     "use strict";
@@ -299,7 +301,9 @@
     let hoje = null; // a partida: { casas, jogadas, fim, desistiu }
     let travado = false;
 
+    let valeu = 0; // pontos desta partida
     function comecar() {
+      valeu = 0;
       hoje = { casas: inicial.slice(), jogadas: 0, fim: false };
       casas = hoje.casas; travado = false;
       $("janela").hidden = true; $("tela-jogo").classList.remove("acabou-jogo");
@@ -329,7 +333,7 @@
       }
     }
     function fechar() {
-      travado = true; hoje.fim = true;
+      travado = true; hoje.fim = true; valeu = nivelNaUrl ? 0 : nivel; Ranking.registrar(valeu); // com ?nivel=5 é teste, não conta
       desenharGrade(true); Som.fechou(7); vibrar([20, 40, 20, 40, 60]);
       setTimeout(() => { if (tela === "jogo") mostrarFim(); }, 1900);
     }
@@ -362,6 +366,7 @@
     }
     function mostrarFim() {
       const x = CONFIG.textos, ganhou = !hoje.desistiu && !hoje.perdeu, subiu = ganhou && nivel < ULTIMO, fora = T - mancha(casas).size; if (ganhou) subirNivel();
+      Ranking.mostrar(valeu);
       $("tela-jogo").classList.add("acabou-jogo");
       $("titulo-fim").textContent = hoje.desistiu ? x.desistiu : hoje.perdeu ? x.acabou : x.fechou;
       $("tempo-final").innerHTML = hoje.perdeu ? `${fora} <small>${x.faltou}</small>` : `${hoje.jogadas} <small>${textoJogadas(hoje.jogadas).split(" ")[1]}</small>`; $("tempo-final").hidden = !!hoje.desistiu;
@@ -371,17 +376,22 @@
     function jogarOutro() { Som.botao(); if (!hoje.perdeu) abrirDesafio(); comecar(); } // perdeu: tenta o mesmo tabuleiro
 
     /* ============================================================
+       RANKING DO MÊS (../ranking.js): cada vitória vale o número do nível, e os pontos se somam
+       ============================================================ */
+    const Ranking = window.PRISMO_RANKING.criar({ id: "jujuba", soma: true, texto: (p) => p.toLocaleString("pt-BR") + (p === 1 ? " pt" : " pts"), exemplo: [["NINA", 39], ["DUDA", 28], ["LEO", 21], ["BIA", 12], ["IVO", 6]], som: () => Som.botao() });
+
+    /* ============================================================
        BOTÕES
        ============================================================ */
-    $("btn-jogar").addEventListener("click", () => { Som.botao(); comecar(); });
+    $("btn-jogar").addEventListener("click", () => Ranking.jogar(comecar));
     $("btn-desistir").addEventListener("click", desistir);
     document.querySelectorAll("[data-voltar]").forEach((b) => {
       if (b.id !== "btn-sair") b.innerHTML = '<svg viewBox="0 0 16 26" aria-hidden="true"><path d="M13 3L3 13l10 10" fill="none" stroke="#171614" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
       b.addEventListener("click", () => { Som.botao(); window.EASY_PRISMY.sair(); }); // volta para a tela principal dos minijogos
     });
     $("btn-outro").addEventListener("click", jogarOutro);
-    window.addEventListener("resize", medir);
-    document.addEventListener("contextmenu", (e) => e.preventDefault());
+    window.addEventListener("resize", () => { if (document.activeElement !== Ranking.campo) medir(); }); // o teclado aberto não encolhe a tela
+    document.addEventListener("contextmenu", (e) => { if (e.target !== Ranking.campo) e.preventDefault(); });
 
     medir(); abrirDesafio(); desenharInicio();
   </script>
