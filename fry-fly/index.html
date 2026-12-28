@@ -445,7 +445,13 @@
     /* ============================================================
        RANKING DO MÊS (../ranking.js): quantas fases a pessoa venceu no mês. Pular não conta
        ============================================================ */
-    const Ranking = window.PRISMO_RANKING.criar({ id: "fry-fly", soma: true, texto: (p) => p + (p === 1 ? " fase" : " fases"), exemplo: [["LEO", 37], ["NINA", 29], ["BIA", 18], ["TOMAS", 11], ["IVO", 5]], som: () => Som.botao() });
+    // a pasta "fry-fly-AAAA-MM" é do jogo antigo, que contava outra coisa. Quem já jogou o novo traz as fases que venceu (no máximo a fase em que está)
+    try {
+      const velho = JSON.parse(localStorage.getItem("fry-fly_prismo_ranking") || "null"), venceu = velho ? Math.min(velho.pontos + velho.falta, fase - 1) : 0;
+      if (venceu > 0 && !localStorage.getItem("fry-fly-fases_prismo_ranking")) localStorage.setItem("fry-fly-fases_prismo_ranking", JSON.stringify({ mes: velho.mes, nome: velho.nome, pontos: 0, falta: venceu }));
+      if (!new URLSearchParams(location.search).has("demo")) localStorage.removeItem("fry-fly_prismo_ranking");
+    } catch (e) { /* sem armazenamento */ }
+    const Ranking = window.PRISMO_RANKING.criar({ id: "fry-fly-fases", soma: true, texto: (p) => p + (p === 1 ? " fase" : " fases"), exemplo: [["LEO", 37], ["NINA", 29], ["BIA", 18], ["TOMAS", 11], ["IVO", 5]], som: () => Som.botao() });
 
     /* ============================================================
        CONTROLES

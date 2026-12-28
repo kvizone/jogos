@@ -58,7 +58,7 @@ Queeeeen!, Ladrilho e Linguiça têm um desafio por dia (horário de Brasília) 
 Soneca, Jujuba, Borboleta, Chiclete, Cobogó e Fry Fly não têm desafio do dia, mas têm nome e ranking do mês, feitos pelo `ranking.js` (um arquivo só para os seis). Cada um grava em `jogos/<jogo>-AAAA-MM`:
 
 - **Soneca e Jujuba:** cada vitória vale o número do nível, e os pontos se somam no mês.
-- **Fry Fly:** quantas fases a pessoa venceu no mês. Pular não conta.
+- **Fry Fly:** quantas fases a pessoa venceu no mês. Pular não conta. Grava em `jogos/fry-fly-fases-AAAA-MM`, porque `fry-fly-AAAA-MM` tem os pontos do jogo antigo.
 - **Borboleta:** o melhor tempo (no banco, 90000 menos os segundos).
 - **Chiclete e Cobogó:** a melhor partida. No Chiclete, só a com tempo.
 
