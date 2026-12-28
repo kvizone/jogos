@@ -1,4 +1,4 @@
-/* Todas as falas da gata. Para mudar o texto, é só mexer aqui.
+/* Todas as falas da gata. Para mudar o texto, é só mexer aqui (e trocar o ?v= de falas.js no index.html).
    {nome} vira o nome de quem joga e {min} vira os minutos da partida. Ela só repete uma fala depois de usar todas da lista. */
 window.FALAS = {
   inicio: [

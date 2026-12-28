@@ -145,9 +145,10 @@ dialog h2 { font-size: 19px; line-height: 1.25; font-weight: 800; margin-bottom:
 <dialog id="d-promo"><h2>O peão vira o quê?</h2><div class="quatro"><button type="button" data-p="q" aria-label="Rainha"><img src="img/wq.webp" alt="" /></button><button type="button" data-p="r" aria-label="Torre"><img src="img/wr.webp" alt="" /></button><button type="button" data-p="b" aria-label="Bispo"><img src="img/wb.webp" alt="" /></button><button type="button" data-p="n" aria-label="Cavalo"><img src="img/wn.webp" alt="" /></button></div></dialog>
 
 <script src="/jogos/nomes.js"></script>
-<script src="chess.js"></script>
-<script src="gata.js"></script>
-<script src="falas.js"></script>
+<!-- mudou falas.js, gata.js, motor.js ou chess.js? troque o ?v= dele, senão o navegador usa o arquivo antigo -->
+<script src="chess.js?v=06a57002"></script>
+<script src="gata.js?v=4eceaa7e"></script>
+<script src="falas.js?v=906836c1"></script>
 <script>
 "use strict";
 /* ===== CONFIG: o que dá para mudar sem mexer no resto. As falas ficam em falas.js ===== */
@@ -225,7 +226,7 @@ for (const e of ["touchend", "click"]) document.addEventListener(e, () => Som.ok
 /* ===== MOTOR no worker ===== */
 const Motor = (() => {
   let w = null, id = 0; const esp = new Map();
-  try { w = new Worker("motor.js"); w.onmessage = (e) => { const f = esp.get(e.data.id); esp.delete(e.data.id); if (f) f(e.data.r); }; w.onerror = () => { w = null; esp.forEach((f) => f(null)); esp.clear(); }; } catch (e) { w = null; }
+  try { w = new Worker("motor.js?v=5553a858"); w.onmessage = (e) => { const f = esp.get(e.data.id); esp.delete(e.data.id); if (f) f(e.data.r); }; w.onerror = () => { w = null; esp.forEach((f) => f(null)); esp.clear(); }; } catch (e) { w = null; }
   return (m) => new Promise((ok) => { if (!w) { ok(null); return; } const i = ++id; esp.set(i, ok); w.postMessage({ ...m, id: i }); setTimeout(() => { if (esp.delete(i)) ok(null); }, 12000); });
 })();
 
