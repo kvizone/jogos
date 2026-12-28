@@ -402,7 +402,7 @@ const NOVOS = {
 };
 Object.assign(FABRICA, NOVOS);
 
-// ---------- Bicharada: 25 bichos numerados, coleção especial ----------
+// ---------- The Animals Game: 25 bichos numerados, coleção especial ----------
 const BICHARADA_3D = {
   avestruz() {
     const g = novo(), c = 0x2b2733, r = 0xffb59c;

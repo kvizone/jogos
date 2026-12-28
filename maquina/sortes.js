@@ -1,4 +1,4 @@
-// A sorte que a Madame Ratô lê para quem pega um bicho da Bicharada. A cada captura ela sorteia uma.
+// A sorte que a Madame Ratô lê para quem pega um bicho do The Animals Game. A cada captura ela sorteia uma.
 export const SORTES = {
   avestruz: [
     'Olho gordo pode causar dor de barriga. Reflita melhor antes de julgar a vida alheia.',

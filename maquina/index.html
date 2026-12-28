@@ -138,23 +138,27 @@ dialog#colecao { width: min(480px, 100vw); height: 100dvh; max-height: 100dvh; m
 .prog { height: 12px; border-radius: 9px; background: rgba(255,246,230,.2); margin-top: 14px; overflow: hidden; }
 .prog i { display: block; height: 100%; background: var(--am); border-radius: 9px; transition: width .6s; }
 .colhead .cont { font-size: 12px; margin-top: 8px; font-weight: 800; }
-.nums { display: flex; gap: 8px; margin-top: 14px; }
-.nums div { flex: 1; background: rgba(255,246,230,.12); border-radius: 14px; padding: 10px 6px; text-align: center; }
-.nums b { display: block; font-size: 18px; } .nums span { font-size: 10px; opacity: .8; }
+/* marcadores: ícone, número e nome, sem caixa */
+.nums { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 14px; font-size: 13px; }
+.nums span { display: flex; align-items: center; gap: 7px; } .nums b { font-weight: 800; }
+.nums svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.cat { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin: 26px 4px 12px; } #col-grupos .cat:first-child { margin-top: 2px; }
+.cat h3 { margin: 0; font-size: 18px; font-weight: 800; } .cat span { font-size: 13px; white-space: nowrap; }
 .colcorpo { flex: 1; overflow: auto; padding: 18px 18px calc(24px + env(safe-area-inset-bottom)); }
-.gradec { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.gradec { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .slot { position: relative; background: #fff; border-radius: 22px; padding: 10px 8px 12px; text-align: center; }
 .slot img { width: 100%; aspect-ratio: 1; object-fit: contain; display: block; }
-.slot b { display: block; font-size: 13px; } .slot span { font-size: 10px; opacity: .6; }
+.slot b { display: block; font-size: 11.5px; } .slot span { font-size: 10px; opacity: .6; }
 .slot.nao { background: #f1e9df; } .slot.nao img { filter: brightness(0); opacity: .12; }
-.slot .qtd { position: absolute; top: 10px; right: 10px; padding: 4px 10px; border-radius: 99px; background: var(--r); color: var(--c); font-size: 12px; font-weight: 800; opacity: 1; }
-.slot .nova { position: absolute; top: 10px; left: 10px; padding: 4px 10px; border-radius: 99px; background: var(--v); font-size: 10px; font-weight: 800; opacity: 1; }
+.slot .qtd { position: absolute; top: 7px; right: 7px; padding: 3px 8px; border-radius: 99px; background: var(--r); color: var(--c); font-size: 12px; font-weight: 800; opacity: 1; }
+.slot .nova { position: absolute; top: 7px; left: 7px; padding: 3px 7px; border-radius: 99px; background: var(--v); font-size: 10px; font-weight: 800; opacity: 1; }
 .avisoc { margin-top: 14px; background: var(--am); border-radius: 18px; padding: 14px 16px; font-size: 12px; line-height: 1.45; font-weight: 800; }
 .avisoc.rosa { background: var(--r); color: var(--c); }
 .avisoc .btn { background: var(--c); color: var(--k); height: 46px; margin-top: 10px; }
+#col-pe:not(:empty) { margin-bottom: 26px; } #col-pe .avisoc { margin-top: 0; }
 .vaziac { text-align: center; font-weight: 800; font-size: 14px; margin: 16px 0 0; }
 
-/* Bicharada: "Deu...", figurinha com a sorte da Madame Ratô e aba na coleção */
+/* The Animals Game: "Deu...", figurinha com a sorte da Madame Ratô */
 .deu, .bc { background: #0b7a4b repeating-conic-gradient(from 0deg at 50% 44%, #0f8c58 0 9deg, transparent 9deg 18deg); color: var(--c); text-align: center; }
 .deu { position: fixed; inset: 0; z-index: 30; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 34px; padding-bottom: 24vh; animation: aparece .2s; cursor: pointer; }
 @keyframes aparece { from { opacity: 0; } }
@@ -188,9 +192,6 @@ dialog#bicho[open] { animation: aparece .25s; }
 .bl em { margin-bottom: 6px; font-style: normal; font-weight: 800; font-size: 11px; color: #6a49f2; }
 .mesa .btn { grid-column: 1 / -1; margin-top: 16px; }
 .btn.am { background: #ffc93b; color: var(--k); }
-.abas { display: flex; gap: 8px; margin-top: 14px; }
-.abas button { flex: 1; min-height: 46px; padding: 0 6px; border-radius: 99px; font-weight: 800; font-size: 13px; color: var(--c); background: #1c4cc0; }
-.abas [aria-selected="true"] { background: #ffc93b; color: var(--k); }
 .gradec.num { grid-template-columns: repeat(4, 1fr); gap: 8px; }
 .num .slot { background: #ffe9a8; border-radius: 16px; padding: 14px 3px 10px; }
 .num .slot b { font-size: 10px; font-weight: 800; }
@@ -281,9 +282,9 @@ dialog#bicho[open] { animation: aparece .25s; }
 <dialog id="bicho" aria-labelledby="bicho-tt"><div class="bc">
   <button class="x" type="button" id="bc-x" aria-label="Fechar">✕</button>
   <h2 id="bicho-tt" tabindex="-1" autofocus></h2><p class="tr" id="bc-tr" hidden>O que você pegou acabou de sair para outra pessoa, então você levou este.</p>
-  <div class="fig"><div><i id="bc-n"></i><span class="qtd" id="bc-q" hidden></span><img id="bc-img" alt=""><b id="bc-nome"></b><small>Edição da Bicharada</small></div></div>
+  <div class="fig"><div><i id="bc-n"></i><span class="qtd" id="bc-q" hidden></span><img id="bc-img" alt=""><b id="bc-nome"></b><small>The Animals Game</small></div></div>
   <div class="mesa"><div class="rt" aria-hidden="true"><svg viewBox="-110 -150 220 260" overflow="visible"> <defs><radialGradient id="bola-b" cx=".35" cy=".3"><stop offset="0" stop-color="#fff6e6"/><stop offset=".35" stop-color="#c9b6ff"/><stop offset="1" stop-color="#7b5cff"/></radialGradient></defs> <path d="M40 74 C96 84 106 42 84 18 C78 11 82 2 94 -4 C80 -5 70 6 77 20 C94 48 82 72 40 65 Z" fill="#ffb3c7" stroke="#171614" stroke-width="3.4" stroke-linejoin="round"/> <path d="M-52 100 Q-58 20 0 10 Q58 20 52 100 Z" fill="#53d37e" stroke="#171614" stroke-width="5" stroke-linejoin="round"/> <path d="M-30 30 l8 10 l8 -10 l8 10 l8 -10 l8 10 l8 -10" fill="none" stroke="#ffb11f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/> <circle cx="-44" cy="-62" r="25" fill="#fffdf8" stroke="#171614" stroke-width="5"/><circle cx="-44" cy="-60" r="14" fill="#ffb3c7"/> <circle cx="44" cy="-62" r="25" fill="#fffdf8" stroke="#171614" stroke-width="5"/><circle cx="44" cy="-60" r="14" fill="#ffb3c7"/> <ellipse cx="0" cy="-22" rx="50" ry="44" fill="#fffdf8" stroke="#171614" stroke-width="5"/> <path d="M-46 -42 Q-50 -100 0 -104 Q50 -100 46 -42 Q24 -56 0 -54 Q-24 -56 -46 -42 Z" fill="#7b5cff" stroke="#171614" stroke-width="5" stroke-linejoin="round"/> <path d="M-40 -60 Q0 -84 40 -60 M-34 -82 Q4 -100 38 -78" fill="none" stroke="#5a3fd6" stroke-width="4" stroke-linecap="round"/> <path d="M0 -104 Q-6 -130 12 -142 Q26 -124 6 -104 Z" fill="#53d37e" stroke="#171614" stroke-width="4" stroke-linejoin="round"/><path d="M4 -106 Q6 -122 12 -134" fill="none" stroke="#2a9d5c" stroke-width="2.5"/> <path d="M0 -76 l9 10 l-9 10 l-9 -10 z" fill="#ffb11f" stroke="#171614" stroke-width="3.5" stroke-linejoin="round"/> <path d="M-30 -22 q10 8 20 0" fill="none" stroke="#171614" stroke-width="4.5" stroke-linecap="round"/> <path d="M10 -22 q10 8 20 0" fill="none" stroke="#171614" stroke-width="4.5" stroke-linecap="round"/> <path d="M-28 -16 l-6 4 M28 -16 l6 4" stroke="#171614" stroke-width="3" stroke-linecap="round"/> <ellipse cx="-34" cy="-6" rx="7" ry="4" fill="#ffb3c7"/><ellipse cx="34" cy="-6" rx="7" ry="4" fill="#ffb3c7"/> <ellipse cx="0" cy="-6" rx="7" ry="5.5" fill="#f8135b" stroke="#171614" stroke-width="3"/> <path d="M-7 4 q7 6 14 0" fill="none" stroke="#171614" stroke-width="3" stroke-linecap="round"/> <path d="M-12 -4 l-30 -5 M-12 0 l-30 4 M12 -4 l30 -5 M12 0 l30 4" stroke="#171614" stroke-width="2" stroke-linecap="round"/> <ellipse cx="0" cy="104" rx="46" ry="10" fill="#171614" opacity=".25"/> <path d="M-30 96 h60 l-8 -14 h-44 z" fill="#ffb11f" stroke="#171614" stroke-width="5" stroke-linejoin="round"/> <circle cx="0" cy="52" r="38" fill="url(#bola-b)" stroke="#171614" stroke-width="5"/> <path d="M-18 36 q8 -12 22 -12" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".9"/> <path d="M8 56 l2.5 6 6 2.5 -6 2.5 -2.5 6 -2.5 -6 -6 -2.5 6 -2.5z" fill="#fff6e6"/> <ellipse cx="-34" cy="60" rx="11" ry="9" fill="#fffdf8" stroke="#171614" stroke-width="4"/> <ellipse cx="34" cy="60" rx="11" ry="9" fill="#fffdf8" stroke="#171614" stroke-width="4"/> </svg></div><div class="bl"><em>Madame Ratô</em><span id="bc-sorte"></span></div>
-  <button class="btn am" type="button" id="bc-ver">VER A BICHARADA</button></div>
+  <button class="btn am" type="button" id="bc-ver">VER MINHA COLEÇÃO</button></div>
 </div></dialog>
 
 <dialog class="folha" id="colecao" aria-labelledby="col-tt"><div class="f">
@@ -291,17 +292,16 @@ dialog#bicho[open] { animation: aparece .25s; }
     <button class="x" type="button" data-fecha aria-label="Fechar">✕</button>
     <div class="quem"><button class="av" id="col-av" type="button" aria-label="Trocar avatar" hidden><img alt=""></button><div><p id="col-nome" hidden></p><h2 id="col-tt">Minha coleção</h2></div></div>
     <div class="nums" id="col-nums"></div>
-    <div class="abas" role="tablist"><button type="button" role="tab" id="aba-b" data-aba="bichinhos">Bichinhos</button><button type="button" role="tab" id="aba-e" data-aba="bicharada">Bicharada</button></div>
   </div>
-  <div class="colcorpo"><div class="gradec" id="col-grade"></div><div id="col-pe"></div></div>
+  <div class="colcorpo"><div id="col-grupos"></div><div id="col-pe"></div></div>
 </div></dialog>
 
 <script type="module">
-import { criarCena } from './cena.js?v=29';
+import { criarCena } from './cena.js?v=30';
 import { tocar, motorLigado, vibrar } from './som.js';
-import { REGRAS, Recusa, hoje, proximaMeiaNoite, TIPOS_VALIDOS, NOMES, ARTIGO, limiteDoDia, pegasHoje, fechadaHoje, BICHARADA, numeroDe } from './banco.js?v=29';
-import { sorteDe } from './sortes.js?v=27';
-import { iniciarConta, contaLembrada, imgBichinho, avatarDe, corAvatar, tempoBonito, temCoroa, COROA } from './conta.js?v=29';
+import { REGRAS, Recusa, hoje, proximaMeiaNoite, TIPOS_VALIDOS, NOMES, ARTIGO, limiteDoDia, pegasHoje, fechadaHoje, BICHARADA, numeroDe } from './banco.js?v=30';
+import { sorteDe } from './sortes.js?v=28';
+import { iniciarConta, contaLembrada, imgBichinho, avatarDe, corAvatar, temCoroa, COROA } from './conta.js?v=30';
 
 const $ = id => document.getElementById(id);
 const q = new URLSearchParams(location.search);
@@ -619,7 +619,7 @@ function revelar(tipo, qtd, depois) {
   const t = setTimeout(fim, 2300);
   rv.onclick = fim;
 }
-// Bicharada: os números giram e param no número do bicho que a pessoa já pegou (é só suspense)
+// The Animals Game: os números giram e param no número do bicho que a pessoa já pegou (é só suspense)
 function deu(tipo, depois) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) { depois(); return; }
   const d = $('deu'), n = numeroDe(tipo);
@@ -642,7 +642,7 @@ function mostrarBicho(tipo, trocou) {
   $('bc-sorte').textContent = sorteDe(tipo); $('bc-tr').hidden = !trocou;
   $('bicho').showModal();
 }
-$('bc-ver').onclick = () => { $('bicho').close(); abrirColecao('bicharada'); };
+$('bc-ver').onclick = () => { $('bicho').close(); abrirColecao('animais'); };
 $('bc-x').onclick = () => $('bicho').close();
 function mostrarPremio(tipo, trocou) {
   if (BICHARADA.includes(tipo)) { mostrarBicho(tipo, trocou); return; }
@@ -670,37 +670,47 @@ $('p-colecao').onclick = () => { $('premio').close(); abrirColecao(); };
 $('p-fechar').onclick = () => $('premio').close();
 
 // ---------- coleção ----------
-let aba = 'bichinhos';
-function abrirColecao(qual) { aba = qual === 'bicharada' ? qual : 'bichinhos'; desenharColecao(); if (!$('colecao').open) $('colecao').showModal(); }
+// tudo na mesma lista, separado por categoria. Categoria nova entra aqui
+const CATEGORIAS = [
+  { id: 'bichinhos', nome: 'Bichinhos', lista: TIPOS_VALIDOS.filter(t => !BICHARADA.includes(t)), completa: 'Todos os bichinhos! Você é lenda.' },
+  { id: 'animais', nome: 'The Animals Game', lista: BICHARADA, numerada: true, completa: 'The Animals Game completo! A coroa é sua.' },
+];
+const ICONE_BICHO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.500 4.500 9 7.200a11 11 0 0 1 6 0l3.500-2.700.3 6.300c1.200 5-1.800 8.700-6.800 8.700s-8-3.700-6.800-8.700z"/><path d="M9.300 12.300v.6M14.700 12.300v.6"/></svg>';
+const ICONE_JOGADA = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="6" r="3"/><path d="M12 9v6M5 20v-2.500A2.500 2.500 0 0 1 7.500 15h9a2.500 2.500 0 0 1 2.500 2.500V20z"/></svg>';
+function abrirColecao(qual) {
+  desenharColecao(); if (!$('colecao').open) $('colecao').showModal();
+  const corpo = $('col-grupos').parentElement, alvo = typeof qual === 'string' && $('cat-' + qual); corpo.scrollTop = alvo ? alvo.offsetTop - corpo.offsetTop - 14 : 0;
+}
 $('col-av').onclick = () => { $('colecao').close(); C.abrir('avatar'); };
-document.querySelectorAll('[data-aba]').forEach(b => b.onclick = () => { aba = b.dataset.aba; desenharColecao(); $('col-grade').parentElement.scrollTop = 0; });
+function vaga(t, n, numerada) {
+  const s = document.createElement('div'); s.className = 'slot' + (n ? '' : ' nao');
+  const img = new Image(); img.loading = 'lazy'; img.src = imgBichinho(t); img.alt = n ? NOMES[t] : 'Bichinho que falta';
+  const b = document.createElement('b'); b.textContent = n ? NOMES[t] : '???';
+  s.append(img, b);
+  if (numerada) { const nu = document.createElement('i'); nu.textContent = numeroDe(t); s.append(nu); }
+  if (n > 1) { const qd = document.createElement('span'); qd.className = 'qtd'; qd.textContent = n + 'x'; s.append(qd); }
+  if (n && eu?.ultimo === t) { const nv = document.createElement('span'); nv.className = 'nova'; nv.textContent = 'NOVO'; s.append(nv); }
+  return s;
+}
 function desenharColecao() {
-  const especial = aba === 'bicharada', lista = especial ? BICHARADA : TIPOS_VALIDOS.filter(t => !BICHARADA.includes(t));
-  const col = eu?.colecao || {}, tem = lista.filter(t => col[t]).length, total = Object.values(col).reduce((a, b) => a + b, 0);
+  const col = eu?.colecao || {}, tem = l => l.filter(t => col[t] > 0).length, total = tem(TIPOS_VALIDOS), jogadas = eu?.jogadas || 0;
   const logado = conta && !conta.anonima;
   $('col-av').hidden = !logado; $('col-nome').hidden = !logado;
   if (logado) { const a = avatarDe(eu); $('col-av').style.background = corAvatar(a); $('col-av').querySelector('img').src = imgBichinho(a); $('col-nome').textContent = eu?.apelido || 'Sem nome'; }
-  document.querySelectorAll('[data-aba]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.aba === aba)));
-  $('aba-e').textContent = `Bicharada ${BICHARADA.filter(t => col[t]).length}/${BICHARADA.length}`;
   const quem = $('col-av').parentElement; quem.querySelector('.coroa')?.remove(); if (logado && temCoroa(eu)) quem.insertAdjacentHTML('beforeend', COROA);
-  $('col-nums').hidden = !total;
-  $('col-nums').innerHTML = `<div><b>${total}</b><span>${total === 1 ? 'bichinho' : 'bichinhos'}</span></div><div><b>${eu?.jogadas || 0}</b><span>jogadas</span></div><div><b>${tempoBonito(eu?.tempo)}</b><span>de máquina</span></div>`;
-  const grade = $('col-grade'); grade.innerHTML = ''; grade.classList.toggle('num', especial);
-  for (const t of lista) {
-    const n = col[t] || 0, s = document.createElement('div');
-    s.className = 'slot' + (n ? '' : ' nao');
-    const img = new Image(); img.src = imgBichinho(t); img.alt = n ? NOMES[t] : 'Bichinho que falta';
-    const b = document.createElement('b'); b.textContent = n ? NOMES[t] : '???';
-    s.append(img, b);
-    if (especial) { const nu = document.createElement('i'); nu.textContent = numeroDe(t); s.append(nu); }
-    if (n > 1) { const qd = document.createElement('span'); qd.className = 'qtd'; qd.textContent = n + 'x'; s.append(qd); }
-    if (n && eu?.ultimo === t) { const nv = document.createElement('span'); nv.className = 'nova'; nv.textContent = 'NOVO'; s.append(nv); }
-    grade.append(s);
-  }
-  const pe = $('col-pe'), faltam = lista.length - tem;
+  $('col-nums').innerHTML = `<span>${ICONE_BICHO}<b>${total} de ${TIPOS_VALIDOS.length}</b>bichinhos</span><span>${ICONE_JOGADA}<b>${jogadas}</b>${jogadas === 1 ? 'jogada' : 'jogadas'}</span>`;
+  $('col-grupos').replaceChildren(...CATEGORIAS.flatMap(c => {
+    const n = tem(c.lista), h = document.createElement('div'), g = document.createElement('div');
+    h.className = 'cat'; h.id = 'cat-' + c.id; h.innerHTML = `<h3>${c.nome}</h3><span>${n} de ${c.lista.length}</span>`;
+    g.className = 'gradec' + (c.numerada ? ' num' : ''); g.append(...c.lista.map(t => vaga(t, col[t] || 0, c.numerada)));
+    if (n < c.lista.length) return [h, g];
+    const a = document.createElement('div'); a.className = 'avisoc'; a.textContent = c.completa; return [h, g, a];
+  }));
+  const pe = $('col-pe'); pe.innerHTML = '';
   if (!total) pe.innerHTML = '<p class="vaziac">Sua coleção está vazia... por enquanto.</p><button class="btn" type="button" data-fecha>IR PARA A MÁQUINA</button>';
   else if (!logado) pe.innerHTML = `<div class="avisoc rosa">${total === 1 ? 'Seu bichinho não está' : 'Seus bichinhos não estão'} na sua coleção, crie uma conta para salvar.<button class="btn" type="button" id="col-criar">CRIAR CONTA</button></div>`;
-  else pe.innerHTML = faltam ? '' : `<div class="avisoc">${especial ? 'Bicharada completa! A coroa é sua.' : 'Coleção completa! Você é lenda.'}</div>`;
+  // o convite para criar conta fica em cima, para ninguém precisar rolar a lista inteira
+  if (pe.firstChild) pe.after($('col-grupos'));
   pe.querySelector('[data-fecha]')?.addEventListener('click', () => $('colecao').close());
   $('col-criar')?.addEventListener('click', () => { $('colecao').close(); C.abrir('salvar', { tipo: eu?.ultimo }); });
 }
@@ -709,13 +719,7 @@ document.querySelectorAll('dialog.folha').forEach(d => d.addEventListener('click
 if (q.has('colecao')) abrirColecao();
 addEventListener('message', e => { if (e.data === 'maquina:colecao') abrirColecao(); if (e.data === 'maquina:conta') C.abrir('conta'); });
 
-// ---------- tempo de máquina ----------
-let segundos = 0, mexeu = Date.now();
-['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, () => { mexeu = Date.now(); }, { passive: true }));
-setInterval(() => {
-  if (document.hidden || Date.now() - mexeu > 120e3) return;
-  if (++segundos >= REGRAS.segundoMinuto) { B.somarTempo(segundos); segundos = 0; }
-}, 1000);
+// ---------- aba escondida ----------
 document.addEventListener('visibilitychange', () => { if (document.hidden) cena.pausar(); else cena.continuar(); });
 window.__maq = { cena, B, C, get fase() { return fase; } };
 </script>

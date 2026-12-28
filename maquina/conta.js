@@ -1,6 +1,6 @@
 // Máquina PRISMO: telas de conta (cadastro, login, senha, minha conta, avatar, privacidade).
 // Usado pela máquina e pelo site, pra quem entra num estar logado no outro também.
-import { abrirBanco, Recusa, NOMES, bicharadaCompleta } from './banco.js?v=29';
+import { abrirBanco, Recusa, NOMES, bicharadaCompleta } from './banco.js?v=30';
 
 const BASE = new URL('.', import.meta.url).href;
 export const imgBichinho = t => `${BASE}img/${t}.webp?v=2`;
@@ -10,9 +10,9 @@ export const avatarDe = eu => (eu?.avatar && AVATARES.includes(eu.avatar) ? eu.a
 const COR_AVATAR = { gata: '#ffb11f', pitu: '#c9f1ff', madame: '#b9a3ff', capuz: '#53d37e', urso: '#ffb3c7', gata_natal: '#53d37e', pitu_natal: '#ffb3c7', madame_natal: '#c9f1ff', capuz_natal: '#ff8f8f', urso_natal: '#53d37e',
   capivara: '#c9f1ff', sapo: '#ffb3c7', raposa: '#8fd9f2', pinguim: '#ffb11f', polvo: '#c8f2a8', axolote: '#b9a3ff', abelha: '#ff8fc0', dino: '#ffb11f', tubarao: '#ffb3c7', caranguejo: '#8fd9f2', coruja: '#b9a3ff', tartaruga: '#ffd9b8', preguica: '#c8f2a8',
   avestruz: '#ffb3c7', aguia: '#8fd9f2', burro: '#ffe08a', borboleta: '#c8f2a8', cachorro: '#8fd9f2', cabra: '#c8f2a8', carneiro: '#b9a3ff', camelo: '#8fd9f2', cobra: '#ffb3c7', coelho: '#c8f2a8', cavalo: '#c9f1ff', elefante: '#ffe08a', galo: '#8fd9f2', gato: '#b9a3ff', jacare: '#ffe08a', leao: '#8fd9f2', macaco: '#c8f2a8', porco: '#c9f1ff', pavao: '#ffe08a', peru: '#c9f1ff', touro: '#ffb3c7', tigre: '#c9f1ff', urso_pardo: '#c8f2a8', veado: '#8fd9f2', vaca: '#ffb3c7' };
-// coroa de quem completou a Bicharada (fica por cima do avatar)
+// coroa de quem completou o The Animals Game (fica por cima do avatar)
 export const temCoroa = eu => bicharadaCompleta(eu);
-export const COROA = '<svg class="coroa" viewBox="0 0 60 42" aria-label="Bicharada completa" role="img"><path d="M6 36 L3 11 L17 21 L30 4 L43 21 L57 11 L54 36 Z" fill="#ffc93b" stroke="#171614" stroke-width="4.5" stroke-linejoin="round"/><circle cx="30" cy="27" r="4" fill="#f8135b"/><circle cx="16" cy="29" r="2.8" fill="#0134a7"/><circle cx="44" cy="29" r="2.8" fill="#0134a7"/></svg>';
+export const COROA = '<svg class="coroa" viewBox="0 0 60 42" aria-label="The Animals Game completo" role="img"><path d="M6 36 L3 11 L17 21 L30 4 L43 21 L57 11 L54 36 Z" fill="#ffc93b" stroke="#171614" stroke-width="4.5" stroke-linejoin="round"/><circle cx="30" cy="27" r="4" fill="#f8135b"/><circle cx="16" cy="29" r="2.8" fill="#0134a7"/><circle cx="44" cy="29" r="2.8" fill="#0134a7"/></svg>';
 export const corAvatar = t => COR_AVATAR[t] || '#ffb11f';
 
 const CSS = `
@@ -268,7 +268,7 @@ export async function iniciarConta(opcoes = {}) {
       $('#pc-salvar-av').addEventListener('click', async () => { if (await enviar($('#pc-salvar-av'), () => B.mudarAvatar(esc))) abrir('conta'); });
     } else if (tela === 'apagar') {
       const total = Object.values(eu?.colecao || {}).reduce((a, b) => a + b, 0);
-      montar(`${CHORO}<h2>Apagar tudo mesmo?</h2><p class="pc-sub">Sua conta, a coleção com ${plural(total, 'bichinho', 'bichinhos')} e o tempo de máquina somem para sempre. Os bichinhos não voltam para a máquina.</p>
+      montar(`${CHORO}<h2>Apagar tudo mesmo?</h2><p class="pc-sub">Sua conta, a coleção com ${plural(total, 'bichinho', 'bichinhos')} e as fichas somem para sempre. Os bichinhos não voltam para a máquina.</p>
         <p class="pc-erro" role="alert"></p><button class="pc-btn" type="button" id="pc-sim">SIM, APAGAR</button><button class="pc-btn cl" type="button" style="margin-top:10px" data-ir="conta">CANCELAR</button>`, { modal: true });
       $('#pc-sim').addEventListener('click', async () => { if (await enviar($('#pc-sim'), () => B.apagarConta())) { lembrar(''); d.close(); opcoes.aviso?.('Conta apagada.'); } });
     } else if (tela === 'privacidade') {

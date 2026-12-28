@@ -15,7 +15,7 @@ Cada jogo fica numa pasta própria, com um `index.html` que roda sozinho no nave
 | Borboleta (jogo livre: descobrir as peças que ficam iguais de cabeça para baixo; no ar pela Easy Prismy) | `borboleta/` | https://www.prismo.space/jogos/borboleta/ |
 | Chiclete (ligar bolinhas da mesma cor, à vontade, com ou sem tempo; em teste, fora do site) | `chiclete/` | https://www.prismo.space/jogos/chiclete/ |
 | Cobogó (encaixar triângulos, quadrados e paralelogramos e fechar linhas e colunas; jogo livre; no ar pela Easy Prismy) | `cobogo/` | https://www.prismo.space/jogos/cobogo/ |
-| Tetris de 60 segundos (no estilo Easy Prismy, ganha quem pontua mais; não é o Tetris em pixel art) | `tetris2/` | https://www.prismo.space/jogos/tetris2/ |
+| Blocos 2 (no estilo Easy Prismy, 60 segundos, ganha quem pontua mais; não é o Blocos em pixel art) | `tetris2/` | https://www.prismo.space/jogos/tetris2/ |
 | Fry Fly (a batata escorrega até a saída antes do óleo; quebra-cabeça em fases, no estilo Easy Prismy) | `fry-fly/` | https://www.prismo.space/jogos/fry-fly/ |
 | Chora, Hermano! (futebol estilo Arkanoid) | `chora-hermano/` | https://www.prismo.space/jogos/chora-hermano/ |
 | Flechinha (Pitú arqueira, balões) | `flechinha/` | https://www.prismo.space/jogos/flechinha/ |
@@ -77,7 +77,7 @@ O `tetris2/` é outro jogo, separado do `tetris/` (pixel art). A partida dura 60
 
 No Fry Fly, a batata escorrega até bater, e cada jogada faz o óleo subir uma linha. São 120 fases em `FASES`, todas com solução conferida, e depois elas se repetem espelhadas. As 3 primeiras são fáceis; da 4 em diante têm becos sem saída. Não tem nome nem ranking, e a fase fica guardada no aparelho. A primeira versão, de pular, saiu em 27/12/2026 (está no commit `380475c`).
 
-Nesses dez jogos (Linguiça, Ladrilho, Queeeeen!, Soneca, Jujuba, Borboleta, Chiclete, Cobogó, Tetris de 60 segundos e Fry Fly), nenhum leva para o outro: a seta e o botão Sair voltam para a página principal dos minijogos. O endereço dela fica em um lugar só, no `easy.js` (`pagina`). Hoje é a Easy Prismy.
+Nesses dez jogos (Linguiça, Ladrilho, Queeeeen!, Soneca, Jujuba, Borboleta, Chiclete, Cobogó, Blocos 2 e Fry Fly), nenhum leva para o outro: a seta e o botão Sair voltam para a página principal dos minijogos. O endereço dela fica em um lugar só, no `easy.js` (`pagina`). Hoje é a Easy Prismy.
 
 A **Easy Prismy** (`easy-prismy/`) só lê o banco, não grava nada:
 

@@ -12,7 +12,7 @@ export const REGRAS = {
   porDia: 1,
   segundoMinuto: 60,      // de quanto em quanto tempo soma o tempo de máquina
 };
-// Bicharada: coleção especial numerada (a ordem é o número da figurinha). Quem completa ganha a coroa no avatar.
+// The Animals Game: coleção especial numerada (a ordem é o número da figurinha). Quem completa ganha a coroa no avatar.
 export const BICHARADA = ['avestruz', 'aguia', 'burro', 'borboleta', 'cachorro', 'cabra', 'carneiro', 'camelo', 'cobra', 'coelho', 'cavalo', 'elefante', 'galo', 'gato', 'jacare', 'leao', 'macaco', 'porco', 'pavao', 'peru', 'touro', 'tigre', 'urso_pardo', 'veado', 'vaca'];
 export const numeroDe = t => String(BICHARADA.indexOf(t) + 1).padStart(2, '0');
 export const bicharadaCompleta = p => BICHARADA.every(t => p?.colecao?.[t] > 0);
