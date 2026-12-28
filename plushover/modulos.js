@@ -1,8 +1,8 @@
 // Os 25 módulos da pista: 5 categorias com 5 tipos cada.
 // Cada módulo é um trecho com medidas próprias: l = metros a partir do começo dele, x = lado, y = altura.
 // Ele devolve o que se mexe (mexe), o que bate (bate), onde dá para pisar (pisos e sup) e como a câmera olha (cam).
-import { THREE, traco, comMapa, ROSA, AZUL, AMARELO, CREME, toon, esfera, esferaB, assar } from './base.js?v=11';
-import { ROXO, VERDE, CEU, VERM, ROSAC, LILAS, L, claro, escuro, bloco, cil, peca, torno, pastilha, rosca, tela, noChao, adesivo, contato, faixa, chao, emGrupo, corpo, sai, avisa, par } from './pecas.js?v=11';
+import { THREE, traco, comMapa, ROSA, AZUL, AMARELO, CREME, toon, esfera, esferaB, assar } from './base.js?v=12';
+import { ROXO, VERDE, CEU, VERM, ROSAC, LILAS, L, claro, escuro, bloco, cil, peca, torno, pastilha, rosca, tela, noChao, adesivo, contato, faixa, chao, emGrupo, corpo, sai, avisa, par } from './pecas.js?v=12';
 
 const W = L / 2, G = () => new THREE.Group(), MEIA = Math.PI / 2;
 const poe = (m, grupo, x, y, l) => { const a = assar(grupo); a.position.set(x, y, -l); m.g.add(a); return a; };
@@ -74,10 +74,10 @@ function cogumelo(m, x, l, cor) {
 // a garra que mira: o motor dela fica no jogo.js, porque precisa saber quem está correndo
 // Cada dedo gira num pino de verdade: suporte embaixo da cúpula, braço, junta, ponta curva e borrachinha.
 const afina = (pts, r0, r1, N = 10, R = 10) => { const cv = new THREE.CatmullRomCurve3(pts.map((v) => new THREE.Vector3(...v))), q = new THREE.TubeGeometry(cv, N, 1, R), p = q.attributes.position, c = new THREE.Vector3(), v = new THREE.Vector3(); for (let i = 0; i <= N; i++) { cv.getPointAt(i / N, c); const r = r0 + (r1 - r0) * i / N; for (let k = 0; k <= R; k++) { const n = i * (R + 1) + k; v.fromBufferAttribute(p, n).sub(c).multiplyScalar(r).add(c); p.setXYZ(n, v.x, v.y, v.z); } } q.computeVertexNormals(); return q; };
-const volta = (pts, seg = 28) => { const c = new THREE.CatmullRomCurve3(pts.map(([r, y]) => new THREE.Vector3(r, y, 0)), false, 'catmullrom', 0.3); return new THREE.LatheGeometry(c.getPoints(Math.round(pts.length * 2.2)).map((v) => new THREE.Vector2(Math.max(0, v.x), v.y)), seg); };
+const volta = (pts, seg = 28) => { const c = new THREE.CatmullRomCurve3(pts.map(([r, y]) => new THREE.Vector3(r, y, 0)), false, 'catmullrom', 0.3); return new THREE.LatheGeometry(c.getPoints(Math.round(pts.length * 1.6)).map((v) => new THREE.Vector2(Math.max(0, v.x), v.y)), seg); };
 const PINO = [0.74, 0.5], ACO = 0xd8d2e8;
 export function desenhaGarra(leve = false) {
-  const sg = leve ? 16 : 28, sj = leve ? 12 : 18, N1 = leve ? 6 : 10, R1 = leve ? 7 : 10;
+  const sg = leve ? 12 : 18, sj = leve ? 8 : 12, N1 = leve ? 5 : 8, R1 = leve ? 6 : 8;
   const antes = { ...traco }; traco.v = 0; traco.auto = 0.035; const g = G(), topo = G(), liso = [1, 1, 1];
   peca(cil(0.1, 0.1, 40, 14), 0xc4bdd8, [0, 22.5, 0], 0, topo, liso, 'metal'); peca(pastilha(0.2, 0.2, 0.06, 24), AZUL, [0, 2.62, 0], 0, topo); peca(pastilha(0.27, 0.16, 0.06, 24), AMARELO, [0, 2.44, 0], 0, topo, liso, 'liso');
   peca(volta([[0, 1.74], [0.5, 1.74], [0.53, 1.82], [0.49, 1.92], [0.34, 2.08], [0.27, 2.24], [0.25, 2.38], [0, 2.4]], sg), ROSA, [0, 0, 0], 0, topo, liso, 'liso');

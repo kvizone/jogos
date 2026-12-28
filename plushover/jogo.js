@@ -1,10 +1,10 @@
 // Plushover: regras da corrida, telas e controles.
-import { THREE, AMARELO, ROSA, AZUL, CREME, toon, iluminar } from './base.js?v=11';
-import { ELENCO, ROUPAS, criarBoneco, animar, dancar } from './bonecos.js?v=11';
-import * as M from './pista.js?v=11';
-import { criarJuice } from './juice.js?v=11';
-import * as C from './camera.js?v=11';
-import * as N from './rede.js?v=11';
+import { THREE, AMARELO, ROSA, AZUL, CREME, toon, iluminar } from './base.js?v=12';
+import { ELENCO, ROUPAS, criarBoneco, animar, dancar } from './bonecos.js?v=12';
+import * as M from './pista.js?v=12';
+import { criarJuice } from './juice.js?v=12';
+import * as C from './camera.js?v=12';
+import * as N from './rede.js?v=12';
 const $ = (i) => document.getElementById(i), sorte = (a) => a[Math.floor(Math.random() * a.length)];
 const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const VEL = 6.7, PULO = 8.6, GRAV = 23, IDS = ['gata', 'pitu', 'madame', 'pacoca', 'quiabo'], LISTA = ['bone', 'oculos', 'coroa', 'jaqueta', 'abelha'];   // o que está liberado nesta versão
@@ -16,11 +16,20 @@ try { Object.assign(eu, JSON.parse(localStorage.getItem(CH) || '{}')); } catch {
 const guarda = () => { try { localStorage.setItem(CH, JSON.stringify({ nome: eu.nome, bicho: eu.bicho, roupa: eu.roupa })); } catch {} };
 
 // ---------- desenho ----------
-const rend = new THREE.WebGLRenderer({ canvas: $('tela'), antialias: true, alpha: false, stencil: false, powerPreference: 'high-performance' }); let nitidez = Math.min(devicePixelRatio || 1, 1.5); rend.setPixelRatio(nitidez); rend.shadowMap.enabled = true; rend.shadowMap.type = THREE.BasicShadowMap;
+const rend = new THREE.WebGLRenderer({ canvas: $('tela'), antialias: true, alpha: false, stencil: false, powerPreference: 'high-performance' }); // tablet tem muito mais pontos na tela do que celular: o teto é o total de pontos desenhados, não só a nitidez
+const teto = () => Math.min(devicePixelRatio || 1, 1.5, Math.sqrt(1.25e6 / Math.max(1, innerWidth * innerHeight))); let corteN = 1; const nitidez = () => Math.max(0.6, teto() * corteN); rend.setPixelRatio(nitidez()); rend.shadowMap.enabled = true; rend.shadowMap.type = THREE.BasicShadowMap;
 const sol = iluminar(M.mundo, rend, 15, 1536);
-// se o celular não der conta, baixa a qualidade aos poucos em vez de travar
-let lento = 0, nivel = 0; function vigia(dt) { if (dt > 0.09) return; lento += ((dt > 0.027 ? 1 : 0) - lento) * Math.min(1, dt * 0.7); if (lento > 0.6 && nivel < 3) { nivel++; lento = 0; if (nivel === 1) nitidez = Math.min(nitidez, 1.2); else if (nivel === 2) { sol.shadow.mapSize.set(768, 768); sol.shadow.map?.dispose(); sol.shadow.map = null; nitidez = Math.min(nitidez, 1); } else nitidez = 0.8; if (nivel > 1) J.corte = 0.5; rend.setPixelRatio(nitidez); tamanho(); } }
-function tamanho() { rend.setSize(innerWidth, innerHeight, false); C.cam.aspect = innerWidth / innerHeight; C.cam.updateProjectionMatrix(); if (tela !== 'corrida') armaPalco(); }
+// se o aparelho não der conta, baixa a qualidade um degrau por vez. Mede já no voo de abertura, para a corrida começar no ponto certo,
+// e guarda o degrau para as próximas partidas. "bom" é o tempo normal de um quadro neste aparelho (tela de 60, 90 ou 120 Hz)
+let nivel = 0, perdidos = 0, contados = 0, bom = 1 / 60, vagar = 0, preso = false; const DEGRAU = [1, 0.85, 0.85, 0.7, 0.58], CHN = 'plushover-nivel';
+function poeNivel(n) { nivel = Math.max(0, Math.min(4, n)); corteN = DEGRAU[nivel]; J.corte = nivel > 1 ? 0.5 : 1; const mapa = nivel > 1 ? 1024 : 1536; if (sol.shadow.mapSize.x !== mapa) { sol.shadow.mapSize.set(mapa, mapa); sol.shadow.map?.dispose(); sol.shadow.map = null; } tamanho(); }
+function vigia(dt) {
+  if (dt > 0.25 || document.hidden || preso) return; if (dt > 0.004 && dt < bom) bom += (Math.max(1 / 125, dt) - bom) * 0.05; contados++; if (dt > Math.max(bom * 1.45, 0.0195)) perdidos++;
+  if (contados < 75) return; const q = perdidos / contados; contados = perdidos = 0; vagar = q > 0.2 ? vagar + 1 : 0;
+  if (nivel > 2 && q > 0.93) { preso = true; poeNivel(1); try { localStorage.removeItem(CHN); } catch {} return; }   // baixou tudo e nada mudou: é o aparelho economizando bateria, travado em 30 quadros
+  if (q > 0.45 || vagar > 1) { vagar = 0; if (nivel < 4) { poeNivel(nivel + 1); try { localStorage.setItem(CHN, JSON.stringify([nivel, Date.now()])); } catch {} } }
+}
+function tamanho() { rend.setPixelRatio(nitidez()); rend.setSize(innerWidth, innerHeight, false); C.cam.aspect = innerWidth / innerHeight; C.cam.updateProjectionMatrix(); if (tela !== 'corrida') armaPalco(); }
 
 // ---------- som (sempre ligado, começa no primeiro toque) ----------
 let ac = null, mestre = null, proxNota = 0, passoM = 0;
@@ -112,6 +121,9 @@ function pensar(c, dt) {
   const m = minha(), dif = m && !m.fim ? m.d - c.d : 0; o.d *= a.vel + Math.max(-0.1, Math.min(0.08, dif * 0.01)); return o;
 }
 
+// decide 45 vezes por segundo em vez de 90: ninguém nota, e sobra fôlego para o resto
+function cabeca(c, dt) { const a = c.ia; a.dt = (a.dt || 0) + dt; if (a.vez === undefined) a.vez = c.i % 2; if (a.vez-- > 0 && a.fez) { a.fez.pulo = false; return a.fez; } a.vez = 1; const o = pensar(c, a.dt); a.dt = 0; a.fez ??= { x: 0, d: 0, pulo: false }; a.fez.x = o.x; a.fez.d = o.d; a.fez.pulo = o.pulo; return a.fez; }
+
 // ---------- física das personagens ----------
 function mover(c, o, dt) {
   c.inv -= dt; c.vamassa += (-190 * c.amassa - 15 * c.vamassa) * dt; c.amassa = Math.max(-0.45, Math.min(0.5, c.amassa + c.vamassa * dt)); if (c.presa) return;
@@ -168,7 +180,7 @@ function passo(dt) {
   M.mexer(tP, dt, gente); if (fase !== 'voo') moverGarras(dt); empurroes(dt); const m = minha();
   if (apertou >= 0) { if (!decidiu && !perto(m, 2.5)) { ent.pulo = true; decidiu = true; } if (tempo - apertou > 0.17) { decidiu = true; ent.segura = true; } }
   if ((ent.segura || ent.bote) && fase === 'corre' && (ent.bote || perto(m, 2.5))) { empurrar(m); ent.bote = false; }
-  for (const c of gente) { if (c.longe) { segue(c); continue; } let o = PARADO; if ((fase === 'corre' || fase === 'festa') && !c.fim) o = c.minha && !window.__auto ? (oEU.x = ent.x, oEU.d = ent.d, oEU.pulo = ent.pulo, oEU) : pensar(c, dt); mover(c, o, dt); if (!c.fim && c.d > M.META && c.chao) cruzou(c); }
+  for (const c of gente) { if (c.longe) { segue(c); continue; } let o = PARADO; if ((fase === 'corre' || fase === 'festa') && !c.fim) o = c.minha && !window.__auto ? (oEU.x = ent.x, oEU.d = ent.d, oEU.pulo = ent.pulo, oEU) : cabeca(c, dt); mover(c, o, dt); if (!c.fim && c.d > M.META && c.chao) cruzou(c); }
   ent.pulo = false; if (fase !== 'voo') colisoes(dt);
 }
 
@@ -354,7 +366,10 @@ const ant = {}; let usb = false; function controleUSB() { let p = null; try { p 
 
 // ---------- laço ----------
 let antes = 0, chipT = 0, botao = false; const DT = 1 / 90;
-export function quadro(ms) { const dt = Math.min(0.1, Math.max(0, (ms - antes) / 1000 || 0)); antes = ms; cena(dt); if (!window.__teste) requestAnimationFrame(quadro); }
+// plushover/?medir mostra um quadradinho com os números do aparelho: serve para achar travada em celular que não está na nossa mão
+let medidor = null; if (new URLSearchParams(location.search).has('medir')) { const e = document.createElement('pre'); e.style.cssText = 'position:fixed;left:8px;top:150px;z-index:9;margin:0;padding:8px 10px;border-radius:10px;background:#171614d9;color:#fff6e6;font:600 11px/1.45 monospace;pointer-events:none'; document.body.append(e); let n = 0, s = 0, pior = 0, conta = 0, trava = 0, total = 0; medidor = (dt, ms) => { if (dt > 0.5) return; n++; s += dt; conta += ms; pior = Math.max(pior, dt); if (tela === 'corrida' && dt > 0.034) trava++; if (tela === 'corrida') total++; if (s < 1) return; const g = rend.domElement; e.textContent = `${Math.round(n / s)} quadros por segundo\npior quadro: ${Math.round(pior * 1000)} ms\ncontas: ${(conta / n).toFixed(1)} ms\ntravadas na corrida: ${trava} em ${total}\nqualidade: ${nivel} (${g.width}x${g.height})\ntela: ${innerWidth}x${innerHeight} x${devicePixelRatio}`; n = s = pior = conta = 0; }; }
+let vezS = 0;
+export function quadro(ms) { const real = Math.max(0, (ms - antes) / 1000 || 0), dt = Math.min(0.1, real); antes = ms; if (tela === 'corrida' && !ocupado) vigia(real); const t0 = medidor ? performance.now() : 0; cena(dt); medidor?.(real, performance.now() - t0); if (!window.__teste) requestAnimationFrame(quadro); }
 function cena(dt) {
   if (lentaT > 0) { const f = 0.25 + 0.75 * (1 - lentaT) ** 2; lentaT -= dt; if (rede) atrasoL += dt * (1 - f); dt *= f; } else if (atrasoL > 0) atrasoL = Math.max(0, atrasoL - dt * 0.4);   // câmera lenta de quem chega em 1º; na sala, a pista alcança os outros logo depois
   controleUSB(); if (tela !== 'corrida') { tempo += dt; desenhaPalco(dt); return; }
@@ -365,7 +380,9 @@ function cena(dt) {
   M.desenhaPista(tempo, dt, C.foco); for (const c of gente) if (!c.minha) { const p = c.b.raiz.position, q = C.cam.position.distanceTo(p); c.perto = (c.perto ?? 1) + ((q < 4.6 ? 0 : 1) - (c.perto ?? 1)) * Math.min(1, 12 * dt); c.b.raiz.scale.setScalar(Math.max(0.001, c.perto)); } else c.b.raiz.scale.setScalar(1);
   efeitosDaCena(dt, m); seta.visible = !m.fim && fase !== 'voo'; seta.position.set(m.ix, m.iy + 2.3 + Math.sin(tempo * 5) * 0.08, -m.id); seta.rotation.y = tempo * 2;
   for (const p of poofs) { p.t -= dt; p.g.visible = p.t > 0; if (p.t > 0) { const k = 1 - p.t / 0.35; p.g.scale.setScalar(0.6 + k * 1.9); p.g.quaternion.copy(C.cam.quaternion); for (const q of p.g.children) q.scale.setScalar(0.17 * (1 - k)); } } confete(dt, -0.8);
-  const sg = ent.segura && fase === 'corre'; if (sg !== botao) { botao = sg; $('pulo').classList.toggle('emp', sg); $('pulo').textContent = sg ? 'EMPURRAR' : 'PULAR'; } chipT -= dt; if (chipT < 0) { chipT = 0.2; chips(); } sol.segue(C.foco.x * 0.5, C.foco.y, -(C.foco.d + 4)); rend.render(M.mundo, C.cam); if (fase === 'corre') vigia(dt);
+  const sg = ent.segura && fase === 'corre'; if (sg !== botao) { botao = sg; $('pulo').classList.toggle('emp', sg); $('pulo').textContent = sg ? 'EMPURRAR' : 'PULAR'; } chipT -= dt; if (chipT < 0) { chipT = 0.2; chips(); } // aparelho apertado: a sombra é refeita quadro sim, quadro não (a luz só anda junto com ela, senão a sombra escorrega)
+  const refaz = nivel < 1 || !(vezS++ % 2); rend.shadowMap.autoUpdate = false; if (refaz) { rend.shadowMap.needsUpdate = true; sol.segue(C.foco.x * 0.5, C.foco.y, -(C.foco.d + 4)); }
+  rend.render(M.mundo, C.cam); rend.shadowMap.autoUpdate = true;
 }
 function desenhaPalco(dt) {
   if (tela === 'bicho') { if (dedo === null) { giroV *= Math.exp(-3 * dt); girando += giroV * 0.5; if (Math.abs(giroV) < 0.002) girando += Math.sin(tempo * 0.6) * 0.0016; } }
@@ -380,6 +397,6 @@ function desenhaPalco(dt) {
   if (garraP) { const pe = innerWidth < innerHeight; garraP.g.position.set(Math.sin(tempo * 0.7) * 1.5 + 0.2, (pe ? 3.5 : 3.2) + Math.sin(tempo * 1.4) * 0.35, -1.8); garraP.g.rotation.z = Math.cos(tempo * 0.7) * 0.05; M.poseGarra(garraP.dedos, 0.6 + Math.sin(tempo * 1.4) * 0.4); } confete(dt, 0); rend.render(palco, C.cam);
 }
 rend.compile(M.mundo, C.cam); addEventListener('resize', tamanho); fotografa(); tamanho(); { const q = (new URLSearchParams(location.search).get('sala') || '').toUpperCase(); if (/^[A-Z]{4}$/.test(q)) { pedida = q; try { history.replaceState(null, '', location.pathname); } catch {} } }
-abre('inicio'); if (pedida) { $('s-cod').value = pedida; pedida = ''; if (eu.nome) entrarNa(); else aviso('s-erro', 'Escreva o seu nome para entrar.'); } { const c = $('carrega'); requestAnimationFrame(() => { c.classList.add('foi'); setTimeout(() => c.remove(), 280); }); }
+try { const [n, q] = JSON.parse(localStorage.getItem(CHN) || '[0,0]'); if (n > 0 && Date.now() - q < 7 * 864e5) poeNivel(n); } catch {} abre('inicio'); if (pedida) { $('s-cod').value = pedida; pedida = ''; if (eu.nome) entrarNa(); else aviso('s-erro', 'Escreva o seu nome para entrar.'); } { const c = $('carrega'); requestAnimationFrame(() => { c.classList.add('foi'); setTimeout(() => c.remove(), 280); }); }
 window.__jogo = { treino(l, n = 5) { rede = null; window.__lista = l; formar(IDS.slice(0, n).map((bicho, i) => ({ n: i, nome: 'B' + i, bicho, roupa: {}, minha: !i }))); abre('corrida'); montaChips(); largada(); }, get gente() { return gente; }, ent, passo, cena, C, M, aperta, larga, get fase() { return fase; }, set voo(v) { voo = v; }, get relogio() { return relogio; }, get tela() { return tela; }, get rede() { return rede; }, get sala() { return sala; }, N, rend, eu };
 requestAnimationFrame(quadro);

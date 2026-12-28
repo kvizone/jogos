@@ -1,5 +1,14 @@
 // Ferramentas de desenho 3D da PRISMO (as mesmas da máquina de bichinhos).
-import * as THREE from 'three';
+import * as TRES from 'three';
+
+// Peças curvas com menos recortes: na tela do celular não dá para ver a diferença, e a placa de vídeo trabalha bem menos.
+const no = Math.min, THREE = { ...TRES,
+  SphereGeometry: class extends TRES.SphereGeometry { constructor(r, w = 16, h = 10, a, b, c, d) { super(r, no(w, 20), no(h, 13), a, b, c, d); } },
+  CylinderGeometry: class extends TRES.CylinderGeometry { constructor(a, b, h, s = 16, ...q) { super(a, b, h, no(s, 18), ...q); } },
+  ConeGeometry: class extends TRES.ConeGeometry { constructor(r, h, s = 12, ...q) { super(r, h, no(s, 14), ...q); } },
+  LatheGeometry: class extends TRES.LatheGeometry { constructor(p, s = 12, ...q) { super(p, no(s, 30), ...q); } },
+  TorusGeometry: class extends TRES.TorusGeometry { constructor(R, r, a = 6, b = 20, ...q) { super(R, r, no(a, 6), no(b, Math.round(12 + R * 20)), ...q); } },
+  CapsuleGeometry: class extends TRES.CapsuleGeometry { constructor(r, l, c = 3, s = 10) { super(r, l, no(c, 4), no(s, 12)); } } };
 
 const K = 0x171614, ROSA = 0xf8135b, AZUL = 0x0134a7, AMARELO = 0xffb11f, CREME = 0xfff6e6;
 
@@ -45,11 +54,11 @@ function malha(geo, mat, pos = [0, 0, 0], esc = [1, 1, 1], linha = 0.03) {
   return m;
 }
 function caixaArred(l, a, p, r = 0.08, seg = 3) {
-  r = Math.min(r, l / 2 - 0.001, a / 2 - 0.001, p / 2 - 0.001); const n = seg * 2 + 1, g = new THREE.BoxGeometry(1, 1, 1, n, n, n), P = g.attributes.position, N = g.attributes.normal, v = new THREE.Vector3(), q = 0.5 / n, c = [l / 2 - r, a / 2 - r, p / 2 - r], ao = new Float32Array(P.count);
+  r = Math.min(r, l / 2 - 0.001, a / 2 - 0.001, p / 2 - 0.001); seg = r <= 0.31 ? 1 : Math.min(seg, 2); const n = seg * 2 + 1, g = new THREE.BoxGeometry(1, 1, 1, n, n, n), P = g.attributes.position, N = g.attributes.normal, v = new THREE.Vector3(), q = 0.5 / n, c = [l / 2 - r, a / 2 - r, p / 2 - r], ao = new Float32Array(P.count);
   for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i); const s = [Math.sign(v.x), Math.sign(v.y), Math.sign(v.z)]; v.x -= s[0] * q; v.y -= s[1] * q; v.z -= s[2] * q; v.normalize(); N.setXYZ(i, v.x, v.y, v.z); const y = c[1] * s[1] + v.y * r; P.setXYZ(i, c[0] * s[0] + v.x * r, y, c[2] * s[2] + v.z * r); const k = Math.min(1, Math.max(0, y / a + 0.5)); ao[i] = 1; }
   g.setAttribute('ao', new THREE.BufferAttribute(ao, 1)); return g;   // ao: mais escuro embaixo, para dar peso
 }
-const esfera = new THREE.SphereGeometry(1, 18, 12);
+const esfera = new THREE.SphereGeometry(1, 16, 10);
 const esferaB = new THREE.SphereGeometry(1, 12, 8), esferaF = new THREE.SphereGeometry(1, 28, 18), esferaP = new THREE.SphereGeometry(1, 10, 7);
 
 // ---------- pelúcias ----------
@@ -60,7 +69,7 @@ function casca(desenho, larg = 2.0, alt = 1.7, tam = 512) {
   const x = c.getContext('2d'); x.scale(k, k); x.lineCap = x.lineJoin = 'round';
   desenho(x, tam, h);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
-  const g = new THREE.SphereGeometry(1.012, 18, 14, Math.PI / 2 - larg / 2, larg, Math.PI / 2 - alt / 2, alt);
+  const g = new THREE.SphereGeometry(1.012, 10, 8, Math.PI / 2 - larg / 2, larg, Math.PI / 2 - alt / 2, alt);
   const m = new THREE.Mesh(g, comMapa(t, { fio: 1 }));
   m.renderOrder = 2; return m;
 }
@@ -81,7 +90,7 @@ function bigodes(x, cx, cy, cor = tinta, w = 5) {
 // afina até "fim" e fecha a ponta redonda (o tubo sozinho termina aberto e parece cortado)
 function rabo(g, cor, pts, raio = 0.022, fim = raio * 0.8) { return tubo(g, cor, pts, raio, fim, 0.012); }
 function contornoTubo(mesh, curva, raio) {
-  const c = new THREE.Mesh(new THREE.TubeGeometry(curva, 24, raio + 0.012 * traco.v, 8), matContorno); c.renderOrder = -1; mesh.add(c);
+  const c = new THREE.Mesh(new THREE.TubeGeometry(curva, 16, raio + 0.012 * traco.v, 8), matContorno); c.renderOrder = -1; mesh.add(c);
 }
 const pelo = (cor) => toon(cor, { jeito: 'pelo' }), bola = (g, cor, pos, esc, linha = 0.022, rot) => { const r = Math.max(...esc), m = malha(r > 0.15 ? esferaF : r < 0.05 ? esferaP : esfera, pelo(cor), pos, esc, linha); if (rot) m.rotation.set(...rot); g.add(m); return m; };
 const par = (f) => { for (const s of [-1, 1]) f(s); };
@@ -94,10 +103,10 @@ const rosado = (x, cy, dx = 130, cor = 'rgba(255,90,140,.7)') => par((s) => oval
 const sorriso = (x, cy, l = 24, f = 18, cor = tinta) => linhaCurva(x, [[256 - l, cy], [256, cy + f], [256 + l, cy]], 8, cor);
 const novo = () => new THREE.Group();
 // orelha em triângulo de pontas arredondadas (o cone deixava a ponta fina e esquisita)
-const triang = (() => { const q = new THREE.SphereGeometry(1, 22, 18), p = q.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i), k = 1 - .62 * Math.pow((y + 1) / 2, 1.15); p.setX(i, p.getX(i) * k * 1.12); p.setZ(i, p.getZ(i) * k); } q.computeVertexNormals(); return q; })();
+const triang = (() => { const q = new THREE.SphereGeometry(1, 14, 12), p = q.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i), k = 1 - .62 * Math.pow((y + 1) / 2, 1.15); p.setX(i, p.getX(i) * k * 1.12); p.setZ(i, p.getZ(i) * k); } q.computeVertexNormals(); return q; })();
 // tubo que afina, com as pontas fechadas
 function tubo(g, cor, pts, r0, r1, linha = 0.013, tampa = cor) {
-  const cv = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p))), N = 30, faz = (ex) => { const q = new THREE.TubeGeometry(cv, N, 1, 14), p = q.attributes.position, c = new THREE.Vector3(), v = new THREE.Vector3(); for (let i = 0; i <= N; i++) { cv.getPointAt(i / N, c); const r = r0 + (r1 - r0) * i / N + ex; for (let j = 0; j <= 14; j++) { const k = i * 15 + j; v.fromBufferAttribute(p, k).sub(c).multiplyScalar(r).add(c); p.setXYZ(k, v.x, v.y, v.z); } } q.computeVertexNormals(); return q; };
+  const cv = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p))), N = 16, G8 = 8, faz = (ex) => { const q = new THREE.TubeGeometry(cv, N, 1, G8), p = q.attributes.position, c = new THREE.Vector3(), v = new THREE.Vector3(); for (let i = 0; i <= N; i++) { cv.getPointAt(i / N, c); const r = r0 + (r1 - r0) * i / N + ex; for (let j = 0; j <= G8; j++) { const k = i * (G8 + 1) + j; v.fromBufferAttribute(p, k).sub(c).multiplyScalar(r).add(c); p.setXYZ(k, v.x, v.y, v.z); } } q.computeVertexNormals(); return q; };
   const m = new THREE.Mesh(faz(0), toon(cor)), k = new THREE.Mesh(faz(linha * traco.v), matContorno); k.renderOrder = -1; m.add(k); g.add(m);
   bola(g, tampa, pts[pts.length - 1], [r1, r1, r1], linha); return m;
 }
@@ -144,4 +153,6 @@ export function iluminar(cena, rend, raio = 15, mapa = 2048) { const DIR = raio 
   const l = new THREE.DirectionalLight(0xffffff, Math.PI); l.castShadow = true; l.shadow.mapSize.set(mapa, mapa); Object.assign(l.shadow.camera, { left: -raio, right: raio, top: raio, bottom: -raio, near: 1, far: 70 }); l.shadow.bias = -0.0004; l.shadow.normalBias = 0.035; l.shadow.radius = 1.5; cena.add(l, l.target);
   const passo = raio * 2 / mapa; l.segue = (x, y, z) => { x = Math.round(x / passo) * passo; y = Math.round(y / passo) * passo; z = Math.round(z / passo) * passo; l.target.position.set(x, y, z); l.position.copy(l.target.position).addScaledVector(DIR, 34); l.target.updateMatrixWorld(); }; l.segue(0, 0, 0); return l;
 }
-export { costura, pelo, esferaF, esferaP, traco, comMapa, THREE, K, ROSA, AZUL, AMARELO, CREME, toon, matContorno, malha, caixaArred, esfera, esferaB, casca, tinta, oval, linhaCurva, bigodes, rabo, bola, par, pinta, cone, olho, olhos, rosado, sorriso, tubo, triang, bocaW, assar };
+// peças repetidas (nuvens, estrelas) precisam de material próprio: dividir com as outras fazia a placa de vídeo trocar de programa várias vezes por quadro
+const paraRepetir = (m) => (m === matVC ? borda(new THREE.MeshLambertMaterial({ vertexColors: true }), 0, 0, true) : m.clone());
+export { paraRepetir, costura, pelo, esferaF, esferaP, traco, comMapa, THREE, K, ROSA, AZUL, AMARELO, CREME, toon, matContorno, malha, caixaArred, esfera, esferaB, casca, tinta, oval, linhaCurva, bigodes, rabo, bola, par, pinta, cone, olho, olhos, rosado, sorriso, tubo, triang, bocaW, assar };

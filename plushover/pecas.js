@@ -1,6 +1,6 @@
 // Ferramentas de cenário do Plushover: blocos fofos, peças torneadas, adesivos e pisos.
 // Tudo que é criado entra no "grupo da vez" (emGrupo), assim cada módulo monta o seu pedaço.
-import { THREE, comMapa, ROSA, AZUL, AMARELO, CREME, toon, matContorno, malha, caixaArred } from './base.js?v=11';
+import { THREE, comMapa, ROSA, AZUL, AMARELO, CREME, toon, matContorno, malha, caixaArred } from './base.js?v=12';
 export const ROXO = 0x7b5cff, VERDE = 0x53d37e, CEU = 0x8fd9f2, VERM = 0xff472f, ROSAC = 0xff8fc0, LILAS = 0xb9a3ff, L = 14;
 let fixo = new THREE.Group(), texturas = new THREE.Group(); export const emGrupo = (f, t) => { fixo = f; texturas = t; };
 export const claro = (c, k) => new THREE.Color(c).lerp(new THREE.Color(0xffffff), k).getHex(), escuro = (c, k) => new THREE.Color(c).lerp(new THREE.Color(0x1b1450), k).getHex();
@@ -16,9 +16,9 @@ export function bloco(l, a, p, cor, pos, r = 0.3, pai = fixo, seg = 2, jeito = '
 export const cil = (r1, r2, a, seg = 28) => new THREE.CylinderGeometry(r1, r2, a, seg);
 export function peca(geo, cor, pos, linha = 0, pai = fixo, esc = [1, 1, 1], jeito = 'fosco') { const m = malha(geo, toon(cor, { jeito }), pos, esc, linha); m.castShadow = m.receiveShadow = true; pai.add(m); return m; }
 // peça torneada: perfil [raio, altura] com a curva lisa (pilares, bases, botões)
-export const torno = (pts, seg = 20) => { seg = Math.min(seg, 24); const c = new THREE.CatmullRomCurve3(pts.map(([r, y]) => new THREE.Vector3(r, y, 0)), false, 'catmullrom', 0.15); return new THREE.LatheGeometry(c.getPoints(Math.round(pts.length * 1.5)).map((v) => new THREE.Vector2(Math.max(0, v.x), v.y)), seg); };
-export const pastilha = (r, a, b = 0.12, seg = 22) => new THREE.LatheGeometry([[0, -a / 2], [r - b, -a / 2], [r - b * 0.3, -a / 2 + b * 0.3], [r, -a / 2 + b], [r, a / 2 - b], [r - b * 0.3, a / 2 - b * 0.3], [r - b, a / 2], [0, a / 2]].map(([x, y]) => new THREE.Vector2(x, y)), Math.min(seg, 24));
-export const faixa = (r, a, seg = 18) => new THREE.CylinderGeometry(r, r, a, seg);   // anel pintado em volta de um poste: leve
+export const torno = (pts, seg = 20) => { seg = Math.min(seg, Math.round(10 + Math.max(...pts.map((p) => p[0])) * 14)); const c = new THREE.CatmullRomCurve3(pts.map(([r, y]) => new THREE.Vector3(r, y, 0)), false, 'catmullrom', 0.15); return new THREE.LatheGeometry(c.getPoints(Math.round(pts.length * 1.5)).map((v) => new THREE.Vector2(Math.max(0, v.x), v.y)), seg); };
+export const pastilha = (r, a, b = 0.12, seg = 22) => new THREE.LatheGeometry([[0, -a / 2], [r - b, -a / 2], [r - b * 0.3, -a / 2 + b * 0.3], [r, -a / 2 + b], [r, a / 2 - b], [r - b * 0.3, a / 2 - b * 0.3], [r - b, a / 2], [0, a / 2]].map(([x, y]) => new THREE.Vector2(x, y)), Math.min(seg, Math.round(10 + r * 7)));
+export const faixa = (r, a, seg = 18) => new THREE.CylinderGeometry(r, r, a, Math.min(seg, Math.round(10 + r * 8)));   // anel pintado em volta de um poste: leve
 export const rosca = (R, r, a = 6, b = 24) => new THREE.TorusGeometry(R, r, a, b);
 export function tela(l, p, desenho, px = 56) { const c = document.createElement('canvas'); c.width = Math.round(l * px); c.height = Math.round(p * px); desenho(c.getContext('2d'), c.width, c.height); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
 export function noChao(geo, mat, x, d, y, pai = texturas, ordem = 1) { const m = new THREE.Mesh(geo, mat); m.rotation.x = -Math.PI / 2; m.position.set(x, y, -d); m.renderOrder = ordem; m.receiveShadow = !mat.isMeshBasicMaterial; pai.add(m); return m; }
