@@ -20,7 +20,7 @@ Cada jogo fica numa pasta própria, com um `index.html` que roda sozinho no nave
 | Torre de Lanche (empilhar hambúrguer) | `torre-de-lanche/` | https://www.prismo.space/jogos/torre-de-lanche/ |
 | Flap Burger (hambúrguer voador) | `flapburger/` | https://www.prismo.space/jogos/flapburger/ |
 | Paciência (cartas, ganha quem fecha mais rápido) | `paciencia/` | https://www.prismo.space/jogos/paciencia/ |
-| Xeque Miau (xadrez contra a gata, um nível só; em teste, fora do site; falas em `falas.js`, animação em `gata.js`) | `xeque-miau/` | https://www.prismo.space/jogos/xeque-miau/ |
+| Xeque Miau (xadrez contra a gata, um nível só, ranking por tempo; falas em `falas.js`, gata em `gata.js`, capa e card em `capa.js`) | `xeque-miau/` | https://www.prismo.space/jogos/xeque-miau/ |
 | Miaudoku (sudoku com a gata) | `miaudoku/` | https://www.prismo.space/jogos/miaudoku/ |
 | Campo Minado (com a Pitú) | `campo-minado/` | https://www.prismo.space/jogos/campo-minado/ |
 | Campo Miado (campo minado na caixa de areia da gata) | `campo-miado/` | https://www.prismo.space/jogos/campo-miado/ |

@@ -42,7 +42,7 @@
   const BASE = {
     x: 0, y: 0, rot: 0, sx: 1, sy: 1, hx: 0, hy: 0, hr: 0, fx: 0, fy: 0, oe: 0, od: 0,
     le: 0, ld: 0, be: 0, bd: 0, px: 0, py: 0, pr: 1, ri: 0, mk: -1, mo: 0, mw: 1, den: 0, olh: 1,
-    ex: 102, ey: 536, eb: 1, ef: 0, dx: 258, dy: 536, db: 1, df: 0, g: 0, tw: 1, tv: 1, tf: 0, tx: 0, rv: 0, lag: 0,
+    ex: 102, ey: 536, eb: 1, ef: 0, dx: 258, dy: 536, db: 1, df: 0, g: 0, tw: 1, tv: 1, tf: 0, tx: 0, rv: 0, lag: 0, co: 0,
   };
 
   function caminho(c, p) { c.beginPath(); c.moveTo(p[0][0], p[0][1]); for (let i = 1; i < p.length; i++) c.lineTo(p[i][0], p[i][1]); c.closePath(); }
@@ -107,6 +107,7 @@
   function cabeca(c, p) {
     c.save(); c.translate(180 + p.hx, 278 + p.hy); c.rotate(p.hr * G); c.translate(-180, -278);
     for (const f of [0, 1]) { for (const [O, D, px, r] of [[OREL_E, DENTRO_E, 104, -p.oe], [OREL_D, DENTRO_D, 256, p.od]]) { c.save(); c.translate(px, 104); c.rotate(r * G); c.translate(-px, -104); cheio(c, f ? D : O, f ? ROSA : PRETO); c.restore(); } if (!f) cheio(c, CRANIO, PRETO); }
+    if (p.co > 0.5) coroa(c);
     if (p.mo > 0.4) { c.beginPath(); c.ellipse(180, 262 + p.mo * 12, 74, 32, 0, 0, 7); c.fillStyle = PRETO; c.fill(); }
     c.save(); c.translate(p.fx, p.fy);
     const bi = p.mo * 5 * (p.mk > 0 ? -1 : 1);
@@ -117,6 +118,15 @@
     c.restore();
     if (p.rv > 0.02) { c.save(); c.translate(205, 104); c.scale(p.rv * 0.9, p.rv * 0.9); for (let i = 0; i < 4; i++) { c.rotate(Math.PI / 2); traco(c, ROSA, 6.5, (k) => { k.moveTo(5, 18); k.quadraticCurveTo(5, 5, 18, 5); }); } c.restore(); }
     c.restore();
+  }
+
+  // coroa torta, presa na cabeça (só aparece na capa)
+  const COROA = forma([[128, 76], [118, 14], [148, 42], [178, 2], [208, 42], [238, 14], [230, 76]], 1.6, 21, true);
+  function coroa(c) {
+    c.save(); c.translate(180, 76); c.rotate(-7 * G); c.translate(-180, -72); caminho(c, COROA); c.lineJoin = "round"; c.strokeStyle = PRETO; c.lineWidth = 17; c.stroke(); c.fillStyle = "#ffb11f"; c.fill();
+    c.save(); caminho(c, COROA); c.clip(); c.fillStyle = "#e8930c"; c.fillRect(100, 60, 160, 30); c.restore();
+    for (const [x, y, r, k] of [[118, 12, 9, ROSA], [178, 0, 10, ROSA], [238, 12, 9, ROSA]]) { c.beginPath(); c.arc(x, y, r, 0, 7); c.fillStyle = k; c.strokeStyle = PRETO; c.lineWidth = 7; c.stroke(); c.fill(); }
+    c.beginPath(); c.moveTo(178, 34); c.lineTo(188, 47); c.lineTo(178, 60); c.lineTo(168, 47); c.closePath(); c.fillStyle = CREME; c.fill(); c.restore();
   }
 
   function rabo(c, p, t) {
@@ -244,6 +254,17 @@
     },
     risinho: { dur: 2.2, volta: 0.3, chaves: [[0.3, { ...RI, mo: 0.35, hr: -3 }], [1.2, { ...RI, mo: 0.35, hr: 4 }], [2.2, { ...RI, mo: 0.35, hr: -3 }]], f(p, t) { p.y += Math.sin(t * 26) * 2; } },
     tedio: { dur: 5, volta: 0.4, chaves: [[0.4, { le: 9, ld: 9, py: 6, hr: 6, hy: 5, mk: -0.6 }], [2.4, { le: 9, ld: 9, py: -12, px: 10, hr: 6, hy: 4, mk: -0.6 }], [2.9, { le: 9, ld: 9, py: -12, px: -10, hr: 5, hy: 4, mk: -0.6 }], [5, { le: 9, ld: 9, py: 6, hr: 6, hy: 5, mk: -0.6 }]] },
+  };
+  // capa: cutuca o rei branco com a pata esquerda, de olho em quem está olhando
+  const CP = { co: 1, dx: 280, dy: 500, db: 0.35, df: 1, ef: 1, mk: 0.55, mw: 1.05, olh: 1, tv: 0.9 };
+  CLIPES.capa = {
+    dur: 6.4, volta: 0, chaves: [
+      [0.01, { ...CP, ex: -14, ey: 452, eb: 0.35, px: 0 }], [0.5, { ...CP, ex: -8, ey: 450, eb: 0.35, px: -13, py: 3, fx: -6, hr: -4 }],
+      [0.66, { ...CP, ex: -30, ey: 452, eb: 0.2, px: -13, py: 3, fx: -6, hr: -5 }, "sai"], [0.9, { ...CP, ex: -8, ey: 450, eb: 0.35, px: -13, py: 3, fx: -6, hr: -4 }],
+      [1.5, { ...CP, ex: -8, ey: 450, eb: 0.35, px: -13, py: 3, fx: -6, hr: -4 }], [1.66, { ...CP, ex: -34, ey: 452, eb: 0.15, px: -13, py: 3, fx: -6, hr: -6 }, "sai"], [1.95, { ...CP, ex: -10, ey: 450, eb: 0.35, px: -13, py: 3, fx: -6, hr: -4 }],
+      [2.5, { ...CP, ex: -12, ey: 451, eb: 0.35, px: 0, hr: 3, hx: 2 }], [3.2, { ...CP, ex: -12, ey: 451, eb: 0.35, px: 0, hr: 3, hx: 2, bd: 9, ld: -7, le: 5, mk: 0.9 }], [4.6, { ...CP, ex: -12, ey: 451, eb: 0.35, px: 0, hr: 4, hx: 2, bd: 9, ld: -7, le: 5, mk: 0.9 }],
+      [5.2, { ...CP, ex: -14, ey: 452, eb: 0.35, px: 13, fx: 6, hr: 3 }], [6.0, { ...CP, ex: -14, ey: 452, eb: 0.35, px: 13, fx: 6, hr: 3 }], [6.4, { ...CP, ex: -14, ey: 452, eb: 0.35, px: 0 }],
+    ],
   };
   window.Gata = Gata; window.Gata.CLIPES = CLIPES; window.Gata.BASE = BASE;
 })();
