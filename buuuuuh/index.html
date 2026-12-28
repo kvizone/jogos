@@ -50,7 +50,6 @@ h1{flex:none;font-size:calc(var(--u)*57);font-weight:800;line-height:calc(var(--
 .folga{min-height:calc(var(--u)*6)}
 #tela-inicio .sair{left:calc(var(--u)*14);top:calc(var(--u)*14);border-radius:50%;background:var(--creme);z-index:1}
 #tela-inicio .sair svg{width:calc(var(--u)*12);height:calc(var(--u)*20);margin-right:calc(var(--u)*3)}
-#tela-inicio #nome{margin-top:calc(var(--u)*10);color:var(--preto)}
 #tela-inicio .aviso-nome{color:var(--creme)}
 .texto{flex:none;height:calc(var(--u)*44);padding:0 calc(var(--u)*16);margin-top:calc(var(--u)*6);font-size:calc(var(--u)*14);font-weight:600}
 .pula{animation:pula .35s cubic-bezier(.3,1.8,.5,1)}
@@ -99,7 +98,7 @@ h1{flex:none;font-size:calc(var(--u)*57);font-weight:800;line-height:calc(var(--
 <div id="janela" class="janela" hidden><div class="cartao" role="dialog" aria-modal="true" aria-labelledby="titulo"><h2 id="titulo"></h2><div class="botoes"><button id="btn-continuar" class="btn" type="button">Continuar</button><button id="btn-sair2" class="btn" type="button">Sair</button></div></div></div>
 <script src="/jogos/nomes.js"></script>
 <script src="/jogos/easy.js"></script>
-<script src="/jogos/ranking.js"></script>
+<script src="/jogos/ranking.js?v=3"></script>
 <script src="mapas.js"></script>
 <script>
 "use strict";
@@ -340,10 +339,10 @@ function desenharInicio(){
   $("passos").innerHTML=des.map(([d,t])=>`<li><svg viewBox="0 0 90 90" aria-hidden="true">${d}</svg><p>${t.join("<br>")}</p></li>`).join("");
 }
 
-function arrumarInicio(){const n=guardado.fase,fim=n>TOTAL;$("btn-jogar").textContent=fim?"Reiniciar tudo":n>1||guardado.meio?"Continuar da fase "+n:"Jogar";$("btn-zerar").hidden=fim||!(n>1||guardado.meio);$("btn-zerar").textContent="Reiniciar tudo"}
+function arrumarInicio(){if($("btn-jogar").textContent==="Entrar para jogar"){$("btn-zerar").hidden=true;return}const n=guardado.fase,fim=n>TOTAL;$("btn-jogar").textContent=fim?"Reiniciar tudo":n>1||guardado.meio?"Continuar da fase "+n:"Jogar";$("btn-zerar").hidden=fim||!(n>1||guardado.meio);$("btn-zerar").textContent="Reiniciar tudo"}
 
 /* ============ RANKING DO MÊS (../ranking.js): a fase em que a pessoa parou ============ */
-const Ranking=window.PRISMO_RANKING.criar({id:"buuuuuh",texto:p=>p>TOTAL?"escapou":"fase "+p,exemplo:[["NINA",41],["LEO",33],["BIA",27],["TOMAS",12],["IVO",6]],som:()=>Som.botao()});
+const Ranking=window.PRISMO_RANKING.criar({id:"buuuuuh",login:true,texto:p=>p>TOTAL?"escapou":"fase "+p,exemplo:[["NINA",41],["LEO",33],["BIA",27],["TOMAS",12],["IVO",6]],som:()=>Som.botao()});
 
 /* ============ CONTROLES ============ */
 let dedo=null;
@@ -361,10 +360,11 @@ $("btn-voltar").onclick=()=>{Som.botao();pausar()};
 $("btn-continuar").onclick=()=>{Som.botao();$("janela").hidden=true;pausado=false;b.imune=Math.max(b.imune,.6)};
 $("btn-sair2").onclick=$("btn-sair").onclick=()=>{Som.botao();window.EASY_PRISMY.sair()};
 $("btn-seguir").onclick=()=>{Som.botao();if(fase<TOTAL)abrir(fase+1);else acabou()};
-document.addEventListener("contextmenu",e=>{if(e.target!==Ranking.campo)e.preventDefault()});
+document.addEventListener("contextmenu",e=>{if(!e.target.closest("input"))e.preventDefault()});
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&tela==="jogo"&&estado==="joga"&&!pausado)pausar()});
 function medir(){const w=innerWidth,h=innerHeight,u=Math.min(w/390,h/(w>500?740:680)),q=Math.min(2.5,devicePixelRatio||1);document.documentElement.style.setProperty("--u",u+"px");cv.width=Math.round(w*q);cv.height=Math.round(h*q);escala=u*q;larguraU=w/u;alturaU=h/u}
-addEventListener("resize",()=>{if(document.activeElement!==Ranking.campo)medir()});medir();desenharInicio();arrumarInicio();
+addEventListener("resize",()=>{if(!document.activeElement.matches("input"))medir()});medir();desenharInicio();arrumarInicio();
+for(const t of["pageshow","storage"])addEventListener(t,arrumarInicio); // o ranking.js reescreve o botão quando a conta muda
 let antes=0,sobra=0;
 function quadro(dt){
   if(tela==="jogo"&&f&&!pausado){iris.v+=(iris.alvo-iris.v)*(1-Math.exp(-(iris.alvo?4.5:12)*dt));if(iris.alvo&&iris.v>.99)iris.v=1;
