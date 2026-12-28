@@ -21,6 +21,7 @@ Cada jogo fica numa pasta própria, com um `index.html` que roda sozinho no nave
 | Tecladinho (tocar nas cores que descem, no ritmo de 30 músicas; deitado; em teste, sem card na Easy Prismy) | `tecladinho/` | https://www.prismo.space/jogos/tecladinho/ |
 | Tuntum (desafio do dia: pular na batida da música, com voo e gravidade invertida; em teste, sem card na Easy Prismy) | `tuntum/` | https://www.prismo.space/jogos/tuntum/ |
 | Toc da gata (fila de bolinhas estilo Zuma: a gata pega uma da própria fila e joga de volta; em teste, sem card na Easy Prismy) | `toc-da-gata/` | https://www.prismo.space/jogos/toc-da-gata/ |
+| Purr Ball (a gata atira filhotes na fila: três iguais saem, com ratos, novelos, caixas e despertador; estilo Zuma, com a gata; em teste, sem card no site nem no aplicativo) | `purr-ball/` | https://www.prismo.space/jogos/purr-ball/ |
 | Bololô (soltar formas na caixa: duas iguais viram outra, maior; no ar pela Easy Prismy) | `bololo/` | https://www.prismo.space/jogos/bololo/ |
 | Chora, Hermano! (futebol estilo Arkanoid) | `chora-hermano/` | https://www.prismo.space/jogos/chora-hermano/ |
 | Flechinha (Pitú arqueira, balões) | `flechinha/` | https://www.prismo.space/jogos/flechinha/ |
@@ -76,6 +77,13 @@ Se a pessoa sair antes de gravar, os pontos ficam no aparelho e vão na próxima
 - **Borboleta:** grade 7x7, com 631 tabuleiros, todos com solução única e sem os fáceis (`DUVIDA`, no gerador). As 2 dicas montam uma peça inteira cada.
 
 O Chiclete tem dois modos: com tempo (60 segundos, em `CONFIG.segundos`) e sem tempo, que fica guardado no aparelho.
+
+O Purr Ball tem login e ranking do mês (a melhor partida, em `jogos/purr-ball-AAAA-MM`). As regras, a dificuldade e os pontos ficam em `purr-ball/motor.js`, no `AJUSTE`; os desenhos em `arte.js` (a gata usa o `gata.js` do Xeque Miau) e as telas em `jogo.js`.
+
+- **Pontos:** 3 iguais valem 100, 4 valem 200, 5 valem 350 e cada um a mais soma 150. Trio em sequência vale o dobro, depois o triplo. Rato espantado pelo trio vale 50 (o que nasceu de um tiro vale 0, para ninguém ganhar ponto criando rato). Queijo e cachorro: 20 por bicho. Do 3º acerto seguido em diante, +20, +40 até +200. No fim da fase, 10 pontos por segundo que sobrou.
+- **Dificuldade:** a fila fica mais rápida e mais longa a cada fase, sem fim. Até a fase 8, cada uma traz uma novidade (rato, siamês, novelo, tricolor, caixa, pelado e despertador).
+- **Testar:** `node purr-ball/ferramentas/testes.js` antes de subir; `node purr-ball/ferramentas/simular.js` mede a dificuldade com quatro tipos de jogador. `purr-ball/?demo&fase=6` abre em uma fase, com ranking de exemplo.
+- **Sons:** os miados e o latido são gravações CC0 do Freesound, tiradas da coleção ESC-50: tuberatanka (110010 e 110011), philsapphire (256452), peridactyloptrix (214759), Jeanine2012 (149940) e Bobby Beck (32318, o cachorro).
 
 **Jogos novos têm login.** Em vez do campo de nome, usam o apelido da conta: `PRISMO_RANKING.criar({ ..., login: true })`. Quem ainda não entrou vê o botão "Entrar para jogar", que abre a janela de login do site (`maquina/conta.js`). O Bololô é o primeiro.
 

@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#fff6e6" />
+  <meta name="description" content="A gata joga filhotes na fila. Junte três gatos iguais antes que a fila chegue à caixinha." />
+  <title>Purr Ball</title>
+  <link rel="icon" href="img/icone.svg" type="image/svg+xml" />
+  <link rel="preload" href="fonte/unbounded-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <style>
+    @font-face { font-family: "Unbounded"; font-weight: 600; font-display: swap; src: url(fonte/unbounded-latin-600-normal.woff2) format("woff2"); }
+    @font-face { font-family: "Unbounded"; font-weight: 800; font-display: swap; src: url(fonte/unbounded-latin-800-normal.woff2) format("woff2"); }
+    :root {
+      --u: 1px; /* 1 unidade da arte. A arte tem 390 unidades de largura e 760 de altura */
+      --azul: #0134a7; --preto: #171614; --verde: #53d37e; --amarelo: #ffb11f; --rosa: #f8135b; --creme: #fff6e6; --vazio: #f0e6d9;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      position: fixed; inset: 0; overflow: hidden; overscroll-behavior: none; background: var(--creme); color: var(--preto); font: 800 12px/1.3 "Unbounded", system-ui, sans-serif;
+      touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+    }
+    [hidden] { display: none !important; }
+    .so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; touch-action: manipulation; }
+    button:focus-visible { outline: calc(var(--u) * 3) solid var(--azul); outline-offset: calc(var(--u) * 3); }
+
+    /* TELA INICIAL E FIM: a mesma coluna */
+    .pagina { position: absolute; inset: 0; background: var(--creme); display: flex; justify-content: center; align-items: center; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+    .coluna { width: calc(var(--u) * 352); display: flex; flex-direction: column; align-items: center; }
+    .moldura { position: relative; width: 100%; border: calc(var(--u) * 4) solid var(--preto); border-radius: calc(var(--u) * 6); overflow: hidden; background: var(--verde); }
+    .moldura canvas { display: block; width: 100%; height: 100%; }
+    #tela-inicio .moldura { height: calc(var(--u) * 405); }
+    #tela-inicio .logo { position: absolute; left: calc(var(--u) * 12); top: calc(var(--u) * 11); width: calc(var(--u) * 62); height: auto; }
+    .btn { flex: none; width: 100%; height: calc(var(--u) * 56); margin-top: calc(var(--u) * 16); border: calc(var(--u) * 3) solid var(--preto); border-radius: calc(var(--u) * 15); background: var(--amarelo); box-shadow: 0 calc(var(--u) * 5) 0 var(--preto); font-size: calc(var(--u) * 20); }
+    .btn:active { translate: 0 calc(var(--u) * 4); box-shadow: 0 calc(var(--u) * 1) 0 var(--preto); }
+    .aviso-nome { width: 100%; }
+
+    .painel { width: 100%; margin-top: calc(var(--u) * 21); padding: calc(var(--u) * 13) calc(var(--u) * 14) calc(var(--u) * 11); border: calc(var(--u) * 3) solid var(--preto); border-radius: calc(var(--u) * 14); background: var(--azul); color: var(--creme); }
+    .painel header { display: flex; justify-content: space-between; align-items: baseline; font-size: calc(var(--u) * 13); margin-bottom: calc(var(--u) * 8); }
+    .painel header span { font-size: calc(var(--u) * 10); color: var(--amarelo); }
+    /* a lista vem pronta do ranking.js (#ranking, escondida) e é copiada para as duas telas, em duas colunas de cinco */
+    #ranking { display: none !important; }
+    .painel ol.dez { list-style: none; width: 100%; margin: 0; min-height: calc(var(--u) * 140); display: grid; grid-auto-flow: column; grid-template: repeat(5, calc(var(--u) * 28)) / minmax(0, 1fr) minmax(0, 1fr); column-gap: calc(var(--u) * 6); }
+    .painel ol.dez li { display: flex; align-items: center; height: calc(var(--u) * 24); margin: 0; padding: 0 calc(var(--u) * 7); border-radius: calc(var(--u) * 7); font-size: calc(var(--u) * 11); font-weight: 800; }
+    .painel ol.dez li b { flex: none; width: calc(var(--u) * 28); color: var(--amarelo); font-weight: 800; white-space: nowrap; }
+    .painel ol.dez li span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .painel ol.dez li em { flex: none; margin-left: calc(var(--u) * 6); font-style: normal; font-variant-numeric: tabular-nums; }
+    .painel ol.dez li.eu { background: var(--amarelo); color: var(--preto); }
+    .painel ol.dez li.eu b { color: var(--preto); }
+    .painel ol.dez li.fora { grid-area: 6 / 1 / 7 / 3; margin-top: calc(var(--u) * 4); }
+    .painel ol.dez li.fora b.longo { width: auto; margin-right: calc(var(--u) * 10); }
+    .painel ol.dez li.recado { grid-area: 1 / 1 / 6 / 3; height: 100%; flex-direction: column; justify-content: center; padding: 0; text-align: center; font-size: calc(var(--u) * 12); }
+    .painel ol.dez li.recado button { margin: calc(var(--u) * 12) 0 0; padding: calc(var(--u) * 11) calc(var(--u) * 20); border-radius: 99px; background: var(--amarelo); color: var(--preto); font-size: calc(var(--u) * 12); }
+    .ganho { display: none; }
+
+    #janela .moldura { height: calc(var(--u) * 252); background: #ff472f; }
+    #janela .rotulo { margin-top: calc(var(--u) * 13); font-size: calc(var(--u) * 12); }
+    #total { font-size: calc(var(--u) * 38); line-height: calc(var(--u) * 42); font-variant-numeric: tabular-nums; }
+    #janela .painel { margin-top: calc(var(--u) * 11); }
+    #janela .btn { margin-top: calc(var(--u) * 16); }
+    .texto { margin-top: calc(var(--u) * 13); padding: calc(var(--u) * 12) calc(var(--u) * 20); font-size: calc(var(--u) * 14); }
+    #janela { z-index: 5; animation: surge .25s; }
+
+    /* PARTIDA */
+    #tela-jogo { position: absolute; inset: 0; background: var(--verde); }
+    #mesa { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: pointer; outline: none; }
+    .topo { position: absolute; left: 50%; top: var(--topo, 0px); width: calc(var(--u) * 390); height: calc(var(--u) * 62); margin-left: calc(var(--u) * -195); pointer-events: none; }
+    .topo div { position: absolute; top: calc(var(--u) * 10); font-size: calc(var(--u) * 11); line-height: calc(var(--u) * 14); }
+    .topo b { display: block; font-size: calc(var(--u) * 25); line-height: calc(var(--u) * 29); font-variant-numeric: tabular-nums; transform-origin: 0 50%; }
+    .topo .p { left: calc(var(--u) * 58); }
+    .topo .f { right: calc(var(--u) * 20); text-align: right; }
+    #sair { position: absolute; left: calc(var(--u) * 8); top: calc(var(--u) * 11); width: calc(var(--u) * 44); height: calc(var(--u) * 44); display: grid; place-items: center; pointer-events: auto; }
+    #sair svg { width: calc(var(--u) * 15); height: calc(var(--u) * 24); }
+    #pontos.sobe { animation: sobe .25s; }
+    @keyframes sobe { 40% { transform: scale(1.14); } }
+    @keyframes surge { from { opacity: 0; } }
+    @keyframes chega { from { transform: translate(-50%, -40%) scale(.8); opacity: 0; } }
+
+    #aviso { position: absolute; z-index: 2; left: 50%; top: 50%; width: calc(var(--u) * 252); padding: calc(var(--u) * 20) calc(var(--u) * 18) calc(var(--u) * 22); transform: translate(-50%, -50%); border-radius: calc(var(--u) * 24); background: var(--creme); text-align: center; pointer-events: none; animation: chega .3s cubic-bezier(.3, 1.4, .5, 1); }
+    #aviso h2 { font-size: calc(var(--u) * 30); line-height: 1.2; }
+    #aviso canvas { display: block; width: calc(var(--u) * 110); height: calc(var(--u) * 110); margin: calc(var(--u) * 8) auto calc(var(--u) * 6); }
+    #aviso h3 { font-size: calc(var(--u) * 17); }
+    #aviso p { margin-top: calc(var(--u) * 5); font-weight: 600; font-size: calc(var(--u) * 13.5); line-height: 1.45; }
+    #dica { position: absolute; z-index: 1; left: 50%; top: calc(var(--topo, 0px) + var(--u) * 200); max-width: calc(var(--u) * 196); margin-left: calc(var(--u) * -33); transform: translateX(-50%); padding: calc(var(--u) * 9) calc(var(--u) * 14); border-radius: calc(var(--u) * 16); background: var(--creme); font-size: calc(var(--u) * 12); line-height: 1.35; text-align: center; pointer-events: none; animation: surge .2s; }
+
+    .certeza { position: fixed; inset: 0; z-index: 6; display: grid; place-items: center; background: rgba(23, 22, 20, .6); }
+    .cartao { width: calc(var(--u) * 310); padding: calc(var(--u) * 26) calc(var(--u) * 20) calc(var(--u) * 24); border-radius: calc(var(--u) * 24); background: var(--creme); text-align: center; }
+    .cartao h2 { font-size: calc(var(--u) * 23); line-height: 1.25; }
+    .cartao p { margin-top: calc(var(--u) * 7); font-weight: 600; font-size: calc(var(--u) * 14); }
+    .cartao .texto { margin: calc(var(--u) * 12) 0 calc(var(--u) * -10); }
+
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+  </style>
+</head>
+<body>
+  <main id="palco">
+    <section id="tela-inicio" class="pagina">
+      <div class="coluna">
+        <div class="moldura"><canvas id="capa" aria-hidden="true"></canvas><img class="logo" src="img/prismo.svg" alt="prismo" width="104" height="24" /></div>
+        <h1 class="so-leitor">Purr Ball</h1>
+        <button id="btn-jogar" class="btn" type="button">Jogar</button>
+        <section class="painel" aria-label="Ranking do mês"><header>Ranking do mês <span data-zera></span></header><ol class="dez" id="rank-inicio"></ol></section>
+      </div>
+    </section>
+
+    <section id="tela-jogo" hidden>
+      <canvas id="mesa" tabindex="0" role="application" aria-label="A gata atira filhotes na fila. Toque para onde quer atirar e toque na caixinha de baixo para trocar de gato. No teclado, use as setas para mirar, espaço para atirar e T para trocar."></canvas>
+      <div class="topo">
+        <button id="sair" type="button" aria-label="Sair da partida"><svg viewBox="0 0 16 26" aria-hidden="true"><path d="M13 3L3 13l10 10" fill="none" stroke="#171614" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" /></svg></button>
+        <div class="p">Pontos<b id="pontos">0</b></div>
+        <div class="f">Fase<b id="fase">1</b></div>
+      </div>
+      <div id="dica" role="status" hidden></div>
+      <div id="aviso" role="status" hidden><h2 id="aviso-fase"></h2><canvas id="aviso-arte" aria-hidden="true"></canvas><h3 id="aviso-nome-novo"></h3><p id="aviso-texto"></p></div>
+    </section>
+  </main>
+
+  <div id="janela" class="pagina" role="dialog" aria-modal="true" aria-label="Fim de jogo" hidden>
+    <div class="coluna">
+      <div class="moldura"><canvas id="capa-fim" aria-hidden="true"></canvas></div>
+      <p class="rotulo">Pontos</p>
+      <p id="total"></p>
+      <section class="painel" aria-label="Ranking do mês"><header>Ranking do mês <span data-zera></span></header><ol class="dez" id="rank-fim" aria-live="polite"></ol><div class="botoes" hidden></div></section>
+      <button id="btn-denovo" class="btn" type="button">Jogar de novo</button>
+      <button id="btn-inicio" class="texto" type="button">Voltar ao início</button>
+    </div>
+  </div>
+
+  <div id="certeza" class="certeza" hidden>
+    <div class="cartao" role="alertdialog" aria-modal="true" aria-labelledby="titulo-certeza" aria-describedby="texto-certeza">
+      <h2 id="titulo-certeza">Quer sair mesmo?</h2>
+      <p id="texto-certeza">Seus pontos vão zerar</p>
+      <button id="btn-ficar" class="btn" type="button">Continuar</button>
+      <button id="btn-certeza" class="texto" type="button">Sair</button>
+    </div>
+  </div>
+
+  <script src="motor.js"></script>
+  <script src="gata.js"></script>
+  <script src="arte.js"></script>
+  <script src="/jogos/nomes.js"></script>
+  <script src="/jogos/ranking.js?v=3"></script>
+  <script src="jogo.js"></script>
+</body>
+</html>
