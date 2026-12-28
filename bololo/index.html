@@ -145,7 +145,7 @@
   <script src="matter.min.js"></script>
   <script src="/jogos/nomes.js"></script>
   <script src="/jogos/easy.js"></script>
-  <script src="/jogos/ranking.js"></script>
+  <script src="/jogos/ranking.js?v=2"></script>
   <script>
     "use strict";
     /* ============================================================
@@ -395,7 +395,7 @@
     /* ============================================================
        RANKING DO MÊS (../ranking.js): vale a melhor partida
        ============================================================ */
-    const Ranking = window.PRISMO_RANKING.criar({ id: "bololo", exemplo: [["BIA", 6120], ["TOMAS", 4960], ["LEO", 3310], ["NINA", 2750], ["DUDA", 1480]], som: () => Som.botao() });
+    const Ranking = window.PRISMO_RANKING.criar({ id: "bololo", login: true, exemplo: [["BIA", 6120], ["TOMAS", 4960], ["LEO", 3310], ["NINA", 2750], ["DUDA", 1480]], som: () => Som.botao() });
 
     /* ============================================================
        BOTÕES
@@ -405,7 +405,7 @@
     $("btn-denovo").addEventListener("click", () => { Som.botao(); comecar(); });
     document.querySelectorAll("[data-voltar]").forEach((b) => {
       if (b.id !== "btn-sair") b.innerHTML = '<svg viewBox="0 0 16 26" aria-hidden="true"><path d="M13 3L3 13l10 10" fill="none" stroke="#171614" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-      b.addEventListener("click", () => { Som.botao(); if (tela === "jogo" && !fim) perguntar(true); else window.EASY_PRISMY.sair(); });
+      b.addEventListener("click", () => { Som.botao(); if (tela === "jogo" && !fim) perguntar(true); else sair(); });
     });
     // sair no meio da partida pede certeza, e o jogo fica parado enquanto isso.
     // A partida não fica guardada: quem sai ou fecha o app recomeça do zero, e só entra no ranking quem passa da linha
@@ -414,16 +414,22 @@
       $("certeza").hidden = !sim; $("palco").inert = sim; $(sim ? "btn-ficar" : "mesa").focus({ preventScroll: true });
     }
     $("btn-ficar").addEventListener("click", () => { Som.botao(); perguntar(false); });
-    $("btn-certeza").addEventListener("click", () => { Som.botao(); window.EASY_PRISMY.sair(); });
+    $("btn-certeza").addEventListener("click", () => { Som.botao(); sair(); });
+    // desfaz antes o passo criado em comecar(), para não sobrar um "voltar" a mais no aplicativo
+    let indo = false;
+    function sair() {
+      if (indo) return; if (!history.state || !history.state.partida) { window.EASY_PRISMY.sair(); return; }
+      indo = true; history.back(); setTimeout(() => window.EASY_PRISMY.sair(), 400);
+    }
     window.addEventListener("popstate", () => { // botão ou gesto de voltar do celular
       if (tela !== "jogo") return;
-      if (fim) { window.EASY_PRISMY.sair(); return; }
+      if (indo || fim) { window.EASY_PRISMY.sair(); return; }
       history.pushState({ partida: true }, ""); perguntar(!saindo);
     });
     window.addEventListener("pageshow", (e) => { if (e.persisted) location.reload(); }); // o navegador guardou a página: abre do zero
     try { localStorage.removeItem("bololo_prismo_partida"); } catch (e) { /* ignora */ } // sobra da versão que guardava a partida
-    window.addEventListener("resize", () => { if (document.activeElement !== Ranking.campo) medir(); }); // o teclado aberto não encolhe a tela
-    document.addEventListener("contextmenu", (e) => { if (e.target !== Ranking.campo) e.preventDefault(); });
+    window.addEventListener("resize", () => { if (!document.activeElement.matches("input")) medir(); }); // o teclado aberto não encolhe a tela
+    document.addEventListener("contextmenu", (e) => { if (!e.target.closest("input")) e.preventDefault(); });
 
     medir(); desenharInicio(); requestAnimationFrame(quadro);
   </script>

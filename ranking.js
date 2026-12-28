@@ -6,6 +6,8 @@
 //   const Ranking = PRISMO_RANKING.criar({ id, soma, texto, exemplo, som });
 //     soma: true  = os pontos de cada vitória se somam no mês.  false = vale a melhor partida do mês
 //     texto(pontos): como o valor aparece na lista
+//     login: true = jogo com login. Não tem campo de nome: usa o apelido da conta PRISMO e, se a pessoa ainda não entrou,
+//                   o botão abre a janela de entrar (maquina/conta.js, a mesma do site). É o padrão dos jogos novos
 //   Ranking.jogar(f)      confere o nome e chama f
 //   Ranking.registrar(p)  guarda no aparelho e manda para o banco (se a pessoa sair antes, vai na próxima visita)
 //   Ranking.mostrar(p)    desenha a lista. p (opcional) = pontos que acabou de ganhar, só para mostrar "+3 pts"
@@ -13,7 +15,7 @@
 (function () {
   "use strict";
   const TX = {
-    semNome: "Escreva seu nome para jogar", nomeReservado: "Esse nome já é de outra pessoa. Escolha outro.",
+    semNome: "Escreva seu nome para jogar", entrar: "Entrar para jogar", semLogin: "Não deu para abrir o login. Tente de novo.", nomeReservado: "Esse nome já é de outra pessoa. Escolha outro.",
     carregando: "Carregando o ranking...", ninguem: "Ninguém no ranking deste mês ainda",
     semRanking: "Não deu para carregar o ranking", tentar: "Tentar de novo",
   };
@@ -64,7 +66,7 @@ input.treme { animation: treme .4s; box-shadow: 0 0 0 calc(var(--u) * 3) var(--r
     })().catch((e) => { pronto = null; throw e; });
   }
 
-  function criar({ id, soma = false, texto = (p) => p.toLocaleString("pt-BR"), exemplo = [], som = () => {} }) {
+  function criar({ id, soma = false, texto = (p) => p.toLocaleString("pt-BR"), exemplo = [], som = () => {}, login = false }) {
     const CHAVE = id + "_prismo_ranking"; // { mes, nome, pontos (já no banco), falta (ainda não gravado) }
     const estilo = cria("style"); estilo.textContent = ESTILO; document.head.append(estilo);
     let conta = null; try { conta = DEMO ? null : JSON.parse(localStorage.getItem(CHAVE) || "null"); } catch (e) { /* ignora */ }
@@ -76,12 +78,39 @@ input.treme { animation: treme .4s; box-shadow: 0 0 0 calc(var(--u) * 3) var(--r
     const campo = cria("input"), aviso = cria("p", "aviso-nome"), botao = document.querySelector("#tela-inicio .modos, #tela-inicio .btn");
     Object.assign(campo, { id: "nome", maxLength: 12, autocomplete: "off", spellcheck: false, placeholder: "Nome", enterKeyHint: "go" });
     campo.setAttribute("aria-label", "Nome"); campo.setAttribute("autocapitalize", "words"); campo.setAttribute("autocorrect", "off");
-    aviso.id = "aviso-nome"; aviso.hidden = true; aviso.setAttribute("role", "status"); botao.before(campo, aviso);
+    aviso.id = "aviso-nome"; aviso.hidden = true; aviso.setAttribute("role", "status"); botao.before(...(login ? [aviso] : [campo, aviso]));
     try { campo.value = bonito(limparNome(localStorage.getItem("prismo-nome"))); } catch (e) { /* ignora */ }
     function avisar(t) { aviso.hidden = !t; aviso.textContent = t || ""; campo.classList.remove("treme"); if (t) { void campo.offsetWidth; campo.classList.add("treme"); } }
     let conferindo = false;
+    /* ---- jogo com login: o nome é o apelido da conta ---- */
+    const textoBotao = botao.textContent;
+    // o login do site e o do aplicativo deixam o apelido guardado aqui; ao sair da conta ele some
+    const apelido = () => limparNome((window.PRISMO_NOMES && window.PRISMO_NOMES.meuNome()) || (DEMO && localStorage.getItem("prismo-nome")) || "");
+    const pintarBotao = () => { if (login) botao.textContent = apelido() ? textoBotao : TX.entrar; };
+    let janelaConta = null, depoisDeEntrar = null;
+    function entrou() { pintarBotao(); if (!depoisDeEntrar || !apelido()) return; const f = depoisDeEntrar; depoisDeEntrar = null; document.querySelector("dialog.pc-d[open]")?.close(); jogador = apelido(); f(); }
+    async function pedirLogin(comecar) {
+      depoisDeEntrar = comecar;
+      if (!janelaConta) {
+        const C = await comPrazo(import("/jogos/maquina/conta.js").then((m) => m.iniciarConta({ anonimo: false })), 15000);
+        // a janela é desenhada pelo login do site: aqui só tira o que o estilo dos jogos muda nela
+        const st = cria("style"); st.textContent = ".pc-d { user-select: text; -webkit-user-select: text; } .pc-d input { text-align: left; } .pc-f { touch-action: pan-y; }"; document.head.append(st);
+        document.querySelector("dialog.pc-d").addEventListener("close", () => setTimeout(() => { if (!C.conta || C.conta.anonima) depoisDeEntrar = null; }, 0));
+        C.B.aoMudarEu(entrou); C.B.aoMudarConta((c) => { if (c && !c.anonima) setTimeout(entrou, 0); }); janelaConta = C;
+      }
+      // já estava com a conta aberta, só faltava ler o apelido
+      const C = janelaConta; if (C.conta && !C.conta.anonima) { for (let i = 0; i < 20 && depoisDeEntrar && !C.eu; i++) await new Promise((r) => setTimeout(r, 100)); }
+      if (depoisDeEntrar) C.abrir(C.conta && !C.conta.anonima ? "conta" : "entrar"); // conta sem apelido: abre o perfil para escolher um
+    }
+    if (login) { pintarBotao(); addEventListener("pageshow", pintarBotao); addEventListener("storage", pintarBotao); }
+
     async function jogar(comecar) {
       if (conferindo) return; som();
+      if (login) {
+        avisar(""); jogador = apelido(); if (jogador) { comecar(); return; }
+        conferindo = true; try { await pedirLogin(comecar); } catch (e) { console.error(e); depoisDeEntrar = null; avisar(TX.semLogin); }
+        conferindo = false; return;
+      }
       const nome = limparNome(campo.value); if (!nome) { avisar(TX.semNome); campo.focus(); return; }
       campo.blur(); conferindo = true; let livre = true;
       try { if (window.PRISMO_NOMES && !DEMO) livre = (await comPrazo(window.PRISMO_NOMES.checar(nome), 2500)).livre; } catch (e) { /* sem resposta: deixa jogar, confere de novo ao gravar */ }
