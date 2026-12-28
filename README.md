@@ -88,7 +88,7 @@ No Buuuuuh! (que se chamou Breu no primeiro dia; `breu/` só leva para o endere�
 
 - **Progresso:** não dá para escolher fase. O aparelho guarda a fase, o lugar no mapa e os brotos (`buuuuuh_prismo` no armazenamento), e a pessoa segue de onde parou ou reinicia tudo.
 - **Ranking do mês:** a fase em que a pessoa parou (a mais alta do mês), em `jogos/buuuuuh-AAAA-MM`, pelo `ranking.js`. 51 quer dizer que terminou. Reiniciar não apaga o ranking.
-- **Ajustes:** velocidades, tempos, luz e efeitos ficam no `CONFIG`, com um valor para a fase 1 e outro para a 50.
+- **Ajustes:** velocidades, tempos, luz e efeitos ficam no `CONFIG`, com um valor para a fase 1 e outro para a 50. Em `juice` dá para desligar cada efeito.
 - **Mapas:** `ferramentas/formas.py` desenha as silhuetas e `ferramentas/gerador.js` faz os labirintos e confere que sempre há saída. `node gerador.js 12,30` refaz só essas fases, e `SEMENTE=1` na frente sorteia outra versão. Os mapas publicados foram jogados por um robô; algumas fases usam outra semente, então não refaça todas sem testar de novo.
 - **Teste:** `buuuuuh/?fase=12` abre uma fase, sem guardar nem contar.
 
