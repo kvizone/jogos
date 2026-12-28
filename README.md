@@ -18,6 +18,7 @@ Cada jogo fica numa pasta própria, com um `index.html` que roda sozinho no nave
 | Blocos 2 (no estilo Easy Prismy, 60 segundos, ganha quem pontua mais; não é o Blocos em pixel art) | `tetris2/` | https://www.prismo.space/jogos/tetris2/ |
 | Fry Fly (a batata escorrega até a saída antes do óleo; quebra-cabeça em fases, no estilo Easy Prismy) | `fry-fly/` | https://www.prismo.space/jogos/fry-fly/ |
 | Buuuuuh! (a batatinha escorrega por 50 labirintos escuros, e cada um forma um desenho) | `buuuuuh/` | https://www.prismo.space/jogos/buuuuuh/ |
+| Tecladinho (tocar nas cores que descem, no ritmo de 30 músicas; deitado; em teste, sem card na Easy Prismy) | `tecladinho/` | https://www.prismo.space/jogos/tecladinho/ |
 | Tuntum (desafio do dia: pular na batida da música, com voo e gravidade invertida; em teste, sem card na Easy Prismy) | `tuntum/` | https://www.prismo.space/jogos/tuntum/ |
 | Caracol (fila de bolinhas estilo Zuma: a gata pega uma da própria fila e joga de volta; em teste, sem card na Easy Prismy) | `caracol/` | https://www.prismo.space/jogos/caracol/ |
 | Bololô (soltar formas na caixa: duas iguais viram outra, maior; no ar pela Easy Prismy) | `bololo/` | https://www.prismo.space/jogos/bololo/ |
@@ -133,3 +134,14 @@ Fica no outro repositório (`kvizone.github.io/app/`, no ar em https://www.prism
 - Os jogos não pedem nome dentro do aplicativo: `app/nome-no-jogo.js` esconde o campo e escreve o apelido da conta. No site, nada muda.
 - O apelido só troca a cada 30 dias (`apelidoEm`, em `pessoas/<uid>`; regra em `firestore.rules`).
 - Teste sem mexer no banco: `/app/?demo`.
+
+## Tecladinho
+
+Jogo livre, sempre deitado (com o aparelho em pé, a tela gira sozinha), com login e ranking do mês em `jogos/tecladinho-AAAA-MM`.
+
+- **Pontos:** 1 por peça acertada, comprida ou não. Vale a melhor partida do mês. O ranking mostra 10 (`quantos: 10` no `ranking.js`; nos outros jogos continua 5).
+- **Velocidade:** sobe a cada batida, sem degrau, de `CONFIG.lenta` até perto de `CONFIG.rapida`. `folegoDaSubida` maior deixa a subida mais lenta.
+- **Dificuldade:** 3 vidas. Dorminhocas a partir da 2ª música (`dormemNa`) e duas peças juntas a partir da 3ª (`duplaNa`).
+- **Músicas:** `tecladinho/musicas.js`, em uma escrita parecida com a notação ABC. Todas tradicionais ou de autores mortos há mais de 70 anos, e o som é gerado pelo jogo, sem gravação de ninguém. A ordem é sorteada, e as 30 tocam antes de repetir.
+- **Para incluir uma música:** acrescente uma linha na lista e rode `node tecladinho/ferramentas/testar-musicas.js`, que confere compassos, alturas e peças.
+- **Teste:** `tecladinho/?musica=5` toca só a música 5 da lista, sem conta e sem ranking. `?demo` usa um ranking de mentira.

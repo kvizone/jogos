@@ -67,7 +67,7 @@ input.treme { animation: treme .4s; box-shadow: 0 0 0 calc(var(--u) * 3) var(--r
     })().catch((e) => { pronto = null; throw e; });
   }
 
-  function criar({ id, soma = false, texto = (p) => p.toLocaleString("pt-BR"), exemplo = [], som = () => {}, login = false, diario = false }) {
+  function criar({ id, soma = false, texto = (p) => p.toLocaleString("pt-BR"), exemplo = [], som = () => {}, login = false, diario = false, quantos = 5 }) {
     const CHAVE = id + "_prismo_ranking"; // { mes, nome, pontos (já no banco), falta (ainda não gravado) }
     const estilo = cria("style"); estilo.textContent = ESTILO; document.head.append(estilo);
     const periodo = diario ? dataISO : mesAgora, pasta = (c) => id + (diario ? "-desafio-" : "-") + c.mes; // no ranking do dia, "mes" guarda a data inteira
@@ -159,7 +159,7 @@ input.treme { animation: treme .4s; box-shadow: 0 0 0 calc(var(--u) * 3) var(--r
       if (r.eu && r.eu.pos > 19) r.eu.pos = (await f.getCountFromServer(f.query(col, f.where("pontos", ">", r.eu.pontos)))).data().count + 1;
       return r;
     }
-    function montar(lista) { const i = lista.findIndex((x) => x.nome === jogador); return { lista: lista.slice(0, 5), eu: i < 0 ? null : { ...lista[i], pos: i + 1 } }; }
+    function montar(lista) { const i = lista.findIndex((x) => x.nome === jogador); return { lista: lista.slice(0, quantos), eu: i < 0 ? null : { ...lista[i], pos: i + 1 } }; }
     function linha({ pos, nome, pontos }, eu, fora) { const li = cria("li", (eu ? "eu" : "") + (fora ? " fora" : "")); li.append(cria("b", pos > 99 ? "longo" : "", pos + "º"), cria("span", "", bonito(nome)), cria("em", "", texto(pontos))); return li; }
     const ol = cria("ol"); ol.id = "ranking"; ol.setAttribute("aria-live", "polite"); document.querySelector("#janela .botoes").before(ol);
     const ganho = cria("p", "ganho"); ganho.hidden = true; ol.before(ganho);
@@ -171,7 +171,7 @@ input.treme { animation: treme .4s; box-shadow: 0 0 0 calc(var(--u) * 3) var(--r
       try {
         const { lista, eu } = await comPrazo(buscar(), 12000); if (n !== pedido) return;
         const li = lista.map((x, i) => linha({ ...x, pos: i + 1 }, eu && x.nome === eu.nome));
-        if (eu && eu.pos > 5) li.push(linha(eu, true, true));
+        if (eu && eu.pos > quantos) li.push(linha(eu, true, true));
         if (li.length) ol.replaceChildren(...li); else recado(diario ? TX.ninguemHoje : TX.ninguem);
       } catch (e) { console.error(e); if (n === pedido) { if (e && e.message === "nomeReservado") recado(TX.nomeReservado); else recado(TX.semRanking, true); } }
     }
