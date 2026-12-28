@@ -501,7 +501,7 @@
        ARTE
        ============================================================ */
     const IMG = {};
-    ["menina-espera", "menina-torce", "menina-medo", "menina-chora", "menina-segura", "ketchup", "ketchup-morto", "nuvem", "donut", "lua", "mesa", "prato", "painel-feliz", "painel-triste"].forEach((n) => {
+    ["menina-espera", "menina-torce", "menina-medo", "menina-chora", "menina-segura", "ketchup", "ketchup-morto", "nuvem", "lua", "mesa", "prato", "painel-feliz", "painel-triste"].forEach((n) => {
       const i = new Image(); i.src = "img/" + n + ".webp"; IMG[n] = i;
     });
     function figura(c, nome, x, y, w, h) { const i = IMG[nome]; if (i.complete && i.naturalWidth) c.drawImage(i, x, y, w, h); }
@@ -878,12 +878,12 @@
       ctx.fillStyle = alto2 > 0 ? misturar(P.noite, P.preto, alto2) : misturar(P.azul, P.noite, alto);
       ctx.fillRect(-20, -20, LARGURA + 40, ALTURA + 40);
       ceu.forEach((e) => { const y = ((e.y * ALTURA * 1.1 + camera * 0.25) % (ALTURA * 1.1)) - 20; if (e.r > 2) estrela(ctx, e.x, y, e.r * (0.8 + Math.sin(tempoTotal * 2 + e.f) * 0.2), P.creme); else { ctx.fillStyle = P.creme; ctx.fillRect(e.x, y, 2.4, 2.4); } });
-      // Nuvens embaixo, donuts e luas de queijo lá em cima
+      // Nuvens embaixo, luas de queijo lá em cima
       for (let i = 0; i < 40; i++) {
         const y = ALTURA * 0.62 - i * 118 + camera * 0.55; if (y < -80 || y > ALTURA + 20) continue;
         const lado = i % 2 ? -14 : 274, vai = Math.sin(tempoTotal * 0.35 + i * 2) * 9;
         if (i < 9) figura(ctx, "nuvem", lado + vai + (i % 3) * 5, y, 96, 60);
-        if (i % 4 === 3 && i > 6) figura(ctx, (i >> 2) % 2 ? "lua" : "donut", (i % 8 < 4 ? 262 : 30), y - 60 + vai, 64, 64);
+        if (i % 8 === 7) figura(ctx, "lua", 30, y - 60 + vai, 64, 64);
       }
     }
     function desenharMenina(nome, x, y, pulo = 0) { figura(ctx, nome, x - 75, y - 62 - pulo, 150, 160); }

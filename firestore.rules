@@ -175,21 +175,26 @@ allow update: if request.auth != null && request.auth.uid == uid && (
 // tempo de máquina: no máximo 10 min por vez
 (so(['tempo']) && request.resource.data.tempo > resource.data.tempo && request.resource.data.tempo <= resource.data.tempo + 600)
 ||
-(so(['apelido']) && apelidoOk(request.resource.data.apelido))
+// apelido: quem ainda não tem escolhe; quem já tem só troca uma vez a cada 30 dias
+(so(['apelido']) && resource.data.apelido == '' && apelidoOk(request.resource.data.apelido))
+||
+(so(['apelido', 'apelidoEm']) && apelidoOk(request.resource.data.apelido) && request.resource.data.apelidoEm == request.time
+&& (!('apelidoEm' in resource.data) || request.time > resource.data.apelidoEm + duration.value(30, 'd')))
 ||
 (so(['avatar']) && (request.resource.data.avatar == '' || tipoOk(request.resource.data.avatar)))
 );
 }
 // ===== Aplicativo PRISMO =====
-// cadastros/{uid}: dados do cadastro, dias de desafio (estrelas) e medalhas. Só a própria pessoa lê, muda e apaga.
+// cadastros/{uid}: dados do cadastro, dias de desafio (estrelas), medalhas e jogos favoritos. Só a própria pessoa lê, muda e apaga.
 function curto(v, n) { return v is string && v.size() <= n; }
 function cadastroOk(d) {
-return d.keys().hasOnly(['nome', 'sobrenome', 'whatsapp', 'pais', 'estado', 'cidade', 'aceite', 'dias', 'medalhas', 'quando'])
+return d.keys().hasOnly(['nome', 'sobrenome', 'whatsapp', 'pais', 'estado', 'cidade', 'aceite', 'dias', 'medalhas', 'favoritos', 'quando'])
 && curto(d.get('nome', ''), 40) && curto(d.get('sobrenome', ''), 60) && curto(d.get('whatsapp', ''), 20)
 && curto(d.get('pais', ''), 60) && curto(d.get('estado', ''), 60) && curto(d.get('cidade', ''), 80)
 && curto(d.get('aceite', ''), 20)
 && d.get('dias', []) is list && d.get('dias', []).size() <= 4000
 && d.get('medalhas', []) is list && d.get('medalhas', []).size() <= 60
+&& d.get('favoritos', []) is list && d.get('favoritos', []).size() <= 200
 && d.quando == request.time;
 }
 match /cadastros/{uid} {

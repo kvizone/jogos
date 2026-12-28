@@ -1,10 +1,12 @@
 // Máquina PRISMO: telas de conta (cadastro, login, senha, minha conta, avatar, privacidade).
 // Usado pela máquina e pelo site, pra quem entra num estar logado no outro também.
-import { abrirBanco, Recusa, TIPOS_VALIDOS, NOMES, BICHARADA, bicharadaCompleta } from './banco.js?v=28';
+import { abrirBanco, Recusa, NOMES, bicharadaCompleta } from './banco.js?v=29';
 
 const BASE = new URL('.', import.meta.url).href;
-export const imgBichinho = t => `${BASE}img/${t}.webp`;
-export const avatarDe = eu => (eu?.avatar && TIPOS_VALIDOS.includes(eu.avatar) ? eu.avatar : 'gata');
+export const imgBichinho = t => `${BASE}img/${t}.webp?v=2`;
+// avatares: só os personagens principais
+export const AVATARES = ['gata', 'pitu', 'madame', 'capuz', 'urso'];
+export const avatarDe = eu => (eu?.avatar && AVATARES.includes(eu.avatar) ? eu.avatar : 'gata');
 const COR_AVATAR = { gata: '#ffb11f', pitu: '#c9f1ff', madame: '#b9a3ff', capuz: '#53d37e', urso: '#ffb3c7', gata_natal: '#53d37e', pitu_natal: '#ffb3c7', madame_natal: '#c9f1ff', capuz_natal: '#ff8f8f', urso_natal: '#53d37e',
   capivara: '#c9f1ff', sapo: '#ffb3c7', raposa: '#8fd9f2', pinguim: '#ffb11f', polvo: '#c8f2a8', axolote: '#b9a3ff', abelha: '#ff8fc0', dino: '#ffb11f', tubarao: '#ffb3c7', caranguejo: '#8fd9f2', coruja: '#b9a3ff', tartaruga: '#ffd9b8', preguica: '#c8f2a8',
   avestruz: '#ffb3c7', aguia: '#8fd9f2', burro: '#ffe08a', borboleta: '#c8f2a8', cachorro: '#8fd9f2', cabra: '#c8f2a8', carneiro: '#b9a3ff', camelo: '#8fd9f2', cobra: '#ffb3c7', coelho: '#c8f2a8', cavalo: '#c9f1ff', elefante: '#ffe08a', galo: '#8fd9f2', gato: '#b9a3ff', jacare: '#ffe08a', leao: '#8fd9f2', macaco: '#c8f2a8', porco: '#c9f1ff', pavao: '#ffe08a', peru: '#c9f1ff', touro: '#ffb3c7', tigre: '#c9f1ff', urso_pardo: '#c8f2a8', veado: '#8fd9f2', vaca: '#ffb3c7' };
@@ -260,7 +262,7 @@ export async function iniciarConta(opcoes = {}) {
       $('#pc-sair').addEventListener('click', async () => { await B.sair(); d.close(); opcoes.aviso?.('Você saiu da conta.'); });
     } else if (tela === 'avatar') {
       let esc = avatarDe(eu);
-      montar(`<h2>Escolha seu avatar</h2><div class="pc-grade">${TIPOS_VALIDOS.filter(t => !BICHARADA.includes(t) || eu?.colecao?.[t]).map(t => `<button type="button" class="pc-op" data-t="${t}" aria-pressed="${t === esc}"><span style="background:${corAvatar(t)}"><img src="${imgBichinho(t)}" alt=""></span>${NOMES[t]}</button>`).join('')}</div>
+      montar(`<h2>Escolha seu avatar</h2><div class="pc-grade">${AVATARES.map(t => `<button type="button" class="pc-op" data-t="${t}" aria-pressed="${t === esc}"><span style="background:${corAvatar(t)}"><img src="${imgBichinho(t)}" alt=""></span>${NOMES[t]}</button>`).join('')}</div>
         <p class="pc-erro" role="status"></p><button class="pc-btn az" type="button" id="pc-salvar-av">SALVAR</button>`);
       d.querySelectorAll('.pc-op').forEach(b => b.addEventListener('click', () => { esc = b.dataset.t; d.querySelectorAll('.pc-op').forEach(o => o.setAttribute('aria-pressed', o === b)); }));
       $('#pc-salvar-av').addEventListener('click', async () => { if (await enviar($('#pc-salvar-av'), () => B.mudarAvatar(esc))) abrir('conta'); });

@@ -1,9 +1,9 @@
 // A pista do Plushover: monta os módulos sorteados em fila e responde onde é chão, o que se mexe e o que aparece.
 // d = distância percorrida (o mundo anda para -z). x = lado. y = altura.
-import { THREE, traco, ROSA, AZUL, AMARELO, CREME, matContorno, esferaB, assar, comMapa } from './base.js?v=10';
-import { criarBoneco } from './bonecos.js?v=10';
-import { ROXO, L, bloco, cil, peca, torno, seta, placa, xadrez, somb, contato, noChao, adesivo, tela, chao, lajota, emGrupo, ceu, corpo, sai, avisa, recados } from './pecas.js?v=10';
-import { MODULOS, CATEGORIAS, sorteia, desenhaGarra, poseGarra } from './modulos.js?v=10';
+import { THREE, traco, ROSA, AZUL, AMARELO, CREME, matContorno, esferaB, assar, comMapa } from './base.js?v=11';
+import { criarBoneco } from './bonecos.js?v=11';
+import { ROXO, L, bloco, cil, peca, torno, seta, placa, xadrez, somb, contato, noChao, adesivo, tela, chao, lajota, emGrupo, ceu, corpo, sai, avisa, recados } from './pecas.js?v=11';
+import { MODULOS, CATEGORIAS, sorteia, desenhaGarra, poseGarra } from './modulos.js?v=11';
 export { corpo, sai, recados, adesivo, noChao, lajota, tela, L, bloco, cil, peca, ceu, desenhaGarra, poseGarra, MODULOS, CATEGORIAS, sorteia };
 await Promise.race([document.fonts?.load?.('800 40px Unbounded'), new Promise((r) => setTimeout(r, 2500))]).catch(() => {});   // as placas são pintadas com esta letra
 export const mundo = new THREE.Scene(), NADA = -99;

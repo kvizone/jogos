@@ -78,11 +78,8 @@ function linhaCurva(x, pts, w = 9, cor = tinta) {
 function bigodes(x, cx, cy, cor = tinta, w = 5) {
   for (const s of [-1, 1]) for (const dy of [-10, 10]) linhaCurva(x, [[cx + s * 60, cy + dy * 0.4], [cx + s * 130, cy + dy * 1.6]], w, cor);
 }
-function rabo(g, cor, pts, raio = 0.022) {
-  const curva = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p)));
-  const r = new THREE.Mesh(new THREE.TubeGeometry(curva, 24, raio, 10), pelo(cor));
-  contornoTubo(r, curva, raio); g.add(r); return r;
-}
+// afina até "fim" e fecha a ponta redonda (o tubo sozinho termina aberto e parece cortado)
+function rabo(g, cor, pts, raio = 0.022, fim = raio * 0.8) { return tubo(g, cor, pts, raio, fim, 0.012); }
 function contornoTubo(mesh, curva, raio) {
   const c = new THREE.Mesh(new THREE.TubeGeometry(curva, 24, raio + 0.012 * traco.v, 8), matContorno); c.renderOrder = -1; mesh.add(c);
 }

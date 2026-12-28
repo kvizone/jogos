@@ -102,4 +102,7 @@ Fica no outro repositório (`kvizone.github.io/app/`, no ar em https://www.prism
 - A lista de jogos e o horóscopo saem da página principal do site, e os minijogos saem da Easy Prismy. Jogo novo lá aparece no aplicativo sozinho.
 - O cadastro fica em `cadastros/<uid>` no Firebase (regras em `firestore.rules`).
 - Para um jogo ter ranking no aplicativo, acrescente o nome dele em `RANKS`, no `app/app.js`.
+- Capas do aplicativo: `app/capas/<nome-do-jogo>.webp` (4:3, sem o nome escrito) e `app/capas-easy.js` para a Easy Prismy. Acrescente o nome em `CAPAS` e o subtítulo em `SUB`, no `app/app.js`. Sem isso, o jogo aparece com a capa e a frase do site.
+- Os jogos não pedem nome dentro do aplicativo: `app/nome-no-jogo.js` esconde o campo e escreve o apelido da conta. No site, nada muda.
+- O apelido só troca a cada 30 dias (`apelidoEm`, em `pessoas/<uid>`; regra em `firestore.rules`).
 - Teste sem mexer no banco: `/app/?demo`.

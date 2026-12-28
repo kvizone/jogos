@@ -54,6 +54,13 @@ export function chaveNome(n) {
     .replace(/[^A-Z0-9 ]/g, '').replace(/\s+/g, ' ').trim().slice(0, 12);
 }
 const NOME_OCUPADO = 'Esse nome já tem dono. Escolha outro.';
+// O apelido é o nome do ranking: depois de escolhido, só dá para trocar uma vez a cada 30 dias.
+const DIAS_APELIDO = 30;
+export function trocaApelidoEm(p) {   // data em que a próxima troca libera, ou null se já pode trocar
+  const q = p?.apelidoEm, ms = typeof q === 'number' ? q : q?.toMillis?.() || 0, d = ms + DIAS_APELIDO * 864e5;
+  return p?.apelido && ms && d > Date.now() ? new Date(d) : null;
+}
+function conferirTroca(p) { const d = trocaApelidoEm(p); if (d) throw new Recusa(`Você já trocou o nome. Dá para trocar de novo em ${d.toLocaleDateString('pt-BR')}.`); }
 // os jogos usam isso para deixar o dono jogar com o próprio nome no ranking
 function lembrarMeuNome(apelido) {
   try {
@@ -213,7 +220,14 @@ export async function bancoFirebase(opcoes = {}) {
       });
     },
     async somarTempo(seg) { if (eu) await fs.updateDoc(refEu(), { tempo: (eu.tempo || 0) + seg }).catch(() => {}); },
-    async mudarApelido(apelido) { await reservarNome(apelido, eu?.apelido); await fs.updateDoc(refEu(), { apelido }); lembrarMeuNome(apelido); },
+    async mudarApelido(apelido) {
+      if (apelido === eu?.apelido) return;
+      conferirTroca(eu); await reservarNome(apelido, eu?.apelido);
+      // quem ainda não tem nome só escolhe; quem já tem gasta a troca do mês. Regras antigas do banco não conhecem "apelidoEm"
+      if (!eu?.apelido) await fs.updateDoc(refEu(), { apelido });
+      else await fs.updateDoc(refEu(), { apelido, apelidoEm: fs.serverTimestamp() }).catch(e => { if (e?.code !== 'permission-denied') throw e; return fs.updateDoc(refEu(), { apelido }); });
+      lembrarMeuNome(apelido);
+    },
     async mudarAvatar(avatar) { await fs.updateDoc(refEu(), { avatar }); },
     async criarConta(email, senha, apelido) {
       if (apelido) {   // confere antes de criar a conta, para não deixar a pessoa com conta e sem nome
@@ -301,10 +315,12 @@ export async function bancoDemo() {
     },
     async somarTempo(seg) { eu().tempo += seg; salvar(); avisar(); },
     async mudarApelido(a) {
-      const k = chaveNome(a), dono = (D.nomes ||= {})[k];
+      if (a === eu().apelido) return;
+      conferirTroca(eu()); const k = chaveNome(a), dono = (D.nomes ||= {})[k];
       if (k && dono && dono !== D.atual) throw new Recusa(NOME_OCUPADO);
       const ka = chaveNome(eu().apelido); if (ka && ka !== k && D.nomes[ka] === D.atual) delete D.nomes[ka];
       if (k) D.nomes[k] = D.atual;
+      if (eu().apelido) eu().apelidoEm = Date.now();
       eu().apelido = a; lembrarMeuNome(a); salvar(); avisar();
     },
     async mudarAvatar(a) { eu().avatar = a; salvar(); avisar(); },

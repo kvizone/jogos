@@ -490,7 +490,7 @@
        ARTE
        ============================================================ */
     const IMG = {};
-    ["burger", "asa", "caixa-rosa", "caixa-verde", "caixa-creme", "chao", "cidade", "menina-chora", "menina-espanto", "nuvem", "donut", "lua", "painel-feliz", "painel-triste"].forEach((n) => {
+    ["burger", "asa", "caixa-rosa", "caixa-verde", "caixa-creme", "chao", "cidade", "menina-chora", "menina-espanto", "nuvem", "lua", "painel-feliz", "painel-triste"].forEach((n) => {
       const i = new Image(); i.src = "img/" + n + ".webp"; IMG[n] = i;
     });
     function figura(c, nome, x, y, w, h) { const i = IMG[nome]; if (i.complete && i.naturalWidth) c.drawImage(i, x, y, w, h); }
@@ -841,7 +841,7 @@
     function desenharCeu() {
       ctx.fillStyle = misturar(P.azul, P.noite, noite); ctx.fillRect(-20, -20, LARGURA + 40, ALTURA + 40);
       ceu.forEach((e) => { const x = volta(e.x - andou * 0.05, 400) - 20, y = e.y * ALTURA * 0.8; if (e.r > 2) estrela(ctx, x, y, e.r * (0.8 + Math.sin(tempoTotal * 2 + e.f) * 0.2), P.creme); else { ctx.fillStyle = P.creme; ctx.fillRect(x, y, 2.4, 2.4); } });
-      figura(ctx, Math.floor((andou * 0.12 + 160) / 560) % 2 ? "donut" : "lua", 470 - volta(andou * 0.12 + 160, 560), ALTURA * 0.17, 64, 64);
+      if (Math.floor((andou * 0.12 + 160) / 560) % 2 === 0) figura(ctx, "lua", 470 - volta(andou * 0.12 + 160, 560), ALTURA * 0.17, 64, 64);
       for (let i = 0; i < 3; i++) figura(ctx, "nuvem", volta(i * 190 + 30 - andou * 0.22 - tempoTotal * 5, 570) - 100, ALTURA * [0.34, 0.2, 0.5][i], 96, 60);
       const c = volta(andou * 0.35, 480); for (let x = -c; x < LARGURA + 20; x += 480) figura(ctx, "cidade", x - 1, chao() - 156, 482, 160);
     }

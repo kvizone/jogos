@@ -87,11 +87,8 @@ function cabeca(g, cor, pos = [0, 0.12, 0], esc = [0.24, 0.21, 0.21], linha = 0.
 function corpo(g, cor, pos = [0, -0.13, 0], esc = [0.18, 0.16, 0.16]) {
   const b = malha(esfera, toon(cor), pos, esc, 0.028); g.add(b); return b;
 }
-function rabo(g, cor, pts, raio = 0.022) {
-  const curva = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p)));
-  const r = new THREE.Mesh(new THREE.TubeGeometry(curva, 24, raio, 8), toon(cor));
-  contornoTubo(r, curva, raio); g.add(r); return r;
-}
+// afina até "fim" e fecha a ponta redonda (o tubo sozinho termina aberto e parece cortado)
+function rabo(g, cor, pts, raio = 0.022, fim = raio * 0.8) { return tubo(g, cor, pts, raio, fim, 0.012); }
 function contornoTubo(mesh, curva, raio) {
   const c = new THREE.Mesh(new THREE.TubeGeometry(curva, 24, raio + 0.012, 8), matContorno); c.renderOrder = -1; mesh.add(c);
 }
@@ -150,7 +147,7 @@ const FABRICA = {
     roupa.scale.set(0.17, 0.16, 0.15); roupa.position.set(0, -0.14, 0); g.add(roupa);
     for (const s of [-1, 1]) g.add(malha(esfera, toon(0x7b5cff), [s * 0.08, -0.28, 0.06], [0.065, 0.05, 0.08], 0.022));   // botas
     for (const s of [-1, 1]) g.add(malha(esfera, toon(0xf4f1ea), [s * 0.17, -0.12, 0.04], [0.05, 0.08, 0.05], 0.02));      // braços
-    rabo(g, 0xffa3c0, [[0.08, -0.24, -0.12], [0.2, -0.26, -0.2], [0.28, -0.14, -0.18], [0.27, -0.02, -0.12]], 0.016);
+    rabo(g, 0xffa3c0, [[0.08, -0.24, -0.12], [0.2, -0.26, -0.2], [0.28, -0.14, -0.18], [0.27, -0.02, -0.12]], 0.019, 0.009);
     const h = cabeca(g, cinza, [0, 0.12, 0], [0.22, 0.19, 0.19]);
     for (const s of [-1, 1]) orelhaRedonda(g, cinza, 0xffa3c0, s * 0.19, 0.27, 0.105);
     h.add(casca((x, w, hh) => {
@@ -173,7 +170,7 @@ const FABRICA = {
     const g = new THREE.Group(), branca = 0xfffdf8;
     corpo(g, 0x53d37e, [0, -0.14, 0], [0.18, 0.16, 0.15]);
     patas(g, 0xfffdf8, -0.27, 0.08, 0.06);
-    rabo(g, 0xffa3c0, [[0.08, -0.24, -0.12], [0.22, -0.24, -0.18], [0.27, -0.1, -0.16], [0.22, 0.0, -0.1]], 0.016);
+    rabo(g, 0xffa3c0, [[0.08, -0.24, -0.12], [0.22, -0.24, -0.18], [0.27, -0.1, -0.16], [0.22, 0.0, -0.1]], 0.019, 0.009);
     // bola de cristal segurada na frente
     g.add(malha(esfera, toon(0x7b5cff), [0, -0.14, 0.16], [0.1, 0.1, 0.1], 0.02));
     const reflexo = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.01, 6, 12, 1.1), new THREE.MeshBasicMaterial({ color: 0xffffff })); reflexo.position.set(0, -0.14, 0.255); reflexo.rotation.z = 1.7; g.add(reflexo);
@@ -301,8 +298,8 @@ const NOVOS = {
   },
   raposa() {
     const g = novo(), c = 0xff7a2f, e = 0x4a2b2b, b = 0xfff6e6;
-    // rabão com ponta branca
-    bola(g, c, [0.23, -0.07, -0.12], [0.1, 0.17, 0.09], 0.026, [0, 0, -0.45]); bola(g, b, [0.295, 0.065, -0.12], [0.068, 0.072, 0.065], 0.022, [0, 0, -0.45]);
+    // rabo com ponta branca
+    bola(g, c, [0.2, -0.135, -0.12], [0.066, 0.115, 0.062], 0.024, [0, 0, -0.5]); bola(g, b, [0.246, -0.052, -0.12], [0.045, 0.05, 0.044], 0.02, [0, 0, -0.5]);
     corpo(g, c, [0, -0.14, 0], [0.165, 0.155, 0.145]); pinta(g, [0, -0.14, 0], [0.165, 0.155, 0.145], (x) => oval(x, 256, 210, 115, 170, '#fff6e6')); patas(g, e, -0.27, 0.085, 0.08);
     par((s) => { cone(g, c, [s * 0.15, 0.29, -0.01], 0.1, 0.19, [1, 1, 0.5], [0, 0, -s * 0.3], 0.026); cone(g, e, [s * 0.148, 0.275, 0.035], 0.055, 0.11, [1, 1, 0.3], [0, 0, -s * 0.3], 0); });
     const h = cabeca(g, c, [0, 0.09, 0], [0.24, 0.185, 0.19]);
