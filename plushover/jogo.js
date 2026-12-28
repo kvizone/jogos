@@ -1,10 +1,10 @@
 // Plushover: regras da corrida, telas e controles.
-import { THREE, AMARELO, ROSA, AZUL, CREME, toon, iluminar } from './base.js?v=8';
-import { ELENCO, ROUPAS, criarBoneco, animar, dancar } from './bonecos.js?v=8';
-import * as M from './pista.js?v=8';
-import { criarJuice } from './juice.js?v=8';
-import * as C from './camera.js?v=8';
-import * as N from './rede.js?v=8';
+import { THREE, AMARELO, ROSA, AZUL, CREME, toon, iluminar } from './base.js?v=9';
+import { ELENCO, ROUPAS, criarBoneco, animar, dancar } from './bonecos.js?v=9';
+import * as M from './pista.js?v=9';
+import { criarJuice } from './juice.js?v=9';
+import * as C from './camera.js?v=9';
+import * as N from './rede.js?v=9';
 const $ = (i) => document.getElementById(i), sorte = (a) => a[Math.floor(Math.random() * a.length)];
 const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const VEL = 6.7, PULO = 8.6, GRAV = 23, IDS = ['gata', 'pitu', 'madame', 'pacoca', 'quiabo'], LISTA = ['bone', 'oculos', 'coroa', 'jaqueta', 'abelha'];   // o que está liberado nesta versão
@@ -260,7 +260,8 @@ const VAGAS = [[0, 2.5], [-2.15, 0.6], [2.15, 0.6], [-1.3, -2.7], [1.3, -2.7]], 
 const vP = new THREE.Vector3(); function meuLugar() { const i = sala.findIndex((j) => j.minha), b = $('b-meu'); b.hidden = i < 0; if (i < 0) return; C.cam.updateMatrixWorld(); const [x, z] = VAGAS[i], tela2 = (y) => { vP.set(x, y, z).project(C.cam); return [(vP.x + 1) / 2 * innerWidth, (1 - vP.y) / 2 * innerHeight]; }, a = tela2(1.95 + ALTO), c = tela2(ALTO - 0.1), h = c[1] - a[1]; b.style.cssText = `left:${a[0]}px;top:${(a[1] + c[1]) / 2}px;width:${Math.max(70, h * 0.86)}px;height:${Math.max(80, h)}px`; }
 const ALTO = 0.6; let garraS = null, vistosS = new Set();
 function desenhaSala() {
-  limpa(); bonecos = []; const s = M.salaDeEspera(); garraS = s.garra; palco.add(s.g); const agora = new Set(); let novato = '';
+  limpa(); bonecos = []; const s = M.salaDeEspera(); garraS = s.garra; s.toldo.visible = !!bots;   // com o código no alto da tela, o toldo atrapalha a leitura
+  palco.add(s.g); const agora = new Set(); let novato = '';
   VAGAS.forEach(([x, z], i) => { const j = sala[i]; M.pedestal(x, z, j ? CORV[i] : 0, palco); if (!j) return; const ch = String(j.n); agora.add(ch); poePalco(j.bicho, j.roupa, x, ALTO, z, 0, i % 2 ? 'parado' : 'festa'); if (vistosS.size && !vistosS.has(ch)) { bonecos[bonecos.length - 1].chega = 0; novato = j.bicho; } const t = etiqueta(j.nome); t.position.set(x, z > 0 ? 0.1 : ALTO + 2.3, z > 0 ? z + 1.35 : z); if (z < 1.5 && z > 0) { t.scale.multiplyScalar(0.8); t.position.x *= 0.97; } palco.add(t); }); vistosS = agora; if (novato) { voz(novato); for (const q of bonecos) q.acena = q.chega === undefined ? -0.25 : -0.9; }   // a turma dá tchauzinho para quem chegou
 }
 function desenhaPodio(ordem) { limpa(); bonecos = []; palco.background = FUNDO.azul; M.bloco(40, 1.4, 22, CREME, [0, -0.7, 0], 0.4, palco); M.enfeitaPodio(palco); [[0, 2, AMARELO], [-2.35, 1.4, 0x8fd9f2], [2.35, 0.9, 0xff8fc0]].forEach(([x, a, cor], i) => { M.bloco(2.2, a, 2.2, cor, [x, a / 2, 0], 0.25, palco); const c = ordem[i]; if (c) poePalco(c.bicho, c.roupa, x, a, 0, 0, 'danca'); }); if (ordem[3]) poePalco(ordem[3].bicho, ordem[3].roupa, -1.5, 0, 2.7, 0.15, 'parado'); if (ordem[4]) poePalco(ordem[4].bicho, ordem[4].roupa, 1.5, 0, 2.7, -0.15, 'parado'); chover(palco, 0, 5, 0, 12); }

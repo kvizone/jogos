@@ -1,8 +1,8 @@
 // Os 25 módulos da pista: 5 categorias com 5 tipos cada.
 // Cada módulo é um trecho com medidas próprias: l = metros a partir do começo dele, x = lado, y = altura.
 // Ele devolve o que se mexe (mexe), o que bate (bate), onde dá para pisar (pisos e sup) e como a câmera olha (cam).
-import { THREE, traco, comMapa, ROSA, AZUL, AMARELO, CREME, toon, esfera, esferaB, assar } from './base.js?v=8';
-import { ROXO, VERDE, CEU, VERM, ROSAC, LILAS, L, claro, escuro, bloco, cil, peca, torno, pastilha, rosca, tela, noChao, adesivo, contato, faixa, chao, emGrupo, corpo, sai, avisa } from './pecas.js?v=8';
+import { THREE, traco, comMapa, ROSA, AZUL, AMARELO, CREME, toon, esfera, esferaB, assar } from './base.js?v=9';
+import { ROXO, VERDE, CEU, VERM, ROSAC, LILAS, L, claro, escuro, bloco, cil, peca, torno, pastilha, rosca, tela, noChao, adesivo, contato, faixa, chao, emGrupo, corpo, sai, avisa } from './pecas.js?v=9';
 
 const W = L / 2, G = () => new THREE.Group(), MEIA = Math.PI / 2;
 const poe = (m, grupo, x, y, l) => { const a = assar(grupo); a.position.set(x, y, -l); m.g.add(a); return a; };

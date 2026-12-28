@@ -1,9 +1,9 @@
 // A pista do Plushover: monta os módulos sorteados em fila e responde onde é chão, o que se mexe e o que aparece.
 // d = distância percorrida (o mundo anda para -z). x = lado. y = altura.
-import { THREE, traco, ROSA, AZUL, AMARELO, CREME, matContorno, esferaB, assar, comMapa } from './base.js?v=8';
-import { criarBoneco } from './bonecos.js?v=8';
-import { ROXO, L, bloco, cil, peca, torno, seta, placa, xadrez, somb, contato, noChao, adesivo, tela, chao, lajota, emGrupo, ceu, corpo, sai, avisa, recados } from './pecas.js?v=8';
-import { MODULOS, CATEGORIAS, sorteia, desenhaGarra, poseGarra } from './modulos.js?v=8';
+import { THREE, traco, ROSA, AZUL, AMARELO, CREME, matContorno, esferaB, assar, comMapa } from './base.js?v=9';
+import { criarBoneco } from './bonecos.js?v=9';
+import { ROXO, L, bloco, cil, peca, torno, seta, placa, xadrez, somb, contato, noChao, adesivo, tela, chao, lajota, emGrupo, ceu, corpo, sai, avisa, recados } from './pecas.js?v=9';
+import { MODULOS, CATEGORIAS, sorteia, desenhaGarra, poseGarra } from './modulos.js?v=9';
 export { corpo, sai, recados, adesivo, noChao, lajota, tela, L, bloco, cil, peca, ceu, desenhaGarra, poseGarra, MODULOS, CATEGORIAS, sorteia };
 await Promise.race([document.fonts?.load?.('800 40px Unbounded'), new Promise((r) => setTimeout(r, 2500))]).catch(() => {});   // as placas são pintadas com esta letra
 export const mundo = new THREE.Scene(), NADA = -99;
@@ -73,13 +73,13 @@ export function salaDeEspera() {   // montada uma vez só e guardada
   for (const s of [-1, 1]) for (const y of [2.2, 5, 7.8, 10.6]) peca(cil(0.46, 0.46, 0.5, 20), CREME, [s * 6.7, y, -6.8], 0, fixo);
   // moldura do arco, toldo listrado
   const arco = (r, y0, cor, esp) => { const c = new THREE.CatmullRomCurve3(Array.from({ length: 25 }, (_, i) => { const a = Math.PI * (1 - i / 24); return new THREE.Vector3(Math.cos(a) * r, y0 + Math.sin(a) * r, -7.25); })); peca(new THREE.TubeGeometry(c, 44, esp, 8), cor, [0, 0, 0], 0, fixo); for (const s of [-1, 1]) peca(cil(esp, esp, y0, 12), cor, [s * r, y0 / 2, -7.25], 0, fixo); }; arco(6.45, 0.35, AMARELO, 0.16); arco(5.75, 0.35, CREME, 0.1);
-  const lua = (() => { const q = new THREE.Shape(); q.absarc(0, 0, 0.55, Math.PI, 0); q.closePath(); return new THREE.ExtrudeGeometry(q, { depth: 0.12, bevelEnabled: false, curveSegments: 12 }); })(); for (let i = -6; i <= 6; i++) { const c = i % 2 ? CREME : ROSA; bloco(1.08, 1.3, 0.3, c, [i * 1.1, 9.3, -5.9], 0.12, fixo, 1); peca(lua, c, [i * 1.1, 8.7, -5.96], 0, fixo); }
+  const lua = (() => { const q = new THREE.Shape(); q.absarc(0, 0, 0.55, Math.PI, 0); q.closePath(); return new THREE.ExtrudeGeometry(q, { depth: 0.12, bevelEnabled: false, curveSegments: 12 }); })(); const pano = new THREE.Group(); for (let i = -6; i <= 6; i++) { const c = i % 2 ? CREME : ROSA; bloco(1.08, 1.3, 0.3, c, [i * 1.1, 9.3, -5.9], 0.12, pano, 1); peca(lua, c, [i * 1.1, 8.7, -5.96], 0, pano); }
   // brilho do vidro nas laterais
   for (const s of [-1, 1]) pinta(12.6, 9, (x, w, h) => { x.clearRect(0, 0, w, h); x.fillStyle = 'rgba(255,255,255,.13)'; for (const [a, b] of [[0.16, 0.16], [0.4, 0.05]]) { x.beginPath(); x.moveTo(w * (a + 0.2), 0); x.lineTo(w * (a + b + 0.2), 0); x.lineTo(w * (a + b), h); x.lineTo(w * a, h); x.fill(); } }, 24, [s * 6.6, 5, 0], -s * Math.PI / 2);
   // prêmios empilhados nos cantos
   presente(fixo, -5.1, 0, -4.9, 0.95, 0x3aa7e0, AMARELO, 0.3); presente(fixo, -3.3, 0, -5.7, 0.7, AMARELO, ROSA, -0.35); presente(fixo, -4.9, 1.62, -5, 0.62, ROSA, CREME, -0.2); presente(fixo, 5, 0, -5, 0.9, 0x53d37e, CREME, -0.35); presente(fixo, 3.2, 0, -5.8, 0.66, ROSA, AMARELO, 0.4); presente(fixo, 5.1, 1.53, -5, 0.66, AMARELO, 0x3aa7e0, 0.5);
   for (const [x, y, z, r, c] of [[-5.6, 0.95, -2.7, -0.35, AMARELO], [5.6, 0.95, -2.5, 0.4, 0x8fd9f2]]) { const m = peca(estrela, c, [x, y, z], 0, fixo, [0.95, 0.95, 0.95]); m.rotation.set(-0.25, -r, r * 0.6); }
-  g.add(assar(fixo)); const c = desenhaGarra(); c.g.scale.setScalar(0.95); g.add(c.g); return espera = { g, garra: c }; });
+  g.add(assar(fixo)); const toldo = assar(pano); g.add(toldo); const c = desenhaGarra(); c.g.scale.setScalar(0.95); g.add(c.g); return espera = { g, garra: c, toldo }; });
 }
 // pedestal de cada vaga. Vaga vazia fica apagada, esperando alguém
 export function enfeitaPodio(pai) { ligado(() => { const g = new THREE.Group(); [['1', 0, 2, 1.12], ['2', -2.35, 1.4, 0.72], ['3', 2.35, 0.9, 0.46]].forEach(([n, x, a, y]) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.8), comMapa(tela(1.1, 0.8, (q, w, h) => { q.fillStyle = '#fff6e6'; q.font = `800 ${Math.round(h * 0.8)}px Unbounded, sans-serif`; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText(n, w / 2, h * 0.54); }, 130))); m.position.set(x, y, 1.115); m.renderOrder = 2; pai.add(m); bloco(2.3, 0.2, 2.3, [0xffd06b, 0xb5e6f8, 0xffb3d3][n - 1], [x, a - 0.02, 0], 0.09, g, 1); }); pai.add(assar(g)); }); }

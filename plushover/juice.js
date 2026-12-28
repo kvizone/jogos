@@ -1,6 +1,6 @@
 // Efeitos do Plushover: poeira, algodão, estrelas, fitas, riscos de velocidade e anéis de ar.
 // Cada tipo é uma malha só, repetida muitas vezes pela placa de vídeo. Por isso não pesa.
-import { THREE, CREME, AMARELO, toon } from './base.js?v=8';
+import { THREE, CREME, AMARELO, toon } from './base.js?v=9';
 const junta = (gs) => { let n = 0; const l = gs.map((g) => { const q = g.index ? g.toNonIndexed() : g; n += q.attributes.position.count; return q; }), P = new Float32Array(n * 3), N = new Float32Array(n * 3); let k = 0; for (const g of l) { P.set(g.attributes.position.array, k * 3); N.set(g.attributes.normal.array, k * 3); k += g.attributes.position.count; } const o = new THREE.BufferGeometry(); o.setAttribute('position', new THREE.BufferAttribute(P, 3)); o.setAttribute('normal', new THREE.BufferAttribute(N, 3)); return o; };
 const tufo = (() => { const f = (x, y, z, r) => new THREE.SphereGeometry(r, 8, 6).translate(x, y, z); return junta([f(0, 0.1, 0, 0.62), f(0.52, -0.1, 0.1, 0.44), f(-0.5, -0.12, 0.05, 0.46), f(0.05, -0.2, 0.42, 0.4)]); })();   // nuvenzinha de três gomos, não bolinha
 const estrela = (() => { const s = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2 + Math.PI / 2, q = i % 2 ? 0.46 : 1; s[i ? 'lineTo' : 'moveTo'](Math.cos(a) * q, Math.sin(a) * q); } s.closePath(); const g = new THREE.ExtrudeGeometry(s, { depth: 0.2, bevelEnabled: true, bevelSize: 0.12, bevelThickness: 0.1, bevelSegments: 1 }); g.center(); return g; })();
