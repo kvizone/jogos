@@ -380,6 +380,7 @@ async function fim(como) {
   $("d-desiste").close();
   const id = S.id, vivo = () => S.id === id; S.acabou = true; S.minha = false; S.ocupado = true; S.como = como; gata.aoEvento = eventos; tab.style.zIndex = ""; $("btn-volta").disabled = true; $("desistir").disabled = true; soltarPeca(); $("vez").textContent = como === "empate" ? CONFIG.textos.empate : como === "desistiu" ? CONFIG.textos.fim : CONFIG.textos.mate; await espera(560); if (!vivo()) return; calar(); gata.olhe(0, 0);
   if (como === "ganhou") {
+    if (window.parent !== window) window.parent.postMessage({ prismo: "venceu-gata" }, location.origin);   // medalha no aplicativo
     salvar(); if (calmo) { gata.tocar("emburrada"); tab.style.opacity = 0; abrirFim(); return; }
     gata.tocar("furia", "emburrada"); await espera(4250); if (!vivo()) return; abrirFim();
   } else if (como === "empate") { gata.tocar("tedio"); await espera(900); if (!vivo()) return; descerTab(); abrirFim(); }
