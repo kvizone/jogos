@@ -17,7 +17,7 @@ Cada jogo fica numa pasta própria, com um `index.html` que roda sozinho no nave
 | Cobogó (encaixar triângulos, quadrados e paralelogramos e fechar linhas e colunas; jogo livre; no ar pela Easy Prismy) | `cobogo/` | https://www.prismo.space/jogos/cobogo/ |
 | Blocos 2 (no estilo Easy Prismy, 60 segundos, ganha quem pontua mais; não é o Blocos em pixel art) | `tetris2/` | https://www.prismo.space/jogos/tetris2/ |
 | Fry Fly (a batata escorrega até a saída antes do óleo; quebra-cabeça em fases, no estilo Easy Prismy) | `fry-fly/` | https://www.prismo.space/jogos/fry-fly/ |
-| Breu (a batatinha escorrega por 50 labirintos escuros, e cada um forma um desenho; em teste, sem card na Easy Prismy) | `breu/` | https://www.prismo.space/jogos/breu/ |
+| Buuuuuh! (a batatinha escorrega por 50 labirintos escuros, e cada um forma um desenho; em teste, sem card na Easy Prismy) | `buuuuuh/` | https://www.prismo.space/jogos/buuuuuh/ |
 | Bololô (soltar formas na caixa: duas iguais viram outra, maior; no ar pela Easy Prismy) | `bololo/` | https://www.prismo.space/jogos/bololo/ |
 | Chora, Hermano! (futebol estilo Arkanoid) | `chora-hermano/` | https://www.prismo.space/jogos/chora-hermano/ |
 | Flechinha (Pitú arqueira, balões) | `flechinha/` | https://www.prismo.space/jogos/flechinha/ |
@@ -84,13 +84,13 @@ O `tetris2/` é outro jogo, separado do `tetris/` (pixel art). A partida dura 60
 
 No Fry Fly, a batata escorrega até bater, e cada jogada faz o óleo subir uma linha. São 120 fases em `FASES`, todas com solução conferida, e depois elas se repetem espelhadas. As 3 primeiras são fáceis; da 4 em diante têm becos sem saída. Não tem nome nem ranking, e a fase fica guardada no aparelho. A primeira versão, de pular, saiu em 27/12/2026 (está no commit `380475c`).
 
-No Breu, a batata escorrega até bater, em tempo real. São 50 fases em `breu/mapas.js`, e no fim de cada uma a câmera se afasta e mostra o desenho do mapa.
+No Buuuuuh! (que se chamou Breu no primeiro dia; `breu/` só leva para o endereço novo), a batata escorrega até bater, em tempo real. São 50 fases em `buuuuuh/mapas.js`, e no fim de cada uma a câmera se afasta e mostra o desenho do mapa.
 
-- **Progresso:** não dá para escolher fase. O aparelho guarda a fase, o lugar no mapa e os brotos (`breu_prismo` no armazenamento), e a pessoa segue de onde parou ou reinicia tudo.
-- **Ranking do mês:** a fase em que a pessoa parou (a mais alta do mês), em `jogos/breu-AAAA-MM`, pelo `ranking.js`. 51 quer dizer que terminou. Reiniciar não apaga o ranking.
+- **Progresso:** não dá para escolher fase. O aparelho guarda a fase, o lugar no mapa e os brotos (`buuuuuh_prismo` no armazenamento), e a pessoa segue de onde parou ou reinicia tudo.
+- **Ranking do mês:** a fase em que a pessoa parou (a mais alta do mês), em `jogos/buuuuuh-AAAA-MM`, pelo `ranking.js`. 51 quer dizer que terminou. Reiniciar não apaga o ranking.
 - **Ajustes:** velocidades, tempos, luz e efeitos ficam no `CONFIG`, com um valor para a fase 1 e outro para a 50.
 - **Mapas:** `ferramentas/formas.py` desenha as silhuetas e `ferramentas/gerador.js` faz os labirintos e confere que sempre há saída. `node gerador.js 12,30` refaz só essas fases, e `SEMENTE=1` na frente sorteia outra versão. Os mapas publicados foram jogados por um robô; algumas fases usam outra semente, então não refaça todas sem testar de novo.
-- **Teste:** `breu/?fase=12` abre uma fase, sem guardar nem contar.
+- **Teste:** `buuuuuh/?fase=12` abre uma fase, sem guardar nem contar.
 
 Nesses dez jogos (Linguiça, Ladrilho, Queeeeen!, Soneca, Jujuba, Borboleta, Chiclete, Cobogó, Blocos 2 e Fry Fly), nenhum leva para o outro: a seta e o botão Sair voltam para a página principal dos minijogos. O endereço dela fica em um lugar só, no `easy.js` (`pagina`). Hoje é a Easy Prismy.
 

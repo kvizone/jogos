@@ -1,4 +1,4 @@
-# As 50 silhuetas do Breu, em casas da grade. Gera formas.json, que o gerador.js transforma em labirintos.
+# As 50 silhuetas do Buuuuuh!, em casas da grade. Gera formas.json, que o gerador.js transforma em labirintos.
 # Letras: c creme, k céu, r rosa, v verde, a amarelo, l lilás, o laranja, p rosa claro, b batata, g bege
 import json, math
 from PIL import Image, ImageDraw

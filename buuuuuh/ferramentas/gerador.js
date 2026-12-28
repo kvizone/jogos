@@ -102,7 +102,7 @@ function faz(f,P,sem,idx){const r=rng(sem*7919+idx*104729),{g,W,H,K,nos,tem}=P,n
  const alvo=9+idx*.3,mapa=g.map((l,y)=>[...l].map((ch,x)=>c.has(K(x,y))?'.':ch).join(''));
  return{o:{forma:f.forma,era:f.era,mapa,ini,fim,itens,dentes:den,bichos,inchados:inch,palitos,oleo:!!f.o,escuro:!!f.e,sombra:!!f.s,linguica:!!f.g,tranca:!!f.t||undefined},n:b.n,cob:b.cel.size/c.size,nota:b.cel.size/c.size*10+Math.min(b.n,alvo)/alvo*7-Math.max(0,b.n-alvo*1.8)*.5}}
 const so=process.argv[2]?process.argv[2].split(',').map(Number):T.map((_,i)=>i+1),saida=process.argv[3]||aqui('../mapas.js');
-let tudo={};if(process.argv[2])try{global.window={};eval(fs.readFileSync(aqui('../mapas.js'),'utf8'));window.BREU_MAPAS.forEach((m,i)=>tudo[i+1]=m)}catch(e){}
+let tudo={};if(process.argv[2])try{global.window={};eval(fs.readFileSync(aqui('../mapas.js'),'utf8'));window.MAPAS_DO_JOGO.forEach((m,i)=>tudo[i+1]=m)}catch(e){}
 for(const n of so){const f=T[n-1],P=preparar(f);let top=null,q=0;const t0=Date.now(),s0=(+process.env.SEMENTE||0)*5000;for(let s=s0+1;s<s0+4000&&Date.now()-t0<3500;s++){const m=faz(f,P,s,n);if(m){q++;if(!top||m.nota>top.nota)top=m}}
  console.log(n,f.forma,'uso',P.uso.toFixed(2),'candidatos',q,top?`jogadas ${top.n} cobertura ${top.cob.toFixed(2)}`:'NENHUM');if(top)tudo[n]=top.o}
-fs.writeFileSync(saida,'// Feito por ferramentas/gerador.js. "." é caminho, letra é parede (a cor está em CORES, no index.html).\nwindow.BREU_MAPAS = [\n'+T.map((_,i)=>JSON.stringify(tudo[i+1]||null)).join(',\n')+'\n];\n');
+fs.writeFileSync(saida,'// Feito por ferramentas/gerador.js. "." é caminho, letra é parede (a cor está em CORES, no index.html).\nwindow.MAPAS_DO_JOGO = [\n'+T.map((_,i)=>JSON.stringify(tudo[i+1]||null)).join(',\n')+'\n];\n');
