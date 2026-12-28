@@ -155,7 +155,7 @@
        ============================================================ */
     const CONFIG = {
       textos: {
-        jogar: "Jogar", continuar: "Continuar",
+        jogar: "Jogar", continuar: "Continuar", resultado: "Ver resultado",
         carregando: "Carregando...", ninguem: "Ninguém terminou hoje ainda", erro: "Não deu para carregar o ranking",
       },
     };
@@ -284,7 +284,8 @@
       const jogo = box.dataset.jogo, ol = box.querySelector("ol"), botao = box.querySelector(".jogar"), T = CONFIG.textos;
       let meu = DEMO ? (jogo === "ladrilho" ? { dia: hoje, fim: true, nome: "KARLA", seg: 58 } : null) : window.EASY_PRISMY.partida(jogo);
       if (meu && meu.dia !== hoje) meu = null;
-      botao.textContent = meu ? T.continuar : T.jogar; botao.hidden = !!(meu && meu.fim);
+      const falta = !!(meu && meu.fim && !meu.desistiu && !meu.salvo && !DEMO); // terminou, mas o tempo ainda não entrou no ranking (saiu antes ou ficou sem internet)
+      botao.textContent = falta ? T.resultado : meu ? T.continuar : T.jogar; botao.hidden = !!(meu && meu.fim) && !falta;
       const eu = meu && meu.fim && !meu.desistiu ? { nome: meu.nome, pontos: Math.max(1, TETO - Math.round(meu.seg)) } : null;
       const recado = (t) => ol.replaceChildren(cria("li", "recado", t));
       if (!ol.children.length) recado(T.carregando);

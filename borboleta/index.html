@@ -138,7 +138,7 @@
        CONFIG: textos e regras. É só mexer aqui.
        ============================================================ */
     const CONFIG = {
-      dicasPorPartida: 4,      // quantas dicas cada partida tem
+      dicasPorPartida: 2,      // quantas dicas cada partida tem
       segundosDaDica: 30,      // quanto cada dica soma no tempo
       textos: {
         passos: [["Arraste", "a partir da", "bolinha"], ["O outro", "lado copia", "ao contrário"], ["Preencha", "a grade", "inteira"]],
@@ -152,13 +152,13 @@
 
     const C = { azul: "#0134a7", preto: "#171614", verde: "#53d37e", amarelo: "#ffb11f", rosa: "#f8135b", laranja: "#ff472f", creme: "#fff6e6", vazio: "#f0e6d9", ceu: "#8db4ff" };
     const CORES = [C.rosa, C.amarelo, C.verde, C.azul, C.ceu];
-    const N = 6, T = N * N;
+    const N = 7, T = N * N;
     const $ = (id) => document.getElementById(id);
     const tinta = (cor) => cor === C.azul ? C.creme : C.preto;
 
     /* ============================================================
        OS TABULEIROS
-       Cada linha de DESAFIOS: 36 letras com a peça de cada casa (a, b, c...)
+       Cada linha de DESAFIOS: 49 letras com a peça de cada casa (a, b, c...)
        e depois a cor de cada peça (0 a 4). A bolinha fica no meio da peça.
        ============================================================ */
     let numero = -1;
@@ -229,7 +229,7 @@
       montarPassos([mini([v, v, v, v, 0, v, v, v, v]) + bola(43, 43, 15, C.preto, .16), mini([v, 0, v, v, 0, v, v, 0, v]) + bola(43, 13, 15, C.preto, .16), mini([0, 0, 1, 0, 0, 0, 2, 0, 0])]);
     }
 
-    const PASSO = 58, VAO = 5, LADO = PASSO - VAO, xy = (c) => [(c % N) * PASSO, Math.floor(c / N) * PASSO];
+    const VAO = 5, PASSO = (343 + VAO) / N, LADO = PASSO - VAO, xy = (c) => [(c % N) * PASSO, Math.floor(c / N) * PASSO];
     let casas = [], nova = -1, cursor = -1, gesto = null; // casas: número da peça, ou -1 se está vazia
     function desenharGrade(fim = false) {
       let o = chao(casas, pecas, N, PASSO, VAO, 11, (k) => fim ? { grupo: "festa", espera: k * .09 + .01 } : { grupo: k === nova ? "nova" : "", classe: gesto && gesto.k === k ? "" : "pisca", atraso: k * .6 + .5 });

@@ -461,6 +461,7 @@
       travado = true; arrasto = null; relogio(); hoje.fim = true; hoje.seg = Math.max(1, Math.round(hoje.seg)); guardarHoje();
       $("relogio").textContent = tempoTexto(hoje.seg); $("btn-desfazer").disabled = $("btn-dica").disabled = true;
       desenharGrade(true); Som.fechou(marcos.length); vibrar([20, 40, 20, 40, 60]);
+      if (!LIVRE && !DEMO) ranking().catch(() => { /* a janela do final tenta de novo */ }); // salva já: a pessoa pode sair antes de a janela abrir
       setTimeout(() => { if (tela === "jogo") mostrarFim(); }, 1900);
     }
 
@@ -584,10 +585,13 @@
       if (tentar) { const b = document.createElement("button"); b.type = "button"; b.textContent = CONFIG.textos.tentar; b.onclick = () => { Som.botao(); pintarRanking(); }; li.append(b); }
       $("ranking").replaceChildren(li);
     }
+    // um pedido por vez: quem chamar no meio espera o mesmo
+    let emCurso = null;
+    function ranking() { return emCurso = emCurso || comPrazo(buscarRanking(), 12000).finally(() => { emCurso = null; }); }
     async function pintarRanking() {
       const id = ++pedido; if (!rankingLido && !DEMO) recado(CONFIG.textos.carregando);
       try {
-        const { lista, eu } = await comPrazo(buscarRanking(), 12000); if (id !== pedido) return;
+        const { lista, eu } = await ranking(); if (id !== pedido) return;
         const li = lista.map((x, i) => linha({ ...x, pos: i + 1 }, eu && x.nome === eu.nome));
         if (eu && !lista.some((x) => x.nome === eu.nome)) li.push(linha(eu, true, true));
         if (li.length) $("ranking").replaceChildren(...li); else recado(CONFIG.textos.ninguem);

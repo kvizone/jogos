@@ -193,7 +193,7 @@
     // três peças por vez, sempre com um jeito de colocar as três. Quanto mais linhas a pessoa já fechou, maiores elas ficam
     FORMAS.forEach((f) => { f.area = f.m.flat().reduce((s, v) => s + (v === 15 ? 1 : v ? .5 : 0), 0); });
     function sortearTres(g, linhas) {
-      const aperto = Math.min(1, linhas / 60) * 1.3;
+      const aperto = Math.min(1, linhas / 20) * 2; // as peças grandes ficam mais comuns até a linha 20
       const metades = g.filter((v) => v && v !== 15).length, peso = (f, i) => f.peso * f.area ** aperto * (i === 0 && f.area <= 1 && f.m[0].length === 1 ? 1 + metades : 1);
       const uma = (i) => { let r = Math.random() * FORMAS.reduce((s, f) => s + peso(f, i), 0); return FORMAS.find((f) => (r -= peso(f, i)) < 0) || FORMAS[0]; };
       let tres; for (let t = 0; t < 40; t++) { tres = [uma(0), uma(1), uma(2)]; if (resolve(g, tres)) return tres; }

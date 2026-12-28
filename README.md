@@ -47,7 +47,7 @@ O Miaudoku, o Campo Minado e o Campo Miado têm os níveis fácil, médio e dif�
 
 Queeeeen!, Ladrilho e Linguiça têm um desafio por dia (horário de Brasília) e ranking diário em `jogos/<jogo>-desafio-AAAA-MM-DD/ranking` (`pontos` = 90000 menos os segundos; o campo `semana` guarda a data). Para testar sem mexer no banco e jogar quantas vezes quiser: `<jogo>/?demo` (`?demo&dia=5` abre o desafio 5).
 
-- **Dificuldade:** grade 8x8, com 730 desafios em `<jogo>/desafios.js`, todos com solução única. Segunda é o dia mais leve e domingo o mais difícil, por isso a lista precisa começar em um domingo (`primeiroDia` no `CONFIG`).
+- **Dificuldade:** grade 8x8, com 730 desafios em `<jogo>/desafios.js`, todos com solução única. Vai de médio (segunda) a difícil (domingo), por isso a lista precisa começar em um domingo (`primeiroDia` no `CONFIG`).
 - **Ladrilho:** o selo da pista mostra o formato da peça (quadrado, em pé, deitado ou redondo, que é qualquer um) e "?" esconde o tamanho.
 - **Linguiça:** tem paredes, que a linha não cruza.
 - **Dicas:** 4 por desafio (`dicasPorDia`), e cada uma soma 30 segundos. Nenhuma resolve o jogo: primeiro ela tira um erro, se houver. Sem erro, o Queeeeen! descarta até 3 casas, o Ladrilho revela o número e o formato de uma pista, e o Linguiça anda 3 casas (`casasDaDica`).
@@ -58,11 +58,11 @@ Soneca, Jujuba e Borboleta são só de jogo livre: sem desafio do dia, sem nome 
 
 - **Soneca:** 10 níveis, que sobem a cada vitória (`niveis` no `CONFIG`: lado da grade e quantos toques faltam). Os tabuleiros são criados na hora, sempre com solução, e os que se resolvem sozinhos são descartados. São 2 dicas por partida. `soneca/?nivel=5` abre em um nível.
 - **Jujuba:** 7 níveis, que sobem a cada vitória, com 130 tabuleiros cada em `jujuba/desafios.js` (feitos com `jujuba/ferramentas/gerador.c`). Tem limite de jogadas: o melhor resultado conhecido do tabuleiro mais a `folga` do nível (no `CONFIG`). Quem perde tenta o mesmo tabuleiro. `jujuba/?nivel=5` abre em um nível.
-- **Borboleta:** 730 tabuleiros, todos com solução única. As 4 dicas montam uma peça inteira cada.
+- **Borboleta:** grade 7x7, com 631 tabuleiros, todos com solução única e sem os fáceis (`DUVIDA`, no gerador). As 2 dicas montam uma peça inteira cada.
 
 O Chiclete é só de jogo livre, sem nome e sem ranking, em dois modos: com tempo (60 segundos, em `CONFIG.segundos`) e sem tempo, que fica guardado no aparelho. O ranking mensal saiu em 27/12/2026, por enquanto. Para trazer de volta, o código está no commit `8672565`.
 
-O Cobogó é só de jogo livre, sem nome e sem ranking. Cada casa da grade tem 4 quartos, porque uma peça pode ocupar metade dela na diagonal. As peças e a chance de cada uma ficam em `FORMAS`; elas crescem conforme a pessoa fecha linhas, e as três da vez sempre têm um jeito de encaixar. Pontos em `CONFIG.pontosPorLinha`: uma linha vale 10, duas de uma vez 30, três 60. A partida em andamento fica guardada no aparelho.
+O Cobogó é só de jogo livre, sem nome e sem ranking. Cada casa da grade tem 4 quartos, porque uma peça pode ocupar metade dela na diagonal. As peças e a chance de cada uma ficam em `FORMAS`; elas crescem conforme a pessoa fecha linhas (o máximo chega na linha 20), e as três da vez sempre têm um jeito de encaixar. Pontos em `CONFIG.pontosPorLinha`: uma linha vale 10, duas de uma vez 30, três 60. A partida em andamento fica guardada no aparelho.
 
 O `tetris2/` é outro jogo, separado do `tetris/` (pixel art). A partida dura 60 segundos (`CONFIG.segundos`), só linha fechada vale ponto, e se a pilha chega no topo o tabuleiro esvazia e a partida continua. O ranking é do mês, em `jogos/tetris2-AAAA-MM`, com a melhor pontuação de cada nome. `?demo` mostra um ranking de exemplo.
 

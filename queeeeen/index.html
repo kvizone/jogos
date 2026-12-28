@@ -461,6 +461,7 @@
       travado = true; gesto = null; relogio(); hoje.fim = true; hoje.seg = Math.max(1, Math.round(hoje.seg)); guardarHoje();
       $("relogio").textContent = tempoTexto(hoje.seg); $("btn-desfazer").disabled = $("btn-dica").disabled = true;
       desenharGrade(true); Som.fechou(N); vibrar([20, 40, 20, 40, 60]);
+      if (!LIVRE && !DEMO) ranking().catch(() => { /* a janela do final tenta de novo */ }); // salva já: a pessoa pode sair antes de a janela abrir
       setTimeout(() => { if (tela === "jogo") mostrarFim(); }, 1900);
     }
 
@@ -529,6 +530,7 @@
         const q = rainhas(), livres = Array.from({ length: N }, (_, k) => casas.flatMap((v, c) => regiao[c] === k && !v && !q.some((a) => briga(a, c)) ? [c] : []));
         const cor = livres.filter((l) => l.length > 2).sort((a, b) => a.length - b.length)[0] || livres.filter((l) => l.length > 1)[0];
         if (cor) cor.filter((c) => !certas.has(c)).slice(0, Math.min(3, Math.max(1, cor.length - 2))).forEach((c) => { casas[c] = 1; dicadas.add(c); });
+        else { const so = livres.find((l) => l.length); if (so) { casas[so[0]] = 2; nova = so[0]; } } // só sobrou um lugar para cada cor: coloca uma
       }
       hoje.seg += CONFIG.segundosDaDica; $("relogio").textContent = tempoTexto(Math.floor(hoje.seg));
       const m = $("multa"); m.textContent = "+" + tempoTexto(CONFIG.segundosDaDica); m.classList.remove("vai"); void m.offsetWidth; m.classList.add("vai");
@@ -567,10 +569,13 @@
       if (tentar) { const b = document.createElement("button"); b.type = "button"; b.textContent = CONFIG.textos.tentar; b.onclick = () => { Som.botao(); pintarRanking(); }; li.append(b); }
       $("ranking").replaceChildren(li);
     }
+    // um pedido por vez: quem chamar no meio espera o mesmo
+    let emCurso = null;
+    function ranking() { return emCurso = emCurso || comPrazo(buscarRanking(), 12000).finally(() => { emCurso = null; }); }
     async function pintarRanking() {
       const id = ++pedido; if (!rankingLido && !DEMO) recado(CONFIG.textos.carregando);
       try {
-        const { lista, eu } = await comPrazo(buscarRanking(), 12000); if (id !== pedido) return;
+        const { lista, eu } = await ranking(); if (id !== pedido) return;
         const li = lista.map((x, i) => linha({ ...x, pos: i + 1 }, eu && x.nome === eu.nome));
         if (eu && !lista.some((x) => x.nome === eu.nome)) li.push(linha(eu, true, true));
         if (li.length) $("ranking").replaceChildren(...li); else recado(CONFIG.textos.ninguem);
