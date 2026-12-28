@@ -90,15 +90,16 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--rosa); outline-
 #tab.nega { animation: nao2 .3s; } @keyframes nao2 { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
 #delas { height: 26px; padding: 0 20px; display: flex; justify-content: flex-end; z-index: 2; pointer-events: none; }
 #delas img, #minhas img { width: 24px; height: 24px; margin-left: -9px; }
+#relogio { height: 26px; padding: 0 17px; display: flex; align-items: center; gap: 8px; color: var(--creme); font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; z-index: 2; pointer-events: none; }
 #rodape { height: 48px; padding: 0 15px; display: flex; align-items: center; justify-content: space-between; color: var(--creme); font-size: 14px; font-weight: 800; z-index: 2; }
-#rodape > div { display: flex; align-items: center; } #minhas { padding-left: 16px; display: flex; }
+#rodape > div { display: flex; align-items: center; } #minhas { display: flex; margin-left: 10px; } #minhas:not(:empty) { padding: 3px 7px 3px 16px; border-radius: 99px; background: var(--creme); }
 #desistir { height: 48px; padding: 0 4px; border: 0; background: none; color: var(--creme); font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
 #voo { position: absolute; inset: 0; pointer-events: none; z-index: 4; } #voo img { position: absolute; left: -21px; top: -21px; width: 42px; height: 42px; }
 #jogo.treme { animation: tremor .45s; } @keyframes tremor { 0%, 100% { translate: 0 0; } 15% { translate: -7px 6px; } 32% { translate: 6px -5px; } 50% { translate: -4px 3px; } 70% { translate: 3px -2px; } }
-.jogando, #topo, #rodape, #delas { transition: opacity .3s; } .acabou #topo, .acabou #rodape, .acabou #delas { opacity: 0; pointer-events: none; } .acabou #topo button { pointer-events: none; }
+#topo, #rodape, #delas, #relogio { transition: opacity .3s; } .acabou #topo, .acabou #rodape, .acabou #delas, .acabou #relogio { opacity: 0; pointer-events: none; } .acabou #topo button { pointer-events: none; }
 #painel { left: 50%; margin-left: -165px; position: absolute; width: 330px; padding: 20px 20px 24px; background: var(--creme); border-radius: 24px; text-align: center; display: flex; flex-direction: column; gap: 13px; z-index: 5; animation: sobe .5s cubic-bezier(.2, 1.3, .4, 1); }
 @keyframes sobe { from { transform: translateY(120%); } }
-#painel h2 { font-size: 27px; line-height: 1.15; font-weight: 800; } #painel p { font-size: 15px; } #painel p#status { font-size: 11px; color: #c00540; font-weight: 800; } #status:empty { display: none; }
+#painel h2 { font-size: 27px; line-height: 1.15; font-weight: 800; } #painel p { font-size: 22px; font-weight: 800; } #painel p#status { font-size: 11px; color: #c00540; font-weight: 800; } #status:empty { display: none; }
 dialog { margin: auto; width: 320px; padding: 24px 20px; border: 0; border-radius: 24px; background: var(--creme); color: var(--preto); text-align: center; } dialog::backdrop { background: rgba(23, 22, 20, .55); }
 dialog h2 { font-size: 19px; line-height: 1.25; font-weight: 800; margin-bottom: 18px; } .dois { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .quatro { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; } .quatro button { height: 68px; border: 0; border-radius: 16px; background: var(--amarelo); display: grid; place-items: center; } .quatro img { width: 50px; }
@@ -116,7 +117,7 @@ dialog h2 { font-size: 19px; line-height: 1.25; font-weight: 800; margin-bottom:
   </div>
   <div class="nome"><label for="nome">Nome</label><input id="nome" type="text" maxlength="12" placeholder="DIGITE AQUI" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" /><p id="nome-aviso" role="alert" hidden></p></div>
   <button id="btn-jogar" class="btn principal" type="button">JOGAR</button>
-  <section class="ranking"><header><h2>Ranking do mês</h2><span>Menos lances ganha</span></header><ol id="lista" hidden></ol><div id="vazio">Carregando...</div></section>
+  <section class="ranking"><header><h2>Ranking do mês</h2><span id="zera"></span></header><ol id="lista" hidden></ol><div id="vazio">Carregando...</div></section>
   <p class="rodape">Feito por <a href="https://www.prismo.space/">PRISMO</a> 💜 <a href="https://www.instagram.com/prismo_studio/" target="_blank" rel="noopener">@prismo_studio</a></p>
 </div></main>
 
@@ -129,11 +130,12 @@ dialog h2 { font-size: 19px; line-height: 1.25; font-weight: 800; margin-bottom:
     <button id="btn-volta" type="button" aria-label="Desfazer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#171614" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M9 5 L4 10 L9 15 M4 10 H14 A5 5 0 0 1 14 20 H10"/></svg></button>
   </div>
   <div id="fala" role="status" hidden><span id="fala-texto"></span><svg aria-hidden="true" width="34" height="26" viewBox="0 0 34 26"><path d="M2 0 L14 23 L32 0" fill="#fff6e6" stroke="#171614" stroke-width="3.5" stroke-linejoin="round"/><path d="M1 -2 H33 V1 H1Z" fill="#fff6e6"/></svg></div>
+  <div id="relogio" class="col" role="timer" aria-label="Tempo de jogo"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff6e6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 6.8 V12 L15.6 14"/></svg><span id="tempo">0:00</span></div>
   <div id="delas" class="col" aria-hidden="true"></div>
   <div id="tab" role="application" aria-label="Tabuleiro de xadrez. Toque na peça e depois na casa."></div>
   <div id="rodape" class="col"><div><span id="quem"></span><span id="minhas" aria-hidden="true"></span></div><button id="desistir" type="button">Desistir</button></div>
   <div id="voo" aria-hidden="true"></div>
-  <section id="painel" hidden><h2 id="p-titulo"></h2><p id="p-lances"></p><p id="status" role="status"></p><button id="btn-denovo" class="btn principal" type="button">JOGAR DE NOVO</button><button id="btn-inicio" class="btn menor" type="button">INÍCIO</button></section>
+  <section id="painel" hidden><h2 id="p-titulo"></h2><p id="p-tempo"></p><p id="status" role="status"></p><button id="btn-denovo" class="btn principal" type="button">JOGAR DE NOVO</button><button id="btn-inicio" class="btn menor" type="button">INÍCIO</button></section>
 </main>
 
 <dialog id="d-sair"><h2 id="d-pergunta"></h2><div class="dois"><button id="d-nao" class="btn menor principal" type="button">CONTINUAR</button><button id="d-sim" class="btn menor" type="button">SAIR</button></div></dialog>
@@ -147,7 +149,7 @@ dialog h2 { font-size: 19px; line-height: 1.25; font-weight: 800; margin-bottom:
 "use strict";
 /* ===== CONFIG: o que dá para mudar sem mexer no resto. As falas ficam em falas.js ===== */
 const CONFIG = {
-  idDoJogo: "xeque-miau",
+  idDoJogo: "xeque-miau-tempo", // ranking por tempo de jogo
   demora: 50,            // segundos parado até ela derrubar um peão (depois devolve)
   derrubadas: 2,         // no máximo por partida
   chanceDeFalar: 0.45,   // nos lances comuns
@@ -158,7 +160,7 @@ const $ = (i) => document.getElementById(i), espera = (ms) => new Promise((r) =>
 const calmo = !!window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 function vibrar(p) { if (!calmo && navigator.vibrate) try { navigator.vibrate(p); } catch (e) { /* ignora */ } }
 
-/* ===== RANKING DO MÊS: pontos = 90000 - lances x 100 - minutos (até 99). Mais pontos = menos lances ===== */
+/* ===== RANKING DO MÊS: ganha quem vence mais rápido. pontos = 90000 menos os segundos (igual à Paciência) ===== */
 const FIREBASE = { apiKey: "AIzaSyCWDUfZ_1tgsIdJMxrP-di5BKiy0IPPHO0", authDomain: "prismo-jogos.firebaseapp.com", projectId: "prismo-jogos", storageBucket: "prismo-jogos.firebasestorage.app", messagingSenderId: "490223082751", appId: "1:490223082751:web:ece7be688abff928a840ca" };
 const Rank = (() => {
   let banco = null; const mes = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); }, CH = "rk:" + CONFIG.idDoJogo, LOCAL = "xeque_miau_demo";
@@ -182,14 +184,16 @@ const Rank = (() => {
     await prazo((async () => { const b = await conectar(), { doc, getDoc, setDoc, serverTimestamp } = b.fs, r = doc(col(b), nome), a = await getDoc(r); if (!a.exists() || Number(a.data().pontos) < pontos) await setDoc(r, { nome, pontos, semana: mes() + "-01", quando: serverTimestamp() }); })(), 12000);
     try { sessionStorage.removeItem(CH); } catch (e) { /* ignora */ }
   }
-  return { ler, salvar, pontos: (l, min) => Math.max(1, 90000 - l * 100 - Math.min(99, Math.floor(min))), lances: (p) => Math.floor((90000 - p) / 100) };
+  return { ler, salvar, pontos: (seg) => Math.max(1, 90000 - Math.max(1, Math.floor(seg))), tempo: (p) => relogio(90000 - p) };
 })();
+function relogio(s) { const t = Math.max(0, Math.floor(s)), h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, x = String(t % 60).padStart(2, "0"); return h ? h + ":" + String(m).padStart(2, "0") + ":" + x : m + ":" + x; }
+function zeraEm() { const a = new Date(), ms = new Date(a.getFullYear(), a.getMonth() + 1, 1) - a, d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5); return "Zera em " + (d ? d + "d " : "") + h + "h"; }
 let pedido = 0;
 async function pintarRanking() {
-  const id = ++pedido, ol = $("lista"), v = $("vazio"); if (!ol.children.length) { v.hidden = false; v.textContent = "Carregando..."; }
+  const id = ++pedido, ol = $("lista"), v = $("vazio"); $("zera").textContent = zeraEm(); if (!ol.children.length) { v.hidden = false; v.textContent = "Carregando..."; }
   let r; try { r = await Rank.ler(); } catch (e) { if (id !== pedido) return; ol.hidden = true; ol.replaceChildren(); v.hidden = false; v.textContent = CONFIG.textos.erro; const b = document.createElement("button"); b.type = "button"; b.textContent = CONFIG.textos.tentar; b.onclick = pintarRanking; v.append(b); return; }
   if (id !== pedido) return; ol.replaceChildren(); v.hidden = r.length > 0; ol.hidden = !r.length; if (!r.length) v.textContent = CONFIG.textos.vazio; const eu = lerNome();
-  r.forEach((x, i) => { const li = document.createElement("li"), b = document.createElement("b"), em = document.createElement("em"), s = document.createElement("span"); b.textContent = i + 1; em.textContent = x.nome; s.textContent = Rank.lances(x.pontos); if (x.nome === eu) li.className = "eu"; li.append(b, em, s); ol.append(li); });
+  r.forEach((x, i) => { const li = document.createElement("li"), b = document.createElement("b"), em = document.createElement("em"), s = document.createElement("span"); b.textContent = i + 1; em.textContent = x.nome; s.textContent = Rank.tempo(x.pontos); if (x.nome === eu) li.className = "eu"; li.append(b, em, s); ol.append(li); });
 }
 function lerNome() { try { return localStorage.getItem("prismo-nome") || ""; } catch (e) { return ""; } }
 const bonito = (n) => n.toLowerCase().replace(/(^| )[a-z]/g, (c) => c.toUpperCase());
@@ -208,7 +212,7 @@ const Som = (() => {
   return {
     ok, botao() { tom(420, 0.07, "triangle", 0.3, 620); }, pega() { tom(330, 0.05, "triangle", 0.2, 420); }, poe() { tom(200, 0.09, "sine", 0.6, 90); chiado(0.05, 0.4, 1400); }, come() { tom(150, 0.13, "sine", 0.7, 60); chiado(0.09, 0.5, 900); tom(520, 0.09, "triangle", 0.18, 260, 0.03); },
     nao() { tom(190, 0.12, "triangle", 0.3, 120); }, xeque() { tom(660, 0.1, "square", 0.08); tom(880, 0.2, "square", 0.08, 0, 0.1); }, sobe() { [523, 659, 784].forEach((f, i) => tom(f, 0.14, "triangle", 0.25, 0, i * 0.08)); },
-    miau() { const b = 520 + Math.random() * 90; voz([[0, b, 900], [0.09, b * 1.35, 2000], [0.2, b * 1.25, 1700], [0.36, b * 0.8, 700]], 0.32); }, urro() { voz([[0, 300, 800], [0.1, 560, 2100], [0.34, 610, 2300], [0.62, 260, 800]], 0.6, 60); chiado(0.5, 0.22, 3400, "highpass"); },
+    urro() { voz([[0, 300, 800], [0.1, 560, 2100], [0.34, 610, 2300], [0.62, 260, 800]], 0.6, 60); chiado(0.5, 0.22, 3400, "highpass"); },
     ha(n = 6) { for (let i = 0; i < n; i++) { const b = 640 - i * 26 + Math.random() * 30; voz([[0, b, 1900], [0.05, b * 1.12, 2300], [0.13, b * 0.72, 1000]], 0.3, 0, i * 0.19); } }, bufa() { chiado(0.4, 0.3, 2600, "highpass"); }, tapa() { tom(120, 0.12, "sine", 0.7, 50); chiado(0.06, 0.4, 700); }, cutuca() { tom(300, 0.05, "triangle", 0.25, 220); },
     baque() { tom(95, 0.35, "sine", 1, 32); chiado(0.3, 0.8, 500, "lowpass"); for (let i = 0; i < 12; i++) { const a = 0.15 + Math.random() * 0.9; tom(250 + Math.random() * 500, 0.05, "triangle", 0.22, 160, a); chiado(0.03, 0.2, 1800, "bandpass", a); } }, cai() { tom(700, 0.4, "sine", 0.18, 180); tom(220, 0.07, "triangle", 0.3, 120, 0.42); tom(200, 0.05, "triangle", 0.18, 120, 0.53); },
   };
@@ -233,7 +237,7 @@ function medir() {
   jogoEl.style.width = larg + "px"; jogoEl.style.height = H + "px"; jogoEl.style.transform = `scale(${escala})`; jogoEl.style.setProperty("--st", st / escala + "px");
   const curto = H < 780, bt = Math.round(curto ? H - 360 - 58 : H - 448), gap = lim(34 + (bt - 246) * 0.27, 34, 74), mesa = bt - gap, tetoGata = (curto ? 82 : 150) + st / escala;
   L = { H, curto, bt, mesa, k: lim((mesa - tetoGata) / 454, 0.2, 0.4), cx: larg / 2 }; jogoEl.classList.toggle("curto", curto);
-  tab.style.top = bt + "px"; $("rodape").style.top = bt + 360 + (curto ? 6 : 16) + "px"; $("delas").style.top = mesa + gap / 2 - 9 + "px"; $("fala").style.top = (curto ? 8 : 74) + st / escala + "px";
+  tab.style.top = bt + "px"; $("rodape").style.top = bt + 360 + (curto ? 6 : 16) + "px"; $("delas").style.top = $("relogio").style.top = bt - 26 - (curto ? 3 : 12) + "px"; $("fala").style.top = (curto ? 8 : 74) + st / escala + "px";
   const ph = 236, pt = H - ph - (curto ? 18 : 48); L.painel = pt; L.mesaF = pt - (curto ? 62 : 118); L.falaF = curto ? 14 : 44; L.kF = lim((L.mesaF - L.falaF - 84) / 454, 0.25, 0.54); $("painel").style.top = pt + "px";
   if (fimDeJogo) { $("fala").style.top = L.falaF + "px"; cena = { mesa: L.mesaF, k: L.kF }; } else cena = { mesa: L.mesa, k: L.k };
   const d = Math.min(2, devicePixelRatio || 1) * escala; cv.width = Math.round(larg * d); cv.height = Math.round(H * d); cv.dataset.d = d;
@@ -260,14 +264,17 @@ function avancar(dt) {
   gata.passo(dt); for (const e of enfeites) if (e.v || e.h) { e.h = (e.h || 0) + e.v * dt; e.v -= 900 * dt; if (e.h < 0) { e.h = 0; e.v = 0; } }
   for (const p of peoes) { p.t += dt; if (p.t < 0) continue; p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.vr * dt; p.el.style.transform = `translate(${p.x}px,${p.y}px) rotate(${p.r}deg) scale(${p.s})`; if (p.y > L.H + 90 || p.t > 6) { p.el.remove(); p.fora = true; } } peoes = peoes.filter((p) => !p.fora);
   if (falaResta > 0 && (falaResta -= dt) <= 0) calar();
-  if (S && S.minha && !S.ocupado && !document.querySelector("dialog[open]")) { const antes = parado; parado += dt; S.tempo += dt; if (antes < 28 && parado >= 28 && falaResta <= 0) falar("demora"); if (parado > CONFIG.demora && S.derrubou < CONFIG.derrubadas) derrubarPeao(); } else if (S && !S.acabou) S.tempo += dt;
+  if (S && S.minha && !S.acabou && (!S.ocupado || $("d-promo").open)) { // o relógio só anda na vez da pessoa; na cena do peão ele para
+    S.tempo += dt; const t = relogio(S.tempo); if (t !== S.mostrado) { S.mostrado = t; $("tempo").textContent = t; }
+    if (!document.querySelector("dialog[open]")) { const antes = parado; parado += dt; if (antes < 28 && parado >= 28 && falaResta <= 0) falar("demora"); if (parado > CONFIG.demora && S.derrubou < CONFIG.derrubadas) derrubarPeao(); }
+  }
   desenhar();
 }
 
 /* ===== FALAS ===== */
 const sacola = {}; let falaResta = 0, desdeFala = 0;
 function sortear(tema) { const l = FALAS[tema]; if (!l) return ""; if (!sacola[tema] || !sacola[tema].length) { sacola[tema] = l.slice(); for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [sacola[tema][i], sacola[tema][j]] = [sacola[tema][j], sacola[tema][i]]; } } return sacola[tema].pop().replace("{nome}", bonito(S.nome)).replace("{min}", Math.max(2, Math.floor(S.tempo / 60))); }
-function falar(tema, seg) { const t = sortear(tema); if (!t) return; const f = $("fala"); $("fala-texto").textContent = t; f.hidden = false; f.classList.toggle("longa", t.length > 56); if (!fimDeJogo && !L.curto) f.style.top = (t.length > 56 ? 63 : 74) + (parseFloat(jogoEl.style.getPropertyValue("--st")) || 0) + "px"; f.classList.remove("on"); void f.offsetWidth; f.classList.add("on"); jogoEl.classList.add("falou"); $("topo").classList.add("falou"); falaResta = seg === undefined ? 2.6 + t.length * 0.055 : seg; desdeFala = 0; gata.fale(Math.min(2, 0.5 + t.length * 0.028)); Som.miau(); }
+function falar(tema, seg) { const t = sortear(tema); if (!t) return; const f = $("fala"); $("fala-texto").textContent = t; f.hidden = false; f.classList.toggle("longa", t.length > 56); if (!fimDeJogo && !L.curto) f.style.top = (t.length > 56 ? 63 : 74) + (parseFloat(jogoEl.style.getPropertyValue("--st")) || 0) + "px"; f.classList.remove("on"); void f.offsetWidth; f.classList.add("on"); jogoEl.classList.add("falou"); $("topo").classList.add("falou"); falaResta = seg === undefined ? 2.6 + t.length * 0.055 : seg; desdeFala = 0; gata.fale(Math.min(2, 0.5 + t.length * 0.028)); }
 function calar() { falaResta = 0; $("fala").hidden = true; $("topo").classList.remove("falou"); gata.fale(0); }
 
 /* ===== PARTIDA ===== */
@@ -285,7 +292,7 @@ function capturadas() { for (const [id, l] of [["minhas", S.comi], ["delas", S.e
 function vez(minha) { S.minha = minha; $("vez").textContent = minha ? CONFIG.textos.suaVez : CONFIG.textos.vezDela; $("btn-volta").disabled = !minha || !S.pilha.length; parado = 0; }
 function comecar() {
   S = { id: Math.random(), nome: lerNome(), g: new Chess(), el: {}, pilha: [], fens: [], ultimo: null, eleita: null, comi: [], elaComeu: [], lances: 0, tempo: 0, minha: true, ocupado: false, acabou: false, derrubou: 0, mesma: ["", 0], humor: "" };
-  S.fens.push(S.g.fen()); fimDeJogo = false; alvoCena = null; enfeites = []; peoes = []; $("voo").replaceChildren(); gata.parar(); gata.estado({}); gata.olhe(0, 0); calar();
+  S.fens.push(S.g.fen()); $("tempo").textContent = "0:00"; fimDeJogo = false; alvoCena = null; enfeites = []; peoes = []; $("voo").replaceChildren(); gata.parar(); gata.estado({}); gata.olhe(0, 0); calar();
   $("inicio").hidden = true; jogoEl.hidden = false; jogoEl.classList.remove("acabou"); $("painel").hidden = true; $("fala").classList.remove("fim"); tab.style.cssText = ""; $("quem").textContent = bonito(S.nome); $("desistir").disabled = false; medir(); montar(); vez(true); const id = S.id; setTimeout(() => { if (S.id === id && !S.lances) falar("inicio"); }, 500);
 }
 function mover(m, minha) { // só a parte visual: recebe o lance do chess.js
@@ -380,10 +387,10 @@ async function fim(como) {
 function descerTab() { tab.style.transition = "transform .6s cubic-bezier(.5,0,.9,.6)"; tab.style.transform = `translateY(${L.H}px)`; }
 function abrirFim() {
   const c = S.como, t = CONFIG.textos; fimDeJogo = true; jogoEl.classList.add("acabou"); alvoCena = { t: 0, de: { ...cena } }; if (c === "perdeu" || c === "desistiu") enfeites = L.curto ? [{ p: "bk", x: -118, y: 50, r: -0.1, t: 58 }, { p: "wk", x: 128, y: 32, r: 1.43, t: 58 }] : [{ p: "bk", x: -108, y: 78, r: -0.1, t: 88 }, { p: "wk", x: 122, y: 62, r: 1.43, t: 88 }];
-  $("p-titulo").textContent = c === "ganhou" ? t.ganhou : c === "empate" ? t.empate : t.perdeu; $("p-lances").textContent = S.lances + (S.lances === 1 ? " lance" : " lances"); $("status").textContent = ""; $("painel").hidden = false;
+  $("p-titulo").textContent = c === "ganhou" ? t.ganhou : c === "empate" ? t.empate : t.perdeu; $("p-tempo").textContent = relogio(S.tempo); $("status").textContent = ""; $("painel").hidden = false;
   const id = S.id; setTimeout(() => { if (S.id !== id) return; const f = $("fala"); f.classList.add("fim"); f.style.top = L.falaF + "px"; falar({ ganhou: "fimVoceGanhou", perdeu: "fimElaGanhou", empate: "fimEmpate", desistiu: "fimDesistiu" }[c], 1e9); if (c === "perdeu" || c === "desistiu") gata.fale(0); }, 700);
 }
-async function salvar() { const id = S.id; try { await Rank.salvar(S.nome, Rank.pontos(S.lances, S.tempo / 60)); } catch (e) { const m = e && e.message === "nomeReservado" ? CONFIG.textos.nomeReservado : CONFIG.textos.falha; setTimeout(() => { if (S.id === id) $("status").textContent = m; }, 4600); } }
+async function salvar() { const id = S.id; try { await Rank.salvar(S.nome, Rank.pontos(S.tempo)); } catch (e) { const m = e && e.message === "nomeReservado" ? CONFIG.textos.nomeReservado : CONFIG.textos.falha; setTimeout(() => { if (S.id === id) $("status").textContent = m; }, 4600); } }
 
 /* ===== BOTÕES ===== */
 function perguntar(t, sim, acao) { $("d-pergunta").textContent = t; $("d-sim").textContent = sim; const d = $("d-sair"); $("d-sim").onclick = () => { d.close(); acao(); }; d.showModal(); Som.botao(); }

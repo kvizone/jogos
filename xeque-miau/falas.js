@@ -86,7 +86,7 @@ window.FALAS = {
   perdeuBispo: ["Meu bispo! Ele tinha planos para hoje.", "Pode ficar com o bispo. Ele roncava."],
   perdeuTorre: ["Minha torre não. Eu dormia em cima dela.", "Você tem ideia de quanto custa uma torre com vista?"],
   perdeuRainha: ["Minha rainha? Isso vai ter volta.", "Tá. Agora é pessoal."],
-  desfez: ["Voltar não apaga o que eu vi.", "Pode voltar. O lance continua na conta.", "Arrependimento com botão. Que luxo."],
+  desfez: ["Voltar não apaga o que eu vi.", "Pode voltar. O relógio não volta.", "Arrependimento com botão. Que luxo."],
   roque: ["Escondeu o rei atrás da torre. Eu faço isso com caixa de papelão.", "Roque. Que chique."],
   roqueDela: ["Rei guardado. Agora posso julgar com calma."],
   promoveu: ["Promoveu o peão. E eu aqui, no mesmo sofá há anos.", "Esse peão chegou longe. Mais longe do que eu esperava de você."],
