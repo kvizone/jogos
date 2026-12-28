@@ -146,6 +146,8 @@
       chances: [5, 5, 4, 3, 2],  // peso de cada uma das 5 menores na hora do sorteio
       pontos: 10,                // juntar vale isto vezes 1, 3, 6, 10, 15... conforme a forma que nasce
       bonusSol: 1000,            // dois sóis juntos somem e valem isto
+      peso: .002,                // gravidade: quanto maior, mais rápido a peça cai
+      atrito: .35,               // quanto maior, menos as peças escorregam umas nas outras
       espera: 28,                // passos (60 por segundo) entre uma peça e outra
       limite: 80,                // passos que uma peça pode ficar acima da linha
       textos: { jogar: "Jogar", continuar: "Continuar", passos: [["Arraste", "e solte"], ["Duas iguais", "viram outra"], ["Não passe", "da linha"]] },
@@ -270,9 +272,9 @@
        Anda em passos fixos de 1/60 s, para ser igual em qualquer tela
        ============================================================ */
     const M = window.Matter;
-    let tela = "inicio", mundo = null, corpos = [], pontos = 0, maior = 0, naMao = 0, depois = 0, maoX = LARGO / 2, espera = 0, jogando = false, fim = false, juntar = [], agora = 0, somBate = 0;
+    let tela = "inicio", mundo = null, corpos = [], pontos = 0, maior = 0, naMao = 0, depois = 0, maoX = LARGO / 2, espera = 0, quer = false, jogando = false, fim = false, juntar = [], agora = 0, somBate = 0;
     function novoMundo() {
-      mundo = M.Engine.create({ positionIterations: 10, velocityIterations: 8 }); corpos = []; juntar = [];
+      mundo = M.Engine.create({ positionIterations: 14, velocityIterations: 10 }); mundo.gravity.scale = CONFIG.peso; corpos = []; juntar = [];
       const o = { isStatic: true, friction: .4 };
       M.Composite.add(mundo.world, [M.Bodies.rectangle(LARGO / 2, Y1 + 50, LARGO + 200, 100, o), M.Bodies.rectangle(-50, 0, 100, 2400, o), M.Bodies.rectangle(LARGO + 50, 0, 100, 2400, o)]);
       const ver = (e) => { for (const { bodyA: a, bodyB: b } of e.pairs) if (a.nivel !== undefined && a.nivel === b.nivel) juntar.push([a, b]); };
@@ -280,7 +282,7 @@
       M.Events.on(mundo, "collisionActive", ver);
     }
     function criar(i, x, y, a = 0, cresce = 1) {
-      const r = FORMAS[i].r, b = M.Bodies.fromVertices(Math.max(r * .9, Math.min(LARGO - r * .9, x)), y, [M.Vertices.hull(contorno(i, 48))], { friction: .35, restitution: .12, density: .001 });
+      const r = FORMAS[i].r, b = M.Bodies.fromVertices(Math.max(r * .9, Math.min(LARGO - r * .9, x)), y, [M.Vertices.hull(contorno(i, 48))], { friction: CONFIG.atrito, frictionStatic: 1.2, restitution: .12, density: .001 });
       b.nivel = i; b.nasceu = agora; b.alto = 0; b.tam = 1; b.rosto = 0; M.Body.setAngle(b, a);
       if (cresce < 1) { M.Body.scale(b, cresce, cresce); b.tam = cresce; }
       const g = document.createElementNS("http://www.w3.org/2000/svg", "g"); g.innerHTML = `<path d="${RISCO[i]}" fill="${FORMAS[i].cor}"/><g>${olhosDe(i, { classe: "pisca", atraso: Math.random() * 4 })}</g>`;
@@ -307,7 +309,7 @@
         if (b.alto > CONFIG.limite && !fim) acabou();
       }
       $("linha").classList.toggle("perigo", perigo && !fim);
-      if (espera > 0 && !--espera && !fim) { naMao = depois; depois = sortear(); pintarMao(); guardar(); }
+      if (espera > 0 && !--espera && !fim) { naMao = depois; depois = sortear(); pintarMao(); guardar(); if (quer) { quer = false; if (dedo === null) soltar(); } }
     }
     const sortear = () => { let s = Math.random() * CONFIG.chances.reduce((a, b) => a + b); return Math.max(0, CONFIG.chances.findIndex((c) => (s -= c) < 0)); };
     function somar(n) { pontos += n; pintarPontos(); const p = $("pontos"); p.classList.remove("sobe"); void p.offsetWidth; p.classList.add("sobe"); }
@@ -346,14 +348,15 @@
        ============================================================ */
     function mostrar(t) { tela = t; for (const k of ["inicio", "jogo"]) $("tela-" + k).hidden = k !== t; }
     function comecar(salva) {
-      $("janela").hidden = true; $("pecas").innerHTML = $("efeitos").innerHTML = ""; novoMundo(); agora = 0; somBate = 0; espera = 0; fim = false; jogando = true; dedo = null; maoX = LARGO / 2;
+      $("janela").hidden = true; $("pecas").innerHTML = $("efeitos").innerHTML = ""; novoMundo(); agora = 0; somBate = 0; espera = 0; quer = fim = false; jogando = true; dedo = null; maoX = LARGO / 2;
       pontos = 0; maior = 0; naMao = sortear(); depois = sortear();
       if (salva) { ({ pontos, maior, naMao, depois } = salva); for (const [i, x, y, a] of salva.pecas) criar(i, x, y, a).bateu = true; }
       mostrar("jogo"); pintarPontos(); pintarMao(); desenharPecas(); $("mesa").focus({ preventScroll: true });
     }
     function mover(x) { maoX = limitar(x); const g = $("mao").firstElementChild; if (g) g.setAttribute("transform", `translate(${maoX.toFixed(2)} ${maoY()})`); guiar(); }
     function soltar() {
-      if (tela !== "jogo" || fim || espera > 0) return;
+      if (tela !== "jogo" || fim) return;
+      if (espera > 0) { quer = true; return; } // tocou cedo demais: solta assim que a próxima peça chegar
       maior = Math.max(maior, naMao); criar(naMao, maoX, maoY()); espera = CONFIG.espera; pintarMao(); Som.solta(); vibrar(8);
     }
     let partida = 0;
