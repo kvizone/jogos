@@ -4,7 +4,7 @@
    ============================================================ */
 const CONFIG = { textos: { jogar: "Jogar", passos: [["Toque para", "pegar, toque", "para jogar"], ["Três iguais", "juntas", "somem"], ["Não deixe", "cair no", "buraco"]] } };
 const COR = { cr: "#fff6e6", p: "#171614", a: "#ffb11f", z: "#0134a7", r: "#f8135b", v: "#53d37e", l: "#ff472f", c: "#8db4ff", e: "#f0e6d9", borda: "#cdbba7", aviso: "#c00540" };
-const M = window.CARACOL, $ = (id) => document.getElementById(id), TAU = Math.PI * 2, D = M.D, RAIO = M.RAIO;
+const M = window.TOC, $ = (id) => document.getElementById(id), TAU = Math.PI * 2, D = M.D, RAIO = M.RAIO;
 const CALMO = matchMedia("(prefers-reduced-motion: reduce)").matches, DEMO = new URLSearchParams(location.search).has("demo");
 const io = (x) => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2, sai = (x) => 1 - Math.pow(1 - x, 3), lim = (x) => Math.max(0, Math.min(1, x)), mistura = (a, b, u) => a + (b - a) * u;
 const mola = (t, f, k) => t < 0 ? 0 : Math.sin(t * TAU * f) * Math.exp(-k * t), volta = (a) => ((a + Math.PI) % TAU + TAU) % TAU - Math.PI;
@@ -68,7 +68,7 @@ function desenharInicio() {
     () => { barra(7.5, 82.5, 14, 26); for (const x of [20, 45, 70]) bola(x, 14, 11, "z"); g.fillStyle = COR.p; g.textAlign = "center"; g.font = '800 17px "Unbounded", system-ui, sans-serif'; g.fillText("+30", 45, 47); gata(45, 77, -cima, { feliz: 1 }, .6); },
     () => { barra(0, 82, 46, 28); buraco(82, 46); bola(0, 46, 11, "a"); bola(25, 46, 11, "r"); bola(50, 46, 11, "v"); },
   ];
-  document.querySelectorAll("#passos canvas").forEach((cv, i) => { papel(cv, 114, 102); g.translate(12, 0); des[i](); });
+  document.querySelectorAll("#passos canvas").forEach((cv, i) => { papel(cv, 120, 102); g.translate(15, 0); des[i](); });
 }
 $("passos").innerHTML = CONFIG.textos.passos.map((t) => `<li><canvas aria-hidden="true"></canvas><p>${t.join("<br>")}</p></li>`).join("");
 
@@ -217,7 +217,7 @@ function medir() {
 /* ============================================================
    RANKING DO MÊS (../ranking.js): vale a melhor partida
    ============================================================ */
-const Ranking = window.PRISMO_RANKING.criar({ id: "caracol", login: true, exemplo: [["BIA", 9320], ["TOMAS", 6870], ["NINA", 4940], ["LEO", 3100], ["RAFA", 1710]], som: () => Som.botao() });
+const Ranking = window.PRISMO_RANKING.criar({ id: "toc-da-gata", login: true, exemplo: [["BIA", 9320], ["TOMAS", 6870], ["NINA", 4940], ["LEO", 3100], ["RAFA", 1710]], som: () => Som.botao() });
 
 /* ============================================================
    BOTÕES

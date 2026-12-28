@@ -1,5 +1,5 @@
-// Caracol: as regras do jogo, sem desenho nem som. Roda no navegador e no Node (ferramentas/testes.js e ferramentas/simular.js).
-//   const j = CARACOL.criar({ sorte }); j.tocar(angulo); j.passo(segundos); j.eventos -> o que aconteceu desde a última leitura
+// Toc da gata: as regras do jogo, sem desenho nem som. Roda no navegador e no Node (ferramentas/testes.js e ferramentas/simular.js).
+//   const j = TOC.criar({ sorte }); j.tocar(angulo); j.passo(segundos); j.eventos -> o que aconteceu desde a última leitura
 // A fila vai da frente (índice 0, mais perto do buraco) para trás. "s" é a posição na trilha: 0 na entrada, FIM no buraco.
 (function (raiz) {
   "use strict";
@@ -141,5 +141,5 @@
     return j;
   }
   const api = { criar, em, cruzamentos, FIM, D, RAIO, P, CORES, AJUSTE };
-  if (typeof module !== "undefined" && module.exports) module.exports = api; else raiz.CARACOL = api;
+  if (typeof module !== "undefined" && module.exports) module.exports = api; else raiz.TOC = api;
 })(typeof window !== "undefined" ? window : globalThis);

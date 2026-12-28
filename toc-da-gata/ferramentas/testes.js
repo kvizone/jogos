@@ -1,4 +1,4 @@
-// Testes das regras: node caracol/ferramentas/testes.js
+// Testes das regras: node toc-da-gata/ferramentas/testes.js
 const M = require("../motor.js"), { semente, partida, JOGADORES } = require("./simular.js"), D = M.D, PASSO = 1 / 120;
 let ok = 0, ruim = 0; const t = (nome, c, d = "") => { if (c) ok++; else { ruim++; console.log("FALHOU:", nome, d); } };
 // monta uma fila escolhida, da frente para trás, com cores alternadas atrás para não atrapalhar

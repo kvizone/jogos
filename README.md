@@ -20,7 +20,7 @@ Cada jogo fica numa pasta própria, com um `index.html` que roda sozinho no nave
 | Buuuuuh! (a batatinha escorrega por 50 labirintos escuros, e cada um forma um desenho) | `buuuuuh/` | https://www.prismo.space/jogos/buuuuuh/ |
 | Tecladinho (tocar nas cores que descem, no ritmo de 30 músicas; deitado; em teste, sem card na Easy Prismy) | `tecladinho/` | https://www.prismo.space/jogos/tecladinho/ |
 | Tuntum (desafio do dia: pular na batida da música, com voo e gravidade invertida; em teste, sem card na Easy Prismy) | `tuntum/` | https://www.prismo.space/jogos/tuntum/ |
-| Caracol (fila de bolinhas estilo Zuma: a gata pega uma da própria fila e joga de volta; em teste, sem card na Easy Prismy) | `caracol/` | https://www.prismo.space/jogos/caracol/ |
+| Toc da gata (fila de bolinhas estilo Zuma: a gata pega uma da própria fila e joga de volta; em teste, sem card na Easy Prismy) | `toc-da-gata/` | https://www.prismo.space/jogos/toc-da-gata/ |
 | Bololô (soltar formas na caixa: duas iguais viram outra, maior; no ar pela Easy Prismy) | `bololo/` | https://www.prismo.space/jogos/bololo/ |
 | Chora, Hermano! (futebol estilo Arkanoid) | `chora-hermano/` | https://www.prismo.space/jogos/chora-hermano/ |
 | Flechinha (Pitú arqueira, balões) | `flechinha/` | https://www.prismo.space/jogos/flechinha/ |
@@ -79,7 +79,7 @@ O Chiclete tem dois modos: com tempo (60 segundos, em `CONFIG.segundos`) e sem t
 
 **Jogos novos têm login.** Em vez do campo de nome, usam o apelido da conta: `PRISMO_RANKING.criar({ ..., login: true })`. Quem ainda não entrou vê o botão "Entrar para jogar", que abre a janela de login do site (`maquina/conta.js`). O Bololô é o primeiro.
 
-O Caracol tem login e ranking do mês (a melhor partida, em `jogos/caracol-AAAA-MM`). 3 iguais valem 30, 4 valem 60, 5 valem 100 e cada uma a mais soma 50. Se a fila fecha e outro trio some em seguida, vale o dobro, depois o triplo. As regras ficam em `caracol/motor.js` (velocidade, cores e pontos no `AJUSTE`), e o desenho em `caracol/jogo.js`. Antes de subir, rode `node caracol/ferramentas/testes.js`; `node caracol/ferramentas/simular.js` mede a dificuldade.
+O Toc da gata (antes Caracol; `caracol/` só redireciona) tem login e ranking do mês (a melhor partida, em `jogos/toc-da-gata-AAAA-MM`). 3 iguais valem 30, 4 valem 60, 5 valem 100 e cada uma a mais soma 50. Se a fila fecha e outro trio some em seguida, vale o dobro, depois o triplo. As regras ficam em `toc-da-gata/motor.js` (velocidade, cores e pontos no `AJUSTE`), e o desenho em `toc-da-gata/jogo.js`. Antes de subir, rode `node toc-da-gata/ferramentas/testes.js`; `node toc-da-gata/ferramentas/simular.js` mede a dificuldade.
 
 O Tuntum tem uma fase por dia, igual para todos, com login e ranking do dia (`diario: true` no `ranking.js`: `jogos/tuntum-desafio-AAAA-MM-DD`). Quem termina vale 20000 menos as quedas do dia; quem não termina vale a porcentagem vezes 100.
 
