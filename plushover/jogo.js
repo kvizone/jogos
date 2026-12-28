@@ -1,9 +1,9 @@
 // Plushover: regras da corrida, telas e controles.
-import { THREE, AMARELO, ROSA, AZUL, CREME, toon, iluminar } from './base.js?v=5';
-import { ELENCO, ROUPAS, criarBoneco, animar } from './bonecos.js?v=5';
-import * as M from './pista.js?v=5';
-import * as C from './camera.js?v=5';
-import * as N from './rede.js?v=5';
+import { THREE, AMARELO, ROSA, AZUL, CREME, toon, iluminar } from './base.js?v=6';
+import { ELENCO, ROUPAS, criarBoneco, animar } from './bonecos.js?v=6';
+import * as M from './pista.js?v=6';
+import * as C from './camera.js?v=6';
+import * as N from './rede.js?v=6';
 const $ = (i) => document.getElementById(i), sorte = (a) => a[Math.floor(Math.random() * a.length)];
 const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const VEL = 6.7, PULO = 8.6, GRAV = 23, IDS = ['gata', 'pitu', 'madame', 'pacoca', 'quiabo'], LISTA = ['bone', 'oculos', 'coroa', 'jaqueta', 'abelha'];   // o que está liberado nesta versão
@@ -15,7 +15,7 @@ try { Object.assign(eu, JSON.parse(localStorage.getItem(CH) || '{}')); } catch {
 const guarda = () => { try { localStorage.setItem(CH, JSON.stringify({ nome: eu.nome, bicho: eu.bicho, roupa: eu.roupa })); } catch {} };
 
 // ---------- desenho ----------
-const rend = new THREE.WebGLRenderer({ canvas: $('tela'), antialias: true, alpha: true }); let nitidez = Math.min(devicePixelRatio || 1, 1.5); rend.setPixelRatio(nitidez); rend.shadowMap.enabled = true; rend.shadowMap.type = THREE.PCFShadowMap;
+const rend = new THREE.WebGLRenderer({ canvas: $('tela'), antialias: true, alpha: true }); let nitidez = Math.min(devicePixelRatio || 1, 1.5); rend.setPixelRatio(nitidez); rend.shadowMap.enabled = true; rend.shadowMap.type = THREE.PCFSoftShadowMap;
 const sol = iluminar(M.mundo, rend, 15, 1536);
 // se o celular não der conta, baixa a qualidade aos poucos em vez de travar
 let lento = 0, nivel = 0; function vigia(dt) { if (dt > 0.09) return; lento += ((dt > 0.027 ? 1 : 0) - lento) * Math.min(1, dt * 0.7); if (lento > 0.6 && nivel < 3) { nivel++; lento = 0; if (nivel === 1) nitidez = Math.min(nitidez, 1.2); else if (nivel === 2) { sol.shadow.mapSize.set(768, 768); sol.shadow.map?.dispose(); sol.shadow.map = null; nitidez = Math.min(nitidez, 1); } else nitidez = 0.8; rend.setPixelRatio(nitidez); tamanho(); } }
@@ -143,7 +143,7 @@ function moverGarras(dt) {
     else if (g.est === 'desce') { g.vh += 90 * dt; g.h -= g.vh * dt; if (g.h <= 0.6) { g.h = 0.6; g.est = 'fecha'; g.t = 0.3; if (m && Math.abs(g.d - m.d) < 7) C.treme(0.22); const q = gente.filter((c) => !c.presa && !c.fim && c.y < g.y0 + 1.8 && Math.hypot(c.x - g.x, c.d - g.d) < 1.65 && !M.abrigado(g, c.x, c.d))[0]; if (q) { g.presa = q; g.minha = q.minha; if (!q.longe) Object.assign(q, { presa: true, vx: 0, vd: 0, vy: 0, tombo: 0, mergulho: false, barriga: 0, chao: false }); } } }
     else if (g.est === 'fecha') { g.abre += (0 - g.abre) * Math.min(1, 16 * dt); if (g.t < 0) { g.est = 'sobe'; g.t = 1.7; } }
     else if (g.est === 'sobe') { g.h += (5.4 - g.h) * Math.min(1, 3 * dt); if (g.presa && g.h > 4.4) { g.d += (g.dVolta - g.d) * Math.min(1, 4 * dt); M.desviaBarraca(g); } if (g.t < 0) { if (g.presa) { const q = g.presa; if (!q.longe) Object.assign(q, { presa: false, vy: 0, inv: 1, check: Math.max(q.check, g.check) }); g.presa = null; } g.minha = false; g.est = 'espera'; g.t = 1 + Math.random(); g.pediu = 0; } }
-    if (g.presa && !g.presa.longe) { const q = g.presa, k = Math.min(1, 18 * dt); q.x += (g.x - q.x) * k; q.d += (g.d - q.d) * k; q.y += (g.y0 + g.h - 0.55 - q.y) * k; }
+    if (g.presa && !g.presa.longe) { const q = g.presa, k = Math.min(1, 18 * dt); q.x += (g.x - q.x) * k; q.d += (g.d - q.d) * k; q.y += (g.y0 + g.h - 0.68 - q.y) * k; }
   }
 }
 function cruzou(c) { c.fim = ++chegou; c.t = relogio; if (rede && c.minha) N.lance('fim', relogio.toFixed(2)); c.tombo = 0; c.mergulho = false; if (c.minha) { fase = 'festa'; festaT = 0; SOM.fim(); festejar(); $('hud').hidden = true; mostra(`${c.fim}º`); larga(); } }
@@ -209,7 +209,7 @@ function armaPalco(novo) {
     if (novo) { palco.background = FUNDO.azul; { correChao = M.esteiraInicio(palco); correChao(0); [['gata', 0, 4.3, -0.05], ['madame', -1.8, 2.2, 0.15], ['pitu', 1.8, 2, -0.2], ['pacoca', 2.5, -1.4, -0.25], ['quiabo', -2.4, -1.6, 0.25]].forEach(([id, x, z, r]) => poePalco(id, {}, x, 0, z, r, 'correndo')); garraP = M.desenhaGarra(); garraP.g.scale.setScalar(1.15); palco.add(garraP.g); } }
     C.cameraPalco(pe ? [0, 3.4, 15.6] : [0, 3, 13], pe ? [0, 1.9, 0] : [0, 2, 0], pe ? 48 : 38, pe ? { sobe: est < 1.9 ? 0.2 : 0.15 } : { lado: -0.2 });
   } else if (tela === 'bicho') {
-    if (novo) { palco.background = FUNDO.azul; M.peca(M.cil(0.98, 1.02, 0.16, 48), AZUL, [0, -0.08, 0], 0.07, palco); poePalco(eu.bicho, eu.roupa, 0, 0, 0, 0, 'festa'); }
+    if (novo) { palco.background = FUNDO.azul; M.pedestal(0, 0, AMARELO, palco, -0.27).scale.set(0.86, 0.45, 0.86); poePalco(eu.bicho, eu.roupa, 0, 0, 0, 0, 'festa'); }
     C.cameraPalco([0, 1.55, 7], [0, 0.72, 0], pe ? Math.max(38, 21 * est) : 30, pe ? { sobe: 0.285 } : { lado: 0.2, sobe: 0.02 });
   } else if (tela === 'sala') {
     if (novo) palco.background = new THREE.Color(0x4a2bc4); C.cameraPalco([0, 5.4, 13.8], [0, 1.2, 0], pe ? Math.max(38, 26.5 * est) : 36, pe ? { sobe: -0.09 } : { lado: -0.215 }); meuLugar();
@@ -225,7 +225,7 @@ function desenhaSala() {
   limpa(); bonecos = []; const s = M.salaDeEspera(); garraS = s.garra; palco.add(s.g); const agora = new Set();
   VAGAS.forEach(([x, z], i) => { const j = sala[i]; M.pedestal(x, z, j ? CORV[i] : 0, palco); if (!j) return; const ch = String(j.n); agora.add(ch); poePalco(j.bicho, j.roupa, x, ALTO, z, 0, i % 2 ? 'parado' : 'festa'); if (vistosS.size && !vistosS.has(ch)) bonecos[bonecos.length - 1].chega = 0; const t = etiqueta(j.nome); t.position.set(x, z > 0 ? 0.1 : ALTO + 2.3, z > 0 ? z + 1.35 : z); if (z < 1.5 && z > 0) { t.scale.multiplyScalar(0.8); t.position.x *= 0.97; } palco.add(t); }); vistosS = agora;
 }
-function desenhaPodio(ordem) { limpa(); bonecos = []; palco.background = FUNDO.azul; M.bloco(40, 1.4, 22, CREME, [0, -0.7, 0], 0.4, palco); [[0, 2, AMARELO], [-2.35, 1.4, 0x8fd9f2], [2.35, 0.9, 0xff8fc0]].forEach(([x, a, cor], i) => { M.bloco(2.2, a, 2.2, cor, [x, a / 2, 0], 0.25, palco); const c = ordem[i]; if (c) poePalco(c.bicho, c.roupa, x, a, 0, 0, 'festa'); }); if (ordem[3]) poePalco(ordem[3].bicho, ordem[3].roupa, -1.5, 0, 2.7, 0.15, 'parado'); if (ordem[4]) poePalco(ordem[4].bicho, ordem[4].roupa, 1.5, 0, 2.7, -0.15, 'parado'); chover(palco, 0, 5, 0, 12); }
+function desenhaPodio(ordem) { limpa(); bonecos = []; palco.background = FUNDO.azul; M.bloco(40, 1.4, 22, CREME, [0, -0.7, 0], 0.4, palco); M.enfeitaPodio(palco); [[0, 2, AMARELO], [-2.35, 1.4, 0x8fd9f2], [2.35, 0.9, 0xff8fc0]].forEach(([x, a, cor], i) => { M.bloco(2.2, a, 2.2, cor, [x, a / 2, 0], 0.25, palco); const c = ordem[i]; if (c) poePalco(c.bicho, c.roupa, x, a, 0, 0, 'festa'); }); if (ordem[3]) poePalco(ordem[3].bicho, ordem[3].roupa, -1.5, 0, 2.7, 0.15, 'parado'); if (ordem[4]) poePalco(ordem[4].bicho, ordem[4].roupa, 1.5, 0, 2.7, -0.15, 'parado'); chover(palco, 0, 5, 0, 12); }
 
 // ---------- telas ----------
 let tela = '', sala = [], timers = [], ocupado = false;
@@ -233,7 +233,7 @@ const buraco = $('iris'); function iris(meio) {   // a tela fecha em círculo, t
   if (ocupado) { meio(); return; } ocupado = true; const R0 = Math.hypot(innerWidth, innerHeight) / 2 + 20, t0 = performance.now(), F = calmo ? 60 : 260; let foi = false; buraco.hidden = false;
   const q = (t) => { const k = (t - t0) / F; let r; if (k < 1) r = R0 * (1 - k * k); else if (k < 1.35) { r = 0; if (!foi) { foi = true; meio(); } } else r = R0 * Math.pow((k - 1.35), 1.6); if (k > 1 && !foi) { foi = true; meio(); } const m = `radial-gradient(circle at 50% 50%, transparent ${Math.max(0, r - 1)}px, #000 ${r}px)`; buraco.style.webkitMaskImage = m; buraco.style.maskImage = m; if (k < 2.35) requestAnimationFrame(q); else { buraco.hidden = true; ocupado = false; } }; requestAnimationFrame(q);
 }
-function abre(t) { timers.forEach(clearTimeout); timers = []; tela = t; for (const s of document.querySelectorAll('.tl')) s.hidden = s.id !== 't-' + t; $('hud').hidden = t !== 'corrida'; if (t === 'corrida') { C.soltaPalco(); return; } armaPalco(true); if (t === 'bicho') { aba = 'bichos'; pintaBicho(); } if (t === 'sala') { deRede(); desenhaSala(); pintaSala(); meuLugar(); } }
+function abre(t) { timers.forEach(clearTimeout); timers = []; tela = t; for (const s of document.querySelectorAll('.tl')) s.hidden = s.id !== 't-' + t; $('hud').hidden = t !== 'corrida'; pintaCheia(); if (t === 'corrida') { C.soltaPalco(); return; } armaPalco(true); if (t === 'bicho') { aba = 'bichos'; pintaBicho(); } if (t === 'sala') { deRede(); desenhaSala(); pintaSala(); meuLugar(); } }
 const vai = (t) => { SOM.toque(); iris(() => abre(t)); };
 for (const b of document.querySelectorAll('.vol')) b.onclick = () => { if (!b.dataset.v) return; if (tela === 'sala') sairDaSala(); vai(b.dataset.v); };
 // algo faltou ou deu errado: os campos dizem não com a cabeça, e a turma leva um tombo junto
@@ -253,6 +253,11 @@ $('b-criar').onclick = () => { if (!temNome()) return; document.activeElement?.b
 $('s-cod').addEventListener('input', (e) => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4); aviso('s-erro', ''); });
 function entrarNa() { if (!temNome()) return; const c = $('s-cod').value; if (c.length < 4) { negou('O código tem 4 letras.'); $('s-cod').focus(); return; } document.activeElement?.blur(); SOM.toque(); conecta($('b-entrar'), '...', async () => { const q = await N.olha(c); if (q !== 'ok') return q; if (N.R.vistos.includes(eu.bicho)) { const livres = IDS.filter((x) => !N.R.vistos.includes(x)); if (livres.length) { eu.bicho = sorte(livres); guarda(); } } return await N.entra(c, cartao()) ? 'ok' : 'cheia'; }); }
 $('f-sala').addEventListener('submit', (e) => { e.preventDefault(); if (!$('b-entrar').disabled) entrarNa(); });
+// tela cheia: some sozinho onde o navegador não deixa (iPhone)
+const raizT = document.documentElement, podeCheia = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled) && !matchMedia('(display-mode: standalone)').matches, emCheia = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+function pintaCheia() { const c = emCheia(), b = $('b-cheia'); b.hidden = !podeCheia || !['inicio', 'sala'].includes(tela); b.setAttribute('aria-pressed', String(c)); b.setAttribute('aria-label', c ? 'Sair da tela cheia' : 'Tela cheia'); b.firstElementChild.firstElementChild.setAttribute('d', c ? 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5' : 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'); }
+$('b-cheia').onclick = async () => { SOM.toque(); try { if (emCheia()) await (document.exitFullscreen || document.webkitExitFullscreen).call(document); else await (raizT.requestFullscreen || raizT.webkitRequestFullscreen).call(raizT, { navigationUI: 'hide' }); } catch {} pintaCheia(); };
+for (const e of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(e, () => { pintaCheia(); tamanho(); });
 $('b-meu').onclick = () => vai('bicho');
 // personagem e guarda-roupa
 let aba = 'bichos'; const fotos = {};

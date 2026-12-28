@@ -6,20 +6,24 @@ const K = 0x171614, ROSA = 0xf8135b, AZUL = 0x0134a7, AMARELO = 0xffb11f, CREME 
 // ---------- materiais chapados (cor lisa, contorno escuro, 1 tom de sombra) ----------
 // Massinha de brinquedo: cor da marca, luz macia e um brilho de leve na borda.
 const cacheMat = new Map();
-const borda = (m, brilho = 0) => { m.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', `
-  vec3 base2 = max(diffuseColor.rgb, vec3(0.004)); vec3 rz = reflectedLight.directDiffuse / base2; float kk = max(rz.r, max(rz.g, rz.b));
-  float lz = smoothstep(0.27, 0.36, kk); outgoingLight = base2 * mix(vec3(0.50, 0.47, 0.70), vec3(1.0), lz) + totalEmissiveRadiance;
+// Luz de desenho: cor cheia, um meio-tom suave, sombra que puxa para uma cor mais viva (e não para o cinza),
+// e, nas pelúcias, um fio de luz na beirada que separa a personagem do fundo.
+const borda = (m, brilho = 0, fio = 0) => { m.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', `
+  vec3 base2 = max(diffuseColor.rgb, vec3(0.004)); vec3 rz = reflectedLight.directDiffuse / base2; float kk = max(rz.r, max(rz.g, rz.b)); vec3 nn = normalize(normal), vv = normalize(vViewPosition);
+  float lz = smoothstep(0.19, 0.37, kk), mz = smoothstep(0.40, 0.56, kk); vec3 som = max(pow(base2, vec3(1.32)) * vec3(0.80, 0.68, 0.94), base2 * 0.5);
+  outgoingLight = mix(som, base2 * mix(vec3(0.93, 0.90, 0.96), vec3(1.0), mz), lz) + totalEmissiveRadiance;
+  ${fio ? `float fr = 1.0 - abs(dot(nn, vv)), fz = smoothstep(0.52, 0.60, fr) * smoothstep(0.30, 0.42, dot(nn, normalize(vec3(0.72, 0.62, -0.30)))); outgoingLight = mix(outgoingLight, outgoingLight * 1.22 + vec3(0.055, 0.060, 0.088), fz * 0.85);` : ''}
   #if NUM_DIR_LIGHTS > 0
-  vec3 hh = normalize(directionalLights[0].direction + normalize(vViewPosition)); float ss = dot(normalize(normal), hh); outgoingLight = mix(outgoingLight, vec3(1.0), smoothstep(0.984, 0.987, ss) * lz * ${brilho.toFixed(2)});
+  vec3 hh = normalize(directionalLights[0].direction + vv); float ss = dot(nn, hh); outgoingLight = mix(outgoingLight, vec3(1.0), smoothstep(0.984, 0.987, ss) * lz * ${brilho.toFixed(2)});
   #endif
-  #include <opaque_fragment>`); }; m.customProgramCacheKey = () => 'cel' + brilho; return m; };
-const ACABA = { fosco: { roughness: 0.62, metalness: 0 }, liso: { roughness: 0.28, metalness: 0 }, metal: { roughness: 0.3, metalness: 0.55 }, luz: { roughness: 0.5, metalness: 0, luz: 1 } };
+  #include <opaque_fragment>`); }; m.customProgramCacheKey = () => 'cel2' + brilho + fio; return m; };
+const BRILHO = { liso: 0.85, metal: 0.85 }, ACABA = { pelo: { roughness: 0.8, metalness: 0 }, fosco: { roughness: 0.62, metalness: 0 }, liso: { roughness: 0.28, metalness: 0 }, metal: { roughness: 0.3, metalness: 0.55 }, luz: { roughness: 0.5, metalness: 0, luz: 1 } };
 function toon(cor, extra = {}) {
   const jeito = extra.jeito || 'fosco', chave = cor + jeito + (extra.side ?? ''); if (cacheMat.has(chave)) return cacheMat.get(chave);
-  const q = ACABA[jeito], m = borda(new THREE.MeshLambertMaterial({ color: cor, side: extra.side ?? THREE.FrontSide }), jeito === 'liso' || jeito === 'metal' ? 0.85 : 0); if (q.luz) { m.emissive.set(cor); m.emissiveIntensity = 0.3; }
+  const q = ACABA[jeito], m = borda(new THREE.MeshLambertMaterial({ color: cor, side: extra.side ?? THREE.FrontSide }), BRILHO[jeito] || 0, jeito === 'pelo' ? 1 : 0); if (q.luz) { m.emissive.set(cor); m.emissiveIntensity = 0.3; }
   m.userData.jeito = jeito; if (extra.side === undefined) cacheMat.set(chave, m); return m;
 }
-const comMapa = (t, extra = {}) => borda(new THREE.MeshLambertMaterial({ map: t, transparent: true, depthWrite: false }));
+const comMapa = (t, extra = {}) => borda(new THREE.MeshLambertMaterial({ map: t, transparent: true, depthWrite: false }), 0, extra.fio || 0);
 
 const matContorno = new THREE.MeshBasicMaterial({ color: 0x241a2e, side: THREE.BackSide });
 // contorno preto grosso (casco invertido), pro 3D conversar com o traço da marca
@@ -45,18 +49,18 @@ function caixaArred(l, a, p, r = 0.08, seg = 3) {
   g.setAttribute('ao', new THREE.BufferAttribute(ao, 1)); return g;   // ao: mais escuro embaixo, para dar peso
 }
 const esfera = new THREE.SphereGeometry(1, 22, 15);
-const esferaB = new THREE.SphereGeometry(1, 12, 8);
+const esferaB = new THREE.SphereGeometry(1, 16, 11), esferaF = new THREE.SphereGeometry(1, 30, 20), esferaP = new THREE.SphereGeometry(1, 14, 9);
 
 // ---------- pelúcias ----------
 // Cada uma tem uns 0,55 de altura, com o centro no meio do corpo.
 // As carinhas são desenhadas em 2D (no traço dos jogos) e coladas numa "casca" na frente da cabeça.
 function casca(desenho, larg = 2.0, alt = 1.7, tam = 512) {
-  const c = document.createElement('canvas'); c.width = tam; c.height = Math.round(tam * alt / larg);
-  const x = c.getContext('2d'); x.lineCap = x.lineJoin = 'round';
-  desenho(x, c.width, c.height);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
-  const g = new THREE.SphereGeometry(1.012, 40, 30, Math.PI / 2 - larg / 2, larg, Math.PI / 2 - alt / 2, alt);
-  const m = new THREE.Mesh(g, comMapa(t));
+  const c = document.createElement('canvas'); const h = Math.round(tam * alt / larg), k = 1.6; c.width = Math.round(tam * k); c.height = Math.round(h * k);
+  const x = c.getContext('2d'); x.scale(k, k); x.lineCap = x.lineJoin = 'round';
+  desenho(x, tam, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  const g = new THREE.SphereGeometry(1.012, 24, 18, Math.PI / 2 - larg / 2, larg, Math.PI / 2 - alt / 2, alt);
+  const m = new THREE.Mesh(g, comMapa(t, { fio: 1 }));
   m.renderOrder = 2; return m;
 }
 const tinta = '#171614';
@@ -75,18 +79,19 @@ function bigodes(x, cx, cy, cor = tinta, w = 5) {
 }
 function rabo(g, cor, pts, raio = 0.022) {
   const curva = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p)));
-  const r = new THREE.Mesh(new THREE.TubeGeometry(curva, 24, raio, 8), toon(cor));
+  const r = new THREE.Mesh(new THREE.TubeGeometry(curva, 24, raio, 10), pelo(cor));
   contornoTubo(r, curva, raio); g.add(r); return r;
 }
 function contornoTubo(mesh, curva, raio) {
   const c = new THREE.Mesh(new THREE.TubeGeometry(curva, 24, raio + 0.012 * traco.v, 8), matContorno); c.renderOrder = -1; mesh.add(c);
 }
-const bola = (g, cor, pos, esc, linha = 0.022, rot) => { const m = malha(esfera, toon(cor), pos, esc, linha); if (rot) m.rotation.set(...rot); g.add(m); return m; };
+const pelo = (cor) => toon(cor, { jeito: 'pelo' }), bola = (g, cor, pos, esc, linha = 0.022, rot) => { const r = Math.max(...esc), m = malha(r > 0.15 ? esferaF : r < 0.05 ? esferaP : esfera, pelo(cor), pos, esc, linha); if (rot) m.rotation.set(...rot); g.add(m); return m; };
 const par = (f) => { for (const s of [-1, 1]) f(s); };
 const pinta = (g, pos, esc, f, larg = 1.4, alt = 1.5) => { const c = casca(f, larg, alt); c.scale.set(...esc); c.position.set(...pos); g.add(c); return c; };
-const cone = (g, cor, pos, r, a, esc = [1, 1, 1], rot = [0, 0, 0], linha = 0.02) => { const m = malha(new THREE.ConeGeometry(r, a, 18), toon(cor), pos, esc, linha); m.rotation.set(...rot); g.add(m); return m; };
-const olho = (x, cx, cy, r = 20) => { oval(x, cx, cy, r, r * 1.25, tinta); oval(x, cx + r * .32, cy - r * .42, r * .38, r * .38, '#fff'); };
+const cone = (g, cor, pos, r, a, esc = [1, 1, 1], rot = [0, 0, 0], linha = 0.02) => { const m = malha(new THREE.ConeGeometry(r, a, 18), pelo(cor), pos, esc, linha); m.rotation.set(...rot); g.add(m); return m; };
+const olho = (x, cx, cy, r = 20) => { oval(x, cx, cy, r, r * 1.25, tinta); oval(x, cx + r * .32, cy - r * .42, r * .38, r * .38, '#fff'); oval(x, cx - r * .34, cy + r * .5, r * .2, r * .2, 'rgba(255,255,255,.75)'); };
 const olhos = (x, cy, dx = 84, r = 20) => par((s) => olho(x, 256 + s * dx, cy, r));
+const costura = (x, pts, cor, w = 6) => { x.save(); x.setLineDash([20, 15]); x.lineCap = 'round'; linhaCurva(x, pts, w, cor); x.restore(); };
 const rosado = (x, cy, dx = 130, cor = 'rgba(255,90,140,.7)') => par((s) => oval(x, 256 + s * dx, cy, 25, 13, cor));
 const sorriso = (x, cy, l = 24, f = 18, cor = tinta) => linhaCurva(x, [[256 - l, cy], [256, cy + f], [256 + l, cy]], 8, cor);
 const novo = () => new THREE.Group();
@@ -104,7 +109,7 @@ const bocaW = (x, cy, l = 34, w = 11) => { linhaCurva(x, [[256 - l * 2, cy + 6],
 // ---------- juntar peças ----------
 // Uma pelúcia tem dezenas de pecinhas (e cada uma com contorno). Desenhar tudo separado pesa no celular.
 // Aqui as pecinhas de cor lisa viram uma peça só (cor guardada em cada vértice) e os contornos viram outra.
-const matVC = {}; const vc = (j) => { if (!matVC[j]) { const q = ACABA[j]; matVC[j] = borda(new THREE.MeshLambertMaterial({ vertexColors: true }), j === 'liso' || j === 'metal' ? 0.85 : 0); if (q.luz) { matVC[j].emissive.set(0xffffff); matVC[j].emissiveIntensity = 0.25; } } return matVC[j]; };
+const matVC = {}; const vc = (j) => { if (!matVC[j]) { const q = ACABA[j]; matVC[j] = borda(new THREE.MeshLambertMaterial({ vertexColors: true }), BRILHO[j] || 0, j === 'pelo' ? 1 : 0); if (q.luz) { matVC[j].emissive.set(0xffffff); matVC[j].emissiveIntensity = 0.25; } } return matVC[j]; };
 function juntar(lista, inv, jeito) {
   let n = 0; const partes = [], M4 = new THREE.Matrix4(); for (const o of lista) { const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone(); g.applyMatrix4(M4.multiplyMatrices(inv, o.matrixWorld)); if (M4.determinant() < 0) { for (const k of ['position', 'normal']) { const q = g.attributes[k]; for (let i = 0; i < q.count; i += 3) { const x = q.getX(i), y = q.getY(i), z = q.getZ(i); q.setXYZ(i, q.getX(i + 1), q.getY(i + 1), q.getZ(i + 1)); q.setXYZ(i + 1, x, y, z); } } } partes.push([g, o]); n += g.attributes.position.count; }
   const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), cor = jeito ? new Float32Array(n * 3) : null; let k = 0;
@@ -132,4 +137,4 @@ export function iluminar(cena, rend, raio = 15, mapa = 2048) { const DIR = raio 
   const l = new THREE.DirectionalLight(0xffffff, Math.PI); l.castShadow = true; l.shadow.mapSize.set(mapa, mapa); Object.assign(l.shadow.camera, { left: -raio, right: raio, top: raio, bottom: -raio, near: 1, far: 70 }); l.shadow.bias = -0.0004; l.shadow.normalBias = 0.035; l.shadow.radius = 1.5; cena.add(l, l.target);
   const passo = raio * 2 / mapa; l.segue = (x, y, z) => { x = Math.round(x / passo) * passo; y = Math.round(y / passo) * passo; z = Math.round(z / passo) * passo; l.target.position.set(x, y, z); l.position.copy(l.target.position).addScaledVector(DIR, 34); l.target.updateMatrixWorld(); }; l.segue(0, 0, 0); return l;
 }
-export { traco, comMapa, THREE, K, ROSA, AZUL, AMARELO, CREME, toon, matContorno, malha, caixaArred, esfera, esferaB, casca, tinta, oval, linhaCurva, bigodes, rabo, bola, par, pinta, cone, olho, olhos, rosado, sorriso, tubo, triang, bocaW, assar };
+export { costura, pelo, esferaF, esferaP, traco, comMapa, THREE, K, ROSA, AZUL, AMARELO, CREME, toon, matContorno, malha, caixaArred, esfera, esferaB, casca, tinta, oval, linhaCurva, bigodes, rabo, bola, par, pinta, cone, olho, olhos, rosado, sorriso, tubo, triang, bocaW, assar };
