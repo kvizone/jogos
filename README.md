@@ -94,3 +94,12 @@ As regras de segurança estão em `firestore.rules`: todo mundo lê, só dá pra
 ## Personalizar um jogo
 
 No começo do `<script>` de cada jogo tem um bloco `CONFIG` com nome, cores, textos e marca. É só mexer ali. O `idDoJogo` define a pasta no banco: um jogo novo de cliente precisa de um `idDoJogo` novo (ex.: `sinuca-bar-do-ze`).
+
+## Aplicativo PRISMO
+
+Fica no outro repositório (`kvizone.github.io/app/`, no ar em https://www.prismo.space/app/). Usa o mesmo login, os mesmos bichinhos e os mesmos rankings do site.
+
+- A lista de jogos e o horóscopo saem da página principal do site, e os minijogos saem da Easy Prismy. Jogo novo lá aparece no aplicativo sozinho.
+- O cadastro fica em `cadastros/<uid>` no Firebase (regras em `firestore.rules`).
+- Para um jogo ter ranking no aplicativo, acrescente o nome dele em `RANKS`, no `app/app.js`.
+- Teste sem mexer no banco: `/app/?demo`.

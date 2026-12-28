@@ -241,8 +241,12 @@ export async function bancoFirebase(opcoes = {}) {
       try { await authM.sendPasswordResetEmail(auth, email); } catch (e) { throw new Recusa(traduzErroAuth(e)); }
     },
     async sair() { lembrarMeuNome(''); await authM.signOut(auth); },
+    // cadastro do aplicativo (nome, WhatsApp, cidade, estrelas e medalhas): cadastros/<uid>, só a própria pessoa lê e muda
+    async lerCadastro() { const s = await fs.getDoc(fs.doc(db, 'cadastros', auth.currentUser.uid)); return s.exists() ? s.data() : null; },
+    async gravarCadastro(dados) { await auth.currentUser.getIdToken(true).catch(() => {}); await fs.setDoc(fs.doc(db, 'cadastros', auth.currentUser.uid), { ...dados, quando: fs.serverTimestamp() }, { merge: true }); },
     async apagarConta() {
       try {
+        await fs.deleteDoc(fs.doc(db, 'cadastros', auth.currentUser.uid)).catch(() => {});
         const k = chaveNome(eu?.apelido);
         if (k) await fs.deleteDoc(refNome(k)).catch(() => {});
         await fs.deleteDoc(refEu()); await authM.deleteUser(auth.currentUser); lembrarMeuNome('');
@@ -321,6 +325,8 @@ export async function bancoDemo() {
       D.atual = c.uid; garantir(); ouvConta.forEach(f => f(conta())); avisar();
     },
     async esqueci(email) { await espera(400); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new Recusa('Esse e-mail parece estranho. Confira?'); },
+    async lerCadastro() { return structuredClone((D.cadastros ||= {})[D.atual] || null); },
+    async gravarCadastro(dados) { (D.cadastros ||= {})[D.atual] = { ...D.cadastros[D.atual], ...dados }; salvar(); },
     async sair() { lembrarMeuNome(''); D.atual = 'anon-' + Date.now(); garantir(); ouvConta.forEach(f => f(conta())); avisar(); },
     async apagarConta() {
       for (const [e, c] of Object.entries(D.contas)) if (c.uid === D.atual) delete D.contas[e];

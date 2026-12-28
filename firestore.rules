@@ -180,6 +180,24 @@ allow update: if request.auth != null && request.auth.uid == uid && (
 (so(['avatar']) && (request.resource.data.avatar == '' || tipoOk(request.resource.data.avatar)))
 );
 }
+// ===== Aplicativo PRISMO =====
+// cadastros/{uid}: dados do cadastro, dias de desafio (estrelas) e medalhas. Só a própria pessoa lê, muda e apaga.
+function curto(v, n) { return v is string && v.size() <= n; }
+function cadastroOk(d) {
+return d.keys().hasOnly(['nome', 'sobrenome', 'whatsapp', 'pais', 'estado', 'cidade', 'aceite', 'dias', 'medalhas', 'quando'])
+&& curto(d.get('nome', ''), 40) && curto(d.get('sobrenome', ''), 60) && curto(d.get('whatsapp', ''), 20)
+&& curto(d.get('pais', ''), 60) && curto(d.get('estado', ''), 60) && curto(d.get('cidade', ''), 80)
+&& curto(d.get('aceite', ''), 20)
+&& d.get('dias', []) is list && d.get('dias', []).size() <= 4000
+&& d.get('medalhas', []) is list && d.get('medalhas', []).size() <= 60
+&& d.quando == request.time;
+}
+match /cadastros/{uid} {
+allow read, delete: if request.auth != null && request.auth.uid == uid;
+allow create, update: if request.auth != null && request.auth.uid == uid
+&& request.auth.token.firebase.sign_in_provider != 'anonymous'
+&& cadastroOk(request.resource.data);
+}
 match /{document=**} {
 allow read, write: if false;
 }
