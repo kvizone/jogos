@@ -245,5 +245,5 @@
     risinho: { dur: 2.2, volta: 0.3, chaves: [[0.3, { ...RI, mo: 0.35, hr: -3 }], [1.2, { ...RI, mo: 0.35, hr: 4 }], [2.2, { ...RI, mo: 0.35, hr: -3 }]], f(p, t) { p.y += Math.sin(t * 26) * 2; } },
     tedio: { dur: 5, volta: 0.4, chaves: [[0.4, { le: 9, ld: 9, py: 6, hr: 6, hy: 5, mk: -0.6 }], [2.4, { le: 9, ld: 9, py: -12, px: 10, hr: 6, hy: 4, mk: -0.6 }], [2.9, { le: 9, ld: 9, py: -12, px: -10, hr: 5, hy: 4, mk: -0.6 }], [5, { le: 9, ld: 9, py: 6, hr: 6, hy: 5, mk: -0.6 }]] },
   };
-  window.Gata = Gata; window.Gata.CLIPES = CLIPES;
+  window.Gata = Gata; window.Gata.CLIPES = CLIPES; window.Gata.BASE = BASE;
 })();

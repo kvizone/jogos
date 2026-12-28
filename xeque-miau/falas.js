@@ -117,5 +117,13 @@ window.FALAS = {
     "Foi rápido, né? Para mim foi.",
   ],
   fimEmpate: ["Empate. Que desperdício de soneca.", "Ninguém ganhou. Vamos dizer que fui eu.", "Empatou. Nem eu sei o que sentir."],
+  querDesistir: [
+    "Vai desistir mesmo? Eu nem comecei a me esforçar.",
+    "Quer desistir, {nome}? Prometo fingir surpresa.",
+    "Desistir agora? Estava tão divertido. Para mim.",
+    "Tem certeza que quer desistir? Eu vou contar para todo mundo.",
+    "Já vai desistir? Sua cadeira nem esquentou.",
+    "Desistir? Posso ir comemorando ou espero você?",
+  ],
   fimDesistiu: ["Desistiu? Eu ainda nem tinha me espreguiçado.", "Foi embora bem na melhor parte. A minha.", "Desistir também é um lance. O meu favorito."],
 };

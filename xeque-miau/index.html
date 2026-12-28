@@ -102,6 +102,8 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--rosa); outline-
 #painel h2 { font-size: 27px; line-height: 1.15; font-weight: 800; } #painel p { font-size: 22px; font-weight: 800; } #painel p#status { font-size: 11px; color: #c00540; font-weight: 800; } #status:empty { display: none; }
 dialog { margin: auto; width: 320px; padding: 24px 20px; border: 0; border-radius: 24px; background: var(--creme); color: var(--preto); text-align: center; } dialog::backdrop { background: rgba(23, 22, 20, .55); }
 dialog h2 { font-size: 19px; line-height: 1.25; font-weight: 800; margin-bottom: 18px; } .dois { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+#d-desiste { overflow: visible; padding: 38px 20px 24px; translate: 0 76px; } #d-desiste[open] { animation: surge .32s cubic-bezier(.2, 1.4, .4, 1); } @keyframes surge { from { transform: translateY(40px) scale(.9); opacity: 0; } }
+#desiste-gata { position: absolute; left: 50%; bottom: 100%; width: 240px; height: 210px; margin: 0 0 -30px -120px; pointer-events: none; } #d-desiste h2 { text-wrap: balance; font-size: 18px; }
 .quatro { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; } .quatro button { height: 68px; border: 0; border-radius: 16px; background: var(--amarelo); display: grid; place-items: center; } .quatro img { width: 50px; }
 @media (prefers-reduced-motion: reduce) { .raios, .capa *, #painel, #fala, #jogo.treme { animation: none !important; } }
 </style>
@@ -139,6 +141,7 @@ dialog h2 { font-size: 19px; line-height: 1.25; font-weight: 800; margin-bottom:
 </main>
 
 <dialog id="d-sair"><h2 id="d-pergunta"></h2><div class="dois"><button id="d-nao" class="btn menor principal" type="button">CONTINUAR</button><button id="d-sim" class="btn menor" type="button">SAIR</button></div></dialog>
+<dialog id="d-desiste" aria-labelledby="desiste-fala"><canvas id="desiste-gata" aria-hidden="true"></canvas><h2 id="desiste-fala"></h2><div class="dois"><button id="desiste-nao" class="btn menor principal" type="button">CONTINUAR</button><button id="desiste-sim" class="btn menor" type="button">DESISTIR</button></div></dialog>
 <dialog id="d-promo"><h2>O peão vira o quê?</h2><div class="quatro"><button type="button" data-p="q" aria-label="Rainha"><img src="img/wq.webp" alt="" /></button><button type="button" data-p="r" aria-label="Torre"><img src="img/wr.webp" alt="" /></button><button type="button" data-p="b" aria-label="Bispo"><img src="img/wb.webp" alt="" /></button><button type="button" data-p="n" aria-label="Cavalo"><img src="img/wn.webp" alt="" /></button></div></dialog>
 
 <script src="/jogos/nomes.js"></script>
@@ -153,7 +156,7 @@ const CONFIG = {
   demora: 50,            // segundos parado até ela derrubar um peão (depois devolve)
   derrubadas: 2,         // no máximo por partida
   chanceDeFalar: 0.45,   // nos lances comuns
-  textos: { semNome: "Escreva seu nome para jogar", nomeReservado: "Esse nome já é de outra pessoa. Troque o nome para entrar no ranking.", falha: "Não deu para salvar no ranking.", erro: "Não deu para carregar o ranking", tentar: "TENTAR DE NOVO", vazio: "Ninguém ganhou dela este mês. Ainda.", suaVez: "Sua vez", vezDela: "Vez da gata", desistir: "Desistir da partida?", sair: "Sair da partida?", ganhou: "Você ganhou", perdeu: "Ela ganhou", empate: "Empate", mate: "Xeque-mate", fim: "Fim de jogo" },
+  textos: { semNome: "Escreva seu nome para jogar", nomeReservado: "Esse nome já é de outra pessoa. Troque o nome para entrar no ranking.", falha: "Não deu para salvar no ranking.", erro: "Não deu para carregar o ranking", tentar: "TENTAR DE NOVO", vazio: "Ninguém ganhou dela este mês. Ainda.", suaVez: "Sua vez", vezDela: "Vez da gata", sair: "Sair da partida?", ganhou: "Você ganhou", perdeu: "Ela ganhou", empate: "Empate", mate: "Xeque-mate", fim: "Fim de jogo" },
 };
 const TESTE = new URLSearchParams(location.search).has("demo"); // ?demo joga sem gravar no banco
 const $ = (i) => document.getElementById(i), espera = (ms) => new Promise((r) => setTimeout(r, ms)), lim = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -249,10 +252,10 @@ let peoes = [], enfeites = [], brasas = [];
 const IMG = {}; for (const c of "wb") for (const p of "prbnqk") { IMG[c + p] = new Image(); IMG[c + p].src = `img/${c}${p}.webp`; }
 function desenhar() {
   const d = +cv.dataset.d; cx.setTransform(d, 0, 0, d, 0, 0); cx.clearRect(0, 0, larg, L.H); const k = cena.k, ox = L.cx - 22 - 180 * k, oy = cena.mesa - 478 * k;
-  cx.save(); cx.translate(ox, oy); cx.scale(k, k); gata.desenhar(cx, false); cx.restore();
+  cx.save(); cx.translate(ox, oy); cx.scale(k, k); if (!$("d-desiste").open) gata.desenhar(cx, false); cx.restore();
   const rx = Math.max(285, larg * 0.73); cx.beginPath(); cx.ellipse(L.cx, cena.mesa + 46, rx, 46, 0, Math.PI, 0); cx.lineTo(L.cx + rx, L.H + 9); cx.lineTo(L.cx - rx, L.H + 9); cx.closePath(); cx.fillStyle = "#0134a7"; cx.fill(); cx.lineWidth = 4; cx.strokeStyle = "#171614"; cx.stroke();
   for (const e of enfeites) { const y = -Math.abs(e.h || 0); cx.save(); cx.translate(L.cx + e.x, cena.mesa + e.y + y); cx.rotate(e.r); cx.drawImage(IMG[e.p], -e.t / 2, -e.t * (e.r > 1 ? 0.5 : 0.92), e.t, e.t); cx.restore(); }
-  cx.save(); cx.translate(ox, oy); cx.scale(k, k); gata.desenhar(cx, true); cx.restore();
+  cx.save(); cx.translate(ox, oy); cx.scale(k, k); if (!$("d-desiste").open) gata.desenhar(cx, true); cx.restore();
 }
 let ult = 0, parado = 0;
 function quadro(t) {
@@ -263,6 +266,7 @@ function avancar(dt) {
   if (alvoCena) { alvoCena.t = Math.min(1, alvoCena.t + dt / 0.7); const u = alvoCena.t, e = u * u * (3 - 2 * u); cena.mesa = alvoCena.de.mesa + (L.mesaF - alvoCena.de.mesa) * e; cena.k = alvoCena.de.k + (L.kF - alvoCena.de.k) * e; if (u >= 1) alvoCena = null; }
   gata.passo(dt); for (const e of enfeites) if (e.v || e.h) { e.h = (e.h || 0) + e.v * dt; e.v -= 900 * dt; if (e.h < 0) { e.h = 0; e.v = 0; } }
   for (const p of peoes) { p.t += dt; if (p.t < 0) continue; p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.vr * dt; p.el.style.transform = `translate(${p.x}px,${p.y}px) rotate(${p.r}deg) scale(${p.s})`; if (p.y > L.H + 90 || p.t > 6) { p.el.remove(); p.fora = true; } } peoes = peoes.filter((p) => !p.fora);
+  if ($("d-desiste").open) { gata2.passo(dt); desenhar2(); }
   if (falaResta > 0 && (falaResta -= dt) <= 0) calar();
   if (S && S.minha && !S.acabou && (!S.ocupado || $("d-promo").open)) { // o relógio só anda na vez da pessoa; na cena do peão ele para
     S.tempo += dt; const t = relogio(S.tempo); if (t !== S.mostrado) { S.mostrado = t; $("tempo").textContent = t; }
@@ -374,6 +378,7 @@ function eventos(e) {
 gata.aoEvento = eventos;
 function tremer() { if (calmo) return; jogoEl.classList.remove("treme"); void jogoEl.offsetWidth; jogoEl.classList.add("treme"); }
 async function fim(como) {
+  $("d-desiste").close();
   const id = S.id, vivo = () => S.id === id; S.acabou = true; S.minha = false; S.ocupado = true; S.como = como; gata.aoEvento = eventos; tab.style.zIndex = ""; $("btn-volta").disabled = true; $("desistir").disabled = true; soltarPeca(); $("vez").textContent = como === "empate" ? CONFIG.textos.empate : como === "desistiu" ? CONFIG.textos.fim : CONFIG.textos.mate; await espera(560); if (!vivo()) return; calar(); gata.olhe(0, 0);
   if (como === "ganhou") {
     salvar(); if (calmo) { gata.tocar("emburrada"); tab.style.opacity = 0; abrirFim(); return; }
@@ -398,7 +403,18 @@ document.querySelectorAll("dialog").forEach((d) => d.addEventListener("click", (
 $("d-nao").onclick = () => { $("d-sair").close(); Som.botao(); };
 function irInicio() { if (S) { S.id = 0; S.acabou = true; S.minha = false; } calar(); gata.parar(); jogoEl.hidden = true; $("inicio").hidden = false; medir(); pintarRanking(); }
 $("btn-casa").onclick = () => { if (S.lances && !S.acabou) perguntar(CONFIG.textos.sair, "SAIR", irInicio); else { Som.botao(); irInicio(); } };
-$("desistir").onclick = () => { if (S.acabou) return; if (!S.lances) { Som.botao(); irInicio(); return; } perguntar(CONFIG.textos.desistir, "DESISTIR", () => { if (!S.acabou) fim("desistiu"); }); };
+/* desistir sempre pergunta antes: a gata aparece atrás da janela, com as patas na borda, provocando */
+const gata2 = new Gata(), cv2 = $("desiste-gata"), DEBOCHE = { ef: 1, df: 1, ex: 84, ey: 494, eb: 0.3, dx: 276, dy: 494, db: 0.3, le: 9, ld: -7, be: -5, bd: 10, mk: 1, mw: 1.15, hr: 5, hx: 3, olh: 0.7, tv: 1.6 };
+function desenhar2() {
+  const d = Math.min(3, devicePixelRatio || 1), c = cv2.getContext("2d"), k = 0.36, borda = 180; if (cv2.width !== 240 * d) { cv2.width = 240 * d; cv2.height = 210 * d; }
+  c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, 240, 210); c.save(); c.beginPath(); c.rect(0, 0, 240, borda + 1); c.clip(); c.translate(112 - 180 * k, borda - 478 * k); c.scale(k, k); gata2.desenhar(c, false); c.restore();
+  c.save(); c.translate(112 - 180 * k, borda - 478 * k); c.scale(k, k); gata2.desenhar(c, true); c.restore();
+}
+$("desistir").onclick = () => {
+  if (S.acabou) return; Som.botao(); calar(); const d = $("d-desiste"); $("desiste-fala").textContent = sortear("querDesistir"); gata2.estado(DEBOCHE); Object.assign(gata2.p, Gata.BASE, DEBOCHE); gata2.passo(0); gata2.fale(1.6); desenhar2(); d.showModal(); desenhar();
+};
+$("desiste-nao").onclick = () => { $("d-desiste").close(); Som.botao(); };
+$("desiste-sim").onclick = () => { $("d-desiste").close(); if (!S.acabou) fim("desistiu"); };
 $("btn-volta").onclick = desfazer; $("btn-inicio").onclick = () => { Som.botao(); irInicio(); }; $("btn-denovo").onclick = () => { Som.botao(); comecar(); };
 $("fala").addEventListener("click", () => { if (!fimDeJogo) calar(); });
 jogoEl.addEventListener("click", (e) => { if (!S || S.acabou || S.ocupado || e.target.closest("button, #tab, #fala, #painel")) return; const r = jogoEl.getBoundingClientRect(), x = (e.clientX - r.left) / escala, y = (e.clientY - r.top) / escala, [ax, ay] = naTela(40, 20), [bx, by] = naTela(320, 480); if (x > ax && x < bx && y > ay && y < by && !gata.clipe) { gata.tocar("carinho"); falar("carinho"); } });
