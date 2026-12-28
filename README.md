@@ -76,7 +76,7 @@ O Chiclete tem dois modos: com tempo (60 segundos, em `CONFIG.segundos`) e sem t
 
 No Cobogó, cada casa da grade tem 4 quartos, porque uma peça pode ocupar metade dela na diagonal. As peças e a chance de cada uma ficam em `FORMAS`; elas crescem conforme a pessoa fecha linhas (o máximo chega na linha 20), e as três da vez sempre têm um jeito de encaixar. Pontos em `CONFIG.pontosPorLinha`: uma linha vale 10, duas de uma vez 30, três 60. A partida em andamento fica guardada no aparelho.
 
-O Bololô tem 9 formas em `FORMAS` (tamanho, cor e contorno); as 5 menores são sorteadas com os pesos de `CONFIG.chances`. A física é a biblioteca `bololo/matter.min.js` (Matter.js 0.20, licença MIT). Acaba quando uma peça fica acima da linha por mais de 1,3 segundo (`CONFIG.limite`). A partida em andamento fica guardada no aparelho.
+O Bololô tem 9 formas em `FORMAS` (tamanho, cor e contorno); as 5 menores são sorteadas com os pesos de `CONFIG.chances`. A física é a biblioteca `bololo/matter.min.js` (Matter.js 0.20, licença MIT). Acaba quando uma peça fica acima da linha por mais de 1,3 segundo (`CONFIG.limite`). A partida não fica guardada: sair no meio pede certeza, e quem sai ou fecha o app recomeça do zero. Só entra no ranking quem passa da linha.
 
 O `tetris2/` é outro jogo, separado do `tetris/` (pixel art). A partida dura 60 segundos (`CONFIG.segundos`), só linha fechada vale ponto, e se a pilha chega no topo o tabuleiro esvazia e a partida continua. O ranking é do mês, em `jogos/tetris2-AAAA-MM`, com a melhor pontuação de cada nome. `?demo` mostra um ranking de exemplo.
 

@@ -82,7 +82,8 @@
     .cartao { width: calc(var(--u) * 350); max-height: 100%; padding: calc(var(--u) * 26) calc(var(--u) * 18) calc(var(--u) * 18); border-radius: calc(var(--u) * 32); background: var(--creme); display: flex; flex-direction: column; align-items: center; animation: sobe-janela .35s cubic-bezier(.3, 1.3, .5, 1); outline: none; }
     @keyframes surge { from { opacity: 0; } }
     @keyframes sobe-janela { from { transform: translateY(calc(var(--u) * 40)) scale(.96); } }
-    #titulo-fim { font-size: calc(var(--u) * 28); font-weight: 800; line-height: calc(var(--u) * 36); text-align: center; }
+    #titulo-fim, #titulo-certeza { font-size: calc(var(--u) * 28); font-weight: 800; line-height: calc(var(--u) * 36); text-align: center; }
+    #texto-certeza { margin-top: calc(var(--u) * 8); font-size: calc(var(--u) * 15); line-height: calc(var(--u) * 22); text-align: center; }
     #quadro { flex: none; width: calc(var(--u) * 126); height: calc(var(--u) * 122); margin-top: calc(var(--u) * 8); overflow: visible; }
     #total { flex: none; font-size: calc(var(--u) * 46); font-weight: 800; line-height: 1; margin-top: calc(var(--u) * 10); }
     .botoes { width: 100%; display: flex; gap: calc(var(--u) * 10); margin-top: calc(var(--u) * 16); }
@@ -133,6 +134,14 @@
     </div>
   </div>
 
+  <div id="certeza" class="janela" hidden>
+    <div class="cartao" role="alertdialog" aria-modal="true" aria-labelledby="titulo-certeza" aria-describedby="texto-certeza">
+      <h2 id="titulo-certeza">Quer sair mesmo?</h2>
+      <p id="texto-certeza">Seu placar vai zerar</p>
+      <div class="botoes"><button id="btn-ficar" class="btn" type="button">Continuar</button><button id="btn-certeza" class="btn" type="button">Sair</button></div>
+    </div>
+  </div>
+
   <script src="matter.min.js"></script>
   <script src="/jogos/nomes.js"></script>
   <script src="/jogos/easy.js"></script>
@@ -150,7 +159,7 @@
       atrito: .35,               // quanto maior, menos as peças escorregam umas nas outras
       espera: 28,                // passos (60 por segundo) entre uma peça e outra
       limite: 80,                // passos que uma peça pode ficar acima da linha
-      textos: { jogar: "Jogar", continuar: "Continuar", passos: [["Arraste", "e solte"], ["Duas iguais", "viram outra"], ["Não passe", "da linha"]] },
+      textos: { jogar: "Jogar", passos: [["Arraste", "e solte"], ["Duas iguais", "viram outra"], ["Não passe", "da linha"]] },
     };
     const C = { azul: "#0134a7", preto: "#171614", verde: "#53d37e", amarelo: "#ffb11f", rosa: "#f8135b", laranja: "#ff472f", creme: "#fff6e6", vazio: "#f0e6d9", ceu: "#8db4ff", chiclete: "#ff8db1", lilas: "#c79bff" };
     const $ = (id) => document.getElementById(id), PI = Math.PI;
@@ -256,23 +265,11 @@
     function vibrar(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) { /* ignora */ } }
 
     /* ============================================================
-       O QUE FICA GUARDADO NO APARELHO (a partida em andamento)
-       ============================================================ */
-    const CHAVE = "bololo_prismo_partida";
-    const ler = () => { try { const j = JSON.parse(localStorage.getItem(CHAVE) || "null"); return j && Array.isArray(j.pecas) && j.pecas.length ? j : null; } catch (e) { return null; } };
-    function guardar() {
-      try {
-        if (!jogando || fim) { if (fim) localStorage.removeItem(CHAVE); return; }
-        localStorage.setItem(CHAVE, JSON.stringify({ pontos, maior, naMao, depois, pecas: corpos.map((b) => [b.nivel, +b.position.x.toFixed(2), +b.position.y.toFixed(2), +b.angle.toFixed(3)]) }));
-      } catch (e) { /* ignora */ }
-    }
-
-    /* ============================================================
        FÍSICA (matter.min.js, licença MIT)
        Anda em passos fixos de 1/60 s, para ser igual em qualquer tela
        ============================================================ */
     const M = window.Matter;
-    let tela = "inicio", mundo = null, corpos = [], pontos = 0, maior = 0, naMao = 0, depois = 0, maoX = LARGO / 2, espera = 0, quer = false, jogando = false, fim = false, juntar = [], agora = 0, somBate = 0;
+    let tela = "inicio", mundo = null, corpos = [], pontos = 0, maior = 0, naMao = 0, depois = 0, maoX = LARGO / 2, espera = 0, quer = false, jogando = false, fim = false, saindo = false, juntar = [], agora = 0, somBate = 0;
     function novoMundo() {
       mundo = M.Engine.create({ positionIterations: 14, velocityIterations: 10 }); mundo.gravity.scale = CONFIG.peso; corpos = []; juntar = [];
       const o = { isStatic: true, friction: .4 };
@@ -309,7 +306,7 @@
         if (b.alto > CONFIG.limite && !fim) acabou();
       }
       $("linha").classList.toggle("perigo", perigo && !fim);
-      if (espera > 0 && !--espera && !fim) { naMao = depois; depois = sortear(); pintarMao(); guardar(); if (quer) { quer = false; if (dedo === null) soltar(); } }
+      if (espera > 0 && !--espera && !fim) { naMao = depois; depois = sortear(); pintarMao(); if (quer) { quer = false; if (dedo === null) soltar(); } }
     }
     const sortear = () => { let s = Math.random() * CONFIG.chances.reduce((a, b) => a + b); return Math.max(0, CONFIG.chances.findIndex((c) => (s -= c) < 0)); };
     function somar(n) { pontos += n; pintarPontos(); const p = $("pontos"); p.classList.remove("sobe"); void p.offsetWidth; p.classList.add("sobe"); }
@@ -347,10 +344,10 @@
        PARTIDA
        ============================================================ */
     function mostrar(t) { tela = t; for (const k of ["inicio", "jogo"]) $("tela-" + k).hidden = k !== t; }
-    function comecar(salva) {
+    function comecar() {
       $("janela").hidden = true; $("pecas").innerHTML = $("efeitos").innerHTML = ""; novoMundo(); agora = 0; somBate = 0; espera = 0; quer = fim = false; jogando = true; dedo = null; maoX = LARGO / 2;
+      if (!history.state || !history.state.partida) history.pushState({ partida: true }, ""); // para o voltar do celular também pedir certeza
       pontos = 0; maior = 0; naMao = sortear(); depois = sortear();
-      if (salva) { ({ pontos, maior, naMao, depois } = salva); for (const [i, x, y, a] of salva.pecas) criar(i, x, y, a).bateu = true; }
       mostrar("jogo"); pintarPontos(); pintarMao(); desenharPecas(); $("mesa").focus({ preventScroll: true });
     }
     function mover(x) { maoX = limitar(x); const g = $("mao").firstElementChild; if (g) g.setAttribute("transform", `translate(${maoX.toFixed(2)} ${maoY()})`); guiar(); }
@@ -361,7 +358,7 @@
     }
     let partida = 0;
     function acabou() {
-      fim = true; espera = 0; pintarMao(); guardar(); vibrar([20, 40, 60]); Ranking.registrar(pontos); Som.fim();
+      fim = true; espera = 0; pintarMao(); vibrar([20, 40, 60]); Ranking.registrar(pontos); Som.fim();
       for (const b of corpos) b.cara.innerHTML = olhosDe(b.nivel, { fechado: true });
       const n = ++partida; setTimeout(() => { if (n === partida && tela === "jogo" && fim) mostrarFim(); }, 1300);
     }
@@ -378,7 +375,8 @@
     $("tela-jogo").addEventListener("pointerup", (e) => { if (dedo !== e.pointerId) return; dedo = null; mover(xDo(e)); soltar(); });
     $("tela-jogo").addEventListener("pointercancel", (e) => { if (dedo === e.pointerId) dedo = null; });
     window.addEventListener("keydown", (e) => {
-      if (tela !== "jogo" || fim || e.target.closest("button, input")) return;
+      if (e.key === "Escape" && tela === "jogo" && !fim) { e.preventDefault(); perguntar(!saindo); return; }
+      if (tela !== "jogo" || fim || saindo || e.target.closest("button, input")) return;
       if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); mover(maoX + (e.key === "ArrowLeft" ? -12 : 12)); }
       else if ((e.key === " " || e.key === "Enter" || e.key === "ArrowDown") && !e.repeat) { e.preventDefault(); soltar(); }
     });
@@ -386,7 +384,7 @@
     let antes = 0, resto = 0;
     function quadro(t) {
       const dt = Math.min(50, t - (antes || t)); antes = t;
-      if (tela === "jogo" && mundo) { resto += dt; while (resto >= 1000 / 60) { resto -= 1000 / 60; passo(); } desenharPecas(); if (!espera && !fim) guiar(); }
+      if (tela === "jogo" && mundo && !saindo) { resto += dt; while (resto >= 1000 / 60) { resto -= 1000 / 60; passo(); } desenharPecas(); if (!espera && !fim) guiar(); }
       requestAnimationFrame(quadro);
     }
     function medir() {
@@ -402,15 +400,28 @@
     /* ============================================================
        BOTÕES
        ============================================================ */
-    $("btn-jogar").textContent = CONFIG.textos[ler() ? "continuar" : "jogar"];
-    $("btn-jogar").addEventListener("click", () => Ranking.jogar(() => comecar(ler())));
+    $("btn-jogar").textContent = CONFIG.textos.jogar;
+    $("btn-jogar").addEventListener("click", () => Ranking.jogar(() => comecar()));
     $("btn-denovo").addEventListener("click", () => { Som.botao(); comecar(); });
     document.querySelectorAll("[data-voltar]").forEach((b) => {
       if (b.id !== "btn-sair") b.innerHTML = '<svg viewBox="0 0 16 26" aria-hidden="true"><path d="M13 3L3 13l10 10" fill="none" stroke="#171614" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-      b.addEventListener("click", () => { Som.botao(); guardar(); window.EASY_PRISMY.sair(); }); // volta para a tela principal. A partida fica guardada
+      b.addEventListener("click", () => { Som.botao(); if (tela === "jogo" && !fim) perguntar(true); else window.EASY_PRISMY.sair(); });
     });
-    document.addEventListener("visibilitychange", () => { if (document.hidden) guardar(); });
-    window.addEventListener("pagehide", guardar);
+    // sair no meio da partida pede certeza, e o jogo fica parado enquanto isso.
+    // A partida não fica guardada: quem sai ou fecha o app recomeça do zero, e só entra no ranking quem passa da linha
+    function perguntar(sim) {
+      if (saindo === sim) return; saindo = sim; dedo = null; quer = false;
+      $("certeza").hidden = !sim; $("palco").inert = sim; $(sim ? "btn-ficar" : "mesa").focus({ preventScroll: true });
+    }
+    $("btn-ficar").addEventListener("click", () => { Som.botao(); perguntar(false); });
+    $("btn-certeza").addEventListener("click", () => { Som.botao(); window.EASY_PRISMY.sair(); });
+    window.addEventListener("popstate", () => { // botão ou gesto de voltar do celular
+      if (tela !== "jogo") return;
+      if (fim) { window.EASY_PRISMY.sair(); return; }
+      history.pushState({ partida: true }, ""); perguntar(!saindo);
+    });
+    window.addEventListener("pageshow", (e) => { if (e.persisted) location.reload(); }); // o navegador guardou a página: abre do zero
+    try { localStorage.removeItem("bololo_prismo_partida"); } catch (e) { /* ignora */ } // sobra da versão que guardava a partida
     window.addEventListener("resize", () => { if (document.activeElement !== Ranking.campo) medir(); }); // o teclado aberto não encolhe a tela
     document.addEventListener("contextmenu", (e) => { if (e.target !== Ranking.campo) e.preventDefault(); });
 
