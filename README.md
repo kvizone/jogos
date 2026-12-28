@@ -15,6 +15,7 @@ Cada jogo fica numa pasta própria, com um `index.html` que roda sozinho no nave
 | Borboleta (jogo livre: descobrir as peças que ficam iguais de cabeça para baixo; em teste, fora do site) | `borboleta/` | https://www.prismo.space/jogos/borboleta/ |
 | Chiclete (ligar bolinhas da mesma cor, à vontade, com ou sem tempo; em teste, fora do site) | `chiclete/` | https://www.prismo.space/jogos/chiclete/ |
 | Cobogó (encaixar triângulos, quadrados e paralelogramos e fechar linhas e colunas; jogo livre; no ar pela Easy Prismy) | `cobogo/` | https://www.prismo.space/jogos/cobogo/ |
+| Tetris de 60 segundos (no estilo Easy Prismy, ganha quem pontua mais; não é o Tetris em pixel art) | `tetris2/` | https://www.prismo.space/jogos/tetris2/ |
 | Chora, Hermano! (futebol estilo Arkanoid) | `chora-hermano/` | https://www.prismo.space/jogos/chora-hermano/ |
 | Flechinha (Pitú arqueira, balões) | `flechinha/` | https://www.prismo.space/jogos/flechinha/ |
 | Torre de Lanche (empilhar hambúrguer) | `torre-de-lanche/` | https://www.prismo.space/jogos/torre-de-lanche/ |
@@ -62,7 +63,9 @@ O Chiclete é só de jogo livre, sem nome e sem ranking, em dois modos: com temp
 
 O Cobogó é só de jogo livre, sem nome e sem ranking. Cada casa da grade tem 4 quartos, porque uma peça pode ocupar metade dela na diagonal. As peças e a chance de cada uma ficam em `FORMAS`; elas crescem conforme a pessoa fecha linhas, e as três da vez sempre têm um jeito de encaixar. Pontos em `CONFIG.pontosPorLinha`: uma linha vale 10, duas de uma vez 30, três 60. A partida em andamento fica guardada no aparelho.
 
-Nesses oito jogos (Linguiça, Ladrilho, Queeeeen!, Soneca, Jujuba, Borboleta, Chiclete e Cobogó), nenhum leva para o outro: a seta e o botão Sair voltam para a página principal dos minijogos. O endereço dela fica em um lugar só, no `easy.js` (`pagina`). Hoje é a Easy Prismy.
+O `tetris2/` é outro jogo, separado do `tetris/` (pixel art). A partida dura 60 segundos (`CONFIG.segundos`), só linha fechada vale ponto, e se a pilha chega no topo o tabuleiro esvazia e a partida continua. O ranking é do mês, em `jogos/tetris2-AAAA-MM`, com a melhor pontuação de cada nome. `?demo` mostra um ranking de exemplo.
+
+Nesses nove jogos (Linguiça, Ladrilho, Queeeeen!, Soneca, Jujuba, Borboleta, Chiclete, Cobogó e Tetris de 60 segundos), nenhum leva para o outro: a seta e o botão Sair voltam para a página principal dos minijogos. O endereço dela fica em um lugar só, no `easy.js` (`pagina`). Hoje é a Easy Prismy.
 
 A **Easy Prismy** (`easy-prismy/`) só lê o banco, não grava nada:
 
