@@ -1,4 +1,4 @@
-// Ranking do mês da Easy Prismy. Usado por Soneca, Jujuba, Borboleta, Chiclete, Cobogó e Fry Fly.
+// Ranking do mês da Easy Prismy. Usado por Soneca, Jujuba, Borboleta, Chiclete, Cobogó, Fry Fly e Bololô.
 // Cria o campo de nome na tela inicial, a lista na janela do final, e grava em
 //   jogos/<id>-AAAA-MM/ranking/<NOME> { nome, pontos, semana, quando }
 // Cada mês tem a sua pasta, então zera sozinho todo dia 1º. O campo "semana" guarda a data porque as regras do banco pedem esse nome.

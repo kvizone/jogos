@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#fff6e6" />
+  <meta name="description" content="Solte as formas na caixa. Duas iguais viram outra, maior. Não deixe passar da linha." />
+  <title>bololô</title>
+  <link rel="icon" href="img/icone.svg" type="image/svg+xml" />
+  <link rel="preload" href="fonte/unbounded-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <style>
+    @font-face { font-family: "Unbounded"; font-weight: 600; font-display: swap; src: url(fonte/unbounded-latin-600-normal.woff2) format("woff2"); }
+    @font-face { font-family: "Unbounded"; font-weight: 800; font-display: swap; src: url(fonte/unbounded-latin-800-normal.woff2) format("woff2"); }
+    :root {
+      --u: 1px; /* 1 unidade da arte. A arte tem 390 unidades de largura. */
+      --azul: #0134a7; --preto: #171614; --verde: #53d37e; --amarelo: #ffb11f;
+      --rosa: #f8135b; --creme: #fff6e6; --ceu: #8db4ff; --vazio: #f0e6d9;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      position: fixed; inset: 0; overflow: hidden; overscroll-behavior: none;
+      background: var(--creme); color: var(--preto); font: 600 12px/1.3 "Unbounded", system-ui, sans-serif;
+      touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+    }
+    [hidden] { display: none !important; }
+    svg { display: block; }
+    svg text { font-family: "Unbounded", system-ui, sans-serif; font-weight: 800; text-anchor: middle; }
+    #palco { position: absolute; top: 0; bottom: 0; left: 50%; width: calc(var(--u) * 390); transform: translateX(-50%); }
+    .tela { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; padding: 0 calc(var(--u) * 24) calc(env(safe-area-inset-bottom) + var(--u) * 24); }
+    .folga { flex: 1 1 0; min-height: 0; }
+
+    button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; touch-action: manipulation; }
+    .btn { flex: none; width: 100%; height: calc(var(--u) * 58); border-radius: 99px; background: var(--amarelo); font-weight: 800; font-size: calc(var(--u) * 19); transition: scale .1s; }
+    .btn:active:not(:disabled), .voltar:active { scale: .96; }
+    button:focus-visible { outline: calc(var(--u) * 3) solid var(--azul); outline-offset: calc(var(--u) * 2); }
+    .marca { flex: none; margin-top: calc(var(--u) * 20); }
+    .marca img { display: block; width: calc(var(--u) * 104); height: auto; }
+
+    /* INÍCIO */
+    .capa { flex: 0 1 calc(var(--u) * 243); min-height: calc(var(--u) * 70); width: calc(var(--u) * 390); position: relative; clip-path: inset(-3000px -3000px 0); }
+    .capa svg { position: absolute; left: 0; bottom: 0; width: 100%; height: calc(var(--u) * 243); overflow: visible; }
+    h1 { flex: none; font-size: calc(var(--u) * 57); font-weight: 800; line-height: calc(var(--u) * 64); height: calc(var(--u) * 64); white-space: nowrap; margin-top: calc(var(--u) * 27); }
+    .baixo h1 { margin-top: calc(var(--u) * 14); }
+    .passos { flex: none; width: 100%; display: flex; justify-content: space-between; margin-top: calc(var(--u) * 28); }
+    .baixo .passos { margin-top: calc(var(--u) * 16); }
+    .passos li { list-style: none; width: calc(var(--u) * 90); display: flex; flex-direction: column; align-items: center; }
+    .passos svg { width: calc(var(--u) * 90); height: calc(var(--u) * 90); }
+    .passos p { margin-top: calc(var(--u) * 10); font-size: calc(var(--u) * 12.5); line-height: calc(var(--u) * 18); text-align: center; white-space: nowrap; }
+    #tela-inicio .passos + .folga { min-height: calc(var(--u) * 20); }
+
+    /* JOGO */
+    .voltar { position: absolute; z-index: 1; left: calc(var(--u) * 9); top: calc(env(safe-area-inset-top) + var(--u) * 60); width: calc(var(--u) * 44); height: calc(var(--u) * 44); display: grid; place-items: center; }
+    .voltar svg { width: calc(var(--u) * 16); height: calc(var(--u) * 26); }
+    .baixo .voltar { top: calc(env(safe-area-inset-top) + var(--u) * 8); }
+    .topo { flex: none; padding-top: calc(env(safe-area-inset-top) + var(--u) * 64); text-align: center; }
+    .topo b { display: block; font-size: calc(var(--u) * 28); font-weight: 800; line-height: calc(var(--u) * 36); }
+    #tela-jogo .topo { padding-top: calc(env(safe-area-inset-top) + var(--u) * 60); width: 100%; }
+    .baixo .topo { padding-top: calc(env(safe-area-inset-top) + var(--u) * 12); }
+    .baixo #tela-jogo .topo { padding-top: calc(env(safe-area-inset-top) + var(--u) * 8); }
+    #pontos { font-size: calc(var(--u) * 46); line-height: calc(var(--u) * 52); font-variant-numeric: tabular-nums; }
+    #pontos.sobe { animation: sobe .25s; }
+    @keyframes sobe { 40% { transform: scale(1.14); } }
+    .olhos { transform-box: fill-box; transform-origin: center; }
+    .olhos.pisca { animation: pisca 4s infinite; }
+    @keyframes pisca { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }
+    .incha { transform-box: fill-box; transform-origin: center; animation: incha .28s cubic-bezier(.3, 1.6, .5, 1); }
+    @keyframes incha { from { transform: scale(.1); } }
+    .estoura { transform-box: fill-box; transform-origin: center; animation: estoura .3s ease-out forwards; pointer-events: none; }
+    @keyframes estoura { to { transform: scale(1.9); opacity: 0; } }
+
+    #mesa { flex: 1 1 0; min-height: 0; width: calc(var(--u) * 342); max-height: calc(var(--u) * 640); margin-top: calc(var(--u) * 6); touch-action: none; cursor: pointer; overflow: visible; outline: none; }
+    .proxima { position: absolute; right: calc(var(--u) * 24); top: calc(env(safe-area-inset-top) + var(--u) * 58); width: calc(var(--u) * 48); height: calc(var(--u) * 48); }
+    .baixo .proxima { top: calc(env(safe-area-inset-top) + var(--u) * 8); }
+    #tela-jogo .marca { margin-top: calc(var(--u) * 12); }
+    .cartao #quadro { width: calc(var(--u) * 200); height: calc(var(--u) * 143); }
+    .baixo .cartao #quadro { width: calc(var(--u) * 160); height: calc(var(--u) * 114); }
+    #linha.perigo { animation: perigo .5s infinite alternate; }
+    @keyframes perigo { to { opacity: .25; } }
+
+    /* FINAL: janelinha por cima do jogo */
+    .janela { position: fixed; inset: 0; z-index: 5; display: grid; place-items: center; background: rgba(23, 22, 20, .55); animation: surge .2s; }
+    .cartao { width: calc(var(--u) * 350); max-height: 100%; padding: calc(var(--u) * 26) calc(var(--u) * 18) calc(var(--u) * 18); border-radius: calc(var(--u) * 32); background: var(--creme); display: flex; flex-direction: column; align-items: center; animation: sobe-janela .35s cubic-bezier(.3, 1.3, .5, 1); outline: none; }
+    @keyframes surge { from { opacity: 0; } }
+    @keyframes sobe-janela { from { transform: translateY(calc(var(--u) * 40)) scale(.96); } }
+    #titulo-fim { font-size: calc(var(--u) * 28); font-weight: 800; line-height: calc(var(--u) * 36); text-align: center; }
+    #quadro { flex: none; width: calc(var(--u) * 126); height: calc(var(--u) * 122); margin-top: calc(var(--u) * 8); overflow: visible; }
+    #total { flex: none; font-size: calc(var(--u) * 46); font-weight: 800; line-height: 1; margin-top: calc(var(--u) * 10); }
+    .botoes { width: 100%; display: flex; gap: calc(var(--u) * 10); margin-top: calc(var(--u) * 16); }
+    .botoes .btn { flex: 1; width: auto; font-size: calc(var(--u) * 14.5); }
+    .botoes .btn + .btn:not([hidden]) { background: var(--vazio); }
+    .botoes [hidden] + .btn:not([hidden]) { background: var(--amarelo); font-size: calc(var(--u) * 19); }
+    #tela-inicio .voltar { z-index: 1; left: calc(var(--u) * 14); top: calc(env(safe-area-inset-top) + var(--u) * 14); border-radius: 50%; background: var(--creme); }
+    #tela-inicio .voltar svg { width: calc(var(--u) * 12); height: calc(var(--u) * 20); margin-right: calc(var(--u) * 3); }
+
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+  </style>
+</head>
+<body>
+  <main id="palco">
+    <section id="tela-inicio" class="tela">
+      <button class="voltar" type="button" data-voltar aria-label="Sair"></button>
+      <div class="capa" aria-hidden="true"><svg id="capa" viewBox="0 0 390 243"></svg></div>
+      <h1>bololô</h1>
+      <ol class="passos" id="passos"></ol>
+      <div class="folga"></div>
+      <button id="btn-jogar" class="btn" type="button">Jogar</button>
+      <div class="folga"></div>
+      <p class="marca"><a href="https://www.prismo.space/"><img src="img/prismo.svg" alt="prismo" width="104" height="24" /></a></p>
+    </section>
+
+    <section id="tela-jogo" class="tela" hidden>
+      <button class="voltar" type="button" data-voltar aria-label="Sair"></button>
+      <div class="topo"><b id="pontos">0</b></div>
+      <svg id="proxima" class="proxima" viewBox="0 0 48 48" role="img" aria-label="Próxima peça"><rect width="48" height="48" rx="16" fill="#f0e6d9"/><g></g></svg>
+      <svg id="mesa" viewBox="0 0 342 640" tabindex="0" role="application" aria-label="Caixa com formas. Arraste para escolher o lugar e solte. No teclado, use as setas e a barra de espaço.">
+        <path d="M0 106h342v462a8 8 0 0 1 -8 8h-326a8 8 0 0 1 -8 -8z" fill="#f0e6d9"/>
+        <clipPath id="dentro"><path d="M0 -900h342v1468a8 8 0 0 1 -8 8h-326a8 8 0 0 1 -8 -8z"/></clipPath>
+        <rect id="guia" y="0" width="4" height="0" rx="2" fill="#dccdba"/>
+        <rect id="linha" y="103.5" width="342" height="5" rx="2.5" fill="#f8135b"/>
+        <g clip-path="url(#dentro)"><g id="pecas"></g><g id="efeitos"></g></g>
+        <g id="mao"></g><g id="ordem"></g>
+      </svg>
+      <p class="marca"><img src="img/prismo.svg" alt="prismo" width="104" height="24" /></p>
+    </section>
+  </main>
+
+  <div id="janela" class="janela" hidden>
+    <div class="cartao" role="dialog" aria-modal="true" aria-labelledby="titulo-fim">
+      <h2 id="titulo-fim">Transbordou!</h2>
+      <svg id="quadro" viewBox="0 0 224 160" aria-hidden="true"></svg>
+      <p id="total"></p>
+      <div class="botoes"><button id="btn-denovo" class="btn" type="button">Jogar de novo</button><button id="btn-sair" class="btn" type="button" data-voltar>Sair</button></div>
+    </div>
+  </div>
+
+  <script src="matter.min.js"></script>
+  <script src="/jogos/nomes.js"></script>
+  <script src="/jogos/easy.js"></script>
+  <script src="/jogos/ranking.js"></script>
+  <script>
+    "use strict";
+    /* ============================================================
+       AJUSTES
+       ============================================================ */
+    const CONFIG = {
+      chances: [5, 5, 4, 3, 2],  // peso de cada uma das 5 menores na hora do sorteio
+      pontos: 10,                // juntar vale isto vezes 1, 3, 6, 10, 15... conforme a forma que nasce
+      bonusSol: 1000,            // dois sóis juntos somem e valem isto
+      espera: 28,                // passos (60 por segundo) entre uma peça e outra
+      limite: 80,                // passos que uma peça pode ficar acima da linha
+      textos: { jogar: "Jogar", continuar: "Continuar", passos: [["Arraste", "e solte"], ["Duas iguais", "viram outra"], ["Não passe", "da linha"]] },
+    };
+    const C = { azul: "#0134a7", preto: "#171614", verde: "#53d37e", amarelo: "#ffb11f", rosa: "#f8135b", laranja: "#ff472f", creme: "#fff6e6", vazio: "#f0e6d9", ceu: "#8db4ff", chiclete: "#ff8db1", lilas: "#c79bff" };
+    const $ = (id) => document.getElementById(id), PI = Math.PI;
+
+    /* ============================================================
+       AS FORMAS, da menor para a maior
+       forma(t): distância do centro à borda no ângulo t. n: quantas vezes ela se repete em uma volta
+       ============================================================ */
+    const lobos = (n, funda, g = 0) => (t) => 1 - funda * (.5 - .5 * Math.cos(n * (t - g)));
+    const lados = (n, k, g = 0) => (t) => { let s = 0; for (let i = 0; i < n; i++) { const c = Math.cos(t - g - i * 2 * PI / n); if (c > 0) s += c ** k; } return s ** (-1 / k); };
+    const FORMAS = [
+      { r: 16, cor: C.rosa, n: 1, forma: () => 1 },
+      { r: 25, cor: C.ceu, n: 4, forma: lados(4, 9) },
+      { r: 33, cor: C.preto, n: 3, forma: lados(3, 7, PI / 2) },
+      { r: 37, cor: C.verde, n: 4, forma: lobos(4, .2, PI / 4) },
+      { r: 45, cor: C.laranja, n: 6, forma: lados(6, 26) },
+      { r: 54, cor: C.chiclete, n: 5, forma: lobos(5, .17, -PI / 2) },
+      { r: 69, cor: C.azul, n: 4, forma: lados(4, 9) },
+      { r: 76, cor: C.lilas, n: 8, forma: lobos(8, .12) },
+      { r: 92, cor: C.amarelo, n: 12, forma: lobos(12, .1) },
+    ].map((f) => { let m = 0; for (let i = 0; i < 360; i++) m = Math.max(m, f.forma(i * PI / 180)); return { ...f, forma: (t) => f.forma(t) / m }; });
+    const ULTIMA = FORMAS.length - 1;
+    const contorno = (i, k) => Array.from({ length: k }, (_, j) => { const t = j / k * 2 * PI, r = FORMAS[i].forma(t) * FORMAS[i].r; return { x: Math.cos(t) * r, y: Math.sin(t) * r }; });
+    const RISCO = FORMAS.map((_, i) => "M" + contorno(i, 180).map((p) => p.x.toFixed(2) + " " + p.y.toFixed(2)).join("L") + "Z");
+    const tinta = (i) => FORMAS[i].cor === C.azul || FORMAS[i].cor === C.preto ? C.creme : C.preto;
+
+    function olhos(s, cor, { dx = 0, dy = 0, fechado = false, classe = "", atraso = 0 } = {}) {
+      return `<g class="olhos ${classe}"${atraso ? ` style="animation-delay:${atraso}s"` : ""}>` + [-1, 1].map((k) => fechado
+        ? `<path d="M${k * s - s * .45} 0q${s * .45} ${s * .55} ${s * .9} 0" fill="none" stroke="${cor}" stroke-width="${s * .3}" stroke-linecap="round"/>`
+        : `<ellipse cx="${k * s + dx}" cy="${dy}" rx="${s * .42}" ry="${s * .74}" fill="${cor}"/>`).join("") + "</g>";
+    }
+    const olhosDe = (i, op = {}) => olhos(Math.max(4.6, FORMAS[i].r * .2), tinta(i), { ...op, dx: (op.dx || 0) * FORMAS[i].r * .03, dy: (op.dy || 0) * FORMAS[i].r * .03 });
+    // a forma se repete ao girar, então o rosto só acompanha um pouco e nunca fica de cabeça para baixo
+    function giro(i, a) { const v = 2 * PI / FORMAS[i].n; if (FORMAS[i].n === 1) return 0; a = ((a % v) + v) % v; return a > v / 2 ? a - v : a; }
+    const rostoY = (i, a) => i === 2 ? 5 * Math.cos(3 * a) : 0; // no triângulo o rosto fica no lado gordo
+    const grau = (a) => a * 180 / PI;
+    const peca = (i, x, y, e = 1, a = 0, op = {}) => `<g transform="translate(${x} ${y}) scale(${e})"><path d="${RISCO[i]}" transform="rotate(${grau(a)})" fill="${FORMAS[i].cor}"/><g transform="translate(0 ${rostoY(i, a)}) rotate(${grau(giro(i, a)) * .3})">${olhosDe(i, op)}</g></g>`;
+
+    /* ============================================================
+       DESENHO DO INÍCIO, DA ORDEM E DO FINAL
+       ============================================================ */
+    const Y0 = 106, Y1 = 576, LARGO = 342; // a caixa, em unidades da mesa
+    function desenharInicio() {
+      const p = (atraso, dx = 0, dy = 0) => ({ dx, dy, classe: "pisca", atraso }), f = { fechado: true };
+      $("capa").innerHTML = peca(8, 112, 150, 1.32, 0, p(0, 1, -1)) + peca(6, 326, 182, 1.14, .09, p(1.2, -2, -1)) + peca(5, 254, 62, 1.02, 0, p(2.3, -1, 2)) + peca(7, 396, 36, 1.08, 0, p(.7, -3, 1))
+        + peca(3, 14, 24, 1.35, 0, p(1.8, 2, 2)) + peca(4, 14, 232, 1.1, 0, f) + peca(2, 236, 150, .5, .1, p(3)) + peca(1, 178, 18, .9, .2, f) + peca(0, 226, 216, 1.15, 0, p(1.5, 1, -2))
+        // telas largas: a turma continua dos dois lados
+        + peca(5, -110, 60, 1.5, .2, p(.4, 2, 1)) + peca(6, -150, 212, 1.05, -.1, p(2, 2, -1)) + peca(7, -290, 70, 1.25, .1, p(1.1, 2, 1)) + peca(8, -400, 214, 1.1, 0, f) + peca(1, -36, 128, 1.1, .2, f)
+        + peca(4, 520, 80, 1.5, .1, p(2.6, -2, 1)) + peca(8, 520, 226, .8, 0, p(.3, -2, -1)) + peca(3, 640, 130, 1.8, .2, f) + peca(6, 780, 90, 1.3, .15, p(1.4, -2, 1)) + peca(5, 700, 236, .9, 0, p(2.2, -1, -1));
+      const caixa = `<path d="M3 20V74a13 13 0 0 0 13 13H74a13 13 0 0 0 13 -13V20z" fill="${C.vazio}"/>`, seta = `fill="none" stroke="${C.preto}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"`;
+      const des = [
+        caixa + peca(4, 45, 24, .42, 0, { dy: 3 }) + `<path d="M45 50V74M37 67l8 8l8 -8" ${seta}/>`,
+        peca(1, 18, 24, .66) + peca(1, 18, 64, .66) + `<path d="M37 44H50M45 38l6 6l-6 6" ${seta}/>` + peca(2, 71, 46, .62),
+        caixa + peca(6, 30, 59, .36) + peca(5, 66, 64, .38, 0, { dy: -3 }) + peca(4, 54, 29, .38, 0, { dy: -3 }) + `<rect x="3" y="18" width="84" height="5" rx="2.5" fill="${C.rosa}"/>`,
+      ];
+      $("passos").innerHTML = des.map((d, k) => `<li><svg viewBox="0 0 90 90" aria-hidden="true">${d}</svg><p>${CONFIG.textos.passos[k].join("<br>")}</p></li>`).join("");
+      const tam = [6, 8, 10, 11.5, 13, 14.5, 16, 18, 20], folga = (LARGO - 8 - 2 * tam.reduce((a, b) => a + b)) / ULTIMA; let x = 4;
+      $("ordem").innerHTML = tam.map((r, i) => { const o = peca(i, x + r, 612, r / FORMAS[i].r); x += 2 * r + folga; return o; }).join("");
+    }
+    // no final aparece a maior forma que a pessoa fez, com a turma em volta
+    function desenharQuadro(maior) {
+      const f = { fechado: true };
+      $("quadro").innerHTML = peca(maior, 112, 80, 66 / FORMAS[maior].r, 0, f) + peca(maior === 0 ? 1 : 0, 22, 34, 1, 0) + peca(maior === 2 ? 3 : 2, 204, 34, .55, .3) + peca(maior === 3 ? 4 : 3, 22, 122, .48, 0, { dx: 1 }) + peca(maior === 1 ? 5 : 1, 204, 122, .62, .3, f);
+    }
+
+    /* ============================================================
+       SOM (Web Audio, sempre ligado)
+       ============================================================ */
+    const Som = (() => {
+      let ac = null, mestre = null, mudoSolto = false;
+      function garantir() {
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
+          if (!ac || ac.state === "closed") {
+            ac = new AC(); mestre = ac.createGain(); mestre.gain.value = .5;
+            const comp = ac.createDynamicsCompressor(); mestre.connect(comp); comp.connect(ac.destination);
+          }
+          if (ac.state !== "running") { const p = ac.resume(); if (p) p.catch(() => {}); }
+          return ac;
+        } catch (e) { return null; }
+      }
+      function tom(freq, dur, tipo, vol, fim, atraso = 0) {
+        const c = garantir(); if (!c) return;
+        const t = c.currentTime + atraso, o = c.createOscillator(), g = c.createGain();
+        o.type = tipo; o.frequency.setValueAtTime(freq, t);
+        if (fim) o.frequency.exponentialRampToValueAtTime(fim, t + dur);
+        g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol, t + .008); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+        o.connect(g); g.connect(mestre); o.start(t); o.stop(t + dur + .02);
+      }
+      const penta = [0, 2, 4, 7, 9], nota = (i) => 262 * Math.pow(2, (penta[i % 5] + 12 * Math.floor(i / 5)) / 12);
+      return {
+        // o iPhone só libera o som dentro de um toque: toca um som mudo na primeira vez
+        destravar() { const c = garantir(); if (c && !mudoSolto) { mudoSolto = true; const s = c.createBufferSource(); s.buffer = c.createBuffer(1, 1, 22050); s.connect(c.destination); s.start(0); } },
+        botao() { tom(420, .07, "triangle", .25, 620); },
+        solta() { tom(330, .1, "triangle", .22, 200); },
+        bate() { tom(150, .06, "triangle", .16, 90); },
+        junta(i) { tom(nota(i + 1), .16, "triangle", .32, nota(i + 3)); tom(nota(i + 4), .14, "sine", .2, 0, .07); },
+        sol() { [0, 4, 7, 12, 16].forEach((n, i) => tom(523 * Math.pow(2, n / 12), .3, "triangle", .24, 0, i * .08)); },
+        fim() { [7, 5, 3, 0].forEach((n, i) => tom(nota(n), .26, "triangle", .28, 0, i * .13)); },
+      };
+    })();
+    ["touchend", "click", "pointerdown"].forEach((e) => window.addEventListener(e, () => Som.destravar(), { passive: true }));
+    function vibrar(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) { /* ignora */ } }
+
+    /* ============================================================
+       O QUE FICA GUARDADO NO APARELHO (a partida em andamento)
+       ============================================================ */
+    const CHAVE = "bololo_prismo_partida";
+    const ler = () => { try { const j = JSON.parse(localStorage.getItem(CHAVE) || "null"); return j && Array.isArray(j.pecas) && j.pecas.length ? j : null; } catch (e) { return null; } };
+    function guardar() {
+      try {
+        if (!jogando || fim) { if (fim) localStorage.removeItem(CHAVE); return; }
+        localStorage.setItem(CHAVE, JSON.stringify({ pontos, maior, naMao, depois, pecas: corpos.map((b) => [b.nivel, +b.position.x.toFixed(2), +b.position.y.toFixed(2), +b.angle.toFixed(3)]) }));
+      } catch (e) { /* ignora */ }
+    }
+
+    /* ============================================================
+       FÍSICA (matter.min.js, licença MIT)
+       Anda em passos fixos de 1/60 s, para ser igual em qualquer tela
+       ============================================================ */
+    const M = window.Matter;
+    let tela = "inicio", mundo = null, corpos = [], pontos = 0, maior = 0, naMao = 0, depois = 0, maoX = LARGO / 2, espera = 0, jogando = false, fim = false, juntar = [], agora = 0, somBate = 0;
+    function novoMundo() {
+      mundo = M.Engine.create({ positionIterations: 10, velocityIterations: 8 }); corpos = []; juntar = [];
+      const o = { isStatic: true, friction: .4 };
+      M.Composite.add(mundo.world, [M.Bodies.rectangle(LARGO / 2, Y1 + 50, LARGO + 200, 100, o), M.Bodies.rectangle(-50, 0, 100, 2400, o), M.Bodies.rectangle(LARGO + 50, 0, 100, 2400, o)]);
+      const ver = (e) => { for (const { bodyA: a, bodyB: b } of e.pairs) if (a.nivel !== undefined && a.nivel === b.nivel) juntar.push([a, b]); };
+      M.Events.on(mundo, "collisionStart", (e) => { ver(e); for (const { bodyA: a, bodyB: b } of e.pairs) { const n = !a.bateu && a.nivel !== undefined ? a : !b.bateu && b.nivel !== undefined ? b : null; if (n) { n.bateu = true; if (agora > somBate) { somBate = agora + 5; Som.bate(); } } } });
+      M.Events.on(mundo, "collisionActive", ver);
+    }
+    function criar(i, x, y, a = 0, cresce = 1) {
+      const r = FORMAS[i].r, b = M.Bodies.fromVertices(Math.max(r * .9, Math.min(LARGO - r * .9, x)), y, [M.Vertices.hull(contorno(i, 48))], { friction: .35, restitution: .12, density: .001 });
+      b.nivel = i; b.nasceu = agora; b.alto = 0; b.tam = 1; b.rosto = 0; M.Body.setAngle(b, a);
+      if (cresce < 1) { M.Body.scale(b, cresce, cresce); b.tam = cresce; }
+      const g = document.createElementNS("http://www.w3.org/2000/svg", "g"); g.innerHTML = `<path d="${RISCO[i]}" fill="${FORMAS[i].cor}"/><g>${olhosDe(i, { classe: "pisca", atraso: Math.random() * 4 })}</g>`;
+      $("pecas").append(g); b.g = g; b.corpo = g.firstChild; b.cara = g.lastChild;
+      M.Composite.add(mundo.world, b); corpos.push(b); return b;
+    }
+    function tirar(b) { M.Composite.remove(mundo.world, b); corpos.splice(corpos.indexOf(b), 1); b.g.remove(); b.foi = true; }
+    function passo() {
+      agora++; M.Engine.update(mundo, 1000 / 60);
+      // a forma que nasce cresce em alguns passos, para empurrar as vizinhas sem explodir a pilha
+      for (const b of corpos) if (b.tam < 1) { const t = Math.min(1, b.tam + .05), e = t / b.tam; M.Body.scale(b, e, e); b.tam = t; }
+      const pares = juntar; juntar = [];
+      if (!fim) for (const [a, b] of pares) {
+        if (a.foi || b.foi || a.tam < 1 || b.tam < 1) continue;
+        const i = a.nivel, x = (a.position.x + b.position.x) / 2, y = (a.position.y + b.position.y) / 2, ang = a.angle; tirar(a); tirar(b); estouro(x, y, FORMAS[i].cor, FORMAS[i].r);
+        if (i === ULTIMA) { somar(CONFIG.bonusSol); Som.sol(); vibrar([20, 30, 40]); continue; }
+        criar(i + 1, x, y, ang, .7).bateu = true; somar(CONFIG.pontos * (i + 1) * (i + 2) / 2); maior = Math.max(maior, i + 1); if (i + 1 === ULTIMA) Som.sol(); else Som.junta(i); vibrar(12);
+      }
+      // passou da linha: só conta quem já caiu e ficou lá
+      let perigo = false;
+      for (const b of corpos) {
+        const alta = b.bounds.min.y < Y0 && agora - b.nasceu > 60;
+        b.alto = alta ? b.alto + 1 : 0; if (b.alto > 12) perigo = true;
+        if (b.alto > CONFIG.limite && !fim) acabou();
+      }
+      $("linha").classList.toggle("perigo", perigo && !fim);
+      if (espera > 0 && !--espera && !fim) { naMao = depois; depois = sortear(); pintarMao(); guardar(); }
+    }
+    const sortear = () => { let s = Math.random() * CONFIG.chances.reduce((a, b) => a + b); return Math.max(0, CONFIG.chances.findIndex((c) => (s -= c) < 0)); };
+    function somar(n) { pontos += n; pintarPontos(); const p = $("pontos"); p.classList.remove("sobe"); void p.offsetWidth; p.classList.add("sobe"); }
+
+    /* ============================================================
+       DESENHO DO JOGO
+       ============================================================ */
+    const pintarPontos = () => { $("pontos").textContent = pontos.toLocaleString("pt-BR"); };
+    function desenharPecas() {
+      for (const b of corpos) {
+        const { x, y } = b.position, a = giro(b.nivel, b.angle); b.rosto += (a * .3 - b.rosto) * .25;
+        b.g.setAttribute("transform", `translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${b.tam.toFixed(3)})`);
+        b.corpo.setAttribute("transform", `rotate(${grau(b.angle).toFixed(2)})`);
+        b.cara.setAttribute("transform", `translate(0 ${rostoY(b.nivel, b.angle).toFixed(2)}) rotate(${grau(b.rosto).toFixed(2)})`);
+      }
+    }
+    const limitar = (x) => { const r = FORMAS[naMao].r; return Math.max(r, Math.min(LARGO - r, x)); };
+    const maoY = () => Y0 - 8 - FORMAS[naMao].r;
+    function pintarMao() {
+      const some = espera > 0 || fim; maoX = limitar(maoX);
+      $("mao").innerHTML = some ? "" : `<g transform="translate(${maoX.toFixed(2)} ${maoY()})"><g class="incha">${peca(naMao, 0, 0, 1, 0, { dy: 3 })}</g></g>`;
+      $("proxima").lastElementChild.innerHTML = peca(depois, 24, 24, Math.min(1, 17 / FORMAS[depois].r)); guiar();
+    }
+    // a guia vai da peça até a primeira forma que está embaixo
+    function guiar() {
+      const g = $("guia"), some = espera > 0 || fim; let y = Y1; if (!some) for (const b of corpos) if (b.bounds.min.x < maoX && b.bounds.max.x > maoX) y = Math.min(y, b.bounds.min.y);
+      g.setAttribute("x", (maoX - 2).toFixed(2)); g.setAttribute("y", Y0); g.setAttribute("height", some ? 0 : Math.max(0, y - Y0 - 6).toFixed(1));
+    }
+    function estouro(x, y, cor, r) {
+      const g = document.createElementNS("http://www.w3.org/2000/svg", "circle"); g.setAttribute("cx", x); g.setAttribute("cy", y); g.setAttribute("r", r * .9); g.setAttribute("fill", "none"); g.setAttribute("stroke", cor); g.setAttribute("stroke-width", 5); g.setAttribute("class", "estoura");
+      $("efeitos").append(g); setTimeout(() => g.remove(), 320);
+    }
+
+    /* ============================================================
+       PARTIDA
+       ============================================================ */
+    function mostrar(t) { tela = t; for (const k of ["inicio", "jogo"]) $("tela-" + k).hidden = k !== t; }
+    function comecar(salva) {
+      $("janela").hidden = true; $("pecas").innerHTML = $("efeitos").innerHTML = ""; novoMundo(); agora = 0; somBate = 0; espera = 0; fim = false; jogando = true; dedo = null; maoX = LARGO / 2;
+      pontos = 0; maior = 0; naMao = sortear(); depois = sortear();
+      if (salva) { ({ pontos, maior, naMao, depois } = salva); for (const [i, x, y, a] of salva.pecas) criar(i, x, y, a).bateu = true; }
+      mostrar("jogo"); pintarPontos(); pintarMao(); desenharPecas(); $("mesa").focus({ preventScroll: true });
+    }
+    function mover(x) { maoX = limitar(x); const g = $("mao").firstElementChild; if (g) g.setAttribute("transform", `translate(${maoX.toFixed(2)} ${maoY()})`); guiar(); }
+    function soltar() {
+      if (tela !== "jogo" || fim || espera > 0) return;
+      maior = Math.max(maior, naMao); criar(naMao, maoX, maoY()); espera = CONFIG.espera; pintarMao(); Som.solta(); vibrar(8);
+    }
+    let partida = 0;
+    function acabou() {
+      fim = true; espera = 0; pintarMao(); guardar(); vibrar([20, 40, 60]); Ranking.registrar(pontos); Som.fim();
+      for (const b of corpos) b.cara.innerHTML = olhosDe(b.nivel, { fechado: true });
+      const n = ++partida; setTimeout(() => { if (n === partida && tela === "jogo" && fim) mostrarFim(); }, 1300);
+    }
+    function mostrarFim() { $("total").textContent = pontos.toLocaleString("pt-BR"); desenharQuadro(maior); $("janela").hidden = false; $("btn-denovo").focus({ preventScroll: true }); Ranking.mostrar(); }
+
+    /* ============================================================
+       TOQUE E TECLADO
+       ============================================================ */
+    const mesa = $("mesa"); let dedo = null;
+    const xDo = (e) => { const m = mesa.getScreenCTM(); return (e.clientX - m.e) / m.a; };
+    // vale tocar em qualquer lugar da tela do jogo, não só em cima da caixa
+    $("tela-jogo").addEventListener("pointerdown", (e) => { if (dedo !== null || fim || e.target.closest("button")) return; e.preventDefault(); dedo = e.pointerId; try { $("tela-jogo").setPointerCapture(e.pointerId); } catch (x) { /* ignora */ } mover(xDo(e)); });
+    $("tela-jogo").addEventListener("pointermove", (e) => { if (dedo === e.pointerId || dedo === null && e.pointerType === "mouse") mover(xDo(e)); });
+    $("tela-jogo").addEventListener("pointerup", (e) => { if (dedo !== e.pointerId) return; dedo = null; mover(xDo(e)); soltar(); });
+    $("tela-jogo").addEventListener("pointercancel", (e) => { if (dedo === e.pointerId) dedo = null; });
+    window.addEventListener("keydown", (e) => {
+      if (tela !== "jogo" || fim || e.target.closest("button, input")) return;
+      if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); mover(maoX + (e.key === "ArrowLeft" ? -12 : 12)); }
+      else if ((e.key === " " || e.key === "Enter" || e.key === "ArrowDown") && !e.repeat) { e.preventDefault(); soltar(); }
+    });
+
+    let antes = 0, resto = 0;
+    function quadro(t) {
+      const dt = Math.min(50, t - (antes || t)); antes = t;
+      if (tela === "jogo" && mundo) { resto += dt; while (resto >= 1000 / 60) { resto -= 1000 / 60; passo(); } desenharPecas(); if (!espera && !fim) guiar(); }
+      requestAnimationFrame(quadro);
+    }
+    function medir() {
+      const w = innerWidth, h = innerHeight, u = Math.min(w / 390, h / (w > 500 ? 740 : 640));
+      document.documentElement.style.setProperty("--u", u + "px"); document.body.classList.toggle("baixo", h / u < 760);
+    }
+
+    /* ============================================================
+       RANKING DO MÊS (../ranking.js): vale a melhor partida
+       ============================================================ */
+    const Ranking = window.PRISMO_RANKING.criar({ id: "bololo", exemplo: [["BIA", 6120], ["TOMAS", 4960], ["LEO", 3310], ["NINA", 2750], ["DUDA", 1480]], som: () => Som.botao() });
+
+    /* ============================================================
+       BOTÕES
+       ============================================================ */
+    $("btn-jogar").textContent = CONFIG.textos[ler() ? "continuar" : "jogar"];
+    $("btn-jogar").addEventListener("click", () => Ranking.jogar(() => comecar(ler())));
+    $("btn-denovo").addEventListener("click", () => { Som.botao(); comecar(); });
+    document.querySelectorAll("[data-voltar]").forEach((b) => {
+      if (b.id !== "btn-sair") b.innerHTML = '<svg viewBox="0 0 16 26" aria-hidden="true"><path d="M13 3L3 13l10 10" fill="none" stroke="#171614" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      b.addEventListener("click", () => { Som.botao(); guardar(); window.EASY_PRISMY.sair(); }); // volta para a tela principal. A partida fica guardada
+    });
+    document.addEventListener("visibilitychange", () => { if (document.hidden) guardar(); });
+    window.addEventListener("pagehide", guardar);
+    window.addEventListener("resize", () => { if (document.activeElement !== Ranking.campo) medir(); }); // o teclado aberto não encolhe a tela
+    document.addEventListener("contextmenu", (e) => { if (e.target !== Ranking.campo) e.preventDefault(); });
+
+    medir(); desenharInicio(); requestAnimationFrame(quadro);
+  </script>
+</body>
+</html>
