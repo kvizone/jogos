@@ -120,6 +120,9 @@
     #guarda-box.perto { color: #fff; animation: pisca3 .3s steps(2) infinite; }
     #guarda-box.perto .barra i { background: #fff; }
     @keyframes pisca3 { 50% { opacity: .45; } }
+    #b-pausa { position: absolute; z-index: 5; right: calc(var(--u) * 8 + var(--sr)); top: calc(var(--u) * 26); width: calc(var(--u) * 20); height: calc(var(--u) * 20); min-height: 0; padding: 0; display: flex; align-items: center; justify-content: center; gap: calc(var(--u) * 3); background: var(--p); border: 0; }
+    #b-pausa[hidden] { display: none; } #b-pausa i { width: calc(var(--u) * 3); height: calc(var(--u) * 9); background: var(--s); } #b-pausa::after { content: ""; position: absolute; inset: calc(var(--u) * -4); }
+    #pausa .btn { width: calc(var(--u) * 110); }
     .barra { height: calc(var(--u) * 3); background: var(--p); }
     .barra i { display: block; height: 100%; width: 100%; background: var(--s); }
 
@@ -293,7 +296,8 @@
       </div>
     </section>
 
-    <div id="pausa" hidden>PAUSADO<small>Toque ou aperte qualquer tecla para continuar.</small></div>
+    <button id="b-pausa" type="button" aria-label="Pausar" hidden><i></i><i></i></button>
+    <div id="pausa" hidden>PAUSADO<button id="btn-continuar" class="btn" type="button">Continuar</button><button id="btn-sair" class="btn sec" type="button">Início</button></div>
   </div>
   <div id="girar" hidden><img src="img/gata1.png" alt="" />Vire o celular<small>O Gatinete é jogado com o celular deitado.</small></div>
 
@@ -960,7 +964,7 @@
     function joyPadrao() { joy.ox = 34 + SL; joy.oy = A - 24; joy.x = 0; joy.y = 0; posJoy(); }
     function pontoPalco(e) { const r = palco.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * L, y: (e.clientY - r.top) / r.height * A }; }
     palco.addEventListener("pointerdown", (e) => {
-      if (estado === "pausa") { retomar(); return; }
+      if (estado === "pausa") { if (!e.target.closest("button")) retomar(); return; }
       if (!emJogo() || e.target.closest("button")) return;
       e.preventDefault(); Som.destravar();
       const p = pontoPalco(e);
@@ -991,7 +995,7 @@
     function marcar(id) { const el = $(id); el.classList.add("on"); setTimeout(() => el.classList.remove("on"), 140); }
     palco.addEventListener("contextmenu", (e) => e.preventDefault());
     window.addEventListener("keydown", (e) => {
-      if (estado === "pausa") { retomar(); return; }
+      if (estado === "pausa") { if (e.key !== "Tab" && !(e.target.closest && e.target.closest("#pausa button"))) retomar(); return; }
       if (e.target.closest && e.target.closest("input")) return;
       const k = e.key;
       if (!emJogo()) return;
@@ -1864,7 +1868,7 @@
        ============================================================ */
     function mostrar(nome) {
       $("tela-inicio").hidden = nome !== "inicio"; $("tela-fim").hidden = nome !== "fim";
-      $("hud").hidden = nome !== "jogo"; $("dicas").hidden = nome !== "jogo" || toque; if (nome !== "jogo") $("alerta").hidden = true; $("controles").hidden = nome !== "jogo" || !toque; $("turbo").hidden = toque;
+      $("hud").hidden = $("b-pausa").hidden = nome !== "jogo"; $("dicas").hidden = nome !== "jogo" || toque; if (nome !== "jogo") $("alerta").hidden = true; $("controles").hidden = nome !== "jogo" || !toque; $("turbo").hidden = toque;
     }
     function medir() {
       const vw = window.innerWidth, vh = window.innerHeight;
@@ -2009,6 +2013,9 @@
     });
     $("btn-de-novo").addEventListener("click", () => { if (lerNomeGuardado()) comecar(); else voltarInicio(); });
     $("btn-inicio").addEventListener("click", voltarInicio);
+    $("b-pausa").addEventListener("click", () => { $("b-pausa").blur(); pausar(); });
+    $("btn-continuar").addEventListener("click", retomar);
+    $("btn-sair").addEventListener("click", () => { $("pausa").hidden = true; voltarInicio(); });
     $("btn-salvar").addEventListener("click", salvarAutomatico);
     document.querySelectorAll("#veiculos button").forEach((b) => b.addEventListener("click", () => escolherVeiculo(b.dataset.v)));
     document.querySelectorAll("#modos button").forEach((b) => b.addEventListener("click", () => escolherModo(Number(b.dataset.m))));

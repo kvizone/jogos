@@ -93,6 +93,12 @@
     /* fim: menor e transparente, a partida continua aparecendo atrás */
     #tela-fim { position: fixed; inset: 0; z-index: 9; display: flex; align-items: center; justify-content: center; padding: 16px; animation: aparece .25s both; }
     #tela-fim .modal { width: 100%; max-width: 236px; padding: 18px 18px 18px; text-align: center; background: rgba(44, 18, 64, .62); animation: pula .38s cubic-bezier(.2, 1.5, .4, 1) both; }
+    /* sair no meio da partida */
+    #btn-casa { position: absolute; z-index: 5; left: 5px; top: 24px; width: 22px; height: 22px; padding: 0; display: grid; place-items: center; color: var(--creme); background: rgba(44, 18, 64, .62); border: 0; }
+    #btn-casa[hidden] { display: none; } #btn-casa svg { width: 11px; height: 10px; }
+    #sair { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(44, 18, 64, .55); } #sair.oculto { display: none; }
+    #sair .modal { width: 100%; max-width: 250px; padding: 20px 18px 18px; text-align: center; background: #2c1240; } #sair h2 { margin: 0 0 14px; font: 28px/1 var(--fonte); color: var(--creme); }
+    #sair .btn { height: 46px; padding-bottom: 6px; font-size: 26px; box-shadow: inset 0 -6px 0 var(--ambar); } #sair .btn.segundo { margin-top: 8px; box-shadow: inset 0 -6px 0 var(--roxo); } #sair .btn:active { padding: 4px 0 0; box-shadow: none; }
     @keyframes aparece { from { opacity: 0; } }
     @keyframes pula { from { transform: translateY(30px) scale(.92); } }
     #fim-placar { margin: 0; font: 64px/.9 var(--fonte); color: var(--amarelo); }
@@ -112,6 +118,7 @@
   <div id="palco">
     <div id="quadro">
       <canvas id="tela"></canvas>
+      <button id="btn-casa" type="button" aria-label="Sair da partida" hidden><svg viewBox="0 0 11 10" shape-rendering="crispEdges" aria-hidden="true"><path d="M5 0h1v1h1v1h1v1h1v1h1v1h1v1H9v4H7V7H4v3H2V6H0V5h1V4h1V3h1V2h1V1h1z" fill="currentColor"/></svg></button>
       <section id="historia" class="oculto" aria-live="polite">
         <button id="btn-pular" class="degrau" style="--d: 1.5px" type="button">Pular</button>
         <div class="caixa degrau">
@@ -122,6 +129,14 @@
       </section>
     </div>
   </div>
+
+  <section id="sair" class="oculto" role="dialog" aria-modal="true" aria-labelledby="t-sair">
+    <div class="modal degrau">
+      <h2 id="t-sair">Sair da partida?</h2>
+      <button id="sair-sim" class="btn degrau" type="button">Sair</button>
+      <button id="sair-nao" class="btn segundo degrau" type="button">Continuar</button>
+    </div>
+  </section>
 
   <section id="tela-fim" class="oculto" role="dialog" aria-modal="true" aria-label="Fim de jogo">
     <div class="modal degrau">
@@ -546,7 +561,7 @@
     }
 
     function onBaixo(e) {
-      if (tela !== "jogo" || (e.pointerType === "mouse" && e.button !== 0)) return;
+      if (tela !== "jogo" || saindo || e.target.closest("button") || (e.pointerType === "mouse" && e.button !== 0)) return;
       if (mira.ativa && !e.isPrimary) return;      // segundo dedo não rouba a mira
       try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* opcional */ }
       mira.ativa = true;
@@ -1404,10 +1419,12 @@
     }
 
     let ultimo = 0;
-    let pausado = false;
+    let pausado = false, saindo = false;   // saindo: a pergunta "Sair da partida?" está aberta
+    function perguntarSair(sim) { saindo = sim; mira.ativa = false; if (sim) somDaChuva(0); document.getElementById("sair").classList.toggle("oculto", !sim); }
     function loop(agora) {
       requestAnimationFrame(loop);
-      if (pausado || document.hidden) { ultimo = 0; return; }
+      document.getElementById("btn-casa").hidden = tela !== "jogo" || estado === "fim";
+      if (pausado || saindo || document.hidden) { ultimo = 0; return; }
       if (!ultimo) ultimo = agora;
       const dt = Math.min(0.05, Math.max(0, (agora - ultimo) / 1000));
       ultimo = agora;
@@ -1434,6 +1451,9 @@
       document.getElementById("btn-jogar").addEventListener("click", () => { if (!exigirNome()) return; garantirAudio(); tocar("botao"); começar(true); });
       document.getElementById("btn-de-novo").addEventListener("click", () => { tocar("botao"); começar(false); });
       document.getElementById("btn-menu").addEventListener("click", () => { tocar("botao"); abrirMenu(); });
+      document.getElementById("btn-casa").addEventListener("click", () => { tocar("botao"); perguntarSair(true); });
+      document.getElementById("sair-nao").addEventListener("click", () => { tocar("botao"); perguntarSair(false); });
+      document.getElementById("sair-sim").addEventListener("click", () => { tocar("botao"); perguntarSair(false); abrirMenu(); });
       document.getElementById("btn-salvar").addEventListener("click", salvarAutomatico);
       campoNome().value = lerNomeGuardado();
       campoNome().addEventListener("input", () => { campoNome().classList.remove("treme"); avisoNome(""); });

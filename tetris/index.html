@@ -132,6 +132,8 @@
       #tela-jogo { gap: 12px; }
     }
     @media (max-height: 600px) { .cartao .topo { height: 48px; margin-bottom: 10px; } .placar { font-size: 60px; } .botoes { margin-top: 12px; gap: 14px; } }
+    /* celular deitado: as caixas em dois por dois, senão a pausa some atrás dos botões */
+    @media (orientation: landscape) and (max-height: 500px) { #tela-jogo { padding-top: calc(env(safe-area-inset-top) + 10px); padding-bottom: calc(env(safe-area-inset-bottom) + 12px); } .lado { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(0, 1fr); gap: 14px; } .lado > * { min-height: 0; } #btn-pausa { height: auto; margin: 0; } }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; } }
   </style>
 </head>

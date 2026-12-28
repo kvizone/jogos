@@ -46,6 +46,12 @@
     @keyframes pulsa { 0%, 70%, 100% { scale: 1; } 80% { scale: 1.035 .97; } 88% { scale: .985 1.03; } }
     button:focus-visible, a:focus-visible { outline: calc(var(--u) * 3) solid var(--rosa); outline-offset: calc(var(--u) * 2); }
 
+    /* sair no meio da partida */
+    #btn-casa { position: absolute; z-index: 6; left: calc(var(--u) * 17); top: calc(env(safe-area-inset-top) + var(--u) * 17); width: calc(var(--u) * 38); height: calc(var(--u) * 38); display: grid; place-items: center; padding: 0; color: var(--preto); background: var(--creme); border: calc(var(--u) * 3.2) solid var(--preto); border-radius: 50%; }
+    #btn-casa[hidden] { display: none; } #btn-casa::after { content: ""; position: absolute; inset: calc(var(--u) * -8); } #btn-casa svg { width: 54%; height: 54%; } #btn-casa:active svg { scale: .86; }
+    #dialogo-sair { margin: auto; width: calc(var(--u) * 280); border: calc(var(--u) * 4) solid var(--preto); border-radius: calc(var(--u) * 20); background: var(--creme); color: var(--preto); padding: calc(var(--u) * 24) calc(var(--u) * 20); text-align: center; }
+    #dialogo-sair::backdrop { background: rgba(23, 22, 20, .6); } #dialogo-sair h2 { font-size: calc(var(--u) * 18); line-height: 1.2; margin-bottom: calc(var(--u) * 18); } #dialogo-sair .btn { width: 100%; } #dialogo-sair .btn + .btn { margin-top: calc(var(--u) * 11); }
+
     #btn-mudo {
       position: absolute; z-index: 6; right: calc(var(--u) * 14);
       top: calc(env(safe-area-inset-top) + var(--u) * 14);
@@ -185,6 +191,8 @@
       </div>
     </section>
 
+    <button id="btn-casa" type="button" aria-label="Sair da partida" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 12l9-8 9 8M6 10v10h12V10"/></svg></button>
+    <dialog id="dialogo-sair"><h2>Sair da partida?</h2><button id="btn-sim" type="button" class="btn principal">SAIR</button><button id="btn-nao" type="button" class="btn">CONTINUAR</button></dialog>
     <button id="btn-mudo" type="button" aria-label="Som">
       <svg viewBox="0 0 38 38" aria-hidden="true"><circle cx="19" cy="19" r="17" fill="#fff6e6" stroke="#171614" stroke-width="3.2"/><path d="M10 15h4l6-5v18l-6-5h-4z" fill="#171614"/><path class="onda" d="M24 14q4 5 0 10" fill="none" stroke="#171614" stroke-width="2.8" stroke-linecap="round"/><path class="mudo" d="M23 15l6 8m0-8l-6 8" stroke="#f8135b" stroke-width="3" stroke-linecap="round"/></svg>
     </button>
@@ -1076,15 +1084,20 @@
        ============================================================ */
     function loop(agora) {
       const dt = limitar((agora - (ultimoTempo || agora)) / 1000, 0, 0.034); ultimoTempo = agora;
-      atualizar(dt); desenhar(); requestAnimationFrame(loop);
+      $("btn-casa").hidden = !(estado === "jogando");
+      if (!$("dialogo-sair").open) atualizar(dt);
+      desenhar(); requestAnimationFrame(loop);
     }
-    palco.addEventListener("pointerdown", (e) => { if (e.target.closest("button, input, label, a, ol")) return; if (estado === "jogando") { e.preventDefault(); Som.destravar(); soltar(); } else if (document.activeElement === campoNome) campoNome.blur(); });
-    window.addEventListener("keydown", (e) => { if (e.repeat || estado !== "jogando") return; if (e.key === " " || e.key === "Enter") { e.preventDefault(); Som.destravar(); soltar(); } });
+    palco.addEventListener("pointerdown", (e) => { if (e.target.closest("button, input, label, a, ol, dialog")) return; if (estado === "jogando") { e.preventDefault(); Som.destravar(); soltar(); } else if (document.activeElement === campoNome) campoNome.blur(); });
+    window.addEventListener("keydown", (e) => { if (e.repeat || estado !== "jogando" || $("dialogo-sair").open) return; if (e.key === " " || e.key === "Enter") { e.preventDefault(); Som.destravar(); soltar(); } });
     palco.addEventListener("contextmenu", (e) => e.preventDefault());
     window.addEventListener("resize", medir);
     $("btn-jogar").addEventListener("click", jogar);
     $("btn-de-novo").addEventListener("click", iniciarPartida);
     $("btn-inicio").addEventListener("click", voltarInicio);
+    $("btn-casa").addEventListener("click", () => { Som.botao(); $("dialogo-sair").showModal(); });
+    $("btn-sim").addEventListener("click", () => { $("dialogo-sair").close(); voltarInicio(); });
+    $("btn-nao").addEventListener("click", () => $("dialogo-sair").close());
     btnSalvar.addEventListener("click", salvarAutomatico);
     campoNome.addEventListener("input", () => { campoNome.classList.remove("treme"); avisoNome(""); });
     campoNome.addEventListener("blur", () => setTimeout(() => { window.scrollTo(0, 0); medir(); }, 120));
