@@ -1258,11 +1258,11 @@ export function criarCena(canvas, opcoes = {}) {
   canvas.addEventListener('pointerdown', e => { if (opcoes.semGiro) return; arrasto = { x: e.clientX, a: S.alvoAngulo, id: e.pointerId }; canvas.setPointerCapture(e.pointerId); });
   canvas.addEventListener('pointermove', e => {
     if (!arrasto || e.pointerId !== arrasto.id) return;
-    S.alvoAngulo = arrasto.a - (e.clientX - arrasto.x) / canvas.clientWidth * Math.PI * 1.6;
+    S.alvoAngulo = arrasto.a - (e.clientX - arrasto.x) / Math.min(canvas.clientWidth, 480) * Math.PI * 2.5;   // uma passada de dedo dá a volta inteira
   });
   const fimArrasto = () => { arrasto = null; };
   canvas.addEventListener('pointerup', fimArrasto); canvas.addEventListener('pointercancel', fimArrasto);
-  canvas.style.touchAction = 'pan-y';
+  canvas.style.touchAction = 'none';   // com 'pan-y' o navegador cortava o giro quando o dedo descia um pouco
 
   function posicionarCamera() {
     const dist = 10 / S.zoom, alvoY = 1.25;
@@ -1279,10 +1279,21 @@ export function criarCena(canvas, opcoes = {}) {
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (!w || !h) return;
     renderer.setSize(w, h, false); camera.aspect = w / h;
-    // cabe a máquina inteira: o que apertar mais (altura ou largura) manda
-    const d = 10, alturaV = 2 * Math.atan(3.05 / d), larguraV = 2 * Math.atan(1.85 / d / (w / h));
-    camera.fov = THREE.MathUtils.radToDeg(Math.max(alturaV, larguraV));
-    camera.updateProjectionMatrix();
+    lente();
+  }
+  // Enquadramento: em que pedaço da tela a máquina aparece. A tela 3D ocupa tudo o tempo todo e só a lente anda,
+  // então dá para passar da vitrine para a jogada sem corte. r: retângulo em px. y: altura que fica no meio. meia: metade da altura vista
+  function alvoQuadro() {
+    const w = canvas.clientWidth, h = canvas.clientHeight, q = S.quadroAlvo || {}, r = q.r || { x: 0, y: 0, w, h }, esc = Math.min(r.h / 2 / (q.meia || 3.05), r.w / 2 / (q.larg || 1.85));
+    return { esc, cx: r.x + r.w / 2, cy: r.y + r.h / 2 + ((q.y ?? 1.25) - 1.25) * esc };
+  }
+  function lente() {
+    const w = canvas.clientWidth, h = canvas.clientHeight, q = S.quadro || (S.quadro = alvoQuadro()); if (!w || !h) return;
+    camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(h / 2 / q.esc / 10)); camera.aspect = w / h; camera.setViewOffset(w, h, w / 2 - q.cx, h / 2 - q.cy, w, h);
+  }
+  function andarQuadro(dt) {
+    const a = alvoQuadro(), q = S.quadro || (S.quadro = a), k = 1 - Math.exp(-dt * 8); let anda = false;
+    for (const e of ['esc', 'cx', 'cy']) { const d = a[e] - q[e]; if (Math.abs(d) > 0.05) { q[e] += d * k; anda = true; } else q[e] = a[e]; } if (anda) lente();
   }
   new ResizeObserver(tamanho).observe(canvas); tamanho();
 
@@ -1317,7 +1328,9 @@ export function criarCena(canvas, opcoes = {}) {
     S.porta += (alvoPorta - S.porta) * Math.min(1, dt * (alvoPorta ? 9 : 4));
     maq.porta.rotation.x = -S.porta * 1.15;
     for (const p of pels) if (p.obj.userData.brilho) p.obj.userData.brilho.scale.setScalar(0.6 + 0.5 * Math.abs(Math.sin(agora / 300)));
-    maq.alavanca.rotation.z = -S.mexer.x * 0.35; maq.alavanca.rotation.x = S.mexer.z * 0.35;
+    // a alavanca faz parte da máquina: com a máquina girada, a inclinação precisa girar junto, senão "para trás" parece "para o lado"
+    { const c = Math.cos(S.angulo), s = Math.sin(S.angulo), ax = S.mexer.x * c + S.mexer.z * s, az = -S.mexer.x * s + S.mexer.z * c, k = Math.min(1, dt * 18); S.lx = (S.lx || 0) + (ax - (S.lx || 0)) * k; S.lz = (S.lz || 0) + (az - (S.lz || 0)) * k; maq.alavanca.rotation.z = -S.lx * 0.42; maq.alavanca.rotation.x = S.lz * 0.42; }
+    andarQuadro(dt);
     posicionarCamera();
     if (!semDesenho) renderer.render(cena, camera);
   }
@@ -1329,6 +1342,9 @@ export function criarCena(canvas, opcoes = {}) {
     pausar() { rodando = false; }, continuar() { if (!rodando) { rodando = true; ultimo = performance.now(); requestAnimationFrame(animar); } },
     passo, render: () => renderer.render(cena, camera),
     set angulo(a) { S.alvoAngulo = S.angulo = a; },
+    // volta a ficar de frente pelo caminho mais curto
+    deFrente() { const f = opcoes.angulo ?? -0.32; S.alvoAngulo = f + Math.round((S.alvoAngulo - f) / (Math.PI * 2)) * Math.PI * 2; },
+    enquadrar(q, ja) { S.quadroAlvo = q; if (ja) { S.quadro = null; lente(); } },
     aoEvento(f) { S.evento = f; },
     mirar() { if (S.fase === 'parada') { S.fase = 'mirando'; S.ocioso = 0; S.alvoAbertura = 0.12; } },
     acordarMaquina() { S.ocioso = 0; },   // alguém mexeu: para de chamar e volta a contar
@@ -1336,6 +1352,8 @@ export function criarCena(canvas, opcoes = {}) {
     tremer(f = 1) { S.tremor = Math.max(S.tremor, f); },
     get chamando() { return S.fase === 'parada' && S.ocioso > OCIOSO; },
     portaNaTela() { return this.tela(-0.5, -0.82, CAIXA.meia + 0.17); },
+    // onde um ponto vai estar quando o enquadramento terminar de andar
+    fendaDepois() { const q = S.quadro; S.quadro = alvoQuadro(); lente(); posicionarCamera(); camera.updateMatrixWorld(); const p = this.fendaNaTela(); S.quadro = q; lente(); return p; },
     fendaNaTela() { return this.tela(0.42, -0.88, CAIXA.meia + 0.16); },
     mexer(x, z) { S.mexer.x = x; S.mexer.z = z; },
     // forte vem do servidor; aoFim avisa quando a garra volta pro lugar
