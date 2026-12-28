@@ -1,6 +1,6 @@
 // Ferramentas de cenário do Plushover: blocos fofos, peças torneadas, adesivos e pisos.
 // Tudo que é criado entra no "grupo da vez" (emGrupo), assim cada módulo monta o seu pedaço.
-import { THREE, comMapa, ROSA, AZUL, AMARELO, CREME, toon, matContorno, malha, caixaArred } from './base.js?v=7';
+import { THREE, comMapa, ROSA, AZUL, AMARELO, CREME, toon, matContorno, malha, caixaArred } from './base.js?v=8';
 export const ROXO = 0x7b5cff, VERDE = 0x53d37e, CEU = 0x8fd9f2, VERM = 0xff472f, ROSAC = 0xff8fc0, LILAS = 0xb9a3ff, L = 14;
 let fixo = new THREE.Group(), texturas = new THREE.Group(); export const emGrupo = (f, t) => { fixo = f; texturas = t; };
 export const claro = (c, k) => new THREE.Color(c).lerp(new THREE.Color(0xffffff), k).getHex(), escuro = (c, k) => new THREE.Color(c).lerp(new THREE.Color(0x1b1450), k).getHex();
@@ -62,3 +62,6 @@ export function chao(m, l0, l1, { x0 = -L / 2, x1 = L / 2, y = 0, cor = m.cor, t
 export const corpo = (c) => (c.barriga || c.mergulho ? 0.66 : c.tombo > 0 ? 0.78 : 0.55), ALTURA = 1.5;
 // tira o bichinho de dentro de um objeto, um pouquinho por vez, e zera a velocidade que o levava para lá
 export function sai(c, nx, nl, falta, max = 0.15) { if (falta <= 0) return; const k = Math.min(max, falta), v = c.vx * nx + c.vd * nl; c.x += nx * k; c.d += nl * k; if (v < 0) { c.vx -= v * nx; c.vd -= v * nl; } }
+
+// recados do cenário para os efeitos (caixa caiu, placa rachou, cogumelo apertado...)
+export const recados = []; export const avisa = (tipo, m, x, l, y = 0, cor = 0) => { if (recados.length < 30) recados.push({ tipo, x, d: m.d0 + l, y: m.y0 + y, cor }); };

@@ -1,10 +1,10 @@
 // A pista do Plushover: monta os módulos sorteados em fila e responde onde é chão, o que se mexe e o que aparece.
 // d = distância percorrida (o mundo anda para -z). x = lado. y = altura.
-import { THREE, traco, ROSA, AZUL, AMARELO, CREME, matContorno, esferaB, assar, comMapa } from './base.js?v=7';
-import { criarBoneco } from './bonecos.js?v=7';
-import { ROXO, L, bloco, cil, peca, torno, seta, placa, xadrez, somb, contato, noChao, adesivo, tela, chao, lajota, emGrupo, ceu, corpo, sai } from './pecas.js?v=7';
-import { MODULOS, CATEGORIAS, sorteia, desenhaGarra, poseGarra } from './modulos.js?v=7';
-export { corpo, sai, adesivo, noChao, lajota, tela, L, bloco, cil, peca, ceu, desenhaGarra, poseGarra, MODULOS, CATEGORIAS, sorteia };
+import { THREE, traco, ROSA, AZUL, AMARELO, CREME, matContorno, esferaB, assar, comMapa } from './base.js?v=8';
+import { criarBoneco } from './bonecos.js?v=8';
+import { ROXO, L, bloco, cil, peca, torno, seta, placa, xadrez, somb, contato, noChao, adesivo, tela, chao, lajota, emGrupo, ceu, corpo, sai, avisa, recados } from './pecas.js?v=8';
+import { MODULOS, CATEGORIAS, sorteia, desenhaGarra, poseGarra } from './modulos.js?v=8';
+export { corpo, sai, recados, adesivo, noChao, lajota, tela, L, bloco, cil, peca, ceu, desenhaGarra, poseGarra, MODULOS, CATEGORIAS, sorteia };
 await Promise.race([document.fonts?.load?.('800 40px Unbounded'), new Promise((r) => setTimeout(r, 2500))]).catch(() => {});   // as placas são pintadas com esta letra
 export const mundo = new THREE.Scene(), NADA = -99;
 // sorteio com semente: na sala, todos os aparelhos sorteiam a mesma coisa
@@ -143,7 +143,7 @@ let vez = 0;
 export function desenhaPista(tempo, dt, foco) {
   const z = foco.d || 0; if (vez++ % 10 === 0) { for (const m of trechos) { const a = m.d0 - z, b = m.d0 + m.comp - z; m.g.visible = b > -16 && a < 72; const p = a < 30; if (p !== m.perto) { m.perto = p; for (const o of m.linhas) o.visible = p; } } for (const o of plateia) { const f = -o.position.z - z; o.visible = f < 84 && f > -16; } }
   for (const m of trechos) if (m.g.visible) for (const o of m.obs) o.desenha(dt, o.some ? some(o, m.d0 + o.l, foco, dt) : 1);
-  for (const g of garras) { g.g.position.set(g.x, g.h, -(g.d - g.m.d0)); poseGarra(g.dedos, g.abre); const s = g.minha ? 1 : some(g, g.d, foco, dt); g.g.scale.set(1.2 * s, 1.2, 1.2 * s); g.g.visible = s > 0.01; const v = g.est === 'mira' || g.est === 'trava' || g.est === 'desce'; g.alvo.visible = v; g.alvo.position.x = g.x; g.alvo.position.z = -(g.d - g.m.d0); const q = g.est === 'mira' ? 1.3 : 1.02 + Math.sin(tempo * 30) * 0.05; g.alvo.scale.set(q, 1, q); g.anel.material.opacity = g.est === 'mira' ? 0.6 : 1; }
+  for (const g of garras) { g.g.position.set(g.x, g.h, -(g.d - g.m.d0)); poseGarra(g.dedos, g.abre); const s = g.minha ? 1 : some(g, g.d, foco, dt); g.g.scale.set(1.2 * s, 1.2, 1.2 * s); g.g.visible = s > 0.01; const v = g.est === 'mira' || g.est === 'trava' || g.est === 'desce'; g.alvo.visible = v; g.alvo.position.x = g.x; g.alvo.position.z = -(g.d - g.m.d0); const q = g.est === 'mira' ? 1.3 : 1.02 + Math.sin(tempo * 30) * 0.05; g.alvo.scale.set(q, 1, q); if (v) { const u = g.est === 'mira' ? 0 : g.est === 'trava' ? 1 - Math.max(0, g.t) / g.trava : 1; g.pisca = (g.pisca || 0) + dt * (3 + 11 * u); const liga = g.pisca % 1 < 0.55; if (liga && !g.liga) avisa('pisca', g.m, g.x, g.d - g.m.d0, 0, u); g.liga = liga; g.anel.material.opacity = liga ? 1 : 0.3; g.anel.material.color.setHex(liga && u > 0.25 ? 0xff1f3d : ROSA); } else g.pisca = 0; }
   for (const e of enfeite) { e.g.position.x = e.x + Math.sin(tempo * 0.7 + e.i * 2) * 0.9; e.g.rotation.z = Math.cos(tempo * 0.7 + e.i * 2) * 0.03; e.g.visible = z < 40; }
   for (const q of nuvens) { if (q.fixa) continue; if (q.boneco) { const b = q.boneco; b.cab.rotation.z = Math.sin(tempo * 1.3 + q.f) * 0.08; b.bracos.forEach((p, i) => { p.rotation.x = -2.4; p.rotation.z = (i ? 1 : -1) * (0.45 + Math.sin(tempo * 3 + q.f + i) * 0.25); }); continue; } q.g.position.x = q.x + Math.sin(tempo * 0.3 + q.f) * 0.7; if (q.gira) q.g.rotation.y = tempo * 0.9 + q.f; if (q.balao) { q.g.position.y = q.y + Math.sin(tempo * 0.5 + q.f) * 0.5; q.g.rotation.y = tempo * 0.12 + q.f; } }
 }
