@@ -1,4 +1,4 @@
-// Easy Prismy: a tela principal dos minijogos (Linguiça, Ladrilho, Queeeeen!, Soneca, Jujuba, Borboleta, Chiclete, Cobogó e Tetris de 60 segundos).
+// Easy Prismy: a tela principal dos minijogos (Linguiça, Ladrilho, Queeeeen!, Soneca, Jujuba, Borboleta, Chiclete, Cobogó, Tetris de 60 segundos e Fry Fly de escorregar).
 // Todos os jogos saem para o endereço abaixo. Se a página mudar de lugar, é só trocar aqui.
 window.EASY_PRISMY = {
   pagina: "/jogos/easy-prismy/",
