@@ -1,7 +1,7 @@
 // Elenco do Plushover.
 // Todo mundo usa o MESMO corpo (tronco, braços, pernas e cabeça do mesmo tamanho e no mesmo lugar).
 // O que muda é cor, orelha, carinha e rabo. Por isso qualquer roupa serve em qualquer personagem.
-import { traco, THREE, ROSA, AZUL, AMARELO, CREME, toon, malha, esfera, casca, tinta, oval, linhaCurva, bigodes, rabo, bola, par, pinta, cone, olho, olhos, rosado, sorriso, tubo, assar, pelo, costura, esferaP, caixaArred } from './base.js?v=9';
+import { traco, THREE, ROSA, AZUL, AMARELO, CREME, toon, malha, esfera, casca, tinta, oval, linhaCurva, bigodes, rabo, bola, par, pinta, cone, olho, olhos, rosado, sorriso, tubo, assar, pelo, costura, esferaP, caixaArred } from './base.js?v=10';
 
 export const ALTURA_CHAO = 0.33;               // distância do centro do corpo até o chão
 const TRONCO = { p: [0, -0.13, 0], e: [0.175, 0.155, 0.15] };
@@ -33,12 +33,6 @@ function bocaH(x, cy, l, cor = tinta) {
 }
 
 export const ELENCO = {
-  pamonha: { nome: 'Pamonha', fundo: '#ffb11f', cor: 0xffb11f, perna: 0x171614, pe: 0xff472f, mao: 0xfff6e6,
-    tronco: (x) => { x.strokeStyle = tinta; x.lineWidth = 9; x.fillStyle = '#ffa000'; x.beginPath(); x.roundRect(150, 250, 212, 80, 18); x.fill(); x.stroke(); linhaCurva(x, [[226, 70], [222, 150]], 7); linhaCurva(x, [[286, 70], [290, 150]], 7); },
-    cabeca(g) { const r = malha(esfera, toon(CREME), [0, 0.1, 0.075], [0.17, 0.15, 0.135], 0.022); g.add(r);
-      r.add(casca((x, w, hh) => { x.fillStyle = tinta; x.beginPath(); x.moveTo(0, 0); x.lineTo(512, 0); x.lineTo(512, 215); x.quadraticCurveTo(440, 250, 360, 205); x.quadraticCurveTo(300, 255, 240, 208); x.quadraticCurveTo(170, 250, 110, 205); x.quadraticCurveTo(50, 240, 0, 215); x.closePath(); x.fill();
-        const cy = hh * 0.7; par((s) => { oval(x, 256 + s * 66, cy, 14, 19, tinta); oval(x, 256 + s * 112, cy + 36, 22, 11, 'rgba(255,111,154,.75)'); }); x.fillStyle = '#f8135b'; x.strokeStyle = tinta; x.lineWidth = 8; x.beginPath(); x.moveTo(222, cy + 34); x.quadraticCurveTo(256, cy + 92, 290, cy + 34); x.closePath(); x.fill(); x.stroke(); }, 2.1, 1.8)); },
-    topo: (g) => cone(g, 0xffb11f, [-0.09, 0.335, -0.02], 0.06, 0.12, [1, 1, 0.7], [0, 0, 0.3], 0.022) },
   gata: { nome: 'Gata', fundo: '#ff8fc0', cor: 0x2e2a38, unha: 0x4b4559, tronco: (x) => { x.fillStyle = '#fff6e6'; x.beginPath(); x.moveTo(150, 190); x.lineTo(176, 122); x.lineTo(204, 158); x.lineTo(228, 98); x.lineTo(256, 142); x.lineTo(284, 98); x.lineTo(308, 158); x.lineTo(336, 122); x.lineTo(362, 190); x.quadraticCurveTo(396, 400, 256, 402); x.quadraticCurveTo(116, 400, 150, 190); x.fill(); costura(x, [[176, 300], [256, 408], [336, 300]], '#e2cfb4', 5); },
     cabeca(g, h) { orelhaP(g, 0x2e2a38, ROSA);
       h.add(casca((x, w, hh) => { const cy = hh * 0.5; par((s) => { const cx = 256 + s * 92; if (humor) { olhoH(x, cx, cy, 36, '#ffd23f', '#ffe36b'); return; } x.save(); x.beginPath(); x.ellipse(cx, cy, 50, 40, 0, 0, Math.PI * 2); x.clip(); const ir = x.createLinearGradient(0, cy - 20, 0, cy + 38); ir.addColorStop(0, '#ffb11f'); ir.addColorStop(1, '#ffe36b'); x.fillStyle = ir; x.fill(); oval(x, cx + s * 4, cy + 6, 9, 30, tinta); oval(x, cx + s * 4 + 13, cy + 2, 8, 8, '#fff'); x.fillStyle = '#2e2a38'; x.fillRect(cx - 60, cy - 60, 120, 52); x.restore(); x.beginPath(); x.ellipse(cx, cy, 50, 40, 0, 0, Math.PI * 2); x.lineWidth = 10; x.strokeStyle = tinta; x.stroke(); linhaCurva(x, [[cx - 54, cy - 8], [cx + 54, cy - 8]], 11); });
@@ -62,11 +56,6 @@ export const ELENCO = {
       h.add(casca((x, w, hh) => { const cy = hh * 0.58; par((s) => { if (humor) olhoH(x, 256 + s * 80, cy, 27); else { linhaCurva(x, [[256 + s * 50, cy - 6], [256 + s * 80, cy + 16], [256 + s * 112, cy - 6]], 11); linhaCurva(x, [[256 + s * 108, cy - 2], [256 + s * 122, cy + 2], [256 + s * 130, cy - 8]], 7); linhaCurva(x, [[256 + s * 98, cy + 7], [256 + s * 108, cy + 14], [256 + s * 118, cy + 10]], 6); } x.save(); x.globalAlpha = .5; linhaCurva(x, [[256 + s * 54, cy - 20], [256 + s * 80, cy - 34], [256 + s * 108, cy - 20]], 9, '#b9a3ff'); x.restore(); oval(x, 256 + s * 128, cy + 44, 26, 13, 'rgba(255,111,154,.75)'); }); oval(x, 256, cy + 42, 18, 13, '#f8135b', 6); if (humor) bocaH(x, cy + 78, 27); else linhaCurva(x, [[234, cy + 72], [256, cy + 86], [278, cy + 72]], 7); bigodes(x, 256, cy + 56, tinta, 4); })); par((s) => { bola(g, AMARELO, [s * 0.232, 0.095, 0.045], [0.02, 0.02, 0.02], 0.01); cone(g, 0x7b5cff, [s * 0.234, 0.055, 0.047], 0.02, 0.05, [1, 1, 1], [0, 0, 0], 0.01); }); nuca(h, (x, w, hh) => costura(x, [[256, 180], [256, 260], [256, hh - 50]], '#d9cfe0')); },
     topo(g) { const t = malha(esfera, toon(0x7b5cff), [0, 0.265, -0.01], [0.225, 0.13, 0.205], 0.024); g.add(t); t.add(casca((x) => { x.lineWidth = 15; for (const [y, c] of [[110, '#9c83ff'], [160, '#5a3fd6'], [196, '#9c83ff'], [244, '#5a3fd6']]) { x.strokeStyle = c; x.beginPath(); x.moveTo(10, y + 26); x.quadraticCurveTo(180, y - 34, 502, y + 6); x.stroke(); } }, 2.6, 1.7)); nuca(t, (x) => { x.lineWidth = 15; for (const [y, c] of [[110, '#9c83ff'], [160, '#5a3fd6'], [196, '#9c83ff'], [244, '#5a3fd6']]) { x.strokeStyle = c; x.beginPath(); x.moveTo(10, y); x.quadraticCurveTo(320, y - 30, 502, y + 28); x.stroke(); } }, 2.6, 1.7); g.add(malha(new THREE.OctahedronGeometry(0.035), toon(0xffb11f), [0, 0.215, 0.205], [1, 1.25, 0.5], 0.014)); bola(g, 0x53d37e, [0.02, 0.425, -0.01], [0.035, 0.07, 0.015], 0.016, [0, 0, -0.35]); },
     rabo: (g) => rabo(g, 0xffa3c0, [[0.0, -0.21, -0.12], [0.05, -0.21, -0.19], [0.1, -0.16, -0.2], [0.09, -0.11, -0.19]], 0.013) },
-  ursinho: { nome: 'Ursinho', fundo: '#ffd98a', cor: 0xc98a4b, tronco: (x) => oval(x, 256, 270, 130, 150, '#f6dcb0'),
-    cabeca(g, h) { orelhaR(g, 0xc98a4b, 0xf6dcb0, 0.17, 0.295, 0.082);
-      h.add(casca((x, w, hh) => { const cy = hh * 0.5; oval(x, 256, cy + 62, 74, 54, '#f6dcb0'); par((s) => { oval(x, 256 + s * 84, cy, 18, 22, tinta); oval(x, 256 + s * 84 + 6, cy - 8, 7, 7, '#fff'); oval(x, 256 + s * 128, cy + 42, 24, 13, 'rgba(255,111,154,.75)'); }); oval(x, 256, cy + 38, 26, 18, tinta); oval(x, 248, cy + 32, 8, 5, 'rgba(255,255,255,.7)'); linhaCurva(x, [[256, cy + 54], [256, cy + 72]], 7); linhaCurva(x, [[226, cy + 78], [241, cy + 92], [256, cy + 74]], 7); linhaCurva(x, [[256, cy + 74], [271, cy + 92], [286, cy + 78]], 7); }));
-      par((s) => cone(g, ROSA, [s * 0.05, -0.04, 0.15], 0.045, 0.08, [1, 1, 0.6], [0, 0, s * Math.PI / 2], 0.016)); bola(g, ROSA, [0, -0.04, 0.155], [0.025, 0.025, 0.02], 0.014); },
-    rabo: (g) => bola(g, 0xc98a4b, [0, -0.2, -0.16], [0.045, 0.045, 0.045], 0.018) },
   pacoca: { nome: 'Paçoca', fundo: '#8fe8cf', cor: 0xb67d46, pe: 0x7d5230, mao: 0x7d5230, unha: 0x54351d, tronco: (x) => barriga(x, 262, 124, 150, '#d6a469', '#b07a45'),
     dorso: (x) => costura(x, [[256, 60], [256, 200], [256, 350]], '#96632f'),
     cabeca(g, h) { par((s) => bola(g, 0x7d5230, [s * 0.165, 0.285, -0.02], [0.045, 0.05, 0.035], 0.02));
@@ -79,19 +68,6 @@ export const ELENCO = {
     cabeca(g, h) { par((s) => bola(g, 0x6fd04b, [s * 0.135, 0.295, 0.03], [0.085, 0.085, 0.08], 0.024).add(casca((x, w, hh) => { oval(x, 256, hh * .5, 165, 165, '#fffdf8', 16); if (humor === 'susto') { oval(x, 256, hh * .5, 44, 52, tinta); return; } if (humor) { olhoH(x, 256, hh * .52, 84); return; } oval(x, 256 - s * 26, hh * .52, 78, 96, tinta); oval(x, 256 - s * 26 + 24, hh * .52 - 38, 30, 30, '#fff'); oval(x, 256 - s * 26 - 28, hh * .52 + 42, 16, 16, 'rgba(255,255,255,.85)'); x.save(); x.beginPath(); x.ellipse(256, hh * .5, 173, 173, 0, 0, Math.PI * 2); x.clip(); x.fillStyle = '#5cbf3c'; x.beginPath(); x.ellipse(256, hh * .5 - 205, 240, 110, 0, 0, Math.PI * 2); x.fill(); x.lineWidth = 14; x.strokeStyle = tinta; x.stroke(); x.restore(); })));
       nuca(h, (x, w, hh) => risca(x, [[[256, 40], [250, 200], [256, hh - 60]], [[150, 70], [130, 210], [160, hh - 90]], [[362, 70], [382, 210], [352, hh - 90]]], '#55b338', 22));
       h.add(casca((x, w, hh) => { if (humor) { par((s) => oval(x, 256 + s * 22, hh * .38, 6, 8, tinta)); rosado(x, hh * .55, 176); bocaH(x, hh * .62, humor === 'alegre' ? 96 : 62); return; } linhaCurva(x, [[112, hh * .5], [256, hh * .8], [400, hh * .5]], 11); par((s) => oval(x, 256 + s * 22, hh * .38, 6, 8, tinta)); rosado(x, hh * .55, 176); x.beginPath(); x.moveTo(250, hh * .64); x.quadraticCurveTo(262, hh * .88, 312, hh * .62); x.closePath(); x.fillStyle = '#ff6f9a'; x.fill(); x.lineWidth = 7; x.strokeStyle = tinta; x.stroke(); })); } },
-  paprica: { nome: 'Páprica', fundo: '#8fd9f2', cor: 0xff7a2f, pe: 0x4a2b2b, mao: 0x4a2b2b, tronco: (x) => oval(x, 256, 220, 112, 165, '#fff6e6'),
-    cabeca(g, h) { orelhaP(g, 0xff7a2f, 0x4a2b2b, 0.1, 0.19);
-      h.add(casca((x, w, hh) => { x.fillStyle = '#fff6e6'; par((s) => { x.beginPath(); x.moveTo(256, hh * .52); x.quadraticCurveTo(256 + s * 120, hh * .42, 256 + s * 256, hh * .62); x.lineTo(256 + s * 256, hh); x.lineTo(256, hh); x.closePath(); x.fill(); }); const cy = hh * .46; par((s) => { const cx = 256 + s * 96; olho(x, cx, cy, 17); linhaCurva(x, [[cx - 24, cy - 24 + s * 5], [cx + 24, cy - 24 - s * 5]], 8); }); oval(x, 256, hh * .56, 20, 15, tinta); linhaCurva(x, [[256, hh * .58], [262, hh * .74], [306, hh * .66]], 8); })); },
-    rabo(g) { bola(g, 0xff7a2f, [0.02, -0.175, -0.175], [0.05, 0.05, 0.065], 0.02, [0.5, 0, 0]); bola(g, 0xfff6e6, [0.025, -0.145, -0.225], [0.034, 0.034, 0.036], 0.016); } },
-  picole: { nome: 'Picolé', fundo: '#ffb3c7', cor: 0x2b3c78, pe: 0xff9a1f, tronco: (x) => oval(x, 256, 250, 165, 190, '#fffdf8'),
-    cabeca(g, h) { h.add(casca((x, w, hh) => { par((s) => oval(x, 256 + s * 66, hh * .46, 92, 100, '#fffdf8')); oval(x, 256, hh * .78, 130, 90, '#fffdf8'); olhos(x, hh * .47, 74, 19); rosado(x, hh * .62, 116); }, 2.2, 1.9)); cone(g, 0xff9a1f, [0, 0.1, 0.225], 0.042, 0.08, [1.2, 1, 0.8], [Math.PI / 2, 0, 0], 0.016); },
-    topo: (g) => par((s) => bola(g, 0x2b3c78, [s * 0.03, 0.345, 0], [0.025, 0.06, 0.02], 0.016, [0, 0, -s * 0.5])) },
-  pistache: { nome: 'Pistache', fundo: '#ff9d6b', cor: 0x45c4a0,
-    tronco: (x) => { oval(x, 256, 250, 125, 180, '#fff0c4'); for (const y of [150, 220, 290, 360]) linhaCurva(x, [[155, y], [256, y + 18], [357, y]], 6, '#e0c98a'); },
-    cabeca(g, h) { h.add(casca((x, w, hh) => olhos(x, hh * .4, 100, 21))); for (const [y, z, t, r] of [[0.25, -0.17, 1.1, -0.95], [0.12, -0.215, .95, -1.45]]) cone(g, 0xffb11f, [0, y, z], 0.07 * t, 0.13 * t, [0.75, 1, 1], [r, 0, 0], 0.018);
-      bola(g, 0x45c4a0, [0, 0.085, 0.13], [0.165, 0.095, 0.115], 0.022).add(casca((x, w, hh) => { par((s) => oval(x, 256 + s * 40, hh * .22, 10, 8, tinta)); linhaCurva(x, [[90, hh * .5], [256, hh * .84], [422, hh * .5]], 11); par((s) => { x.fillStyle = '#fff'; x.beginPath(); x.moveTo(256 + s * 108, hh * .6); x.lineTo(256 + s * 66, hh * .655); x.lineTo(256 + s * 84, hh * .74); x.closePath(); x.fill(); x.lineWidth = 7; x.strokeStyle = tinta; x.stroke(); }); rosado(x, hh * .4, 176); })); },
-    topo: (g) => { cone(g, 0xffb11f, [0, 0.335, 0.08], 0.058, 0.105, [0.75, 1, 1], [0.35, 0, 0], 0.018); cone(g, 0xffb11f, [0, 0.36, -0.05], 0.077, 0.145, [0.75, 1, 1], [-0.1, 0, 0], 0.018); },
-    rabo(g) { bola(g, 0x45c4a0, [0.0, -0.205, -0.17], [0.055, 0.05, 0.08], 0.02, [0.35, 0, 0]); } },
 };
 
 // ---------- guarda-roupa ----------
@@ -127,7 +103,7 @@ export function criarBoneco(id, roupa = {}, escala = 2.15) {
   const bracos = [-1, 1].map((s) => parte('braco' + s, (g) => { bola(g, manga, [s * 0.18, -0.12, 0.01], [0.05, 0.08, 0.05], 0.02, [0, 0, s * 0.35]); bola(g, E.mao ?? pele, [s * 0.208, -0.188, 0.015], [0.042, 0.042, 0.042], 0.016); }, [s * 0.15, -0.06, 0]));
   corpo.add(tronco, cab, atras, ...pernas, ...bracos); corpo.scale.setScalar(escala);
   const giro = new THREE.Group(); giro.add(corpo); giro.position.y = ALTURA_CHAO * escala; const raiz = new THREE.Group(); raiz.add(giro);
-  return { raiz, giro, corpo, tronco, cab, atras, pernas, bracos, base: ALTURA_CHAO * escala, id, roupa, rosto };
+  return { raiz, giro, corpo, tronco, cab, atras, pernas, bracos, base: ALTURA_CHAO * escala, id, roupa, rosto, caras };
 }
 
 // ---------- movimento do corpo (serve para todos) ----------

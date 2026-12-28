@@ -8,15 +8,16 @@ const K = 0x171614, ROSA = 0xf8135b, AZUL = 0x0134a7, AMARELO = 0xffb11f, CREME 
 const cacheMat = new Map();
 // Luz de desenho: cor cheia, um meio-tom suave, sombra que puxa para uma cor mais viva (e não para o cinza),
 // e, nas pelúcias, um fio de luz na beirada que separa a personagem do fundo.
-const borda = (m, brilho = 0, fio = 0) => { m.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', `
+// modo 'v': o brilho e o fio de luz vêm guardados em cada ponto, então peças de acabamentos diferentes viram um desenho só
+const borda = (m, brilho = 0, fio = 0, v = false) => { const BR = v ? 'vAcaba.x' : brilho.toFixed(2); m.onBeforeCompile = (sh) => { if (v) { sh.vertexShader = 'attribute vec2 acaba; varying vec2 vAcaba;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vAcaba = acaba;'); sh.fragmentShader = 'varying vec2 vAcaba;\n' + sh.fragmentShader; } sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', `
   vec3 base2 = max(diffuseColor.rgb, vec3(0.004)); vec3 rz = reflectedLight.directDiffuse / base2; float kk = max(rz.r, max(rz.g, rz.b)); vec3 nn = normalize(normal), vv = normalize(vViewPosition);
-  float lz = smoothstep(0.19, 0.37, kk), mz = smoothstep(0.40, 0.56, kk); vec3 som = max(pow(base2, vec3(1.32)) * vec3(0.80, 0.68, 0.94), base2 * 0.5);
+  float lz = smoothstep(0.19, 0.37, kk), mz = smoothstep(0.40, 0.56, kk); vec3 som = max(base2 * sqrt(sqrt(base2)) * vec3(0.80, 0.68, 0.94), base2 * 0.5);
   outgoingLight = mix(som, base2 * mix(vec3(0.93, 0.90, 0.96), vec3(1.0), mz), lz) + totalEmissiveRadiance;
-  ${fio ? `float fr = 1.0 - abs(dot(nn, vv)), fz = smoothstep(0.52, 0.60, fr) * smoothstep(0.30, 0.42, dot(nn, normalize(vec3(0.72, 0.62, -0.30)))); outgoingLight = mix(outgoingLight, outgoingLight * 1.22 + vec3(0.055, 0.060, 0.088), fz * 0.85);` : ''}
+  ${fio || v ? `float fr = 1.0 - abs(dot(nn, vv)), fz = smoothstep(0.52, 0.60, fr) * smoothstep(0.30, 0.42, dot(nn, normalize(vec3(0.72, 0.62, -0.30)))); outgoingLight = mix(outgoingLight, outgoingLight * 1.22 + vec3(0.055, 0.060, 0.088), fz * ${v ? '0.85 * vAcaba.y' : '0.85'});` : ''}
   #if NUM_DIR_LIGHTS > 0
-  vec3 hh = normalize(directionalLights[0].direction + vv); float ss = dot(nn, hh); outgoingLight = mix(outgoingLight, vec3(1.0), smoothstep(0.984, 0.987, ss) * lz * ${brilho.toFixed(2)});
+  vec3 hh = normalize(directionalLights[0].direction + vv); float ss = dot(nn, hh); outgoingLight = mix(outgoingLight, vec3(1.0), smoothstep(0.984, 0.987, ss) * lz * ${BR});
   #endif
-  #include <opaque_fragment>`); }; m.customProgramCacheKey = () => 'cel2' + brilho + fio; return m; };
+  #include <opaque_fragment>`); }; m.customProgramCacheKey = () => 'cel3' + brilho + fio + v; return m; };
 const BRILHO = { liso: 0.85, metal: 0.85 }, ACABA = { pelo: { roughness: 0.8, metalness: 0 }, fosco: { roughness: 0.62, metalness: 0 }, liso: { roughness: 0.28, metalness: 0 }, metal: { roughness: 0.3, metalness: 0.55 }, luz: { roughness: 0.5, metalness: 0, luz: 1 } };
 function toon(cor, extra = {}) {
   const jeito = extra.jeito || 'fosco', chave = cor + jeito + (extra.side ?? ''); if (cacheMat.has(chave)) return cacheMat.get(chave);
@@ -48,8 +49,8 @@ function caixaArred(l, a, p, r = 0.08, seg = 3) {
   for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i); const s = [Math.sign(v.x), Math.sign(v.y), Math.sign(v.z)]; v.x -= s[0] * q; v.y -= s[1] * q; v.z -= s[2] * q; v.normalize(); N.setXYZ(i, v.x, v.y, v.z); const y = c[1] * s[1] + v.y * r; P.setXYZ(i, c[0] * s[0] + v.x * r, y, c[2] * s[2] + v.z * r); const k = Math.min(1, Math.max(0, y / a + 0.5)); ao[i] = 1; }
   g.setAttribute('ao', new THREE.BufferAttribute(ao, 1)); return g;   // ao: mais escuro embaixo, para dar peso
 }
-const esfera = new THREE.SphereGeometry(1, 22, 15);
-const esferaB = new THREE.SphereGeometry(1, 16, 11), esferaF = new THREE.SphereGeometry(1, 30, 20), esferaP = new THREE.SphereGeometry(1, 14, 9);
+const esfera = new THREE.SphereGeometry(1, 18, 12);
+const esferaB = new THREE.SphereGeometry(1, 12, 8), esferaF = new THREE.SphereGeometry(1, 28, 18), esferaP = new THREE.SphereGeometry(1, 10, 7);
 
 // ---------- pelúcias ----------
 // Cada uma tem uns 0,55 de altura, com o centro no meio do corpo.
@@ -59,7 +60,7 @@ function casca(desenho, larg = 2.0, alt = 1.7, tam = 512) {
   const x = c.getContext('2d'); x.scale(k, k); x.lineCap = x.lineJoin = 'round';
   desenho(x, tam, h);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
-  const g = new THREE.SphereGeometry(1.012, 24, 18, Math.PI / 2 - larg / 2, larg, Math.PI / 2 - alt / 2, alt);
+  const g = new THREE.SphereGeometry(1.012, 18, 14, Math.PI / 2 - larg / 2, larg, Math.PI / 2 - alt / 2, alt);
   const m = new THREE.Mesh(g, comMapa(t, { fio: 1 }));
   m.renderOrder = 2; return m;
 }
@@ -109,23 +110,32 @@ const bocaW = (x, cy, l = 34, w = 11) => { linhaCurva(x, [[256 - l * 2, cy + 6],
 // ---------- juntar peças ----------
 // Uma pelúcia tem dezenas de pecinhas (e cada uma com contorno). Desenhar tudo separado pesa no celular.
 // Aqui as pecinhas de cor lisa viram uma peça só (cor guardada em cada vértice) e os contornos viram outra.
-const matVC = {}; const vc = (j) => { if (!matVC[j]) { const q = ACABA[j]; matVC[j] = borda(new THREE.MeshLambertMaterial({ vertexColors: true }), BRILHO[j] || 0, j === 'pelo' ? 1 : 0); if (q.luz) { matVC[j].emissive.set(0xffffff); matVC[j].emissiveIntensity = 0.25; } } return matVC[j]; };
-function juntar(lista, inv, jeito) {
-  let n = 0; const partes = [], M4 = new THREE.Matrix4(); for (const o of lista) { const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone(); g.applyMatrix4(M4.multiplyMatrices(inv, o.matrixWorld)); if (M4.determinant() < 0) { for (const k of ['position', 'normal']) { const q = g.attributes[k]; for (let i = 0; i < q.count; i += 3) { const x = q.getX(i), y = q.getY(i), z = q.getZ(i); q.setXYZ(i, q.getX(i + 1), q.getY(i + 1), q.getZ(i + 1)); q.setXYZ(i + 1, x, y, z); } } } partes.push([g, o]); n += g.attributes.position.count; }
-  const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), cor = jeito ? new Float32Array(n * 3) : null; let k = 0;
-  for (const [g, o] of partes) { const q = g.attributes.position.count, ao = g.attributes.ao; pos.set(g.attributes.position.array, k * 3); nor.set(g.attributes.normal.array, k * 3); if (cor) { const c = o.material.color; for (let i = 0; i < q; i++) { const f = ao ? ao.getX(i) : 1; cor[(k + i) * 3] = c.r * f; cor[(k + i) * 3 + 1] = c.g * f; cor[(k + i) * 3 + 2] = c.b * f; } } k += q; g.dispose(); }
-  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); if (cor) geo.setAttribute('color', new THREE.BufferAttribute(cor, 3)); geo.computeBoundingSphere();
-  const m = new THREE.Mesh(geo, jeito ? vc(jeito) : matContorno); m.castShadow = m.receiveShadow = !!jeito; return m;
+const matVC = borda(new THREE.MeshLambertMaterial({ vertexColors: true }), 0, 0, true), nM = new THREE.Matrix3(), vP = new THREE.Vector3();
+// junta tudo numa malha só, reaproveitando os pontos (cada um é calculado uma vez em vez de várias)
+function juntar(lista, inv, cores) {
+  let n = 0, t = 0; for (const o of lista) { const g = o.geometry; n += g.attributes.position.count; t += g.index ? g.index.count : g.attributes.position.count; }
+  const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), cor = cores ? new Float32Array(n * 3) : null, ac = cores ? new Uint8Array(n * 2) : null, ind = n > 65535 ? new Uint32Array(t) : new Uint16Array(t), M4 = new THREE.Matrix4(); let k = 0, q = 0;
+  for (const o of lista) { const g = o.geometry, P = g.attributes.position, N = g.attributes.normal, c = P.count, I = g.index?.array, m = I ? I.length : c; M4.multiplyMatrices(inv, o.matrixWorld); nM.getNormalMatrix(M4); const vira = M4.determinant() < 0;
+    for (let i = 0; i < c; i++) { vP.fromBufferAttribute(P, i).applyMatrix4(M4); const a = (k + i) * 3; pos[a] = vP.x; pos[a + 1] = vP.y; pos[a + 2] = vP.z; vP.fromBufferAttribute(N, i).applyNormalMatrix(nM); nor[a] = vP.x; nor[a + 1] = vP.y; nor[a + 2] = vP.z; }
+    if (cor) { const C = o.material.color, j = o.material.userData.jeito, r = C.r, v = C.g, z = C.b, br = Math.round((BRILHO[j] || 0) * 255), fi = j === 'pelo' ? 255 : 0; for (let i = k; i < k + c; i++) { cor[i * 3] = r; cor[i * 3 + 1] = v; cor[i * 3 + 2] = z; ac[i * 2] = br; ac[i * 2 + 1] = fi; } }
+    for (let i = 0; i < m; i += 3) { const a = k + (I ? I[i] : i), d = k + (I ? I[i + 1] : i + 1), e = k + (I ? I[i + 2] : i + 2); ind[q++] = a; ind[q++] = vira ? e : d; ind[q++] = vira ? d : e; } k += c; }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); geo.setIndex(new THREE.BufferAttribute(ind, 1)); if (cor) { geo.setAttribute('color', new THREE.BufferAttribute(cor, 3)); geo.setAttribute('acaba', new THREE.BufferAttribute(ac, 2, true)); } else geo.deleteAttribute('normal'); geo.computeBoundingSphere();
+  const m = new THREE.Mesh(geo, cor ? matVC : matContorno); m.castShadow = m.receiveShadow = !!cor; return m;
 }
 function assar(grupo) {
-  grupo.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(grupo.matrixWorld).invert(), cores = {}, linhas = [], outros = [];
-  grupo.traverse((o) => { if (!o.isMesh) return; if (o.material === matContorno) linhas.push(o); else if (o.material.userData.jeito && o.material.side === THREE.FrontSide) (cores[o.material.userData.jeito] ??= []).push(o); else outros.push(o); });
-  const novo = new THREE.Group(); for (const j in cores) novo.add(juntar(cores[j], inv, j)); if (traco.auto) for (const m of [...novo.children]) { const g = new THREE.BufferGeometry(), p = m.geometry.attributes.position.array.slice(), n = m.geometry.attributes.normal.array; for (let i = 0; i < p.length; i++) p[i] += n[i] * traco.auto; g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.computeBoundingSphere(); novo.add(new THREE.Mesh(g, matContorno)); }
-  if (linhas.length && traco.v) novo.add(juntar(linhas, inv, null));
-  const mats = outros.map((o) => new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld)); for (const o of [...linhas, ...Object.values(cores).flat()]) o.removeFromParent();
+  grupo.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(grupo.matrixWorld).invert(), pecas = [], linhas = [], outros = [];
+  grupo.traverse((o) => { if (!o.isMesh) return; if (o.material === matContorno) linhas.push(o); else if (o.material.userData.jeito && o.material.side === THREE.FrontSide) pecas.push(o); else outros.push(o); });
+  const novo = new THREE.Group(); if (pecas.length) { const m = juntar(pecas, inv, true); novo.add(m);
+    if (traco.auto) { const g = new THREE.BufferGeometry(), p = m.geometry.attributes.position.array.slice(), n = m.geometry.attributes.normal.array; for (let i = 0; i < p.length; i++) p[i] += n[i] * traco.auto; g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setIndex(m.geometry.index); g.computeBoundingSphere(); novo.add(new THREE.Mesh(g, matContorno)); } }
+  if (linhas.length && traco.v) novo.add(juntar(linhas, inv, false));
+  for (const m of novo.children) m.matrixAutoUpdate = false;
+  const mats = outros.map((o) => new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld)); for (const o of [...linhas, ...pecas]) o.removeFromParent();
   outros.forEach((o, i) => { o.removeFromParent(); o.children.length = 0; mats[i].decompose(o.position, o.quaternion, o.scale); o.receiveShadow = !o.material.isMeshBasicMaterial; novo.add(o); }); return novo;
 }
 // ---------- luz ----------
+// sombra leve: mistura de 4 leituras. Como a luz é de desenho (com corte), a borda sai lisa do mesmo jeito
+THREE.ShaderChunk.shadowmap_pars_fragment = THREE.ShaderChunk.shadowmap_pars_fragment.replace('shadow = texture2DCompare( shadowMap, shadowCoord.xy, shadowCoord.z );', `{ vec2 tx = 1.0 / shadowMapSize, pS = shadowCoord.xy * shadowMapSize - 0.5, fS = fract( pS ), uS = ( floor( pS ) + 0.5 ) * tx; float zS = shadowCoord.z;
+  shadow = mix( mix( texture2DCompare( shadowMap, uS, zS ), texture2DCompare( shadowMap, uS + vec2( tx.x, 0.0 ), zS ), fS.x ), mix( texture2DCompare( shadowMap, uS + vec2( 0.0, tx.y ), zS ), texture2DCompare( shadowMap, uS + tx, zS ), fS.x ), fS.y ); }`);
 let ambiente = null;
 export function luzAmbiente(rend) {   // um estúdio pequeno, só para as peças terem o que refletir
   if (ambiente) return ambiente; const s = new THREE.Scene(), g = new THREE.SphereGeometry(10, 24, 16), P = g.attributes.position, c = new Float32Array(P.count * 3), a = new THREE.Color(0xd9f1ff), b = new THREE.Color(0xffe9cf), q = new THREE.Color(); for (let i = 0; i < P.count; i++) { q.copy(b).lerp(a, Math.max(0, Math.min(1, P.getY(i) / 14 + 0.5))); c.set([q.r * 0.8, q.g * 0.8, q.b * 0.8], i * 3); } g.setAttribute('color', new THREE.BufferAttribute(c, 3)); s.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide })));

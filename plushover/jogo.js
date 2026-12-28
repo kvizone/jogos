@@ -1,10 +1,10 @@
 // Plushover: regras da corrida, telas e controles.
-import { THREE, AMARELO, ROSA, AZUL, CREME, toon, iluminar } from './base.js?v=9';
-import { ELENCO, ROUPAS, criarBoneco, animar, dancar } from './bonecos.js?v=9';
-import * as M from './pista.js?v=9';
-import { criarJuice } from './juice.js?v=9';
-import * as C from './camera.js?v=9';
-import * as N from './rede.js?v=9';
+import { THREE, AMARELO, ROSA, AZUL, CREME, toon, iluminar } from './base.js?v=10';
+import { ELENCO, ROUPAS, criarBoneco, animar, dancar } from './bonecos.js?v=10';
+import * as M from './pista.js?v=10';
+import { criarJuice } from './juice.js?v=10';
+import * as C from './camera.js?v=10';
+import * as N from './rede.js?v=10';
 const $ = (i) => document.getElementById(i), sorte = (a) => a[Math.floor(Math.random() * a.length)];
 const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const VEL = 6.7, PULO = 8.6, GRAV = 23, IDS = ['gata', 'pitu', 'madame', 'pacoca', 'quiabo'], LISTA = ['bone', 'oculos', 'coroa', 'jaqueta', 'abelha'];   // o que está liberado nesta versão
@@ -16,7 +16,7 @@ try { Object.assign(eu, JSON.parse(localStorage.getItem(CH) || '{}')); } catch {
 const guarda = () => { try { localStorage.setItem(CH, JSON.stringify({ nome: eu.nome, bicho: eu.bicho, roupa: eu.roupa })); } catch {} };
 
 // ---------- desenho ----------
-const rend = new THREE.WebGLRenderer({ canvas: $('tela'), antialias: true, alpha: true }); let nitidez = Math.min(devicePixelRatio || 1, 1.5); rend.setPixelRatio(nitidez); rend.shadowMap.enabled = true; rend.shadowMap.type = THREE.PCFSoftShadowMap;
+const rend = new THREE.WebGLRenderer({ canvas: $('tela'), antialias: true, alpha: false, stencil: false, powerPreference: 'high-performance' }); let nitidez = Math.min(devicePixelRatio || 1, 1.5); rend.setPixelRatio(nitidez); rend.shadowMap.enabled = true; rend.shadowMap.type = THREE.BasicShadowMap;
 const sol = iluminar(M.mundo, rend, 15, 1536);
 // se o celular não der conta, baixa a qualidade aos poucos em vez de travar
 let lento = 0, nivel = 0; function vigia(dt) { if (dt > 0.09) return; lento += ((dt > 0.027 ? 1 : 0) - lento) * Math.min(1, dt * 0.7); if (lento > 0.6 && nivel < 3) { nivel++; lento = 0; if (nivel === 1) nitidez = Math.min(nitidez, 1.2); else if (nivel === 2) { sol.shadow.mapSize.set(768, 768); sol.shadow.map?.dispose(); sol.shadow.map = null; nitidez = Math.min(nitidez, 1); } else nitidez = 0.8; if (nivel > 1) J.corte = 0.5; rend.setPixelRatio(nitidez); tamanho(); } }
@@ -62,7 +62,7 @@ function formar(sala) {   // sala: [{nome, bicho, roupa, minha}]
 const minha = () => gente.find((c) => c.minha);
 function largada() {
   const vagas = [2, 0, 4, 1, 3]; gente.forEach((c, i) => { Object.assign(c, vazio(), { fila: [], sumiu: false, pior: undefined, lag: undefined, cru: null, sobra: undefined, x: (vagas[c.n ?? i] - 2) * 2.6, d: 3.6, ia: { alvo: (vagas[c.n ?? i] - 2) * 2, troca: 0, atento: true, vel: 0.9 + Math.random() * 0.09, lado: Math.random() < 0.5 ? -1 : 1, briga: 5 + Math.random() * 4, max: 0, desde: tempo } }); c.px = c.x; c.pd = c.d; c.py = c.y; });
-  tP = 0; J.limpa(); M.recados.length = 0; lentaT = atrasoL = 0; posM = 0; posT = 0; M.montar(rede ? rede.pista : 1 + Math.floor(Math.random() * 1e6), window.__lista || null); chegou = 0; relogio = -3.4; ultimoNum = 9; voo = 0; festaT = 0; fase = 'voo'; acum = 0; larga(); $('hud').classList.add('voando'); $('dica').classList.remove('some'); chips();
+  tP = 0; J.limpa(); M.recados.length = 0; lentaT = atrasoL = 0; posM = 0; posT = 0; M.montar(rede ? rede.pista : 1 + Math.floor(Math.random() * 1e6), window.__lista || null); { const x = []; for (const c of gente) for (const h of ['susto', 'tonto', 'alegre']) x.push(c.b.caras[h].clone()); M.aquece(rend, C.cam, x); } chegou = 0; relogio = -3.4; ultimoNum = 9; voo = 0; festaT = 0; fase = 'voo'; acum = 0; larga(); $('hud').classList.add('voando'); $('dica').classList.remove('some'); chips();
 }
 function pular(c) {
   if (c.presa || c.tombo > 0 || c.fim) return;
@@ -96,11 +96,12 @@ function empurroes(dt) {
 }
 
 // ---------- quem o computador controla ----------
+const AFR = [0.1, 0.18, 0.27], ALT3 = [0.15, 0.35, 0.55], oIA = { x: 0, d: 1, pulo: false }, PARADO = { x: 0, d: 0, pulo: false }, oEU = { x: 0, d: 0, pulo: false };
 function pensar(c, dt) {
-  const a = c.ia, o = { x: 0, d: 1, pulo: false }; a.troca -= dt; if (a.troca < 0) { a.troca = 0.9 + Math.random(); a.solto = (Math.random() * 2 - 1) * 4.6; a.atento = !window.__cego && Math.random() > 0.2; } a.alvo = a.solto ?? a.alvo;
+  const a = c.ia, o = oIA; o.x = 0; o.d = 1; o.pulo = false; a.troca -= dt; if (a.troca < 0) { a.troca = 0.9 + Math.random(); a.solto = (Math.random() * 2 - 1) * 4.6; a.atento = !window.__cego && Math.random() > 0.2; } a.alvo = a.solto ?? a.alvo;
   const m1 = M.trechoEm(c.d + 0.8); if (m1 !== a.m) { a.m = m1; a.rolo = a.esq2 = undefined; a.firme = 0; } if (m1?.dados?.ia && !window.__cego) m1.dados.ia(c, c.d - m1.d0, a, o, tP); let alvo = a.alvo;
   if (a.atento) for (const m of M.trechos) { if (c.d < m.d0 - 6 || c.d > m.d0 + m.comp + 2) continue; const l = c.d - m.d0;
-    for (const g of m.bastoes || []) if (c.chao && !(g.H > 1) && Math.abs(l - g.l) < g.R + 1) for (const k of [0.1, 0.18, 0.27]) if (g.dist(g.a + g.w * k, c.x + c.vx * k, l + c.vd * k)[0] < 1) { const alta = m.bastoes.find((q) => q.H > 1); if (!alta || [0.15, 0.35, 0.55].every((e) => alta.dist(alta.a + alta.w * e, c.x + c.vx * e, l + c.vd * e)[0] > 0.9)) o.pulo = true; }
+    for (const g of m.bastoes || []) if (c.chao && !(g.H > 1) && Math.abs(l - g.l) < g.R + 1) for (const k of AFR) if (g.dist(g.a + g.w * k, c.x + c.vx * k, l + c.vd * k)[0] < 1) { const alta = m.bastoes.find((q) => q.H > 1); if (!alta || ALT3.every((e) => alta.dist(alta.a + alta.w * e, c.x + c.vx * e, l + c.vd * e)[0] > 0.9)) o.pulo = true; }
     for (const p of m.obs) if (p.martelo !== undefined) { const f = p.l - l, r = p.martelo ? 3 : 2.2; if (f > 0.9 && f < 3.1) { const k = f / VEL, x = p.x + p.vx * k * 0.9; if (Math.abs(x - c.x) < r && p.y < 3.4) o.d = 0; } }
   }
   if (a.atento) for (const g of M.garras) if ((g.est === 'mira' || g.est === 'trava' || g.est === 'desce') && Math.abs(g.x - c.x) < 2 && g.d - c.d > -1 && g.d - c.d < 5) { alvo = c.x + (Math.abs(c.x) > 4 ? -Math.sign(c.x) : c.x > g.x ? 1 : -1) * 3.4; if (g.d - c.d < 2.4 && g.est !== 'mira') o.d = 0.2; }
@@ -131,7 +132,7 @@ function mover(c, o, dt) {
   } else if (c.y > h + 0.05) c.chao = false;
   if (c.tombo <= 0) c.barriga = 0; 
   if (c.y < M.perfil(c.d) - 8 && !c.caindo) { if (c.minha) { c.caindo = 1; SOM.caiu(); voz(c.bicho); C.voltar(); renasce(c); } else renasce(c); }
-  for (const k of M.checks) if (c.d > k && k > c.check && c.chao && !c.fim) c.check = k;
+  for (let i = 0; i < M.checks.length; i++) { const k = M.checks[i]; if (c.d > k && k > c.check && c.chao && !c.fim) c.check = k; }
 }
 const K = { tomba, som: SOM, rede: false };
 function colisoes(dt) {
@@ -167,7 +168,7 @@ function passo(dt) {
   M.mexer(tP, dt, gente); if (fase !== 'voo') moverGarras(dt); empurroes(dt); const m = minha();
   if (apertou >= 0) { if (!decidiu && !perto(m, 2.5)) { ent.pulo = true; decidiu = true; } if (tempo - apertou > 0.17) { decidiu = true; ent.segura = true; } }
   if ((ent.segura || ent.bote) && fase === 'corre' && (ent.bote || perto(m, 2.5))) { empurrar(m); ent.bote = false; }
-  for (const c of gente) { if (c.longe) { segue(c); continue; } let o = { x: 0, d: 0, pulo: false }; if ((fase === 'corre' || fase === 'festa') && !c.fim) o = c.minha && !window.__auto ? { x: ent.x, d: ent.d, pulo: ent.pulo } : pensar(c, dt); mover(c, o, dt); if (!c.fim && c.d > M.META && c.chao) cruzou(c); }
+  for (const c of gente) { if (c.longe) { segue(c); continue; } let o = PARADO; if ((fase === 'corre' || fase === 'festa') && !c.fim) o = c.minha && !window.__auto ? (oEU.x = ent.x, oEU.d = ent.d, oEU.pulo = ent.pulo, oEU) : pensar(c, dt); mover(c, o, dt); if (!c.fim && c.d > M.META && c.chao) cruzou(c); }
   ent.pulo = false; if (fase !== 'voo') colisoes(dt);
 }
 
@@ -224,12 +225,12 @@ let riscoT = 0; function efeitosDaCena(dt, m) {
 // ---------- desenho das personagens ----------
 const estado = {};
 function posar(c, dt, al) {
-  const x = c.px + (c.x - c.px) * al, d = c.pd + (c.d - c.pd) * al, y = c.py + (c.y - c.py) * al, v = Math.hypot(c.vx, c.vd), b = c.b; Object.assign(c, { ix: x, id: d, iy: y });
+  const x = c.px + (c.x - c.px) * al, d = c.pd + (c.d - c.pd) * al, y = c.py + (c.y - c.py) * al, v = Math.hypot(c.vx, c.vd), b = c.b; c.ix = x; c.id = d; c.iy = y;
   c.passo += v * dt * 2.25; const cor = c.chao && v > 0.7 && c.tombo <= 0; const alvo = c.fim && c.parou ? Math.PI : v > 0.7 && c.tombo <= 0 && !c.empurra ? Math.atan2(c.vx, -c.vd) : c.rumo; const df = Math.atan2(Math.sin(alvo - c.rumo), Math.cos(alvo - c.rumo)); c.rumo += df * Math.min(1, 14 * dt);
   b.raiz.position.set(x, y, -d); const pe = c.chao && c.em, tz = pe && pe.tilt ? pe.a : pe && pe.rolo ? -Math.asin(Math.max(-0.8, Math.min(0.8, (x - pe.x) / pe.r))) * 0.7 : 0, tx = pe && pe.rampa ? -pe.ang : 0, kt = Math.min(1, 14 * dt); c.tz = (c.tz || 0) + (tz - (c.tz || 0)) * kt; c.tx = (c.tx || 0) + (tx - (c.tx || 0)) * kt; b.raiz.rotation.set(0, 0, 0); b.raiz.rotateX(c.tx); b.raiz.rotateZ(c.tz); b.raiz.rotateY(c.rumo); const g = b.giro, k = Math.min(1, 16 * dt);
   if (c.tombo > 0 && !c.barriga) { c.rx += c.gx * dt; c.rz += c.gz * dt; g.rotation.set(c.rx * 1.2, 0, c.rz * 1.2); } else { c.rx = c.rz = 0; for (const e of ['x', 'z']) g.rotation[e] = Math.atan2(Math.sin(g.rotation[e]), Math.cos(g.rotation[e])); const inc = c.mergulho || c.barriga ? 1.35 : c.empurra ? 0.4 : cor ? 0.12 + Math.min(0.12, v * 0.012) : 0; g.rotation.x += (inc - g.rotation.x) * k; const lado = c.presa ? Math.sin(tempo * 7) * 0.22 : cor ? Math.sin(c.passo) * 0.07 : 0; g.rotation.z += (lado - g.rotation.z) * k; }
   const am = c.amassa; g.scale.set(1 + am * 0.45, 1 - am * 0.6, 1 + am * 0.45); g.position.y = b.base * (1 - am * 0.6) + (cor ? Math.abs(Math.sin(c.passo)) * 0.1 : 0) - (c.barriga ? 0.32 : 0);
-  Object.assign(estado, { correndo: cor, passo: c.passo, ar: !c.chao && !c.presa, mergulho: c.mergulho || c.barriga, presa: c.presa || !!c.caiDoCeu, festa: false, empurra: c.empurra > 0 || (c.minha && ent.segura && fase === 'corre' && !c.presa), parado: !cor, tempo: tempo + c.i, vy: c.vy }); animar(b, estado, dt); if (c.fim && c.parou) dancar(b, tempo + c.i * 0.37, dt); efeitos(c, dt, v, cor);
+  estado.correndo = cor; estado.passo = c.passo; estado.ar = !c.chao && !c.presa; estado.mergulho = c.mergulho || c.barriga; estado.presa = c.presa || !!c.caiDoCeu; estado.festa = false; estado.empurra = c.empurra > 0 || (c.minha && ent.segura && fase === 'corre' && !c.presa); estado.parado = !cor; estado.tempo = tempo + c.i; estado.vy = c.vy; animar(b, estado, dt); if (c.fim && c.parou) dancar(b, tempo + c.i * 0.37, dt); efeitos(c, dt, v, cor);
   const h = M.chaoEm(x, d); if (c.minha) { alvoVolta.visible = !!c.caiDoCeu; if (c.caiDoCeu) { alvoVolta.position.set(x, h + 0.05, -d); const q = 0.75 + Math.min(1.2, (y - h) * 0.14); alvoVolta.scale.set(q, q, 1); alvoVolta.material.opacity = Math.min(1, 1.2 - (y - h) * 0.07); } } c.s.visible = h > -50; if (c.s.visible) { c.s.position.set(x, h + 0.045, -d); const e = Math.max(0.4, 1 - (y - h) * 0.11); c.s.scale.set(e, e, 1); c.s.rotation.x = -Math.PI / 2 - (c.em?.rampa ? c.em.ang : 0); }
 }
 const confetes = Array.from({ length: 80 }, (_, i) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.3), new THREE.MeshBasicMaterial({ color: [ROSA, AMARELO, 0x53d37e, AZUL, 0x7b5cff][i % 5], side: THREE.DoubleSide })); m.visible = false; return { m, v: new THREE.Vector3(), g: Math.random() * 6 }; });
