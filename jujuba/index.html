@@ -54,6 +54,7 @@
     .topo { flex: none; padding-top: calc(env(safe-area-inset-top) + var(--u) * 64); text-align: center; }
     .baixo .topo { padding-top: calc(env(safe-area-inset-top) + var(--u) * 12); }
     .topo b { display: block; font-size: calc(var(--u) * 28); font-weight: 800; line-height: calc(var(--u) * 36); font-variant-numeric: tabular-nums; }
+    .topo .nivel { margin-top: calc(var(--u) * 6); font-size: calc(var(--u) * 13); line-height: calc(var(--u) * 18); }
     #grade { flex: none; width: calc(var(--u) * 342); height: calc(var(--u) * 342); touch-action: none; cursor: pointer; overflow: visible; outline: none; }
     #grade:focus-visible { outline: calc(var(--u) * 3) solid var(--azul); outline-offset: calc(var(--u) * 4); border-radius: 12px; }
     #btn-desistir { flex: none; margin-top: calc(var(--u) * 12); height: calc(var(--u) * 44); padding: 0 calc(var(--u) * 20); font-size: calc(var(--u) * 13); }
@@ -67,6 +68,8 @@
     @keyframes pulo { 0% { transform: scale(.94); } 55% { transform: scale(1.015); } }
     .potes { flex: none; width: 100%; display: flex; justify-content: space-between; margin-top: calc(var(--u) * 34); }
     .baixo .potes { margin-top: calc(var(--u) * 20); }
+    #placar.pouco { color: #c00540; }
+    .potes.seis button { width: calc(var(--u) * 51); height: calc(var(--u) * 51); }
     .potes button { width: calc(var(--u) * 58); height: calc(var(--u) * 58); border-radius: 50%; transition: scale .1s, opacity .15s; }
     .potes button:active { scale: .92; }
     .potes button svg { width: 100%; height: 100%; }
@@ -111,7 +114,7 @@
 
     <section id="tela-jogo" class="tela" hidden>
       <button class="voltar" type="button" data-voltar aria-label="Sair"></button>
-      <div class="topo"><b id="placar" aria-live="polite">0 jogadas</b></div>
+      <div class="topo"><b id="placar" aria-live="polite"></b><p id="nivel" class="nivel"></p></div>
       <div class="folga"></div>
       <svg id="grade" viewBox="0 0 340 340" role="img" aria-label="Grade colorida. A sua jujuba começa no canto de cima, à esquerda. Escolha uma cor nos botões embaixo."></svg>
       <div id="potes" class="potes" role="group" aria-label="Cores"></div>
@@ -137,34 +140,42 @@
        CONFIG: textos e regras. É só mexer aqui.
        ============================================================ */
     const CONFIG = {
+      // quantas jogadas a pessoa tem além do melhor resultado conhecido do tabuleiro, um número por nível
+      folga: [3, 3, 2, 2, 2, 2, 1],
       textos: {
-        passos: [["Sua jujuba", "começa no", "canto"], ["Mude a cor", "e grude nos", "vizinhos"], ["Cubra tudo", "em poucas", "jogadas"]],
-        outro: "Jogar outro", sair: "Sair", 
+        passos: [["Sua jujuba", "começa no", "canto"], ["Mude a cor", "e grude nos", "vizinhos"], ["Cubra tudo", "no limite", "de jogadas"]],
+        nivel: "Nível ", proximo: "Próximo nível", deNovo: "De novo", outro: "Jogar outro", sair: "Sair",
         jogar: "Jogar",
-        fechou: "Grudou!", desistiu: "Tudo bem!",
+        fechou: "Grudou!", acabou: "Quase!", faltou: "de fora", desistiu: "Tudo bem!",
         desistir: "Desistir", certeza: "Desistir mesmo?",
       },
     };
     // cada partida sorteia um tabuleiro da lista. Para testar um certo: ?tabuleiro=5
 
-    const C = { azul: "#0134a7", preto: "#171614", verde: "#53d37e", amarelo: "#ffb11f", rosa: "#f8135b", laranja: "#ff472f", creme: "#fff6e6", vazio: "#f0e6d9", ceu: "#8db4ff" };
+    const C = { azul: "#0134a7", preto: "#171614", verde: "#53d37e", amarelo: "#ffb11f", rosa: "#f8135b", laranja: "#ff472f", creme: "#fff6e6", vazio: "#f0e6d9", ceu: "#8db4ff", lilas: "#c79bff" };
     // a cor de cada número em desafios.js, na ordem dos botões
-    const CORES = [C.rosa, C.amarelo, C.verde, C.azul, C.ceu], NOMES = ["Rosa", "Amarelo", "Verde", "Azul", "Azul-claro"];
-    const N = 8, T = N * N;
+    const CORES = [C.rosa, C.amarelo, C.verde, C.azul, C.ceu, C.lilas], NOMES = ["Rosa", "Amarelo", "Verde", "Azul", "Azul-claro", "Lilás"];
+    const VAO = 4;
+    let N = 8, T = N * N, PASSO = 43, LADO = PASSO - VAO; // mudam com o nível
     const $ = (id) => document.getElementById(id);
     const tinta = (cor) => cor === C.azul ? C.creme : C.preto;
 
     /* ============================================================
-       OS TABULEIROS
-       Cada linha de DESAFIOS: 64 dígitos com a cor de cada casa (0 a 4).
-       A jujuba começa na casa 0, no canto de cima à esquerda.
+       OS TABULEIROS E OS NÍVEIS
+       Cada linha de DESAFIOS: nível, lado da grade, quantas cores, melhor resultado
+       conhecido e a cor de cada casa. A jujuba começa na casa 0, no canto de cima.
        ============================================================ */
-    let numero = -1;
-    function sortear() { const antes = numero; do numero = Math.floor(Math.random() * DESAFIOS.length); while (numero === antes); }
-    sortear();
-    const pedidoNaUrl = Number(new URLSearchParams(location.search).get("tabuleiro")); if (DESAFIOS[pedidoNaUrl]) numero = pedidoNaUrl;
-    let inicial;
-    function abrirDesafio() { inicial = [...DESAFIOS[numero]].map(Number); }
+    // o nível sobe a cada vitória e fica guardado no aparelho. ?nivel=3 abre em um nível, sem guardar
+    const CHAVE_NIVEL = "jujuba_prismo_nivel", nivelNaUrl = Number(new URLSearchParams(location.search).get("nivel")), ULTIMO = CONFIG.folga.length;
+    const entreNiveis = (n) => Math.max(1, Math.min(ULTIMO, Math.floor(n) || 1));
+    let nivel = 1; try { nivel = entreNiveis(nivelNaUrl || localStorage.getItem(CHAVE_NIVEL)); } catch (e) { /* ignora */ }
+    function subirNivel() { nivel = entreNiveis(nivel + 1); if (!nivelNaUrl) try { localStorage.setItem(CHAVE_NIVEL, nivel); } catch (e) { /* ignora */ } }
+    let inicial, limite, cores, sorteado = "";
+    function abrirDesafio() {
+      const lista = DESAFIOS.filter((d) => +d[0] === nivel && d !== sorteado), [, lado, quantas, melhor, g] = (sorteado = lista[Math.floor(Math.random() * lista.length)]).split(" ");
+      N = +lado; T = N * N; PASSO = (340 + VAO) / N; LADO = PASSO - VAO; cores = +quantas; limite = +melhor + CONFIG.folga[nivel - 1]; inicial = [...g].map(Number);
+      montarPotes();
+    }
     const vizinhas = (c, n = N) => [c - n, c + n, c % n ? c - 1 : -1, c % n < n - 1 ? c + 1 : -1].filter((v) => v >= 0 && v < n * n);
     // todas as casas grudadas na jujuba
     function mancha(g, n = N) {
@@ -217,7 +228,6 @@
       montarPassos([mini("0113012243123341"), mini("1113112243123341"), mini("2".repeat(16))]);
     }
 
-    const PASSO = 43, VAO = 4, LADO = PASSO - VAO;
     let casas = [];
     function desenharGrade(fim = false, pula = false) {
       $("grade").innerHTML = fim ? gigante("festa") : chao(casas, N, PASSO, VAO, 8, { classe: pula ? "pulo" : "", pisca: "pisca" });
@@ -226,7 +236,8 @@
     }
     const gigante = (classe) => `<g class="${classe}">${caixa(0, 0, 340, 340, CORES[casas[0]], 33)}${olhos(170, 158, 45, tinta(CORES[casas[0]]), { fechado: true })}</g>`;
     function montarPotes() {
-      $("potes").innerHTML = CORES.map((cor, k) => `<button type="button" aria-label="${NOMES[k]}" style="background:${cor}"><svg viewBox="0 0 58 58" aria-hidden="true">${olhos(29, 29, 8, tinta(cor), { classe: "pisca", atraso: k * .8 + .5 })}</svg></button>`).join("");
+      $("potes").classList.toggle("seis", cores > 5);
+      $("potes").innerHTML = CORES.slice(0, cores).map((cor, k) => `<button type="button" aria-label="${NOMES[k]}" style="background:${cor}"><svg viewBox="0 0 58 58" aria-hidden="true">${olhos(29, 29, 8, tinta(cor), { classe: "pisca", atraso: k * .8 + .5 })}</svg></button>`).join("");
       [...$("potes").children].forEach((b, k) => b.addEventListener("click", () => escolher(k)));
     }
 
@@ -292,9 +303,11 @@
       hoje = { casas: inicial.slice(), jogadas: 0, fim: false };
       casas = hoje.casas; travado = false;
       $("janela").hidden = true; $("tela-jogo").classList.remove("acabou-jogo");
-      $("placar").textContent = textoJogadas(hoje.jogadas); pintarDesistir();
+      $("nivel").textContent = CONFIG.textos.nivel + nivel; pintarPlacar(); pintarDesistir();
       desenharGrade(); mostrar("jogo");
     }
+    // o placar conta para trás: quantas jogadas ainda tem
+    function pintarPlacar() { const n = limite - hoje.jogadas; $("placar").textContent = textoJogadas(n); $("placar").classList.toggle("pouco", n <= 3); }
     let negouEm = 0;
     function negar() {
       if (performance.now() - negouEm < 300) return; negouEm = performance.now();
@@ -307,9 +320,13 @@
       if (![...antes].some((c) => vizinhas(c).some((v) => !antes.has(v) && casas[v] === k))) { negar(); return; } // não grudaria em ninguém: não gasta jogada
       antes.forEach((c) => { casas[c] = k; });
       const ganhou = mancha(casas).size - antes.size;
-      hoje.jogadas++; $("placar").textContent = textoJogadas(hoje.jogadas);
+      hoje.jogadas++; pintarPlacar();
       if (casas.every((v) => v === k)) { fechar(); return; }
       Som.gruda(ganhou); vibrar(12); desenharGrade(false, true);
+      if (hoje.jogadas >= limite) { // acabaram as jogadas
+        travado = true; hoje.fim = hoje.perdeu = true; Som.nao(); vibrar([40, 60, 40]);
+        setTimeout(() => { if (tela === "jogo") { $("tela-jogo").classList.add("acabou-jogo"); mostrarSolucao(); setTimeout(mostrarFim, 700); } }, 600);
+      }
     }
     function fechar() {
       travado = true; hoje.fim = true;
@@ -324,7 +341,7 @@
       const c = p((e.clientY - r.top) / r.height) * N + p((e.clientX - r.left) / r.width);
       if (!mancha(casas).has(c)) escolher(casas[c]);
     });
-    window.addEventListener("keydown", (e) => { if (tela === "jogo" && e.key >= "1" && e.key <= "5" && !e.repeat) escolher(Number(e.key) - 1); });
+    window.addEventListener("keydown", (e) => { if (tela === "jogo" && e.key >= "1" && e.key <= String(cores) && !e.repeat) escolher(Number(e.key) - 1); });
     // desistir pede um segundo toque, para ninguém perder a partida sem querer
     let certeza = 0;
     function pintarDesistir(perguntar = false) { clearTimeout(certeza); certeza = perguntar ? setTimeout(pintarDesistir, 3500) : 0; const b = $("btn-desistir"); b.textContent = CONFIG.textos[perguntar ? "certeza" : "desistir"]; b.classList.toggle("certeza", perguntar); }
@@ -340,17 +357,18 @@
        FINAL
        ============================================================ */
     function mostrarSolucao() {
-      casas = hoje.casas; // quem desistiu vê até onde a jujuba chegou
-      $("grade").innerHTML = hoje.desistiu ? chao(casas, N, PASSO, VAO, 8, { fechado: true }) : gigante("");
+      casas = hoje.casas; // quem desistiu ou perdeu vê até onde a jujuba chegou
+      $("grade").innerHTML = hoje.desistiu || hoje.perdeu ? chao(casas, N, PASSO, VAO, 8, { fechado: true }) : gigante("");
     }
     function mostrarFim() {
-      const x = CONFIG.textos; $("tela-jogo").classList.add("acabou-jogo");
-      $("titulo-fim").textContent = hoje.desistiu ? x.desistiu : x.fechou;
-      $("tempo-final").innerHTML = `${hoje.jogadas} <small>${textoJogadas(hoje.jogadas).split(" ")[1]}</small>`; $("tempo-final").hidden = !!hoje.desistiu;
-      $("btn-outro").textContent = x.outro; $("btn-sair").textContent = x.sair;
+      const x = CONFIG.textos, ganhou = !hoje.desistiu && !hoje.perdeu, subiu = ganhou && nivel < ULTIMO, fora = T - mancha(casas).size; if (ganhou) subirNivel();
+      $("tela-jogo").classList.add("acabou-jogo");
+      $("titulo-fim").textContent = hoje.desistiu ? x.desistiu : hoje.perdeu ? x.acabou : x.fechou;
+      $("tempo-final").innerHTML = hoje.perdeu ? `${fora} <small>${x.faltou}</small>` : `${hoje.jogadas} <small>${textoJogadas(hoje.jogadas).split(" ")[1]}</small>`; $("tempo-final").hidden = !!hoje.desistiu;
+      $("btn-outro").textContent = hoje.perdeu ? x.deNovo : subiu ? x.proximo : x.outro; $("btn-sair").textContent = x.sair;
       $("janela").hidden = false; $("btn-outro").focus({ preventScroll: true });
     }
-    function jogarOutro() { Som.botao(); sortear(); abrirDesafio(); comecar(); }
+    function jogarOutro() { Som.botao(); if (!hoje.perdeu) abrirDesafio(); comecar(); } // perdeu: tenta o mesmo tabuleiro
 
     /* ============================================================
        BOTÕES
@@ -365,7 +383,7 @@
     window.addEventListener("resize", medir);
     document.addEventListener("contextmenu", (e) => e.preventDefault());
 
-    medir(); abrirDesafio(); desenharInicio(); montarPotes();
+    medir(); abrirDesafio(); desenharInicio();
   </script>
 </body>
 </html>

@@ -11,7 +11,7 @@ Cada jogo fica numa pasta própria, com um `index.html` que roda sozinho no nave
 | Linguiça (desafio do dia: ligar os números em ordem e preencher a grade; em teste, fora do site) | `linguica/` | https://www.prismo.space/jogos/linguica/ |
 | Queeeeen! (desafio do dia: uma rainha por linha, coluna e cor, sem encostar; em teste, fora do site) | `queeeeen/` | https://www.prismo.space/jogos/queeeeen/ |
 | Soneca (jogo livre: tocar muda o quadradinho e os vizinhos, até todos dormirem; em teste, fora do site) | `soneca/` | https://www.prismo.space/jogos/soneca/ |
-| Jujuba (jogo livre: trocar de cor e grudar nos vizinhos até cobrir a grade, em poucas jogadas; em teste, fora do site) | `jujuba/` | https://www.prismo.space/jogos/jujuba/ |
+| Jujuba (jogo livre: trocar de cor e grudar nos vizinhos até cobrir a grade, com limite de jogadas; em teste, fora do site) | `jujuba/` | https://www.prismo.space/jogos/jujuba/ |
 | Borboleta (jogo livre: descobrir as peças que ficam iguais de cabeça para baixo; em teste, fora do site) | `borboleta/` | https://www.prismo.space/jogos/borboleta/ |
 | Chiclete (ligar bolinhas da mesma cor, à vontade, com ou sem tempo; em teste, fora do site) | `chiclete/` | https://www.prismo.space/jogos/chiclete/ |
 | Cobogó (encaixar triângulos, quadrados e paralelogramos e fechar linhas e colunas; jogo livre; no ar pela Easy Prismy) | `cobogo/` | https://www.prismo.space/jogos/cobogo/ |
@@ -53,10 +53,10 @@ Queeeeen!, Ladrilho e Linguiça têm um desafio por dia (horário de Brasília) 
 - **Desistir:** mostra a solução e o ranking, mas a pessoa não entra nele.
 - **Fazer desafios novos:** compile e rode `<jogo>/ferramentas/gerador.c` e separe por dia com `ferramentas-desafios/semana.py`. O `ferramentas-desafios/confere.py` confere a solução única com outro método (ele lê `queeeeen.js`, `ladrilho.js` e `linguica.js` na mesma pasta).
 
-Soneca, Jujuba e Borboleta são só de jogo livre: sem desafio do dia, sem nome e sem ranking. Cada partida sorteia um tabuleiro de `<jogo>/desafios.js` (feito com `<jogo>/ferramentas/gerador.c`). Para abrir um tabuleiro certo: `<jogo>/?tabuleiro=5`.
+Soneca, Jujuba e Borboleta são só de jogo livre: sem desafio do dia, sem nome e sem ranking. O Borboleta sorteia um tabuleiro de `borboleta/desafios.js` (feito com `borboleta/ferramentas/gerador.c`; `borboleta/?tabuleiro=5` abre um certo). Soneca e Jujuba têm níveis, guardados no aparelho.
 
-- **Soneca:** 728 tabuleiros, fáceis e difíceis misturados, com 4 dicas por partida.
-- **Jujuba:** 730 tabuleiros. O placar é o número de jogadas. Não tem Dica nem Desfazer. Quem desiste vê até onde chegou, porque não existe uma solução só.
+- **Soneca:** 10 níveis, que sobem a cada vitória (`niveis` no `CONFIG`: lado da grade e quantos toques faltam). Os tabuleiros são criados na hora, sempre com solução, e os que se resolvem sozinhos são descartados. São 2 dicas por partida. `soneca/?nivel=5` abre em um nível.
+- **Jujuba:** 7 níveis, que sobem a cada vitória, com 130 tabuleiros cada em `jujuba/desafios.js` (feitos com `jujuba/ferramentas/gerador.c`). Tem limite de jogadas: o melhor resultado conhecido do tabuleiro mais a `folga` do nível (no `CONFIG`). Quem perde tenta o mesmo tabuleiro. `jujuba/?nivel=5` abre em um nível.
 - **Borboleta:** 730 tabuleiros, todos com solução única. As 4 dicas montam uma peça inteira cada.
 
 O Chiclete é só de jogo livre, sem nome e sem ranking, em dois modos: com tempo (60 segundos, em `CONFIG.segundos`) e sem tempo, que fica guardado no aparelho. O ranking mensal saiu em 27/12/2026, por enquanto. Para trazer de volta, o código está no commit `8672565`.

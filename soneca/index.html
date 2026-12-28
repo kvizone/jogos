@@ -56,6 +56,7 @@
     .topo { flex: none; padding-top: calc(env(safe-area-inset-top) + var(--u) * 64); text-align: center; }
     .baixo .topo { padding-top: calc(env(safe-area-inset-top) + var(--u) * 12); }
     .topo b { display: block; font-size: calc(var(--u) * 28); font-weight: 800; line-height: calc(var(--u) * 36); font-variant-numeric: tabular-nums; }
+    .topo .nivel { margin-top: calc(var(--u) * 6); font-size: calc(var(--u) * 13); line-height: calc(var(--u) * 18); }
     #grade { flex: none; width: calc(var(--u) * 342); height: calc(var(--u) * 342); touch-action: none; cursor: pointer; overflow: visible; outline: none; }
     #grade:focus-visible { outline: calc(var(--u) * 3) solid var(--azul); outline-offset: calc(var(--u) * 4); border-radius: 12px; }
     .acoes { flex: none; width: 100%; display: flex; gap: calc(var(--u) * 12); margin-top: calc(var(--u) * 40); }
@@ -111,7 +112,7 @@
 
     <section id="tela-jogo" class="tela" hidden>
       <button class="voltar" type="button" data-voltar aria-label="Sair"></button>
-      <div class="topo"><b id="relogio">0:00</b></div>
+      <div class="topo"><b id="relogio">0:00</b><p id="nivel" class="nivel"></p></div>
       <span id="multa" aria-hidden="true"></span>
       <div class="folga"></div>
       <svg id="grade" viewBox="0 0 340 340" tabindex="0" role="application" aria-label="Grade de quadradinhos acordados e dormindo. Tocar em um muda ele e os vizinhos. No teclado, use as setas e a barra de espaço."></svg>
@@ -131,18 +132,19 @@
   </div>
 
   <script src="/jogos/easy.js"></script>
-  <script src="desafios.js"></script>
   <script>
     "use strict";
     /* ============================================================
        CONFIG: textos e regras. É só mexer aqui.
        ============================================================ */
     const CONFIG = {
-      dicasPorPartida: 4,      // quantas dicas cada partida tem
+      // um item por nível: [lado da grade, quantos toques faltam para todos dormirem]
+      niveis: [[5, 6], [5, 7], [5, 8], [5, 9], [6, 9], [6, 10], [6, 11], [6, 12], [6, 14], [6, 16]],
+      dicasPorPartida: 2,      // quantas dicas cada partida tem
       segundosDaDica: 30,      // quanto cada dica soma no tempo
       textos: {
         passos: [["Toque", "em um", "quadradinho"], ["Ele e os", "vizinhos", "mudam"], ["Coloque", "todos para", "dormir"]],
-        outro: "Jogar outro", sair: "Sair", 
+        nivel: "Nível ", proximo: "Próximo nível", outro: "Jogar outro", sair: "Sair",
         jogar: "Jogar",
         fechou: "Boa noite!", desistiu: "Tudo bem!",
         desistir: "Desistir", certeza: "Desistir mesmo?",
@@ -151,25 +153,44 @@
     // cada partida sorteia um tabuleiro da lista. Para testar um certo: ?tabuleiro=5
 
     const C = { azul: "#0134a7", preto: "#171614", verde: "#53d37e", amarelo: "#ffb11f", rosa: "#f8135b", laranja: "#ff472f", creme: "#fff6e6", vazio: "#f0e6d9", ceu: "#8db4ff" };
-    const N = 5, T = N * N;
+    const VAO = 5;
+    let N = 5, T = N * N, PASSO = 69, LADO = PASSO - VAO; // mudam com o nível
     const $ = (id) => document.getElementById(id);
     const tinta = (cor) => cor === C.azul ? C.creme : C.preto;
 
     /* ============================================================
-       OS TABULEIROS
-       Cada linha de DESAFIOS: 7 dígitos hexadecimais. Cada bit ligado é
-       uma casa que precisa ser tocada (bit 0 = canto de cima à esquerda).
-       A lista começa em um domingo e fica mais difícil de segunda a domingo.
+       OS TABULEIROS E OS NÍVEIS
+       O tabuleiro nasce de trás para a frente: todos dormindo e alguns toques
+       dados. Por isso sempre tem solução. O nível diz quantos toques são.
        ============================================================ */
-    let numero = -1;
-    function sortear() { const antes = numero; do numero = Math.floor(Math.random() * DESAFIOS.length); while (numero === antes); }
-    sortear();
-    const pedidoNaUrl = Number(new URLSearchParams(location.search).get("tabuleiro")); if (DESAFIOS[pedidoNaUrl]) numero = pedidoNaUrl;
-    let solucao; // 25 valores: 1 = precisa tocar
+    // o nível sobe a cada vitória e fica guardado no aparelho. ?nivel=3 abre em um nível, sem guardar
+    const CHAVE_NIVEL = "soneca_prismo_nivel", nivelNaUrl = Number(new URLSearchParams(location.search).get("nivel")), ULTIMO = CONFIG.niveis.length;
+    const entreNiveis = (n) => Math.max(1, Math.min(ULTIMO, Math.floor(n) || 1));
+    let nivel = 1; try { nivel = entreNiveis(nivelNaUrl || localStorage.getItem(CHAVE_NIVEL)); } catch (e) { /* ignora */ }
+    function subirNivel() { nivel = entreNiveis(nivel + 1); if (!nivelNaUrl) try { localStorage.setItem(CHAVE_NIVEL, nivel); } catch (e) { /* ignora */ } }
+    let solucao; // um valor por casa: 1 = precisa tocar
     const vizinhas = (c) => [c, c - N, c + N, c % N ? c - 1 : -1, c % N < N - 1 ? c + 1 : -1].filter((v) => v >= 0 && v < T);
+    // na grade de 5, cada tabuleiro tem 4 soluções: estes toques, juntos, não mudam nada. Na de 6, a solução é uma só
+    const NULOS = [0, 0xeaeeae, 0x15a82b5, 0x1b06c1b].map((m) => Array.from({ length: 25 }, (_, c) => m >> c & 1));
+    const maisCurto = (f) => (N === 5 ? NULOS : [f.map(() => 0)]).map((n) => f.flatMap((v, c) => v ^ n[c] ? [c] : [])).sort((a, b) => a.length - b.length)[0];
+    // dá para resolver só tocando sempre onde mais gente dorme? Então é fácil demais
+    function facil(a) {
+      a = a.slice();
+      for (;;) {
+        let melhor = 0, onde = -1;
+        for (let c = 0; c < T; c++) { const g = vizinhas(c).reduce((s, v) => s + (a[v] ? 1 : -1), 0); if (g > melhor) { melhor = g; onde = c; } }
+        if (onde < 0) return !a.some(Boolean);
+        vizinhas(onde).forEach((v) => { a[v] ^= 1; });
+      }
+    }
     function abrirDesafio() {
-      const s = parseInt(DESAFIOS[numero], 16);
-      solucao = Array.from({ length: T }, (_, c) => s >> c & 1);
+      const [lado, toques] = CONFIG.niveis[nivel - 1]; N = lado; T = N * N; PASSO = 345 / N; LADO = PASSO - VAO;
+      for (let k = 0; k < 5000; k++) {
+        const casas = Array.from({ length: T }, (_, c) => c);
+        for (let i = T - 1; i; i--) { const q = Math.floor(Math.random() * (i + 1)); [casas[i], casas[q]] = [casas[q], casas[i]]; }
+        const toca = new Set(casas.slice(0, toques)); solucao = Array.from({ length: T }, (_, c) => toca.has(c) ? 1 : 0);
+        if (maisCurto(solucao).length === toques && !facil(acordados(solucao))) return;
+      }
     }
     // quem está acordado quando ainda faltam estes toques
     function acordados(faltam) { const a = Array(T).fill(0); faltam.forEach((f, c) => { if (f) vizinhas(c).forEach((v) => { a[v] ^= 1; }); }); return a; }
@@ -200,13 +221,13 @@
       montarPassos([mini(Array(9).fill(1)) + bola(43, 43, 17, C.preto, .16), mini([1, 0, 1, 0, 0, 0, 1, 0, 1]), mini(Array(9).fill(0))]);
     }
 
-    const PASSO = 69, VAO = 5, LADO = PASSO - VAO, xy = (c) => [(c % N) * PASSO, Math.floor(c / N) * PASSO];
+    const xy = (c) => [(c % N) * PASSO, Math.floor(c / N) * PASSO];
     let casas = [], cursor = -1, tocada = -1, viraram = []; // casas: 1 = já tocada um número ímpar de vezes
     const faltam = () => solucao.map((s, c) => s ^ casas[c]);
     function desenharGrade(fim = false) {
       const a = acordados(faltam());
       $("grade").innerHTML = a.map((v, c) => {
-        const [x, y] = xy(c), op = { classe: "pisca", atraso: c * 7 % 25 * .16 + .5 };
+        const [x, y] = xy(c), op = { classe: "pisca", atraso: c * 7 % T * .16 + .5 };
         if (v && tocada >= 0) { // quem está acordado olha para o último toque
           const dl = Math.floor(tocada / N) - Math.floor(c / N), dc = tocada % N - c % N, m = Math.max(Math.abs(dl), Math.abs(dc)) || 1;
           op.dx = dc / m * 4.2; op.dy = dl / m * 4.2;
@@ -286,7 +307,7 @@
     function comecar() {
       hoje = { casas: Array(T).fill(0), seg: 0, fim: false };
       casas = hoje.casas; historico = []; travado = false; cursor = tocada = -1; viraram = [];
-      $("janela").hidden = true; $("tela-jogo").classList.remove("acabou-jogo");
+      $("nivel").textContent = CONFIG.textos.nivel + nivel; $("janela").hidden = true; $("tela-jogo").classList.remove("acabou-jogo");
       $("relogio").textContent = tempoTexto(Math.floor(hoje.seg)); $("btn-desfazer").disabled = false; pintarDica(); pintarDesistir();
       desenharGrade(); mostrar("jogo");
     }
@@ -345,9 +366,7 @@
       const m = $("multa"); m.textContent = "+" + tempoTexto(CONFIG.segundosDaDica); m.classList.remove("vai"); void m.offsetWidth; m.classList.add("vai");
       Som.dica(); vibrar(20);
     }
-    // cada tabuleiro tem 4 soluções: estes toques, juntos, não mudam nada
-    const NULOS = [0, 0xeaeeae, 0x15a82b5, 0x1b06c1b].map((m) => Array.from({ length: T }, (_, c) => m >> c & 1));
-    function caminhoCurto() { const f = faltam(); return NULOS.map((n) => f.flatMap((v, c) => v ^ n[c] ? [c] : [])).sort((a, b) => a.length - b.length)[0]; }
+    const caminhoCurto = () => maisCurto(faltam());
     // dá um toque certo, no caminho mais curto a partir de onde a pessoa está, e soma o tempo
     function dica() {
       if (travado || !dicasRestantes()) return;
@@ -361,13 +380,14 @@
       $("grade").innerHTML = Array.from({ length: T }, (_, c) => quadradinho(...xy(c), LADO, 0, 12)).join("");
     }
     function mostrarFim() {
-      const x = CONFIG.textos; $("tela-jogo").classList.add("acabou-jogo");
+      const x = CONFIG.textos, subiu = !hoje.desistiu && nivel < ULTIMO; if (!hoje.desistiu) subirNivel();
+      $("tela-jogo").classList.add("acabou-jogo");
       $("titulo-fim").textContent = hoje.desistiu ? x.desistiu : x.fechou;
       $("tempo-final").textContent = tempoTexto(hoje.seg); $("tempo-final").hidden = !!hoje.desistiu;
-      $("btn-outro").textContent = x.outro; $("btn-sair").textContent = x.sair;
+      $("btn-outro").textContent = subiu ? x.proximo : x.outro; $("btn-sair").textContent = x.sair;
       $("janela").hidden = false; $("btn-outro").focus({ preventScroll: true });
     }
-    function jogarOutro() { Som.botao(); sortear(); abrirDesafio(); comecar(); }
+    function jogarOutro() { Som.botao(); abrirDesafio(); comecar(); }
 
     /* ============================================================
        BOTÕES
