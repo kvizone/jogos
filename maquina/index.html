@@ -111,11 +111,17 @@ dialog#premio { padding: 0; border: 0; width: 100vw; height: 100dvh; max-width: 
 #premio .fl > div { max-width: 460px; margin: 0 auto; }
 #premio h2 { margin: 0; font-size: 32px; line-height: 1.15; font-weight: 600; } #premio h2:focus { outline: none; }
 #premio p { margin: 6px 0 0; font: 500 16px/1.4 var(--i); color: var(--tx2); }
-#premio .sorte { margin-top: 12px; color: var(--k); }
+/* Madame Ratô e a fala dela, só nos bichos do The Animals Game */
+.sorte { display: flex; align-items: center; gap: 16px; margin-top: 16px; text-align: left; } .sorte[hidden] { display: none; }
+.sorte i { flex: none; width: 98px; height: 134px; background: url(img/madame.webp) -34px -5px / 160px 160px no-repeat; }
+.sorte div { position: relative; flex: 1; min-width: 0; padding: 13px 16px 14px; border-radius: 20px; background: var(--areia); font: 500 15px/1.4 var(--i); color: var(--k); }
+.sorte div::before { content: ""; position: absolute; left: -11px; top: 50%; translate: 0 -50%; border: 9px solid transparent; border-right: 13px solid var(--areia); border-left: 0; }
+.sorte b { display: block; margin-bottom: 3px; font-weight: 700; color: #5a3fd6; }
+@media (orientation: landscape) and (max-height: 480px) { .sorte { margin-top: 8px; } .sorte i { zoom: .8; } #premio .fl { padding-top: 14px !important; padding-bottom: 14px !important; } .barrac { margin: 10px 0 4px !important; padding: 8px 14px 10px !important; } #premio h2 { font-size: 26px !important; } }
 .barrac { display: grid; grid-template-columns: 1fr auto; gap: 9px; margin: 18px 0 14px; padding: 12px 16px 14px; border-radius: 16px; background: var(--areia); font: 500 15px/1.3 var(--i); color: var(--tx2); text-align: left; } .barrac b { font-weight: 600; color: var(--k); }
 .barrac i { grid-column: 1 / -1; height: 8px; border-radius: 4px; background: #ddceb6; overflow: hidden; } .barrac i::before { content: ""; display: block; height: 100%; width: var(--q, 0%); border-radius: 4px; background: var(--az); }
 .voltar { position: absolute; z-index: 2; left: 14px; top: calc(14px + env(safe-area-inset-top)); width: 44px; height: 44px; border-radius: 50%; background: var(--c); display: grid; place-items: center; } .voltar svg { width: 12px; height: 20px; margin-right: 3px; }
-@media (orientation: landscape) { #premio[open] { grid-template: 1fr / minmax(0, 1.15fr) minmax(300px, 1fr); } #premio .fl > div { width: 100%; } #premio .fl { border-radius: 32px 0 0 32px; display: grid; justify-items: center; align-content: center; padding: 20px 28px; overflow: auto; } #p-img { width: min(56vw, 92dvh); } #premio::before { left: 27%; top: 50%; } }
+@media (orientation: landscape) { #premio[open] { grid-template: 1fr / minmax(0, 1.15fr) minmax(300px, 1fr); } #premio .fl > div { width: 100%; } #premio .fl { border-radius: 32px 0 0 32px; display: grid; justify-items: center; align-content: safe center; padding: 20px 28px; overflow: auto; } #p-img { width: min(56vw, 92dvh); } #premio::before { left: 27%; top: 50%; } }
 /* ficha voando até a fenda */
 .voa { position: fixed; z-index: 3; width: 26px; height: 26px; margin: -13px 0 0 -13px; pointer-events: none; }
 /* QUASE! */
@@ -237,7 +243,7 @@ dialog#colecao { width: min(480px, 100vw); height: 100dvh; max-height: 100dvh; m
 <dialog id="premio" aria-labelledby="premio-tt">
   <button class="voltar" type="button" id="p-fechar" aria-label="Voltar para a máquina"><svg viewBox="0 0 16 26" aria-hidden="true"><path d="M13 3L3 13l10 10" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <img id="p-img" alt="">
-  <div class="fl"><div><h2 id="premio-tt" tabindex="-1" autofocus></h2><p id="p-sub"></p><p class="sorte" id="p-sorte" hidden></p>
+  <div class="fl"><div><h2 id="premio-tt" tabindex="-1" autofocus></h2><p id="p-sub"></p><div class="sorte" id="p-sorte" hidden><i aria-hidden="true"></i><div><b>Madame Ratô</b><span id="p-fala"></span></div></div>
     <div class="barrac"><b>Coleção</b><span id="p-quanto"></span><i id="p-barra"></i></div>
     <button class="btn" type="button" id="p-colecao">Ver na coleção</button>
     <button class="btn cl" type="button" id="p-avatar">Usar como avatar</button></div></div>
@@ -604,7 +610,7 @@ function mostrarPremio(tipo, trocou) {
   $('premio-tt').textContent = NOMES[tipo];
   $('p-sub').textContent = (trocou ? 'O que você pegou acabou de sair para outra pessoa, então você levou este. ' : '') +
     (num ? `Nº ${numeroDe(tipo)} do The Animals Game. ` : '') + (qtd > 1 ? `Agora você tem ${qtd} iguais` : ela ? 'Ela é nova na sua coleção' : 'Ele é novo na sua coleção');
-  $('p-sorte').hidden = !num; if (num) $('p-sorte').textContent = `Madame Ratô diz: ${sorteDe(tipo)}`;
+  $('p-sorte').hidden = !num; if (num) $('p-fala').textContent = sorteDe(tipo);
   $('p-quanto').textContent = `${tem} de ${TIPOS_VALIDOS.length}`; $('p-barra').style.setProperty('--q', tem / TIPOS_VALIDOS.length * 100 + '%');
   const a = $('p-avatar'), pode = AVATARES.includes(tipo) && conta && !conta.anonima && avatarDe(eu) !== tipo; a.hidden = !pode; a.disabled = false; a.textContent = 'Usar como avatar';
   a.onclick = async () => { a.disabled = true; try { await B.mudarAvatar(tipo); a.textContent = 'Pronto, é seu avatar'; } catch { a.disabled = false; a.textContent = 'Não deu. Tente de novo'; } };
@@ -679,7 +685,7 @@ addEventListener('message', e => { if (e.data === 'maquina:colecao') abrirColeca
 
 // ---------- aba escondida ----------
 document.addEventListener('visibilitychange', () => { if (document.hidden) cena.pausar(); else cena.continuar(); });
-window.__maq = { cena, B, C, get fase() { return fase; } };
+window.__maq = { cena, B, C, mostrarPremio, BICHARADA, get fase() { return fase; } };
 </script>
 </body>
 </html>
