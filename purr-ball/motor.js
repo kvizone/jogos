@@ -28,6 +28,7 @@
     embalo: 20,          // do 3º acerto seguido em diante: 20, 40, 60... até 200
     segundoSalvo: 10,    // bônus no fim da fase por segundo abaixo do tempo de referência
     referencia: 2.4,     // segundos por gato da fase
+    cota: 4, resto: .1,  // depois de tirar 4 vezes os gatos da fase, trio e cachorro valem só 10%. Senão compensa enrolar sem terminar a fase
     maxRatos: 6,         // acima disso o rato atingido não se multiplica
     alarme: 2.6,         // quanto dura a correria do despertador
     correria: 5,         // quantas vezes mais rápido
@@ -63,11 +64,13 @@
   function criar({ sorte = Math.random, ajuste = {}, fase = 1 } = {}) {
     const A = { ...AJUSTE, ...ajuste };
     const j = { fila: [], chegando: [], pontos: 0, tempo: 0, tempoFase: 0, fase, estado: "aviso", t: 0, tiros: [], agora: null, proximo: null, recarga: 0, seguidos: 0, alarme: 0, eventos: [], fim: false, margem: 0,
-      conta: { tiros: 0, trios: 0, maiorCadeia: 0, maiorEmbalo: 0, gatos: 0, ratos: 0, nasceram: 0 } };
+      conta: { tiros: 0, trios: 0, maiorCadeia: 0, maiorEmbalo: 0, gatos: 0, ratos: 0, nasceram: 0 }, tirados: 0 };
     let ids = 1, juntas = [], correndo = true, desdeEspecial = 0, guardado = null;
     const avisa = (tipo, d = {}) => j.eventos.push({ tipo, ...d });
     const sorteio = (l) => l[Math.floor(sorte() * l.length)];
     const solto = (b) => b.t === "gato" && !b.preso && !b.some, igual = (a, b) => solto(a) && solto(b) && a.k === b.k;
+    // a cota conta só os gatos da fase atual
+    const fator = () => j.tirados >= A.cota * j.dados().n ? A.resto : 1, tirou1 = (q) => { const antes = fator(); j.tirados += q; if (antes === 1 && fator() < 1) avisa("cota"); };
     const somar = (p) => { j.pontos = Math.min(TOPO - 1, j.pontos + p); };
 
     j.dados = (f = j.fase) => {
@@ -124,9 +127,9 @@
     };
     function errou() { j.seguidos = 0; }
     function especial(v) {
-      const f = j.fila, l = v.tipo === "queijo" ? f.filter((b) => b.t === "rato" && !b.some) : f.filter((b) => solto(b) && b.k === v.k && b.s > ENTRA), vale = l.filter((b) => !b.filho).length * A.pontosEspecial;
+      const f = j.fila, l = v.tipo === "queijo" ? f.filter((b) => b.t === "rato" && !b.some) : f.filter((b) => solto(b) && b.k === v.k && b.s > ENTRA), vale = Math.round(l.filter((b) => !b.filho).length * A.pontosEspecial * (v.tipo === "queijo" ? 1 : fator()));
       let grupo = null, antes = -9; l.forEach((b, i) => { const p = f.indexOf(b); if (p !== antes + 1) grupo = b.id; antes = p; Object.assign(b, { some: 1e-6, vez: i % 5, nivel: 1, grupo, jeito: "corre" }); });
-      somar(vale); if (v.tipo === "queijo") j.conta.ratos += l.length; else j.conta.gatos += l.length;
+      somar(vale); if (v.tipo === "queijo") j.conta.ratos += l.length; else { j.conta.gatos += l.length; tirou1(l.length); }
       avisa(v.tipo, { x: v.x, y: v.y, k: v.k, q: l.length, ganho: vale, de: l.map((b) => em(b.s)) });
     }
     function bateu(v, i) {
@@ -137,9 +140,9 @@
         return avisa("rato", { x: p[0], y: p[1], vx: v.x, vy: v.y, k: v.k, cheio });
       }
       if (b.t === "relogio") { errou(); const p = em(b.s); j.alarme = A.alarme; Object.assign(b, { some: 1e-6, vez: 0, nivel: 1, grupo: b.id, jeito: "toca" }); return avisa("alarme", { x: p[0], y: p[1], k: v.k }); }
-      if (b.preso) { b.preso = false; b.nova = j.tempo; avisa("soltou", { s: b.s, k: b.k }); }
+      const livrou = !!b.preso; if (b.preso) { b.preso = false; b.nova = j.tempo; avisa("soltou", { s: b.s, k: b.k }); }
       const p = em(b.s), q = em(b.s + 4), frente = (v.x - p[0]) * (q[0] - p[0]) + (v.y - p[1]) * (q[1] - p[1]) > 0, o = frente ? i : i + 1, F = f[o - 1], T = f[o];
-      f.splice(o, 0, { id: ids++, t: "gato", k: v.k, s: F && T ? (F.s + T.s) / 2 : T ? T.s + D * .6 : F.s - D, some: 0, nova: j.tempo, de: [v.x, v.y], tiro: true }); avisa("entrou", { k: v.k, x: v.x, y: v.y });
+      f.splice(o, 0, { id: ids++, t: "gato", k: v.k, s: F && T ? (F.s + T.s) / 2 : T ? T.s + D * .6 : F.s - D, some: 0, nova: j.tempo, de: [v.x, v.y], tiro: true, livrou }); avisa("entrou", { k: v.k, x: v.x, y: v.y });
     }
     function passoTiros(dt) {
       if (j.recarga > 0 && (j.recarga -= dt) <= 0) { j.agora = j.proximo; j.proximo = carregar(); conferirMunicao(); avisa("pegou"); }
@@ -182,11 +185,11 @@
           for (const x of [f[c - 1], f[d + 1]]) if (x && x.t === "caixa" && !x.some) { x.t = "gato"; x.nova = j.tempo; avisa("abriu", { s: x.s, k: x.k }); }
           const rs = []; for (let i = c; i <= d; i++) { if (i < a || i > b) { if (f[i].t === "rato") rs.push(f[i]); } Object.assign(f[i], { some: 1e-6, vez: Math.abs(i - a), nivel, grupo: f[c].id }); }
           for (let i = c; i <= d; i++) f[i].jeito = f[i].t !== "gato" || rs.length ? "corre" : "pula";
-          const base = q < 6 ? A.pontos[q - 3] : A.pontos[2] + 150 * (q - 5), embalo = tiro && j.seguidos >= 3 ? Math.min(10, j.seguidos - 2) * A.embalo : 0, ganho = base * nivel + rs.filter((r) => !r.filho).length * A.pontosRato + embalo;
-          somar(ganho); j.conta.trios++; j.conta.gatos += q; j.conta.ratos += rs.length; j.conta.maiorCadeia = Math.max(j.conta.maiorCadeia, nivel);
+          const base = q < 6 ? A.pontos[q - 3] : A.pontos[2] + 150 * (q - 5), embalo = tiro && j.seguidos >= 3 ? Math.min(10, j.seguidos - 2) * A.embalo : 0, ganho = Math.round((base * nivel + embalo) * fator()) + rs.filter((r) => !r.filho).length * A.pontosRato;
+          somar(ganho); tirou1(q); j.conta.trios++; j.conta.gatos += q; j.conta.ratos += rs.length; j.conta.maiorCadeia = Math.max(j.conta.maiorCadeia, nivel);
           avisa("sumiu", { q, nivel, ganho, embalo, seguidos: j.seguidos, ratos: rs.length, k: f[a].k, meio: em((f[a].s + f[b].s) / 2), gatos: f.slice(a, b + 1).map((x) => em(x.s)), deRatos: rs.map((x) => em(x.s)) });
           b = d;
-        } else if (b < f.length) for (let i = a; i <= b; i++) if (f[i].tiro && (i + 1 >= f.length || colada(i)) && (!i || colada(i - 1))) { f[i].tiro = false; errou(); } // encaixou sem formar trio
+        } else if (b < f.length) for (let i = a; i <= b; i++) if (f[i].tiro && (i + 1 >= f.length || colada(i)) && (!i || colada(i - 1))) { f[i].tiro = false; if (!f[i].livrou) errou(); } // encaixou sem formar trio
         a = b + 1;
       }
       juntas = juntas.filter((J) => { const p = f.findIndex((b) => b.id === J.p); return p >= 0 && !f[p].some && f[p + 1] && f[p + 1].id === J.q && !colada(p); });
@@ -207,7 +210,7 @@
         j.estado = "limpou"; j.t = 0; j.alarme = 0; guardado = null; j.tiros = []; avisa("limpou", { bonus, fase: j.fase, tempo: j.tempoFase });
       }
     }
-    j.comecarFase = () => { if (j.estado !== "aviso") return; j.estado = "jogo"; j.t = 0; j.tempoFase = 0; j.recarga = 0; correndo = true; juntas = []; montar(); const p = j.chegando.slice(0, 12).filter((b) => b.t === "gato").map((b) => b.k); j.agora = { t: "gato", k: sorteio(p) }; j.proximo = { t: "gato", k: sorteio(p) }; avisa("comecou", { fase: j.fase }); };
+    j.comecarFase = () => { if (j.estado !== "aviso") return; j.estado = "jogo"; j.t = 0; j.tempoFase = 0; j.tirados = 0; j.recarga = 0; correndo = true; juntas = []; montar(); const p = j.chegando.slice(0, 12).filter((b) => b.t === "gato").map((b) => b.k); j.agora = { t: "gato", k: sorteio(p) }; j.proximo = { t: "gato", k: sorteio(p) }; avisa("comecou", { fase: j.fase }); };
     j.passo = (dt) => {
       if (j.fim) return; j.t += dt;
       if (j.estado === "aviso") { if (j.t >= A.aviso) j.comecarFase(); return; }

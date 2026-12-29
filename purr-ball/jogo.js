@@ -8,6 +8,7 @@ const TEXTOS = {
     caixa: ["Caixa", "Junte três gatos ao lado para abrir"], pelado: ["Pelado", "Chegou o último gato"], relogio: ["Despertador", "Não atire nele! Ele acorda todo mundo"],
   },
   depois: "Mais rápido!",
+  cota: "Termine a fase! Agora o trio vale menos",
   dica: { queijo: "Queijo! Atrai todos os ratos", cachorro: { laranja: "Caramelo! Leva todos os laranjas", preto: "Cachorro preto! Leva todos os pretos", branco: "Cachorro branco! Leva todos os brancos" } },
 };
 const M = window.PURRBALL, A = window.Arte, $ = (id) => document.getElementById(id), TAU = Math.PI * 2, R = M.RAIO, G0 = M.GATA;
@@ -108,6 +109,7 @@ let tela = "inicio", j = null, relogio = 0, saindo = false, caiu = 0, corre = 0,
 function mostrar(t) { tela = t; $("tela-inicio").hidden = t !== "inicio"; $("tela-jogo").hidden = t !== "jogo"; }
 const margem = () => Math.max(0, OX);
 function comecar() {
+  if (indo) { setTimeout(comecar, 60); return; } // ainda está desfazendo o passo da partida anterior
   $("janela").hidden = true; j = M.criar({ fase: DEMO ? lim(Math.floor(+BUSCA.get("fase") || 1), 1, 40) : 1 }); j.margem = margem(); relogio = caiu = corre = engolidas = bateu = resto = tiros = 0; efeitos = []; humor = null; dedo = null; mostraMira = false; mira = { x: 230, y: 158 }; jogou = pegou = dicaAte = -9; vistas.clear();
   if (!history.state || !history.state.partida) history.pushState({ partida: true }, ""); // para o voltar do celular também pedir certeza
   mostrar("jogo"); medir(); pintarPontos(); avisarFase(); gJogo.p = { ...Gata.BASE, ...SAPECA }; $("mesa").focus({ preventScroll: true });
@@ -131,6 +133,7 @@ function ouvir() {
     case "comecou": $("aviso").hidden = true; break;
     case "atirou": jogou = relogio; vibrar(8); if (e.t === "gato") { Som.miau(e.k); Som.joga(); if (tiros++ % 4 === 0) { const l = e.lado; efeito(.7, (u) => letreiro("miau", G0.x - l * 46, 306, 100, quica(u * 5), u > .7 ? (1 - u) / .3 : 1)); } } else { Som.joga(); $("dica").hidden = true; dicaAte = -9; } break;
     case "pegou": pegou = relogio; if (j.agora && j.agora.t !== "gato") { const d = TEXTOS.dica[j.agora.t]; mostrarDica(typeof d === "string" ? d : d[j.agora.k]); } break;
+    case "cota": mostrarDica(TEXTOS.cota); break;
     case "troca": Som.troca(); pegou = relogio; vibrar(6); break;
     case "entrou": Som.entra(); break;
     case "soltou": { Som.solta(); const p = M.em(e.s); poeira(p[0], p[1], A.RO); break; }
