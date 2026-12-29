@@ -19,6 +19,7 @@ Cada jogo fica numa pasta própria, com um `index.html` que roda sozinho no nave
 | Fry Fly (a batata escorrega até a saída antes do óleo; quebra-cabeça em fases, no estilo Easy Prismy) | `fry-fly/` | https://www.prismo.space/jogos/fry-fly/ |
 | Buuuuuh! (a batatinha escorrega por 50 labirintos escuros, e cada um forma um desenho) | `buuuuuh/` | https://www.prismo.space/jogos/buuuuuh/ |
 | Tecladinho (tocar nas cores que descem, no ritmo de 30 músicas; deitado; em teste, sem card na Easy Prismy) | `tecladinho/` | https://www.prismo.space/jogos/tecladinho/ |
+| Tecladinho 2 (nome provisório; peças que caem em um teclado de piano, 18 músicas; deitado; em teste, sem card na Easy Prismy) | `tecladinho2/` | https://www.prismo.space/jogos/tecladinho2/ |
 | Tuntum (desafio do dia: pular na batida da música, com voo e gravidade invertida; em teste, sem card na Easy Prismy) | `tuntum/` | https://www.prismo.space/jogos/tuntum/ |
 | Toc da gata (fila de bolinhas estilo Zuma: a gata pega uma da própria fila e joga de volta; em teste, sem card na Easy Prismy) | `toc-da-gata/` | https://www.prismo.space/jogos/toc-da-gata/ |
 | Purr Ball (a gata atira filhotes na fila: três iguais saem, com ratos, novelos, caixas e despertador; estilo Zuma, com a gata; em teste, sem card no site nem no aplicativo) | `purr-ball/` | https://www.prismo.space/jogos/purr-ball/ |
@@ -150,6 +151,17 @@ Jogo livre, sempre deitado (com o aparelho em pé, a tela gira sozinha), com log
 - **Pontos:** 1 por peça acertada, comprida ou não. Vale a melhor partida do mês. O ranking mostra 10 (`quantos: 10` no `ranking.js`; nos outros jogos continua 5).
 - **Velocidade:** sobe a cada batida, sem degrau, de `CONFIG.lenta` até perto de `CONFIG.rapida`. `folegoDaSubida` maior deixa a subida mais lenta.
 - **Dificuldade:** 3 vidas. Dorminhocas a partir da 2ª música (`dormemNa`) e duas peças juntas a partir da 3ª (`duplaNa`).
+- **Linha de referência:** mostra a hora certa de tocar (o pé da peça encosta nela). Não tira vida: o erro continua sendo a peça sair da tela. Altura em `CONFIG.linha`.
 - **Músicas:** `tecladinho/musicas.js`, em uma escrita parecida com a notação ABC. Todas tradicionais ou de autores mortos há mais de 70 anos, e o som é gerado pelo jogo, sem gravação de ninguém. A ordem é sorteada, e as 30 tocam antes de repetir.
 - **Para incluir uma música:** acrescente uma linha na lista e rode `node tecladinho/ferramentas/testar-musicas.js`, que confere compassos, alturas e peças.
 - **Teste:** `tecladinho/?musica=5` toca só a música 5 da lista, sem conta e sem ranking. `?demo` usa um ranking de mentira.
+
+## Tecladinho 2 (nome provisório)
+
+Versão mais difícil, com um teclado de uma oitava. Login, ranking do mês (`jogos/tecladinho2-AAAA-MM`), pontos, 3 vidas e pausa iguais aos do Tecladinho.
+
+- Cada nota cai na própria tecla. Apertar uma tecla sem peça só toca a nota, sem punição.
+- **Linha de referência:** a peça encosta na linha na hora certa. A distância da linha até o teclado é a folga para atraso (`CONFIG.tarde`, em batidas): quando a peça chega ao teclado, vira erro.
+- **Músicas:** usa a mesma lista, `tecladinho/musicas.js`. Se essa pasta mudar de nome, ajuste o caminho aqui. Só entram as que cabem inteiras entre dó e dó, e o jogo escolhe isso sozinho.
+- Dorminhocas a partir da 2ª música e notas para a outra mão a partir da 3ª.
+- `tecladinho2/?musica=5` toca só a música 5 das 18, sem conta e sem ranking.
