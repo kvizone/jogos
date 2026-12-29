@@ -41,7 +41,6 @@ h1{flex:none;font-size:calc(var(--u)*57);font-weight:800;line-height:calc(var(--
 #num{position:absolute;left:0;right:0;top:calc(var(--u)*32);text-align:center;font-size:calc(var(--u)*46);line-height:calc(var(--u)*52);font-weight:800}
 #brotos{position:absolute;right:calc(var(--u)*16);top:calc(var(--u)*46);height:calc(var(--u)*24)}
 #fim{justify-content:flex-end}
-#era{font-size:calc(var(--u)*28);font-weight:800;line-height:calc(var(--u)*36);margin-bottom:calc(var(--u)*18);text-align:center}
 #fim>*{animation:sobe .4s cubic-bezier(.3,1.3,.5,1) backwards}
 @keyframes sobe{from{transform:translateY(40px);opacity:0}}
 .pisca{transform-box:fill-box;transform-origin:center;animation:pisca 4s infinite}
@@ -56,6 +55,8 @@ h1{flex:none;font-size:calc(var(--u)*57);font-weight:800;line-height:calc(var(--
 @keyframes pula{35%{transform:scale(1.4)}}
 #brotos g{transform-box:fill-box;transform-origin:center}
 #brotos .novo{animation:broto .5s cubic-bezier(.3,1.8,.5,1)}
+#brotos .falta{animation:falta .5s 2}
+@keyframes falta{50%{transform:scale(1.45)}}
 @keyframes broto{from{transform:scale(1.9) rotate(-25deg)}}
 .janela{position:fixed;inset:0;z-index:5;display:grid;place-items:center;background:rgba(0,0,0,.6);pointer-events:auto;animation:surge .2s}
 .cartao{width:calc(var(--u)*350);padding:calc(var(--u)*26) calc(var(--u)*18) calc(var(--u)*18);border-radius:calc(var(--u)*32);background:var(--creme);color:var(--preto);display:flex;flex-direction:column;align-items:center;animation:chega .35s cubic-bezier(.3,1.5,.5,1)}
@@ -93,13 +94,13 @@ h1{flex:none;font-size:calc(var(--u)*57);font-weight:800;line-height:calc(var(--
   <section id="tela-jogo" hidden>
     <div class="barra"><button id="btn-voltar" class="voltar" type="button" aria-label="Parar"><svg viewBox="0 0 16 26" aria-hidden="true"><path d="M13 3L3 13L13 23" fill="none" stroke="#fff6e6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><b id="num" aria-label="Fase">1</b><svg id="brotos" aria-hidden="true"></svg></div>
   </section>
-  <section id="fim" class="tela" hidden><h2 id="era"></h2><button id="btn-seguir" class="btn" type="button">Continuar</button></section>
+  <section id="fim" class="tela" hidden><button id="btn-seguir" class="btn" type="button">Continuar</button></section>
 </main>
 <div id="janela" class="janela" hidden><div class="cartao" role="dialog" aria-modal="true" aria-labelledby="titulo"><h2 id="titulo"></h2><div class="botoes"><button id="btn-continuar" class="btn" type="button">Continuar</button><button id="btn-sair2" class="btn" type="button">Sair</button></div></div></div>
 <script src="/jogos/nomes.js"></script>
 <script src="/jogos/easy.js"></script>
 <script src="/jogos/ranking.js?v=5"></script>
-<script src="mapas.js"></script>
+<script src="mapas.js?v=2"></script>
 <script>
 "use strict";
 const C={preto:"#171614",creme:"#fff6e6",amarelo:"#ffb11f",rosa:"#f8135b",rosinha:"#ff8db1",verde:"#53d37e",laranja:"#ff472f",ceu:"#8db4ff",lilas:"#c79bff",batata:"#dda05a",bege:"#cdbba7",folha:"#2fae5c",rastro:"#2e2a26",bicho:"#3b3530",sombra:"#4a433c"};
@@ -131,6 +132,7 @@ const Som=(()=>{let ac,m;const g=()=>{try{if(!ac){ac=new(window.AudioContext||wi
   return{abre:g,
     corre:(n,combo)=>{const h=nota(Math.min(combo,14));tom(h,.07+n*.02,"triangle",.17,h*1.12)},
     bate:n=>{tom(150,.09,"triangle",.24+Math.min(n,8)*.02,60);tom(70,.12,"sine",.3,40)},erra:()=>tom(200,.08,"triangle",.14,140),
+    avisa:()=>{[0,1,2].forEach(i=>tom(420+i*90,.05,"square",.07,0,i*.13))},
     broto:i=>{[0,4,7].forEach((s,j)=>tom(523*2**((s+i*2)/12),.13,"triangle",.2,0,j*.05))},morde:()=>{tom(900,.05,"square",.06,300);tom(110,.12,"triangle",.28,60)},cospe:()=>tom(700,.06,"triangle",.1,260),
     ufa:()=>tom(880,.12,"triangle",.16,1500),
     morre:()=>{tom(420,.35,"triangle",.3,60);tom(90,.3,"sine",.4,34);[0,1,2,3,4].forEach(i=>tom(500+i*90,.05,"triangle",.12,0,.12+i*.05))},peito:x=>{tom(62*x,.16,"sine",.5,40);tom(54*x,.16,"sine",.36,36,.2)},susto:()=>{tom(98,.7,"sawtooth",.1,52);tom(147,.7,"sawtooth",.07,70)},porta:()=>[0,5,9].forEach((s,i)=>tom(330*2**(s/12),.18,"triangle",.2,0,i*.08)),
@@ -157,7 +159,7 @@ function carregar(){const n=window.PRISMO_NOMES?window.PRISMO_NOMES.meuNome():""
     const g=JSON.parse(localStorage.getItem(k)||(n?"null":v)||"null");if(g&&g.fase>=1)guardado=g}catch(e){/* sem armazenamento */}}
 carregar();
 function guardar(g){if(TESTE)return;guardado=g;try{localStorage.setItem(chave,JSON.stringify(g))}catch(e){/* ignora */}}
-const guardarMeio=()=>guardar({fase,meio:{x:b.x,y:b.y,dir:b.dir,pegos:f.pegos,passou:[...b.passou.keys()],oleo:f.oleo&&f.comecou?+(f.oleoY-b.y).toFixed(2):null}});
+const guardarMeio=()=>guardar({fase,meio:{v:2,x:b.x,y:b.y,dir:b.dir,pegos:f.pegos,passou:[...b.passou.keys()],oleo:f.oleo&&f.comecou?+(f.oleoY-b.y).toFixed(2):null}});
 
 /* ============ FASE ============ */
 let fase=1,tela="inicio",f=null,relogio=0,estado="",b,cam={x:0,y:0,z:1,soco:0,sobe:0},alturaU=844,larguraU=390,escala=1,fila=null,pedacos=[],poeira=[],ondas=[],pausado=false,congela=0,lento=0,tremor={f:0,x:0,y:0},iris={v:1,alvo:1};
@@ -173,9 +175,9 @@ function abrir(n,meio){fase=n;f=montar(n);recomecar(meio);f.nasceu=relogio;if(!m
 const pular=e=>{e.classList.remove("pula");void e.offsetWidth;e.classList.add("pula")};
 function recomecar(meio){
   const[x,y]=f.ini;b={x,y,dir:2,mov:null,passou:new Map([[y*f.W+x,-9]]),bate:0,combo:0,parou:-9,imune:0,risco:null,calor:new Map(),ox:0,oy:0};estado="joga";fila=null;pedacos=[];poeira=[];ondas=[];congela=lento=tremor.f=0;
-  f.pegos=f.itens.map(()=>false);f.t=0;f.comecou=false;f.mord=f.dentes.map(()=>-9);f.oleoY=f.ini[1]+8;f.cobra=null;f.vulto=null;f.entrou=0;f.peito=0;
-  if(meio&&f.chao(meio.x,meio.y)){Object.assign(b,{x:meio.x,y:meio.y,dir:meio.dir,imune:1.5});b.passou=new Map((meio.passou||[]).map(k=>[k,-9]));f.pegos=f.itens.map((_,i)=>!!(meio.pegos||[])[i]);if(f.oleo&&meio.oleo!=null)f.oleoY=b.y+Math.max(5,meio.oleo)}
-  f.aberta=!f.tranca||f.pegos.every(Boolean);iris.v=calmo?1:0;iris.alvo=1;pintarBrotos();
+  f.pegos=f.pegos||f.itens.map(()=>false);f.t=0;f.comecou=false;f.mord=f.dentes.map(()=>-9);f.oleoY=f.ini[1]+8;f.cobra=null;f.vulto=null;f.entrou=0;f.peito=0;
+  if(meio&&meio.v===2&&f.chao(meio.x,meio.y)){Object.assign(b,{x:meio.x,y:meio.y,dir:meio.dir,imune:1.5});b.passou=new Map((meio.passou||[]).map(k=>[k,-9]));f.pegos=f.itens.map((_,i)=>!!(meio.pegos||[])[i]);if(f.oleo&&meio.oleo!=null)f.oleoY=b.y+Math.max(5,meio.oleo)}
+  f.aberta=f.pegos.every(Boolean);iris.v=calmo?1:0;iris.alvo=1;pintarBrotos();
 }
 const mostrar=t=>{tela=t;$("tela-inicio").hidden=t!=="inicio";$("tela-jogo").hidden=t==="inicio";$("fim").hidden=true;$("janela").hidden=true};
 function pintarBrotos(novo=-1){const n=f.itens.length,p=n>3?21:27,l=n>3?18:24;$("brotos").setAttribute("viewBox",`0 0 ${n*p} 24`);$("brotos").style.width=`calc(var(--u)*${n*p})`;$("brotos").style.overflow="visible";
@@ -229,7 +231,7 @@ function olhar(dt){let alvo=null,m=4.5;const ve=(x,y)=>{const d=Math.hypot(x-b.x
 function mover(d){
   if(tela!=="jogo"||estado!=="joga"||pausado)return;if(b.mov){fila=d;return}
   const[dx,dy]=D[d];b.dir=d;if(!f.chao(b.x+dx,b.y+dy)){Som.erra();b.bate=.6;empurrar(b.x+dx,b.y+dy,d,.5);return}
-  let n=1;while(f.chao(b.x+dx*(n+1),b.y+dy*(n+1)))n++;
+  let n=1;while(f.chao(b.x+dx*(n+1),b.y+dy*(n+1))&&!(b.x+dx*n===f.fim[0]&&b.y+dy*n===f.fim[1]))n++; // a batata para na porta, aberta ou fechada
   b.combo=f.t-b.parou<.4?b.combo+1:0; // jogadas emendadas sobem a melodia
   b.mov={d,resta:n,n,x0:b.x,y0:b.y};f.comecou=true;Som.corre(n,b.combo);vibra(6);espirra(b.x-dx*.3,b.y-dy*.3,3,C.sombra,3,-dx*.6,-dy*.6);
 }
@@ -243,12 +245,13 @@ function pisou(){
   const x0=Math.round(b.x),y0=Math.round(b.y),k=y0*f.W+x0;if(!b.passou.has(k))b.passou.set(k,relogio);b.calor.set(k,relogio);
   f.itens.forEach(([x,y],i)=>{if(f.pegos[i]||x!==x0||y!==y0)return;f.pegos[i]=true;const q=f.pegos.filter(Boolean).length;pintarBrotos(i);Som.broto(q);vibra(15);parar(.06);onda(x,y,.3);espirra(x,y,9,[C.verde,C.creme,C.folha],8,0,0,1);cam.soco=.05;
     if(!f.aberta&&f.pegos.every(Boolean)){f.aberta=true;setTimeout(Som.porta,250);onda(f.fim[0],f.fim[1],.6);tremer(5)}});
-  if(f.aberta&&x0===f.fim[0]&&y0===f.fim[1])ganhar();
+  if(x0===f.fim[0]&&y0===f.fim[1]){if(f.aberta)ganhar();else if(b.mov.resta<1e-6)faltam()}
 }
+function faltam(){Som.erra();[...$("brotos").children].forEach((g,i)=>{if(!f.pegos[i]){g.classList.remove("falta");void g.getBoundingClientRect();g.classList.add("falta")}})} // porta fechada: mostra lá em cima quais brotos faltam
 function ganhar(){
   estado="ganhou";b.x=f.fim[0];b.y=f.fim[1];b.mov=null;b.t=0;b.de={...cam};Som.suga();setTimeout(Som.mapa,320);vibra([15,30,15]);parar(.07);onda(b.x,b.y,.3);espirra(b.x,b.y,14,[f.porta,C.creme],9);
   guardar({fase:Math.min(TOTAL+1,fase+1)});if(!TESTE)Ranking.registrar(fase+1);const g=f;
-  setTimeout(()=>{if(f!==g||estado!=="ganhou")return;$("era").textContent=f.era;$("fim").hidden=false},1700);
+  setTimeout(()=>{if(f!==g||estado!=="ganhou")return;$("fim").hidden=false},1700);
 }
 function passo(dt){
   relogio+=dt;b.bate*=Math.exp(-9*dt);b.imune-=dt;
@@ -261,7 +264,7 @@ function passo(dt){
   f.t+=dt;olhar(dt);
   if(b.mov){const m=b.mov,[dx,dy]=D[m.d],a=Math.min(m.resta,CONFIG.velocidade*dt);b.x+=dx*a;b.y+=dy*a;m.resta-=a;const chegou=m.resta<1e-6;if(chegou){b.x=Math.round(b.x);b.y=Math.round(b.y)}b.risco={x0:m.x0,y0:m.y0,x1:b.x,y1:b.y,t:0};pisou();if(estado!=="joga")return;
     if(chegou){b.mov=null;b.bate=.6+Math.min(m.n,8)*.07;b.parou=f.t;Som.bate(m.n);vibra(8+Math.min(m.n,8));const p=empurrar(b.x+dx,b.y+dy,m.d,.5+Math.min(m.n,8)*.1);tremer(1.2+Math.min(m.n,10)*.42,dx,dy);if(p)espirra(b.x+dx*.45,b.y+dy*.45,3+Math.min(m.n,7),escurece(p.cor,.8),4+m.n*.3,-dx*.4,-dy*.4);if(m.n>5)onda(b.x+dx,b.y+dy,.12);
-      f.dentes.forEach(([x,y],i)=>{if(x===b.x&&y===b.y&&f.t-f.mord[i]>vale(CONFIG.dente.espera)+CONFIG.dente.fora)f.mord[i]=f.t});if(fila==null)guardarMeio();
+      f.dentes.forEach(([x,y],i)=>{if(x===b.x&&y===b.y&&f.t-f.mord[i]>vale(CONFIG.dente.espera)+CONFIG.dente.fora){f.mord[i]=f.t;Som.avisa()}});if(fila==null)guardarMeio();
       if(fila!=null){const q=fila;fila=null;mover(q)}}}
   f.dentes.forEach(([x,y,d],i)=>{const k=f.t-f.mord[i]-vale(CONFIG.dente.espera);if(k>0&&k<=dt){Som.morde();empurrar(x+D[d][0],y+D[d][1],d+2&3,.8);const q=Math.hypot(x-b.x,y-b.y);if(q>.1&&q<3&&f.t-b.parou<.4||b.mov&&q<3){lento=.22;Som.ufa()}}}); // escapou por pouco: câmera lenta
   f.palitos.forEach((o,i)=>{const s=palito(i);if(s.t<=dt&&Math.hypot(o[0]-b.x,o[1]-b.y)<9){Som.cospe();empurrar(o[0]-D[o[2]][0],o[1]-D[o[2]][1],o[2]+2&3,.7)}});
@@ -297,9 +300,10 @@ function pintar(dt){
   {const[x,y]=f.fim,X=(x+.5)*T,Y=(y+.5)*T,s=f.aberta?1+Math.sin(relogio*4)*.05+(estado==="ganhou"?.35*Math.exp(-6*b.t):0):.9,h=T*.46*s;rr(X-h,Y-h,2*h,2*h,T*.24,f.aberta?f.porta:C.bicho);if(f.aberta){cx.fillStyle=C.preto;cx.beginPath();cx.roundRect(X-h*.42,Y-h*.5,h*.84,h*1.5,[h*.42,h*.42,0,0]);cx.fill()}else olhos(X,Y,T*.15,C.creme,{fechado:true})}
   // brotos
   f.itens.forEach(([x,y],i)=>{if(f.pegos[i]||!vista(x,y))return;const X=(x+.5)*T,Y=(y+.5)*T+Math.sin(relogio*3+i)*2,perto=1-lim((Math.hypot(x-b.x,y-b.y)-1)/3.5),s=1+Math.max(0,Math.sin(relogio*2+i*2)-.8)*.5+perto*.14;cx.save();cx.translate(X,Y);cx.scale(s,s);cx.rotate(Math.sin(relogio*2.4+i)*.05+(calmo?0:Math.sin(relogio*7)*.09*perto));rr(-T*.36,-T*.36,T*.72,T*.72,T*.22,C.creme);cx.translate(0,51);cx.scale(.55,.55);cx.fillStyle=C.folha;cx.fill(folha2);cx.restore()});
-  // dentes
-  f.dentes.forEach(([x,y,d],i)=>{if(!vista(x,y))return;const l=luz(Math.hypot(x-b.x,y-b.y));if(l<=0)return;const k=f.t-f.mord[i],es=vale(CONFIG.dente.espera),fo=CONFIG.dente.fora;let h=.17;if(k<es)h=.17+.09*Math.abs(Math.sin(k*26));else if(k<es+fo){const q=(k-es)/.12;h=.8*(q<1?1-Math.pow(1-q,2)*Math.cos(q*5):1)*Math.min(1,(es+fo-k)/.06+.2)}
-    cx.save();cx.translate((x+.5)*T,(y+.5)*T);cx.rotate([Math.PI,-Math.PI/2,0,Math.PI/2][d]);cx.fillStyle=escurece(C.creme,Math.max(.5,l));for(let j=-1;j<2;j++){const X=j*T*.3,B=T*.54,H=h*T;cx.beginPath();cx.moveTo(X-T*.15,B);cx.quadraticCurveTo(X-T*.09,B-H*.8,X,B-H);cx.quadraticCurveTo(X+T*.09,B-H*.8,X+T*.15,B);cx.fill()}cx.restore()});
+  // dentes: apagados quando dormem; amarelos e com o chão aceso quando vão morder; grandes e com o chão rosa na mordida
+  f.dentes.forEach(([x,y,d],i)=>{if(!vista(x,y))return;const l=luz(Math.hypot(x-b.x,y-b.y));if(l<=0)return;const k=f.t-f.mord[i],es=vale(CONFIG.dente.espera),fo=CONFIG.dente.fora;let h=.15,cor=C.creme,claro=Math.min(.5,l),chao=null;if(k<es){h=.2+.24*k/es+.05*Math.abs(Math.sin(k*26));cor=C.amarelo;claro=1;chao=[C.amarelo,.12+.3*k/es]}else if(k<es+fo){claro=1;chao=[C.rosa,.75];const q=(k-es)/.12;h=.8*(q<1?1-Math.pow(1-q,2)*Math.cos(q*5):1)*Math.min(1,(es+fo-k)/.06+.2)}
+    if(chao){cx.globalAlpha=chao[1];rr(x*T+1,y*T+1,T-2,T-2,T*.2,chao[0]);cx.globalAlpha=1}
+    cx.save();cx.translate((x+.5)*T,(y+.5)*T);cx.rotate([Math.PI,-Math.PI/2,0,Math.PI/2][d]);cx.fillStyle=escurece(cor,claro);for(let j=-1;j<2;j++){const X=j*T*.3,B=T*.54,H=h*T;cx.beginPath();cx.moveTo(X-T*.15,B);cx.quadraticCurveTo(X-T*.09,B-H*.8,X,B-H);cx.quadraticCurveTo(X+T*.09,B-H*.8,X+T*.15,B);cx.fill()}cx.restore()});
   // cuspidor de palitos
   f.palitos.forEach((o,i)=>{const[x,y,d]=o,s=palito(i),[dx,dy]=D[d],l=luz(Math.hypot(x-b.x,y-b.y));
     if(vista(x,y)&&l>0){const e=s.aviso?1+Math.sin(relogio*50)*.12:s.t<.15?1.35:1;cx.save();cx.translate((x+.5)*T-dx*T*.5,(y+.5)*T-dy*T*.5);cx.rotate(d*Math.PI/2);rr(-T*.25*e,-T*.24*e,T*.5*e,T*.34*e,T*.13,escurece(C.bege,Math.max(.6,l)));cx.fillStyle=C.preto;cx.beginPath();cx.ellipse(0,-T*.1*e,T*.11*e,T*.07*e,0,0,7);cx.fill();cx.restore()}
@@ -323,7 +327,8 @@ function pintar(dt){
   if(f.oleo&&estado!=="ganhou"){const Y=(f.oleoY+.5)*T;cx.fillStyle=C.amarelo;cx.beginPath();cx.moveTo(-3000,Y);for(let x=-10;x<f.W+10;x+=.5)cx.lineTo(x*T,Y+Math.sin(x*.9+relogio*2.4)*5+Math.sin(x*2.1-relogio*3.1)*2);cx.lineTo(6000,Y);cx.lineTo(6000,Y+3000);cx.lineTo(-3000,Y+3000);cx.fill();olhos((mix((f.W-1)/2,b.x,.5)+.5)*T,Y+46,T*.42,C.preto,{dy:-5,abre:pisca(1)})}
   cx.restore();
   // seta para a porta, quando ela está fora da tela
-  if(estado==="joga"&&f.aberta){const X=mx+(f.fim[0]-cam.x)*T,Y=my+(f.fim[1]-cam.y)*T,m=24;if(X<0||X>larguraU||Y<TOPO||Y>alturaU){const W2=Math.min(mx,195*Math.max(1,larguraU/780))-m,H2=(alturaU-TOPO)/2-m,dx=X-mx,dy=Y-my,k=Math.min(W2/Math.abs(dx||1e-6),H2/Math.abs(dy||1e-6));cx.save();cx.translate(mx+dx*k,my+dy*k);cx.fillStyle=C.preto;cx.beginPath();cx.arc(0,0,19,0,7);cx.fill();cx.rotate(Math.atan2(dy,dx));cx.strokeStyle=f.porta;cx.lineWidth=5;cx.lineCap=cx.lineJoin="round";const v=Math.sin(relogio*5)*1.5;cx.beginPath();cx.moveTo(-9+v,0);cx.lineTo(9+v,0);cx.moveTo(1+v,-8);cx.lineTo(9+v,0);cx.lineTo(1+v,8);cx.stroke();cx.restore()}}
+  if(estado==="joga"){const falta=f.itens.filter((_,i)=>!f.pegos[i]).sort((p,q)=>Math.hypot(p[0]-b.x,p[1]-b.y)-Math.hypot(q[0]-b.x,q[1]-b.y))[0],vai=falta||f.fim,X=mx+(vai[0]-cam.x)*T,Y=my+(vai[1]-cam.y)*T,m=24; // a seta: verde para o broto mais perto que falta, depois para a porta
+    if(X<0||X>larguraU||Y<TOPO||Y>alturaU){const W2=Math.min(mx,195*Math.max(1,larguraU/780))-m,H2=(alturaU-TOPO)/2-m,dx=X-mx,dy=Y-my,k=Math.min(W2/Math.abs(dx||1e-6),H2/Math.abs(dy||1e-6));cx.save();cx.translate(mx+dx*k,my+dy*k);cx.fillStyle=C.preto;cx.beginPath();cx.arc(0,0,19,0,7);cx.fill();cx.rotate(Math.atan2(dy,dx));cx.strokeStyle=falta?C.verde:f.porta;cx.lineWidth=5;cx.lineCap=cx.lineJoin="round";const v=Math.sin(relogio*5)*1.5;cx.beginPath();cx.moveTo(-9+v,0);cx.lineTo(9+v,0);cx.moveTo(1+v,-8);cx.lineTo(9+v,0);cx.lineTo(1+v,8);cx.stroke();cx.restore()}}
   // a cena abre e fecha como um olho em volta da batata
   if(iris.v<.995){const R=Math.hypot(larguraU,alturaU)*suave(iris.v);cx.fillStyle=C.preto;cx.beginPath();cx.rect(0,0,larguraU,alturaU);{const X=mx+(b.x-cam.x)*T,Y=my+(b.y-cam.y)*T;cx.moveTo(X+R,Y);cx.arc(X,Y,R,0,Math.PI*2,true)};cx.fill("evenodd")}
 }
@@ -339,7 +344,7 @@ function desenharInicio(){
   const des=[
     [q(1,1,88,28,C.ceu,7)+q(61,31,28,28,C.ceu,7)+q(1,61,88,28,C.ceu,7)+q(4,34,54,22,C.rastro,5)+bat(16,57,.3,'opacity=".35"')+bat(58,45,.3,"",-90,[0,4]),["Deslize: ela","escorrega","até bater"]],
     [q(1,1,28,88,C.rosa,7)+q(61,1,28,88,C.rosa,7)+[13,31,49].map(y=>`<path d="M29 ${y}q15 3 19 8q-4 5 -19 8z" fill="${C.creme}"/>`).join("")+bat(53,58,.27,"",-14,[-3,0])+ol(75,45,5,C.preto,-2,0),["Não fique","parado perto","dos dentes"]],
-    [q(1,1,28,58,C.lilas,7)+q(1,61,88,28,C.lilas,7)+q(61,1,28,28,C.lilas,7)+q(31,1,28,28,C.amarelo,7)+`<path d="M38 28v-12a7 7 0 0 1 14 0v12z" fill="${C.preto}"/>`+bat(45,60,.3,"",0,[0,-3])+tr("M74 52V38M68 43l6 -6l6 6"),["Siga a seta","até achar","a porta"]]];
+    [q(1,1,28,58,C.lilas,7)+q(1,61,88,28,C.lilas,7)+q(61,1,28,28,C.lilas,7)+q(31,1,28,28,C.amarelo,7)+`<path d="M38 28v-12a7 7 0 0 1 14 0v12z" fill="${C.preto}"/>`+bat(45,60,.3,"",0,[0,-3])+`<g transform="translate(75 45)"><rect x="-12" y="-12" width="24" height="24" rx="7" fill="${C.creme}"/><path transform="translate(0 34) scale(.387)" d="${P_FOLHA}" fill="${C.folha}"/></g>`,["Pegue os","brotos para","abrir a porta"]]];
   $("passos").innerHTML=des.map(([d,t])=>`<li><svg viewBox="0 0 90 90" aria-hidden="true">${d}</svg><p>${t.join("<br>")}</p></li>`).join("");
 }
 

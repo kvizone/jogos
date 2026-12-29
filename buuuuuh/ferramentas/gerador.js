@@ -1,4 +1,5 @@
 // Transforma as silhuetas (formas.json) nos 50 labirintos de ../mapas.js e confere cada um.
+// Depois de gerar, rode node conferir.js mudar: a porta só abre com todos os brotos, e ele garante que dá para pegar todos.
 //   python3 formas.py && node gerador.js        (todas)      node gerador.js 12,30   (só essas fases)
 // Garantias: de qualquer lugar dá para chegar à porta, os brotos são alcançáveis, e nenhum bicho fecha o único caminho.
 const fs=require('fs'),path=require('path'),aqui=f=>path.join(__dirname,f),SIL=JSON.parse(fs.readFileSync(aqui('formas.json')));
@@ -100,7 +101,7 @@ function faz(f,P,sem,idx){const r=rng(sem*7919+idx*104729),{g,W,H,K,nos,tem}=P,n
  // porta trancada: com ela fechada a batata passa reto por ela. De qualquer lugar tem que dar para pegar cada broto e depois sair
  if(f.t){const m2={...m,fim:[-9,-9]},b2=busca(m2,ini,ok),est=[...b2.d.keys()],cels=est.map(k=>busca(m2,[k%W,Math.floor(k/W)],ok).cel);for(const c2 of cels)if(!c2.has(K(...fim))||itens.some(i=>!c2.has(K(...i))))return null}
  const alvo=9+idx*.3,mapa=g.map((l,y)=>[...l].map((ch,x)=>c.has(K(x,y))?'.':ch).join(''));
- return{o:{forma:f.forma,era:f.era,mapa,ini,fim,itens,dentes:den,bichos,inchados:inch,palitos,oleo:!!f.o,escuro:!!f.e,sombra:!!f.s,linguica:!!f.g,tranca:!!f.t||undefined},n:b.n,cob:b.cel.size/c.size,nota:b.cel.size/c.size*10+Math.min(b.n,alvo)/alvo*7-Math.max(0,b.n-alvo*1.8)*.5}}
+ return{o:{forma:f.forma,era:f.era,mapa,ini,fim,itens,dentes:den,bichos,inchados:inch,palitos,oleo:!!f.o,escuro:!!f.e,sombra:!!f.s,linguica:!!f.g},n:b.n,cob:b.cel.size/c.size,nota:b.cel.size/c.size*10+Math.min(b.n,alvo)/alvo*7-Math.max(0,b.n-alvo*1.8)*.5}}
 const so=process.argv[2]?process.argv[2].split(',').map(Number):T.map((_,i)=>i+1),saida=process.argv[3]||aqui('../mapas.js');
 let tudo={};if(process.argv[2])try{global.window={};eval(fs.readFileSync(aqui('../mapas.js'),'utf8'));window.MAPAS_DO_JOGO.forEach((m,i)=>tudo[i+1]=m)}catch(e){}
 for(const n of so){const f=T[n-1],P=preparar(f);let top=null,q=0;const t0=Date.now(),s0=(+process.env.SEMENTE||0)*5000;for(let s=s0+1;s<s0+4000&&Date.now()-t0<3500;s++){const m=faz(f,P,s,n);if(m){q++;if(!top||m.nota>top.nota)top=m}}
