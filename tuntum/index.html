@@ -120,7 +120,7 @@ h2 { font-size: 28px; line-height: 36px; font-weight: 800; }
 <script src="desafios.js"></script>
 <script src="/jogos/nomes.js"></script>
 <script src="/jogos/easy.js"></script>
-<script src="/jogos/ranking.js?v=3"></script>
+<script src="/jogos/ranking.js?v=5"></script>
 <script>
 "use strict";
 /* ============================================================
@@ -148,14 +148,19 @@ function escolher(n) {
 }
 const nomeDoDia = (d) => { const x = new Date(d * 864e5); return x.getUTCDate() + " " + ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"][x.getUTCMonth()]; };
 // o que a pessoa já fez hoje, guardado no aparelho
-const CHAVE = "tuntum_prismo_hoje"; let hoje = null;
+const CHAVE = "tuntum_prismo_hoje"; let hoje = null, chave = ""; // cada conta tem o seu: tuntum_prismo_hoje:NOME
+const chaveDaConta = () => { const n = window.PRISMO_NOMES ? window.PRISMO_NOMES.meuNome() : ""; return n ? CHAVE + ":" + n : CHAVE; };
 function abrirDia() {
   dia = diaAgora(); if (!SEMANA) escolher(dia - D.primeiroDia);
-  try { hoje = SEMANA || DEMO ? null : JSON.parse(localStorage.getItem(CHAVE) || "null"); } catch (e) { hoje = null; }
+  chave = chaveDaConta();
+  try {
+    if (chave !== CHAVE && !SEMANA && !DEMO) { const v = localStorage.getItem(CHAVE); if (v) { if (!localStorage.getItem(chave)) localStorage.setItem(chave, v); localStorage.removeItem(CHAVE); } } // de quando não separava por conta
+    hoje = SEMANA || DEMO ? null : JSON.parse(localStorage.getItem(chave) || "null");
+  } catch (e) { hoje = null; }
   if (!hoje || hoje.dia !== dia) hoje = { dia, melhor: 0, quedas: 0, fim: false };
   $("dia").textContent = SEMANA ? "Teste, fase " + numero : CONFIG.textos.dia + nomeDoDia(dia);
 }
-function guardar() { if (!SEMANA && !DEMO) try { localStorage.setItem(CHAVE, JSON.stringify(hoje)); } catch (e) { /* ignora */ } }
+function guardar() { if (!SEMANA && !DEMO) try { localStorage.setItem(chave, JSON.stringify(hoje)); } catch (e) { /* ignora */ } }
 
 /* ============================================================
    SOM (Web Audio, sempre ligado). A música é tocada coluna por coluna, no relógio do áudio
@@ -370,14 +375,14 @@ function quadro(ms) {
 const T1 = CONFIG.textos, quedasTxt = (n) => n ? n + " " + (n === 1 ? T1.queda : T1.quedas) : T1.semQueda;
 const valor = () => hoje.fim ? 20000 - Math.min(9000, hoje.quedas) : hoje.melhor * 100;
 const Ranking = SEMANA ? null : window.PRISMO_RANKING.criar({ id: "tuntum", login: true, diario: true, texto: (p) => p > 10000 ? quedasTxt(20000 - p) : Math.floor(p / 100) + "%", exemplo: [["BIA", 19996], ["TOMAS", 19989], ["NINA", 8700], ["LEO", 6200], ["RAFA", 4100]], som: () => Som.botao() });
-function registrar() { if (Ranking && valor() > 0) Ranking.registrar(valor()); }
+function registrar() { if (Ranking && valor() > 0) Ranking.registrar(valor(), new Date(hoje.dia * 864e5).toISOString().slice(0, 10)); }
 
 /* ============================================================
    TELAS E BOTÕES
    ============================================================ */
 function mostrar(t) { for (const k of ["inicio", "jogo"]) $("tela-" + k).hidden = k !== t; if (t === "inicio") document.body.style.backgroundColor = fundoAntes = ""; }
 function jogar() {
-  if (dia !== diaAgora()) abrirDia(); ligarSom(); if (document.activeElement) document.activeElement.blur();
+  if (dia !== diaAgora() || chave !== chaveDaConta()) abrirDia(); ligarSom(); if (document.activeElement) document.activeElement.blur();
   $("janela").hidden = true; mostrar("jogo"); medir(); comecar();
   if (!history.state || !history.state.partida) history.pushState({ partida: true }, ""); // o voltar do celular abre o resultado antes de sair
 }
@@ -387,7 +392,7 @@ function mostrarFim() {
   $("total").textContent = hoje.melhor + "%"; $("quedas").hidden = !hoje.fim; $("quedas").textContent = quedasTxt(hoje.quedas);
   $("janela").hidden = false; $("btn-denovo").focus({ preventScroll: true }); if (Ranking) Ranking.mostrar();
 }
-function parar() { if (estado !== "jogo" && estado !== "caiu") return; const p = estado === "jogo" ? porcento() : 0; if (p > hoje.melhor) hoje.melhor = p; guardar(); mostrarFim(); }
+function parar() { if (estado !== "jogo" && estado !== "caiu") return; const p = estado === "jogo" ? porcento() : 0; if (p && !hoje.fim) hoje.quedas++; /* parar no meio conta como queda, senão dá para fugir dela */ if (p > hoje.melhor) hoje.melhor = p; guardar(); mostrarFim(); }
 let indo = false;
 function sair() {
   if (SEMANA) { history.state && history.state.partida ? history.back() : 0; $("janela").hidden = true; mostrar("inicio"); estado = "inicio"; return; }

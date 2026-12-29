@@ -98,7 +98,7 @@ h1{flex:none;font-size:calc(var(--u)*57);font-weight:800;line-height:calc(var(--
 <div id="janela" class="janela" hidden><div class="cartao" role="dialog" aria-modal="true" aria-labelledby="titulo"><h2 id="titulo"></h2><div class="botoes"><button id="btn-continuar" class="btn" type="button">Continuar</button><button id="btn-sair2" class="btn" type="button">Sair</button></div></div></div>
 <script src="/jogos/nomes.js"></script>
 <script src="/jogos/easy.js"></script>
-<script src="/jogos/ranking.js?v=3"></script>
+<script src="/jogos/ranking.js?v=5"></script>
 <script src="mapas.js"></script>
 <script>
 "use strict";
@@ -150,9 +150,13 @@ function escurece(hex,k){if(k>=.99)return hex;const n=parseInt(hex.slice(1),16),
 
 /* ============ PROGRESSO: a pessoa sempre segue de onde parou ============ */
 const CHAVE="buuuuuh_prismo"; // { fase, meio: { x, y, dir, pegos, passou, oleo } }. fase 51 = terminou tudo
-let guardado={fase:1};try{const g=JSON.parse(localStorage.getItem(CHAVE)||localStorage.getItem("breu_prismo")||"null"); // o jogo se chamou Breu no primeiro dia
-  if(g&&g.fase>=1)guardado=g}catch(e){/* sem armazenamento */}
-function guardar(g){if(TESTE)return;guardado=g;try{localStorage.setItem(CHAVE,JSON.stringify(g))}catch(e){/* ignora */}}
+let guardado={fase:1},chave=null; // cada conta tem o seu progresso: buuuuuh_prismo:NOME
+function carregar(){const n=window.PRISMO_NOMES?window.PRISMO_NOMES.meuNome():"",k=n?CHAVE+":"+n:CHAVE;if(k===chave)return;chave=k;guardado={fase:1};
+  try{const v=localStorage.getItem(CHAVE)||localStorage.getItem("breu_prismo"); // de quando não separava por conta (e o jogo se chamou Breu no primeiro dia)
+    if(n&&v){if(!localStorage.getItem(k))localStorage.setItem(k,v);localStorage.removeItem(CHAVE);localStorage.removeItem("breu_prismo")}
+    const g=JSON.parse(localStorage.getItem(k)||(n?"null":v)||"null");if(g&&g.fase>=1)guardado=g}catch(e){/* sem armazenamento */}}
+carregar();
+function guardar(g){if(TESTE)return;guardado=g;try{localStorage.setItem(chave,JSON.stringify(g))}catch(e){/* ignora */}}
 const guardarMeio=()=>guardar({fase,meio:{x:b.x,y:b.y,dir:b.dir,pegos:f.pegos,passou:[...b.passou.keys()],oleo:f.oleo&&f.comecou?+(f.oleoY-b.y).toFixed(2):null}});
 
 /* ============ FASE ============ */
@@ -339,7 +343,7 @@ function desenharInicio(){
   $("passos").innerHTML=des.map(([d,t])=>`<li><svg viewBox="0 0 90 90" aria-hidden="true">${d}</svg><p>${t.join("<br>")}</p></li>`).join("");
 }
 
-function arrumarInicio(){if($("btn-jogar").textContent==="Entrar para jogar"){$("btn-zerar").hidden=true;return}const n=guardado.fase,fim=n>TOTAL;$("btn-jogar").textContent=fim?"Reiniciar tudo":n>1||guardado.meio?"Continuar da fase "+n:"Jogar";$("btn-zerar").hidden=fim||!(n>1||guardado.meio);$("btn-zerar").textContent="Reiniciar tudo"}
+function arrumarInicio(){if(tela==="inicio")carregar();if($("btn-jogar").textContent==="Entrar para jogar"){$("btn-zerar").hidden=true;return}const n=guardado.fase,fim=n>TOTAL;$("btn-jogar").textContent=fim?"Reiniciar tudo":n>1||guardado.meio?"Continuar da fase "+n:"Jogar";$("btn-zerar").hidden=fim||!(n>1||guardado.meio);$("btn-zerar").textContent="Reiniciar tudo"}
 
 /* ============ RANKING DO MÊS (../ranking.js): a fase em que a pessoa parou ============ */
 const Ranking=window.PRISMO_RANKING.criar({id:"buuuuuh",login:true,texto:p=>p>TOTAL?"escapou":"fase "+p,exemplo:[["NINA",41],["LEO",33],["BIA",27],["TOMAS",12],["IVO",6]],som:()=>Som.botao()});
@@ -353,7 +357,7 @@ for(const t of["pointerup","pointercancel"])cv.addEventListener(t,()=>dedo=null)
 addEventListener("keydown",e=>{const d={ArrowUp:0,ArrowRight:1,ArrowDown:2,ArrowLeft:3}[e.key];if(d==null||tela!=="jogo"||pausado)return;e.preventDefault();if(!e.repeat)mover(d)});
 function pausar(){if(estado==="ganhou"&&fase===TOTAL)return acabou();pausado=true;$("titulo").textContent="Fase "+Math.min(TOTAL,estado==="ganhou"?fase+1:fase);$("btn-continuar").hidden=false;$("janela").hidden=false;Ranking.mostrar()}
 function acabou(){pausado=true;$("titulo").textContent="Escapou!";$("btn-continuar").hidden=true;$("janela").hidden=false;Ranking.mostrar()}
-$("btn-jogar").onclick=()=>Ranking.jogar(()=>{if(TESTE)return abrir(TESTE);if(guardado.fase>TOTAL)guardado={fase:1};abrir(guardado.fase,guardado.meio)});
+$("btn-jogar").onclick=()=>Ranking.jogar(()=>{carregar();if(TESTE)return abrir(TESTE);if(guardado.fase>TOTAL)guardado={fase:1};abrir(guardado.fase,guardado.meio)});
 let certeza=0;
 $("btn-zerar").onclick=()=>{Som.botao();if($("btn-zerar").textContent!=="Reiniciar mesmo?"){$("btn-zerar").textContent="Reiniciar mesmo?";clearTimeout(certeza);certeza=setTimeout(arrumarInicio,4000);return}clearTimeout(certeza);guardar({fase:1});arrumarInicio()};
 $("btn-voltar").onclick=()=>{Som.botao();pausar()};

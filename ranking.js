@@ -10,7 +10,7 @@
 //                   o botão abre a janela de entrar (maquina/conta.js, a mesma do site). É o padrão dos jogos novos
 //     diario: true = ranking do dia em vez do mês. Grava em jogos/<id>-desafio-AAAA-MM-DD, como os outros desafios do dia
 //   Ranking.jogar(f)      confere o nome e chama f
-//   Ranking.registrar(p)  guarda no aparelho e manda para o banco (se a pessoa sair antes, vai na próxima visita)
+//   Ranking.registrar(p, de)  guarda no aparelho e manda para o banco (se a pessoa sair antes, vai na próxima visita)
 //   Ranking.mostrar(p)    desenha a lista. p (opcional) = pontos que acabou de ganhar, só para mostrar "+3 pts"
 // ?demo no endereço: ranking de exemplo, nada vai para o banco.
 (function () {
@@ -125,10 +125,11 @@ input.treme { animation: treme .4s; box-shadow: 0 0 0 calc(var(--u) * 3) var(--r
     campo.addEventListener("blur", () => setTimeout(() => { scrollTo(0, 0); dispatchEvent(new Event("resize")); }, 120));
 
     /* ---- gravar ---- */
-    function minha() { const mes = periodo(); if (!conta || conta.mes !== mes || conta.nome !== jogador) conta = { mes, nome: jogador, pontos: 0, falta: 0 }; return conta; }
+    // mudou de conta ou de mês com ponto ainda por gravar: manda o que ficou antes de começar a contar de novo
+    function minha(mes = periodo()) { if (!conta || conta.mes !== mes || conta.nome !== jogador) { const v = conta; if (v && v.falta) fila = fila.then(() => gravar(v)).catch(() => {}); conta = { mes, nome: jogador, pontos: 0, falta: 0 }; } return conta; }
     let fila = Promise.resolve(), lido = null; // lido: { mes, t, lista }
-    async function gravar() {
-      const c = conta; if (DEMO || !c || !c.falta) return;
+    async function gravar(c = conta) {
+      if (DEMO || !c || !c.falta) return;
       const { fs: f, db } = await conectar(), falta = c.falta;
       if (window.PRISMO_NOMES && !(await window.PRISMO_NOMES.checar(c.nome)).livre) throw new Error("nomeReservado");
       const ref = f.doc(f.collection(db, "jogos", pasta(c), "ranking"), c.nome), la = await f.getDoc(ref), tinha = la.exists() ? Number(la.data().pontos) || 0 : 0;
@@ -137,10 +138,11 @@ input.treme { animation: treme .4s; box-shadow: 0 0 0 calc(var(--u) * 3) var(--r
       c.pontos = novo; c.falta = soma ? c.falta - falta : c.falta > novo ? c.falta : 0; if (conta === c) guardar();
     }
     // uma gravação por vez, na ordem
-    function enviar() { const p = fila.then(gravar); fila = p.catch(() => {}); return p; }
-    function registrar(p) {
+    function enviar() { const p = fila.then(() => gravar()); fila = p.catch(() => {}); return p; }
+    // de (opcional): o dia ou o mês em que a partida começou, para não cair no ranking do dia seguinte
+    function registrar(p, de) {
       p = Math.round(p); if (!jogador || !(p > 0)) return;
-      const c = minha(); if (soma) c.falta += p; else if (p > total(c)) c.falta = p; else return;
+      const c = minha(de); if (soma) c.falta += p; else if (p > total(c)) c.falta = p; else return;
       guardar(); enviar().catch(() => { /* a lista avisa e tenta de novo */ });
     }
 
