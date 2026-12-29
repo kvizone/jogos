@@ -166,11 +166,34 @@ export async function bancoFirebase(opcoes = {}) {
   });
 
   // bichinhos novos: quem abrir a máquina primeiro coloca os que ainda não chegaram
-  if (anonimo) fs.runTransaction(db, async t => {
+  const porChegada = () => fs.runTransaction(db, async t => {
     const s = await t.get(refMaq); if (!s.exists()) return;
     const faltam = CHEGANDO.filter(k => !(k in (s.data().estoque || {})));
     if (faltam.length) t.update(refMaq, Object.fromEntries(faltam.map(k => [`estoque.${k}`, POR_CHEGADA])));
-  }).catch(() => {});
+  });
+
+  // O estado da máquina é lido ao abrir, ao jogar e ao voltar para a tela, e não ao vivo:
+  // ao vivo, cada jogada de uma pessoa gastava uma leitura do banco para cada pessoa com a máquina aberta.
+  const ouvintesMaq = new Set(), ouvintesPeg = new Set(); let maq = null, pegada, leuEm = 0, lendo = null;
+  const mudouMaq = m => { maq = m; ouvintesMaq.forEach(f => f(structuredClone(m))); };
+  const mudouPeg = p => { pegada = p; ouvintesPeg.forEach(f => f(p)); };
+  function lerMaquina() {
+    return lendo ||= (async () => {
+      let ruim = null;
+      for (let n = 0; n < 4; n++) {
+        try {
+          let s = await fs.getDoc(refMaq);
+          if (s.exists() && CHEGANDO.some(k => !(k in (s.data().estoque || {})))) { await porChegada().catch(() => {}); s = await fs.getDoc(refMaq); }
+          leuEm = Date.now(); mudouMaq(s.exists() ? s.data() : { estoque: {}, jogadas: 0 }); ruim = null; break;
+        } catch (e) { ruim = e; await new Promise(r => setTimeout(r, 1500)); }
+      }
+      if (ruim) { if (!maq) ouvintesMaq.forEach(f => f(null)); return; }
+      await fs.getDocs(fs.query(colPegadas, fs.orderBy('quando', 'desc'), fs.limit(1))).then(s => {
+        const d = s.docs[0]?.data(); mudouPeg(d ? { apelido: d.apelido, tipo: d.tipo, quando: d.quando?.toMillis?.() || Date.now() } : null);
+      }).catch(() => {});
+    })().finally(() => { lendo = null; });
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && ouvintesMaq.size && Date.now() - leuEm > 60000) lerMaquina(); });
 
   return {
     demo: false,
@@ -179,32 +202,29 @@ export async function bancoFirebase(opcoes = {}) {
     aoMudarEu(f) { ouvintesEu.add(f); f(eu); return () => ouvintesEu.delete(f); },
     eu: () => eu,
     aoMudarConta(f) { ouvintesConta.add(f); f(conta()); return () => ouvintesConta.delete(f); },
-    aoMudarMaquina(f) {
-      return fs.onSnapshot(refMaq, s => f(s.exists() ? s.data() : { estoque: {}, jogadas: 0 }), () => f(null));
-    },
-    aoNovaPegada(f) {
-      const q = fs.query(colPegadas, fs.orderBy('quando', 'desc'), fs.limit(1));
-      return fs.onSnapshot(q, s => { const d = s.docs[0]?.data(); f(d ? { apelido: d.apelido, tipo: d.tipo, quando: d.quando?.toMillis?.() || Date.now() } : null); }, () => {});
-    },
+    aoMudarMaquina(f) { ouvintesMaq.add(f); if (maq) f(structuredClone(maq)); else lerMaquina(); return () => ouvintesMaq.delete(f); },
+    aoNovaPegada(f) { ouvintesPeg.add(f); if (pegada !== undefined) f(pegada); return () => ouvintesPeg.delete(f); },
     // gasta 1 ficha. Devolve se a garra vem forte.
     async jogar() {
-      return fs.runTransaction(db, async t => {
+      let agora = null;
+      try { return await fs.runTransaction(db, async t => {
         const [sm, se] = await Promise.all([t.get(refMaq), t.get(refEu())]);
         if (!sm.exists()) throw new Recusa('vazia');
-        const m = sm.data(), p = se.data();
+        const m = sm.data(), p = se.data(); agora = m;
         if (fechadaHoje(p)) throw new Recusa('fechada');
         if (p.fichas < 1) throw new Recusa('semFicha');
         const total = Object.values(m.estoque || {}).reduce((a, b) => a + b, 0);
         if (total < 1) throw new Recusa('vazia');
         const jogadas = (m.jogadas || 0) + 1, forte = ehForte(p, p.jogadas + 1);
-        t.update(refMaq, { jogadas });
+        t.update(refMaq, { jogadas }); agora = { ...m, jogadas };
         t.update(refEu(), { fichas: p.fichas - 1, jogadas: p.jogadas + 1, forte });
         return { forte };
-      });
+      }); } finally { if (agora) { leuEm = Date.now(); mudouMaq(agora); } }   // a jogada já leu a máquina: aproveita para mostrar o que mudou
     },
     // a pelúcia caiu na saída: tenta levar
     async pegar(tipo) {
-      return fs.runTransaction(db, async t => {
+      let agora = null;
+      const r = await fs.runTransaction(db, async t => {
         const [sm, se] = await Promise.all([t.get(refMaq), t.get(refEu())]);
         const m = sm.data(), p = se.data();
         if (!p.forte || fechadaHoje(p)) throw new Recusa('naoVale');
@@ -213,11 +233,12 @@ export async function bancoFirebase(opcoes = {}) {
           leva = TIPOS_VALIDOS.find(k => m.estoque?.[k] > 0);
           if (!leva) throw new Recusa('alguemPegou');
         }
-        t.update(refMaq, { [`estoque.${leva}`]: m.estoque[leva] - 1 });
+        t.update(refMaq, { [`estoque.${leva}`]: m.estoque[leva] - 1 }); agora = { ...m, estoque: { ...m.estoque, [leva]: m.estoque[leva] - 1 } };
         t.update(refEu(), { forte: false, ganhas: p.ganhas + 1, pegouDia: hoje(), pegasHoje: pegasHoje(p) + 1, ultimo: leva, [`colecao.${leva}`]: (p.colecao?.[leva] || 0) + 1 });
         t.set(fs.doc(colPegadas), { apelido: p.apelido || '', tipo: leva, quando: fs.serverTimestamp() });
         return { tipo: leva, trocou: leva !== tipo };
       });
+      leuEm = Date.now(); mudouMaq(agora); mudouPeg({ apelido: eu?.apelido || '', tipo: r.tipo, quando: Date.now() }); return r;
     },
     async somarTempo(seg) { if (eu) await fs.updateDoc(refEu(), { tempo: (eu.tempo || 0) + seg }).catch(() => {}); },
     async mudarApelido(apelido) {

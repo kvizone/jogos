@@ -1,6 +1,6 @@
 // Máquina PRISMO: telas de conta (cadastro, login, senha, minha conta, avatar, privacidade).
 // Usado pela máquina e pelo site, pra quem entra num estar logado no outro também.
-import { abrirBanco, Recusa, NOMES, bicharadaCompleta } from './banco.js?v=30';
+import { abrirBanco, Recusa, NOMES, bicharadaCompleta } from './banco.js?v=31';
 
 const BASE = new URL('.', import.meta.url).href;
 export const imgBichinho = t => `${BASE}img/${t}.webp?v=2`;
