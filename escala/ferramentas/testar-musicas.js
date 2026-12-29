@@ -1,4 +1,4 @@
-// node tecladinho/ferramentas/testar-musicas.js  -> confere as músicas
+// node escala/ferramentas/testar-musicas.js  -> confere as músicas
 global.window = {}; require("../som.js"); const { TIMBRE, BATE } = window.TECLADINHO_SOM, { MUSICAS } = require("../musicas.js");
 let ruim = 0; const erro = (m, t) => { ruim++; console.log("ERRO", m.titulo, "|", t); };
 if (new Set(MUSICAS.map((m) => m.titulo)).size !== MUSICAS.length) erro({ titulo: "lista" }, "título repetido");

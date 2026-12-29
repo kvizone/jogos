@@ -1,4 +1,4 @@
-/* Som do Tecladinho e do Tecladinho 2. Tudo sintetizado, sem gravação.
+/* Som do Escala e do Pianinho. Tudo sintetizado, sem gravação.
    nota() só é chamada quando a pessoa toca. A única coisa que o jogo toca sozinho é a bateria. */
 (function () {
   // timbre: [forma, múltiplo da nota, volume, quanto dura]; filtro = brilho no ataque
@@ -12,7 +12,7 @@
     sanfona: { o: [["sawtooth", 1, .17, 1], ["sawtooth", 1.012, .15, 1], ["square", 2, .04, 1]], dura: .85, filtro: 3200, alto: 1.8 },
     "8bit": { o: [["square", 1, .22, 1]], dura: .5, alto: 1.6 },
   };
-  // bateria: 16 casas por compasso (24 na valsa, que tem 12 passos). K bumbo, S caixa ou palma, H chimbal
+  // bateria: 16 casas por compasso (24 na valsa e no giro, que têm 12 passos). K bumbo, S caixa ou palma, H chimbal
   const BATE = {
     house: ["x...x...x...x...", "....x.......x...", "..x...x...x...x."], disco: ["x...x...x...x...", "....x.......x...", "x.xxx.xxx.xxx.xx"],
     funk: ["x..x..x...x.x...", "....x..x....x..x", "x.x.x.x.x.x.x.x."], piseiro: ["x..x..x.x..x..x.", "....x.......x...", "x.xxx.xxx.xxx.xx"],
@@ -20,6 +20,7 @@
     reggaeton: ["x...x...x...x...", "...x..x....x..x.", "x.x.x.x.x.x.x.x."], trap: ["x......x..x.....", "........x.......", "x.x.xxx.x.xxx.xx"],
     bossa: ["x..xx..xx..xx..x", "x..x..x...x..x..", "x.x.x.x.x.x.x.x."], dnb: ["x.........x.....", "....x.......x...", "x.x.x.x.x.x.x.x."],
     jogo: ["x...x...x...x...", "....x.......x...", "..x...x...x...x."], afro: ["x...x...x...x...", "...x..x...x.x...", "x.xxx.xxx.xxx.xx"],
+    giro: ["x.....x.....x.....x.....", "......x...........x.....", "..x.x...x.x...x.x...x.x."],
     valsa: ["x.........x.x...........", "......x...........x.....", "x.x.x.x.x.x.x.x.x.x.x.x."],
     axe: ["x..x..x.x..x..x.", "....x..x..x.x...", "x.xxx.xxx.xxx.xx"], pop: ["x.....x.x.......", "....x.......x...", "x.x.x.x.x.x.x.x."], rock: ["x.....x.x.x.....", "....x.......x...", "x.x.x.x.x.x.x.x."],
   };
