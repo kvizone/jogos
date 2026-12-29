@@ -2,13 +2,13 @@
 // Eles enxergam a tela como uma pessoa: só miram no que o tiro alcança, demoram para decidir e erram a mira.
 const M = require("../motor.js"), PASSO = 1 / 60;
 function semente(n) { let s = n * 7919 + 13; return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-const JOGADORES = { // espera: segundos entre tiros. treme: erro da mira. distrai: vezes em que não vê a melhor jogada. troca: usa a caixinha
-  iniciante: { espera: 1.9, treme: .06, distrai: .38, troca: 0 },
-  medio: { espera: 1.25, treme: .03, distrai: .18, troca: .5 },
-  bom: { espera: .85, treme: .015, distrai: .06, troca: .9 },
-  craque: { espera: .55, treme: .005, distrai: 0, troca: 1 },
+const JOGADORES = { // espera: segundos entre tiros. treme: erro da mira (não há linha de mira na tela). distrai: vezes em que não vê a melhor jogada. troca: usa a caixinha
+  iniciante: { espera: 1.9, treme: .11, distrai: .38, troca: 0 },
+  medio: { espera: 1.25, treme: .065, distrai: .18, troca: .5 },
+  bom: { espera: .85, treme: .035, distrai: .06, troca: .9 },
+  craque: { espera: .55, treme: .015, distrai: 0, troca: 1 },
 };
-const ALVOS = []; for (let i = 0; i < 60; i++) { const a = i / 60 * Math.PI * 2; ALVOS.push([M.GATA.x + Math.cos(a) * 420, 430 + Math.sin(a) * 420]); }
+const TODOS = M.MAPAS.map((m) => Array.from({ length: 60 }, (_, i) => { const a = i / 60 * Math.PI * 2; return [m.GATA.x + Math.cos(a) * 420, 430 + Math.sin(a) * 420]; })), alvos = (j) => TODOS[M.MAPAS.indexOf(j.mapa)];
 function valor(j, i, k) { // quanto vale encostar um gato k na posição i
   const f = j.fila, b = f[i]; if (b.t === "rato") return -60; if (b.t === "relogio") return -200;
   let e = i, d = i; const ig = (x) => x && x.t === "gato" && !x.some && x.k === k;
@@ -17,7 +17,7 @@ function valor(j, i, k) { // quanto vale encostar um gato k na posição i
   let v = n >= 2 ? 100 + n * 30 : 20; if (n >= 2) { if (f[e - 1] && f[e - 1].t === "rato" || f[d + 1] && f[d + 1].t === "rato") v += 60; if (f[e - 1] && f[d + 1] && f[e - 1].k === f[d + 1].k) v += 40; v += 30 * (1 - i / f.length); } return v;
 }
 function escolher(j, k, tipo) {
-  let m = null; for (const p of ALVOS) { const o = j.mirar(p[0], p[1]); if (o.alvo < 0) continue; const v = tipo === "gato" ? valor(j, o.alvo, k) : 50; if (!m || v > m.v) m = { v, p }; } return m;
+  let m = null; for (const p of alvos(j)) { const o = j.mirar(p[0], p[1]); if (o.alvo < 0) continue; const v = tipo === "gato" ? valor(j, o.alvo, k) : 50; if (!m || v > m.v) m = { v, p }; } return m;
 }
 function partida(tipo, n, op = {}) {
   const J = JOGADORES[tipo], r = semente(n), s = semente(n + 5e5), j = M.criar({ sorte: r, ...op }); let t = 0; const fases = [];
@@ -25,7 +25,7 @@ function partida(tipo, n, op = {}) {
     j.passo(PASSO); for (const e of j.eventos.splice(0)) if (e.tipo === "limpou") fases.push({ ...e, pontos: j.pontos });
     t += PASSO; if (j.estado !== "jogo" || t < J.espera * (.7 + s() * .6) || !j.agora || !j.fila.length || j.fila[0].s < 300) continue; t = 0;
     let m = escolher(j, j.agora.k, j.agora.t); if (j.proximo && s() < J.troca && (!m || m.v < 100)) { const o = escolher(j, j.proximo.k, j.proximo.t); if (o && (!m || o.v > m.v + 30)) { j.trocar(); m = o; } }
-    if (!m) continue; if (s() < J.distrai) m = { p: ALVOS[Math.floor(s() * 60)] };
+    if (!m) continue; if (s() < J.distrai) m = { p: alvos(j)[Math.floor(s() * 60)] };
     const o = j.mirar(m.p[0], m.p[1]), a = o.ang + (s() - .5) * 2 * J.treme; j.atirar(o.x + Math.cos(a) * 400, o.y + Math.sin(a) * 400);
   }
   return { j, fases };

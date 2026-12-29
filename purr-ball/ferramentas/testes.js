@@ -35,6 +35,11 @@ for (const [n, v] of [[4, 200], [5, 350], [6, 500], [7, 650]]) { const j = mesa(
 /* cachorro */
 { const { j } = joga("blclplcb*lb.lc" + "pbcpbc", "l", 2, 2, { tipo: "cachorro" }); t("cachorro leva os da cor dele", ver(j).startsWith("bcpcb*lb.lc"), ver(j)); t("20 por gato", j.pontos === 60, j.pontos); }
 { const { j } = joga("bcclcp" + Z, "l", 2, 3, { tipo: "cachorro" }); t("trio formado depois do cachorro vale como sequência", j.pontos >= 80 + 200, j.pontos); }
+/* caminhos: um por fase */
+{ const j = M.criar(), vistos = []; for (let f = 1; f <= 11; f++) { const k = M.criar({ fase: f }); vistos.push(k.mapa.nome); } t("dez caminhos diferentes e depois recomeça", new Set(vistos.slice(0, 10)).size === 10 && vistos[10] === vistos[0]);
+  j.comecarFase(); j.fila.length = 0; j.chegando = []; const a = j.mapa; for (let i = 0; i < 240 && j.fase === 1; i++) j.passo(1 / 60); t("passou de fase, mudou o caminho", j.fase === 2 && j.mapa !== a, j.fase);
+  for (const m of M.MAPAS) { let perto = 1e9, dentro = true, gata = 1e9; for (let s = 0; s < m.FIM; s += 8) { const p = m.em(s); if (s > 80 && (p[0] < 30 || p[0] > 360 || p[1] < 88 || p[1] > 732)) dentro = false; gata = Math.min(gata, Math.hypot(p[0] - m.GATA.x, p[1] - 440)); for (let q = s + 130; q < m.FIM; q += 8) { const o = m.em(q); perto = Math.min(perto, Math.hypot(p[0] - o[0], p[1] - o[1])); } }
+    t("caminho " + m.nome + " cabe na tela, sem encostar nele mesmo nem na gata", dentro && perto >= 2 * M.RAIO + 8 && gata > 85, [dentro, perto, gata].map(String).join(" ")); } }
 /* novelo, caixa e despertador */
 { const j = mesa("bcl*llp" + Z); roda(j, .8); t("preso não forma trio", j.pontos === 0); joga("", "c", 3, 1.2, { j }); t("tiro de outra cor solta o preso", ver(j).startsWith("bcllclp"), ver(j)); }
 { const { j } = joga("bcl*lp" + Z, "l", 3); t("tiro da mesma cor solta e já completa", j.pontos === 100 && ver(j).startsWith("bcp"), ver(j)); }

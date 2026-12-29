@@ -8,16 +8,16 @@
   const AJUSTE = {
     // o que cada fase traz: gatos na fila, tipos de gato, velocidade e quantos de cada bola especial
     fases: [
-      { n: 14, tipos: 4, vel: 7 },
-      { n: 17, tipos: 4, vel: 9, rato: 3, novo: "rato" },
-      { n: 20, tipos: 5, vel: 13, rato: 2, novo: "siames" },
-      { n: 24, tipos: 5, vel: 19, rato: 3, novelo: 4, novo: "novelo" },
-      { n: 28, tipos: 6, vel: 26, rato: 3, novelo: 3, novo: "tricolor" },
-      { n: 32, tipos: 6, vel: 33, rato: 3, novelo: 3, caixa: 5, novo: "caixa" },
-      { n: 36, tipos: 7, vel: 41, rato: 4, novelo: 4, caixa: 4, novo: "pelado" },
-      { n: 40, tipos: 7, vel: 49, rato: 4, novelo: 4, caixa: 5, relogio: 3, novo: "relogio" },
+      { n: 14, tipos: 4, vel: 8 },
+      { n: 17, tipos: 4, vel: 11, rato: 3, novo: "rato" },
+      { n: 20, tipos: 5, vel: 16, rato: 2, novo: "siames" },
+      { n: 24, tipos: 5, vel: 23, rato: 3, novelo: 4, novo: "novelo" },
+      { n: 28, tipos: 6, vel: 31, rato: 3, novelo: 3, novo: "tricolor" },
+      { n: 32, tipos: 6, vel: 40, rato: 3, novelo: 3, caixa: 5, novo: "caixa" },
+      { n: 36, tipos: 7, vel: 50, rato: 4, novelo: 4, caixa: 4, novo: "pelado" },
+      { n: 40, tipos: 7, vel: 60, rato: 4, novelo: 4, caixa: 5, relogio: 3, novo: "relogio" },
     ],
-    depois: { n: 4, vel: 9, especiais: .5 }, // da fase 9 em diante, quanto sobe a cada fase
+    depois: { n: 4, vel: 11, especiais: .5 }, // da fase 9 em diante, quanto sobe a cada fase
     par: .45,            // chance de o gato novo repetir o anterior (nunca chegam três iguais)
     ajuda: [1, .65, .05, 0], // chance de vir um gato que já tem dupla: no começo, o mínimo, quanto cai por fase e o empurrão no fim da fase
     chega: .3,           // a fila entra correndo até esta parte da trilha
@@ -36,35 +36,51 @@
   };
   const D = 49, RAIO = 23.5, TOPO = 100000;
 
-  /* a trilha: dá a volta por fora e entra por dentro, em volta da gata */
-  const CANTOS = [[-40, 92], [355, 92], [355, 728], [35, 728], [35, 158], [289, 158], [289, 588]], CURVA = 46;
-  const P = [], S = [0];
-  for (let i = 0; i < CANTOS.length; i++) {
-    const p = CANTOS[i]; if (!i || i === CANTOS.length - 1) { P.push(p); continue; }
-    const vai = (q) => { const d = Math.hypot(q[0] - p[0], q[1] - p[1]); return [p[0] + (q[0] - p[0]) / d * CURVA, p[1] + (q[1] - p[1]) / d * CURVA]; }, a = vai(CANTOS[i - 1]), b = vai(CANTOS[i + 1]);
-    for (let k = 0; k <= 16; k++) { const t = k / 16, u = 1 - t; P.push([u * u * a[0] + 2 * u * t * p[0] + t * t * b[0], u * u * a[1] + 2 * u * t * p[1] + t * t * b[1]]); }
+  /* os caminhos: cada fase usa um, na ordem do ORDEM. São pontos ligados por linhas com os cantos arredondados.
+     "gata" é onde ela fica (o meio dela). O espelho de cada caminho conta como outro */
+  const FAIXA = 66, CURVA = 46, GY = 535; // FAIXA: distância entre duas voltas do caminho
+  const oval = () => { // entra por cima, dá a volta em uma roda e termina por dentro
+    const l = [[-40, 92]]; for (let g = -90; g <= 345; g += 5) { const u = Math.max(0, Math.min(1, (g - 135) / 95)), k = u * u * (3 - 2 * u) * FAIXA, a = g * Math.PI / 180; l.push([195 + (160 - k) * Math.cos(a), 410 + (318 - k) * Math.sin(a)]); } return l;
+  };
+  const DESENHOS = {
+    volta: { gata: 158, l: [[-40, 92], [355, 92], [355, 728], [35, 728], [35, 158], [289, 158], [289, 588]] },
+    zigue: { gata: 195, l: [[-40, 92], [355, 92], [355, 158], [35, 158], [35, 224], [355, 224], [355, 728], [35, 728], [35, 345]] },
+    roda: { gata: 195, l: oval(), liso: true },
+    subida: { gata: 195, l: [[-40, 728], [355, 728], [355, 92], [35, 92], [35, 158], [289, 158], [289, 224], [35, 224], [35, 615]] },
+    labirinto: { gata: 195, l: [[430, 728], [35, 728], [35, 92], [355, 92], [355, 662], [289, 662], [289, 158], [101, 158], [101, 320]] },
+  };
+  const ORDEM = ["volta", "zigue", "roda", "subida", "volta-", "labirinto", "zigue-", "roda-", "subida-", "labirinto-"]; // "-" = espelhado
+  const OMBRO = 26, ALTURA = 461.5, BRACO = 60;
+  function tracar(nome) {
+    const vira = nome.endsWith("-"), d = DESENHOS[nome.replace("-", "")], C = d.l.map(([x, y]) => [vira ? 390 - x : x, y]), GATA = { x: vira ? 390 - d.gata : d.gata, y: GY, k: .35 }, P = [], S = [0];
+    for (let i = 0; i < C.length; i++) {
+      const p = C[i]; if (!i || i === C.length - 1 || d.liso) { P.push(p); continue; }
+      const vai = (q) => { const e = Math.hypot(q[0] - p[0], q[1] - p[1]), r = Math.min(CURVA, e / 2); return [p[0] + (q[0] - p[0]) / e * r, p[1] + (q[1] - p[1]) / e * r]; }, a = vai(C[i - 1]), b = vai(C[i + 1]);
+      for (let k = 0; k <= 16; k++) { const t = k / 16, u = 1 - t; P.push([u * u * a[0] + 2 * u * t * p[0] + t * t * b[0], u * u * a[1] + 2 * u * t * p[1] + t * t * b[1]]); }
+    }
+    for (let i = 1; i < P.length; i++) S.push(S[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
+    const FIM = S[S.length - 1], rumo = (a, b) => { const e = Math.hypot(b[0] - a[0], b[1] - a[1]); return [(b[0] - a[0]) / e, (b[1] - a[1]) / e]; }, r0 = rumo(P[0], P[1]), r1 = rumo(P[P.length - 2], P[P.length - 1]);
+    function em(s) {
+      if (s <= 0) return [P[0][0] + r0[0] * s, P[0][1] + r0[1] * s]; if (s >= FIM) return [P[P.length - 1][0] + r1[0] * (s - FIM), P[P.length - 1][1] + r1[1] * (s - FIM)];
+      let a = 0, b = S.length - 1; while (b - a > 1) { const m = a + b >> 1; if (S[m] < s) a = m; else b = m; }
+      const f = (s - S[a]) / (S[b] - S[a]); return [P[a][0] + (P[b][0] - P[a][0]) * f, P[a][1] + (P[b][1] - P[a][1]) * f];
+    }
+    /* de onde sai o tiro: a pata do lado para onde a pessoa mira */
+    function mao(ax, ay) {
+      const lado = ax >= GATA.x ? 1 : -1, ox = GATA.x + lado * OMBRO; let dx = (ax - ox) * lado, dy = ay - ALTURA; const d = Math.hypot(dx, dy) || 1; dx = Math.max(.5, dx / d); dy /= d; const e = Math.hypot(dx, dy);
+      const px = ox + lado * dx / e * BRACO, py = ALTURA + dy / e * BRACO; return { lado, px, py, x: px + lado * 15, y: py + 14 };
+    }
+    return { nome, P, FIM, GATA, em, mao, porta: [Math.max(45, Math.min(345, em(FIM + 13)[0])), em(FIM + 13)[1]] }; // porta: onde fica a caixinha de transporte
   }
-  for (let i = 1; i < P.length; i++) S.push(S[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
-  const FIM = S[S.length - 1], ENTRA = 40; // antes de ENTRA o gato está fora da tela
-  function em(s) {
-    if (s <= 0) return [P[0][0] + s, P[0][1]]; if (s >= FIM) return [P[P.length - 1][0], P[P.length - 1][1] + s - FIM];
-    let a = 0, b = S.length - 1; while (b - a > 1) { const m = a + b >> 1; if (S[m] < s) a = m; else b = m; }
-    const f = (s - S[a]) / (S[b] - S[a]); return [P[a][0] + (P[b][0] - P[a][0]) * f, P[a][1] + (P[b][1] - P[a][1]) * f];
-  }
-
-  const onde = (b) => { if (b.lido !== b.s) { b.lido = b.s; b.xy = em(b.s); } return b.xy; };
-
-  /* de onde sai o tiro: a pata do lado para onde a pessoa mira */
-  const GATA = { x: 158, y: 535, k: .35 }, OMBRO = 26, ALTURA = 461.5, BRACO = 60;
-  function mao(ax, ay) {
-    const lado = ax >= GATA.x ? 1 : -1, ox = GATA.x + lado * OMBRO; let dx = (ax - ox) * lado, dy = ay - ALTURA; const d = Math.hypot(dx, dy) || 1; dx = Math.max(.5, dx / d); dy /= d; const e = Math.hypot(dx, dy);
-    const px = ox + lado * dx / e * BRACO, py = ALTURA + dy / e * BRACO; return { lado, px, py, x: px + lado * 15, y: py + 14 };
-  }
+  const MAPAS = ORDEM.map(tracar), ENTRA = 40; // antes de ENTRA o gato está fora da tela
 
   function criar({ sorte = Math.random, ajuste = {}, fase = 1 } = {}) {
     const A = { ...AJUSTE, ...ajuste };
     const j = { fila: [], chegando: [], pontos: 0, tempo: 0, tempoFase: 0, fase, estado: "aviso", t: 0, tiros: [], agora: null, proximo: null, recarga: 0, seguidos: 0, alarme: 0, eventos: [], fim: false, margem: 0,
       conta: { tiros: 0, trios: 0, maiorCadeia: 0, maiorEmbalo: 0, gatos: 0, ratos: 0, nasceram: 0 }, tirados: 0 };
+    // o caminho desta fase. A velocidade acompanha o tamanho dele, para a fase não ficar mais fácil só porque o caminho é mais longo
+    let em, FIM, mao; const abrirMapa = () => { j.mapa = MAPAS[(j.fase - 1) % MAPAS.length]; ({ em, FIM, mao } = j.mapa); }; abrirMapa();
+    const onde = (b) => { if (b.lido !== b.s) { b.lido = b.s; b.xy = em(b.s); } return b.xy; };
     let ids = 1, juntas = [], correndo = true, desdeEspecial = 0, guardado = null;
     const avisa = (tipo, d = {}) => j.eventos.push({ tipo, ...d });
     const sorteio = (l) => l[Math.floor(sorte() * l.length)];
@@ -114,6 +130,7 @@
     /* ---- mira e tiro ---- */
     function bateEm(x, y) { let m = -1, d = 40; for (let i = 0; i < j.fila.length; i++) { const b = j.fila[i]; if (b.some || b.s < ENTRA || b.s > FIM - 4) continue; const p = onde(b), e = Math.hypot(p[0] - x, p[1] - y); if (e < d) { d = e; m = i; } } return m; }
     const fora = (x, y) => x < -30 - j.margem || x > 420 + j.margem || y < -90 || y > 850;
+    // o que o tiro acertaria. A tela não mostra: só os testes e o simulador usam
     j.mirar = (ax, ay) => {
       const m = mao(ax, ay), a = Math.atan2(ay - m.y, ax - m.x), c = Math.cos(a), n = Math.sin(a); let x = m.x, y = m.y;
       for (let i = 0; i < 260; i++) { x += c * 5; y += n * 5; const b = bateEm(x, y); if (b >= 0) return { ...m, ang: a, ate: [x, y], alvo: b }; if (fora(x, y)) break; }
@@ -159,7 +176,7 @@
 
     /* ---- a fila ---- */
     j.velocidade = () => {
-      const f = j.fila.length ? j.fila[0].s / FIM : 0, v = j.dados().vel;
+      const f = j.fila.length ? j.fila[0].s / FIM : 0, v = j.dados().vel * FIM / MAPAS[0].FIM;
       if (correndo && f < A.chega && j.chegando.length) return 900;
       correndo = false; if (j.alarme > 0) return v * (f > .9 ? 1 : A.correria);
       return (f > .86 ? v * .7 : v) + (j.chegando.length ? Math.max(0, A.perto - f) * 900 : 0);
@@ -214,11 +231,11 @@
     j.passo = (dt) => {
       if (j.fim) return; j.t += dt;
       if (j.estado === "aviso") { if (j.t >= A.aviso) j.comecarFase(); return; }
-      if (j.estado === "limpou") { if (j.t >= A.limpou) { j.estado = "aviso"; j.t = 0; j.fase++; j.agora = j.proximo = null; avisa("fase", { fase: j.fase }); } return; }
+      if (j.estado === "limpou") { if (j.t >= A.limpou) { j.estado = "aviso"; j.t = 0; j.fase++; abrirMapa(); j.agora = j.proximo = null; avisa("fase", { fase: j.fase }); } return; }
       j.tempo += dt; j.tempoFase += dt; passoTiros(dt); passoFila(dt);
     };
     j.A = A; return j;
   }
-  const api = { criar, em, mao, FIM, D, RAIO, P, GATA, GATOS, AJUSTE, TOPO };
+  const api = { criar, MAPAS, em: MAPAS[0].em, mao: MAPAS[0].mao, FIM: MAPAS[0].FIM, D, RAIO, GATA: MAPAS[0].GATA, GATOS, AJUSTE, TOPO };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else raiz.PURRBALL = api;
 })(typeof window !== "undefined" ? window : globalThis);
