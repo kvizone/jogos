@@ -68,7 +68,7 @@
     .estoura { transform-box: fill-box; transform-origin: center; animation: estoura .3s ease-out forwards; pointer-events: none; }
     @keyframes estoura { to { transform: scale(1.9); opacity: 0; } }
 
-    #mesa { flex: 1 1 0; min-height: 0; width: calc(var(--u) * 342); max-height: calc(var(--u) * 640); margin-top: calc(var(--u) * 6); touch-action: none; cursor: pointer; overflow: visible; outline: none; }
+    #mesa { flex: 1 1 0; min-height: 0; width: calc(var(--u) * 342); max-height: calc(var(--u) * 576); margin-top: calc(var(--u) * 6); touch-action: none; cursor: pointer; overflow: visible; outline: none; }
     .proxima { position: absolute; right: calc(var(--u) * 24); top: calc(env(safe-area-inset-top) + var(--u) * 58); width: calc(var(--u) * 48); height: calc(var(--u) * 48); }
     .baixo .proxima { top: calc(env(safe-area-inset-top) + var(--u) * 8); }
     #tela-jogo .marca { margin-top: calc(var(--u) * 12); }
@@ -113,13 +113,12 @@
       <button class="voltar" type="button" data-voltar aria-label="Sair"></button>
       <div class="topo"><b id="pontos">0</b></div>
       <svg id="proxima" class="proxima" viewBox="0 0 48 48" role="img" aria-label="Próxima peça"><rect width="48" height="48" rx="16" fill="#f0e6d9"/><g></g></svg>
-      <svg id="mesa" viewBox="0 0 342 640" tabindex="0" role="application" aria-label="Caixa com formas. Arraste para escolher o lugar e solte. No teclado, use as setas e a barra de espaço.">
+      <svg id="mesa" viewBox="0 0 342 576" tabindex="0" role="application" aria-label="Caixa com formas. Arraste para escolher o lugar e solte. No teclado, use as setas e a barra de espaço.">
         <path d="M0 106h342v462a8 8 0 0 1 -8 8h-326a8 8 0 0 1 -8 -8z" fill="#f0e6d9"/>
         <clipPath id="dentro"><path d="M0 -900h342v1468a8 8 0 0 1 -8 8h-326a8 8 0 0 1 -8 -8z"/></clipPath>
-        <rect id="guia" y="0" width="4" height="0" rx="2" fill="#dccdba"/>
         <rect id="linha" y="103.5" width="342" height="5" rx="2.5" fill="#f8135b"/>
         <g clip-path="url(#dentro)"><g id="pecas"></g><g id="efeitos"></g></g>
-        <g id="mao"></g><g id="ordem"></g>
+        <g id="mao"></g>
       </svg>
       <p class="marca"><img src="img/prismo.svg" alt="prismo" width="104" height="24" /></p>
     </section>
@@ -154,10 +153,11 @@
     const CONFIG = {
       chances: [5, 5, 4, 3, 2],  // peso de cada uma das 5 menores na hora do sorteio
       pontos: 10,                // juntar vale isto vezes 1, 3, 6, 10, 15... conforme a forma que nasce
-      bonusSol: 1000,            // dois sóis juntos somem e valem isto
       peso: .002,                // gravidade: quanto maior, mais rápido a peça cai
       atrito: .35,               // quanto maior, menos as peças escorregam umas nas outras
+      contas: 4,                 // em quantas partes a física calcula cada passo: com menos, a pilha treme
       espera: 28,                // passos (60 por segundo) entre uma peça e outra
+      desliza: .2,               // quanto maior, mais rápido a peça desliza até o ponto do toque
       limite: 80,                // passos que uma peça pode ficar acima da linha
       textos: { jogar: "Jogar", passos: [["Arraste", "e solte"], ["Duas iguais", "viram outra"], ["Não passe", "da linha"]] },
     };
@@ -181,7 +181,7 @@
       { r: 76, cor: C.lilas, n: 8, forma: lobos(8, .12) },
       { r: 92, cor: C.amarelo, n: 12, forma: lobos(12, .1) },
     ].map((f) => { let m = 0; for (let i = 0; i < 360; i++) m = Math.max(m, f.forma(i * PI / 180)); return { ...f, forma: (t) => f.forma(t) / m }; });
-    const ULTIMA = FORMAS.length - 1;
+    const ULTIMA = FORMAS.length - 1; // a amarela não junta com outra: fica na caixa e ocupa espaço
     const contorno = (i, k) => Array.from({ length: k }, (_, j) => { const t = j / k * 2 * PI, r = FORMAS[i].forma(t) * FORMAS[i].r; return { x: Math.cos(t) * r, y: Math.sin(t) * r }; });
     const RISCO = FORMAS.map((_, i) => "M" + contorno(i, 180).map((p) => p.x.toFixed(2) + " " + p.y.toFixed(2)).join("L") + "Z");
     const tinta = (i) => FORMAS[i].cor === C.azul || FORMAS[i].cor === C.preto ? C.creme : C.preto;
@@ -199,7 +199,7 @@
     const peca = (i, x, y, e = 1, a = 0, op = {}) => `<g transform="translate(${x} ${y}) scale(${e})"><path d="${RISCO[i]}" transform="rotate(${grau(a)})" fill="${FORMAS[i].cor}"/><g transform="translate(0 ${rostoY(i, a)}) rotate(${grau(giro(i, a)) * .3})">${olhosDe(i, op)}</g></g>`;
 
     /* ============================================================
-       DESENHO DO INÍCIO, DA ORDEM E DO FINAL
+       DESENHO DO INÍCIO E DO FINAL
        ============================================================ */
     const Y0 = 106, Y1 = 576, LARGO = 342; // a caixa, em unidades da mesa
     function desenharInicio() {
@@ -216,8 +216,6 @@
         caixa + peca(6, 30, 59, .36) + peca(5, 66, 64, .38, 0, { dy: -3 }) + peca(4, 54, 29, .38, 0, { dy: -3 }) + `<rect x="3" y="18" width="84" height="5" rx="2.5" fill="${C.rosa}"/>`,
       ];
       $("passos").innerHTML = des.map((d, k) => `<li><svg viewBox="0 0 90 90" aria-hidden="true">${d}</svg><p>${CONFIG.textos.passos[k].join("<br>")}</p></li>`).join("");
-      const tam = [6, 8, 10, 11.5, 13, 14.5, 16, 18, 20], folga = (LARGO - 8 - 2 * tam.reduce((a, b) => a + b)) / ULTIMA; let x = 4;
-      $("ordem").innerHTML = tam.map((r, i) => { const o = peca(i, x + r, 612, r / FORMAS[i].r); x += 2 * r + folga; return o; }).join("");
     }
     // no final aparece a maior forma que a pessoa fez, com a turma em volta
     function desenharQuadro(maior) {
@@ -269,17 +267,17 @@
        Anda em passos fixos de 1/60 s, para ser igual em qualquer tela
        ============================================================ */
     const M = window.Matter;
-    let tela = "inicio", mundo = null, corpos = [], pontos = 0, maior = 0, naMao = 0, depois = 0, maoX = LARGO / 2, espera = 0, quer = false, jogando = false, fim = false, saindo = false, juntar = [], agora = 0, somBate = 0;
+    let tela = "inicio", mundo = null, corpos = [], pontos = 0, maior = 0, naMao = 0, depois = 0, maoX = LARGO / 2, alvo = maoX, alvoSeguinte = null, colado = false, vaiCair = false, espera = 0, quer = false, jogando = false, fim = false, saindo = false, juntar = [], agora = 0, somBate = 0;
     function novoMundo() {
       mundo = M.Engine.create({ positionIterations: 14, velocityIterations: 10 }); mundo.gravity.scale = CONFIG.peso; corpos = []; juntar = [];
       const o = { isStatic: true, friction: .4 };
       M.Composite.add(mundo.world, [M.Bodies.rectangle(LARGO / 2, Y1 + 50, LARGO + 200, 100, o), M.Bodies.rectangle(-50, 0, 100, 2400, o), M.Bodies.rectangle(LARGO + 50, 0, 100, 2400, o)]);
-      const ver = (e) => { for (const { bodyA: a, bodyB: b } of e.pairs) if (a.nivel !== undefined && a.nivel === b.nivel) juntar.push([a, b]); };
+      const ver = (e) => { for (const { bodyA: a, bodyB: b } of e.pairs) if (a.nivel !== undefined && a.nivel === b.nivel && a.nivel < ULTIMA) juntar.push([a, b]); };
       M.Events.on(mundo, "collisionStart", (e) => { ver(e); for (const { bodyA: a, bodyB: b } of e.pairs) { const n = !a.bateu && a.nivel !== undefined ? a : !b.bateu && b.nivel !== undefined ? b : null; if (n) { n.bateu = true; if (agora > somBate) { somBate = agora + 5; Som.bate(); } } } });
       M.Events.on(mundo, "collisionActive", ver);
     }
     function criar(i, x, y, a = 0, cresce = 1) {
-      const r = FORMAS[i].r, b = M.Bodies.fromVertices(Math.max(r * .9, Math.min(LARGO - r * .9, x)), y, [M.Vertices.hull(contorno(i, 48))], { friction: CONFIG.atrito, frictionStatic: 1.2, restitution: .12, density: .001 });
+      const r = FORMAS[i].r, b = M.Bodies.fromVertices(Math.max(r * .9, Math.min(LARGO - r * .9, x)), y, [M.Vertices.hull(contorno(i, 48))], { friction: CONFIG.atrito, frictionStatic: .5, restitution: 0, slop: .3, density: .001 });
       b.nivel = i; b.nasceu = agora; b.alto = 0; b.tam = 1; b.rosto = 0; M.Body.setAngle(b, a);
       if (cresce < 1) { M.Body.scale(b, cresce, cresce); b.tam = cresce; }
       const g = document.createElementNS("http://www.w3.org/2000/svg", "g"); g.innerHTML = `<path d="${RISCO[i]}" fill="${FORMAS[i].cor}"/><g>${olhosDe(i, { classe: "pisca", atraso: Math.random() * 4 })}</g>`;
@@ -288,14 +286,13 @@
     }
     function tirar(b) { M.Composite.remove(mundo.world, b); corpos.splice(corpos.indexOf(b), 1); b.g.remove(); b.foi = true; }
     function passo() {
-      agora++; M.Engine.update(mundo, 1000 / 60);
+      agora++; for (let i = 0; i < CONFIG.contas; i++) M.Engine.update(mundo, 1000 / 60 / CONFIG.contas);
       // a forma que nasce cresce em alguns passos, para empurrar as vizinhas sem explodir a pilha
       for (const b of corpos) if (b.tam < 1) { const t = Math.min(1, b.tam + .05), e = t / b.tam; M.Body.scale(b, e, e); b.tam = t; }
       const pares = juntar; juntar = [];
       if (!fim) for (const [a, b] of pares) {
         if (a.foi || b.foi || a.tam < 1 || b.tam < 1) continue;
         const i = a.nivel, x = (a.position.x + b.position.x) / 2, y = (a.position.y + b.position.y) / 2, ang = a.angle; tirar(a); tirar(b); estouro(x, y, FORMAS[i].cor, FORMAS[i].r);
-        if (i === ULTIMA) { somar(CONFIG.bonusSol); Som.sol(); vibrar([20, 30, 40]); continue; }
         criar(i + 1, x, y, ang, .7).bateu = true; somar(CONFIG.pontos * (i + 1) * (i + 2) / 2); maior = Math.max(maior, i + 1); if (i + 1 === ULTIMA) Som.sol(); else Som.junta(i); vibrar(12);
       }
       // passou da linha: só conta quem já caiu e ficou lá
@@ -307,6 +304,7 @@
       }
       $("linha").classList.toggle("perigo", perigo && !fim);
       if (espera > 0 && !--espera && !fim) { naMao = depois; depois = sortear(); pintarMao(); if (quer) { quer = false; if (dedo === null) soltar(); } }
+      deslizar();
     }
     const sortear = () => { let s = Math.random() * CONFIG.chances.reduce((a, b) => a + b); return Math.max(0, CONFIG.chances.findIndex((c) => (s -= c) < 0)); };
     function somar(n) { pontos += n; pintarPontos(); const p = $("pontos"); p.classList.remove("sobe"); void p.offsetWidth; p.classList.add("sobe"); }
@@ -317,10 +315,13 @@
     const pintarPontos = () => { $("pontos").textContent = pontos.toLocaleString("pt-BR"); };
     function desenharPecas() {
       for (const b of corpos) {
-        const { x, y } = b.position, a = giro(b.nivel, b.angle); b.rosto += (a * .3 - b.rosto) * .25;
+        // movimento miúdo aparece amaciado; queda e escorregão aparecem na hora
+        const v = b.visto || (b.visto = { x: b.position.x, y: b.position.y, a: b.angle }), dx = b.position.x - v.x, dy = b.position.y - v.y, da = b.angle - v.a, k = Math.min(1, .3 + (Math.abs(dx) + Math.abs(dy) + Math.abs(da) * FORMAS[b.nivel].r) / 4);
+        v.x += dx * k; v.y += dy * k; v.a += da * k;
+        const { x, y } = v, a = giro(b.nivel, v.a); b.rosto += (a * .3 - b.rosto) * .25;
         b.g.setAttribute("transform", `translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${b.tam.toFixed(3)})`);
-        b.corpo.setAttribute("transform", `rotate(${grau(b.angle).toFixed(2)})`);
-        b.cara.setAttribute("transform", `translate(0 ${rostoY(b.nivel, b.angle).toFixed(2)}) rotate(${grau(b.rosto).toFixed(2)})`);
+        b.corpo.setAttribute("transform", `rotate(${grau(v.a).toFixed(2)})`);
+        b.cara.setAttribute("transform", `translate(0 ${rostoY(b.nivel, v.a).toFixed(2)}) rotate(${grau(b.rosto).toFixed(2)})`);
       }
     }
     const limitar = (x) => { const r = FORMAS[naMao].r; return Math.max(r, Math.min(LARGO - r, x)); };
@@ -328,12 +329,7 @@
     function pintarMao() {
       const some = espera > 0 || fim; maoX = limitar(maoX);
       $("mao").innerHTML = some ? "" : `<g transform="translate(${maoX.toFixed(2)} ${maoY()})"><g class="incha">${peca(naMao, 0, 0, 1, 0, { dy: 3 })}</g></g>`;
-      $("proxima").lastElementChild.innerHTML = peca(depois, 24, 24, Math.min(1, 17 / FORMAS[depois].r)); guiar();
-    }
-    // a guia vai da peça até a primeira forma que está embaixo
-    function guiar() {
-      const g = $("guia"), some = espera > 0 || fim; let y = Y1; if (!some) for (const b of corpos) if (b.bounds.min.x < maoX && b.bounds.max.x > maoX) y = Math.min(y, b.bounds.min.y);
-      g.setAttribute("x", (maoX - 2).toFixed(2)); g.setAttribute("y", Y0); g.setAttribute("height", some ? 0 : Math.max(0, y - Y0 - 6).toFixed(1));
+      $("proxima").lastElementChild.innerHTML = peca(depois, 24, 24, Math.min(1, 17 / FORMAS[depois].r));
     }
     function estouro(x, y, cor, r) {
       const g = document.createElementNS("http://www.w3.org/2000/svg", "circle"); g.setAttribute("cx", x); g.setAttribute("cy", y); g.setAttribute("r", r * .9); g.setAttribute("fill", "none"); g.setAttribute("stroke", cor); g.setAttribute("stroke-width", 5); g.setAttribute("class", "estoura");
@@ -345,20 +341,33 @@
        ============================================================ */
     function mostrar(t) { tela = t; for (const k of ["inicio", "jogo"]) $("tela-" + k).hidden = k !== t; }
     function comecar() {
-      $("janela").hidden = true; $("pecas").innerHTML = $("efeitos").innerHTML = ""; novoMundo(); agora = 0; somBate = 0; espera = 0; quer = fim = false; jogando = true; dedo = null; maoX = LARGO / 2;
+      $("janela").hidden = true; $("pecas").innerHTML = $("efeitos").innerHTML = ""; novoMundo(); agora = 0; somBate = 0; espera = 0; quer = fim = false; jogando = true; dedo = null; maoX = alvo = LARGO / 2; alvoSeguinte = null; colado = vaiCair = false;
       if (!history.state || !history.state.partida) history.pushState({ partida: true }, ""); // para o voltar do celular também pedir certeza
       pontos = 0; maior = 0; naMao = sortear(); depois = sortear();
       mostrar("jogo"); pintarPontos(); pintarMao(); desenharPecas(); $("mesa").focus({ preventScroll: true });
     }
-    function mover(x) { maoX = limitar(x); const g = $("mao").firstElementChild; if (g) g.setAttribute("transform", `translate(${maoX.toFixed(2)} ${maoY()})`); guiar(); }
+    function porMao(x) { maoX = x; const g = $("mao").firstElementChild; if (g) g.setAttribute("transform", `translate(${maoX.toFixed(2)} ${maoY()})`); }
+    // o toque só diz para onde ir: a peça desliza até lá e, depois de alcançar o dedo, anda grudada nele
+    function mover(x) { if (vaiCair) { alvoSeguinte = x; return; } alvo = limitar(x); if (colado && !espera) porMao(alvo); }
+    function deslizar() {
+      if (espera > 0 || fim) return;
+      const falta = limitar(alvo) - maoX, anda = Math.max(4, Math.abs(falta) * CONFIG.desliza);
+      if (Math.abs(falta) > anda) { porMao(maoX + Math.sign(falta) * anda); return; }
+      if (falta) porMao(maoX + falta); colado = true;
+      if (vaiCair) cair();
+    }
     function soltar() {
       if (tela !== "jogo" || fim) return;
-      if (espera > 0) { quer = true; return; } // tocou cedo demais: solta assim que a próxima peça chegar
+      if (espera > 0 || vaiCair) { quer = true; return; } // tocou cedo demais: solta assim que a próxima peça chegar
+      if (Math.abs(limitar(alvo) - maoX) > .5) vaiCair = true; else cair(); // longe do toque: primeiro desliza, depois cai
+    }
+    function cair() {
+      vaiCair = colado = false; if (alvoSeguinte !== null) { alvo = alvoSeguinte; alvoSeguinte = null; }
       maior = Math.max(maior, naMao); criar(naMao, maoX, maoY()); espera = CONFIG.espera; pintarMao(); Som.solta(); vibrar(8);
     }
     let partida = 0;
     function acabou() {
-      fim = true; espera = 0; pintarMao(); vibrar([20, 40, 60]); Ranking.registrar(pontos); Som.fim();
+      fim = true; espera = 0; vaiCair = false; pintarMao(); vibrar([20, 40, 60]); Ranking.registrar(pontos); Som.fim();
       for (const b of corpos) b.cara.innerHTML = olhosDe(b.nivel, { fechado: true });
       const n = ++partida; setTimeout(() => { if (n === partida && tela === "jogo" && fim) mostrarFim(); }, 1300);
     }
@@ -370,21 +379,21 @@
     const mesa = $("mesa"); let dedo = null;
     const xDo = (e) => { const m = mesa.getScreenCTM(); return (e.clientX - m.e) / m.a; };
     // vale tocar em qualquer lugar da tela do jogo, não só em cima da caixa
-    $("tela-jogo").addEventListener("pointerdown", (e) => { if (dedo !== null || fim || e.target.closest("button")) return; e.preventDefault(); dedo = e.pointerId; try { $("tela-jogo").setPointerCapture(e.pointerId); } catch (x) { /* ignora */ } mover(xDo(e)); });
+    $("tela-jogo").addEventListener("pointerdown", (e) => { if (dedo !== null || fim || e.target.closest("button")) return; e.preventDefault(); dedo = e.pointerId; colado = false; try { $("tela-jogo").setPointerCapture(e.pointerId); } catch (x) { /* ignora */ } mover(xDo(e)); });
     $("tela-jogo").addEventListener("pointermove", (e) => { if (dedo === e.pointerId || dedo === null && e.pointerType === "mouse") mover(xDo(e)); });
     $("tela-jogo").addEventListener("pointerup", (e) => { if (dedo !== e.pointerId) return; dedo = null; mover(xDo(e)); soltar(); });
     $("tela-jogo").addEventListener("pointercancel", (e) => { if (dedo === e.pointerId) dedo = null; });
     window.addEventListener("keydown", (e) => {
       if (e.key === "Escape" && tela === "jogo" && !fim) { e.preventDefault(); perguntar(!saindo); return; }
       if (tela !== "jogo" || fim || saindo || e.target.closest("button, input")) return;
-      if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); mover(maoX + (e.key === "ArrowLeft" ? -12 : 12)); }
+      if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); mover((alvoSeguinte ?? alvo) + (e.key === "ArrowLeft" ? -12 : 12)); }
       else if ((e.key === " " || e.key === "Enter" || e.key === "ArrowDown") && !e.repeat) { e.preventDefault(); soltar(); }
     });
 
     let antes = 0, resto = 0;
     function quadro(t) {
       const dt = Math.min(50, t - (antes || t)); antes = t;
-      if (tela === "jogo" && mundo && !saindo) { resto += dt; while (resto >= 1000 / 60) { resto -= 1000 / 60; passo(); } desenharPecas(); if (!espera && !fim) guiar(); }
+      if (tela === "jogo" && mundo && !saindo) { resto += dt; while (resto >= 1000 / 60) { resto -= 1000 / 60; passo(); } desenharPecas(); }
       requestAnimationFrame(quadro);
     }
     function medir() {
