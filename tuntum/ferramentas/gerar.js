@@ -5,8 +5,8 @@
 const fs = require("fs"), path = require("path"), M = require("../motor.js");
 const QUANTAS = +process.argv[2] || 8;
 // faixa de chance por nível, do 1 (mais leve) ao 7
-const FAIXA = [0, [.42, .66], [.33, .52], [.25, .42], [.18, .33], [.13, .25], [.08, .18], [.04, .12]];
-const ERRO_MS = 70; // quanto a pessoa simulada erra o tempo do toque (desvio padrão)
+const FAIXA = [0, [.55, .74], [.5, .66], [.42, .6], [.34, .5], [.27, .42], [.2, .34], [.13, .27]];
+const ERRO_MS = 60; // quanto a pessoa simulada erra o tempo do toque (desvio padrão)
 
 const erf = (x) => { const t = 1 / (1 + .3275911 * x), y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - .284496736) * t + .254829592) * t * Math.exp(-x * x); return y; };
 const gauss = (r) => Math.sqrt(-2 * Math.log(r() || 1e-9)) * Math.cos(6.2832 * r());

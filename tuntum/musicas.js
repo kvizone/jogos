@@ -1,34 +1,47 @@
-// Tuntum: as oito músicas. Cada ritmo tem batida, acordes, melodia e som próprios.
-// Tudo em 8 colunas (4 batidas). Acorde: [nota do baixo, "M" maior ou "m" menor], em números MIDI. "a" é a parte principal; "b" entra no meio da fase, para a música mudar de assunto.
-// melodia: degraus da escala, um por toque. Na batida forte a nota encosta na mais próxima do acorde, então nunca desafina.
+// Tuntum: as músicas do teste. Percussão e cordas, sem batida eletrônica reta.
+// Tudo em 8 colunas (4 batidas). Acorde: [nota do baixo, "M" maior ou "m" menor], em números MIDI.
+//
+// O arranjo (CAMADAS) começa com pouca coisa e vai enchendo: palma, depois percussão, baixo, cordas, e no refrão tudo junto.
+// Antes de cada refrão o som quase some e uma virada chama a volta. No final a música sobe um tom.
+// gancho e refrao: a melodia que a pessoa toca. São 16 colunas que se repetem, então o mesmo lugar tem sempre a mesma nota e a frase gruda.
+//   Os números são degraus da escala. Na batida forte a nota encosta na mais próxima do acorde, então nunca desafina.
+// Para voltar com outros ritmos, acrescente aqui e no RITMOS do motor.js, e rode o gerador.
 (function (raiz) {
   "use strict";
-  const MAIOR = [0, 2, 4, 7, 9], MENOR = [0, 3, 5, 7, 10], NORDESTE = [0, 2, 4, 6, 7, 9, 10], DORICO = [0, 2, 3, 5, 7, 9, 10];
+  const MAIOR = [0, 2, 4, 7, 9], MENOR = [0, 3, 5, 7, 10], NORDESTE = [0, 2, 4, 5, 7, 9, 10], DORICO = [0, 2, 3, 5, 7, 9, 10];
+  // grave e tapa: os dois sons do tambor. miudo: o chocalho ou pandeiro que preenche entre as batidas. sino: triângulo ou agogô. corda: quando o violão bate
   const MUSICAS = {
-    baiao: { nome: "Baião", tom: 69, escala: NORDESTE, a: [[33, "M"], [31, "M"], [38, "M"], [33, "M"]], b: [[40, "m"], [38, "M"], [31, "M"], [33, "M"]], melodia: [4, 4, 5, 6, 5, 4, 3, 2, 4, 2, 1, 0, 2, 3, 4, 7],
-      bumbo: [0, 3], caixa: [6], baixo: [0, 3, 6], acorde: [2, 5], agudo: "triangulo", solo: "square", cama: "sawtooth", grave: "sawtooth" },
-    funk: { nome: "Funk", tom: 64, escala: MENOR, a: [[28, "m"], [28, "m"], [36, "M"], [35, "m"]], b: [[33, "m"], [33, "m"], [28, "m"], [35, "m"]], melodia: [0, 0, 5, 0, 3, 0, 5, 4, 0, 0, 5, 7, 5, 4, 3, 1],
-      bumbo: [0, 3, 6], caixa: [4, 7], baixo: [0, 3, 6], acorde: [2], agudo: "chimbal", solo: "sawtooth", cama: "square", grave: "square" },
-    samba: { nome: "Samba", tom: 72, escala: MAIOR, a: [[36, "M"], [33, "m"], [38, "m"], [31, "M"]], b: [[41, "M"], [40, "m"], [38, "m"], [31, "M"]], melodia: [7, 6, 5, 7, 4, 3, 5, 2, 4, 6, 5, 3, 2, 4, 3, 5],
-      bumbo: [2, 6], caixa: [0, 3, 5], baixo: [0, 2, 6], acorde: [1, 4, 7], agudo: "ganza", solo: "triangle", cama: "triangle", grave: "triangle" },
-    xote: { nome: "Xote", tom: 67, escala: MAIOR, a: [[31, "M"], [38, "M"], [40, "m"], [36, "M"]], b: [[36, "M"], [31, "M"], [38, "M"], [31, "M"]], melodia: [2, 3, 4, 3, 2, 1, 0, 2, 5, 4, 3, 2, 3, 4, 6, 5],
-      bumbo: [0, 4], caixa: [2, 6], baixo: [0, 3, 4], acorde: [2, 6, 7], agudo: "triangulo", solo: "square", cama: "triangle", grave: "triangle" },
-    frevo: { nome: "Frevo", tom: 65, escala: MAIOR, a: [[29, "M"], [38, "m"], [31, "m"], [36, "M"]], b: [[34, "M"], [29, "M"], [36, "M"], [29, "M"]], melodia: [5, 6, 7, 8, 7, 6, 5, 3, 4, 5, 6, 4, 2, 3, 5, 9],
-      bumbo: [0, 4], caixa: [1, 3, 5, 6, 7], baixo: [0, 2, 4, 6], acorde: [2, 6], agudo: "ganza", solo: "sawtooth", cama: "sawtooth", grave: "triangle" },
-    maracatu: { nome: "Maracatu", tom: 62, escala: DORICO, a: [[38, "m"], [38, "m"], [36, "M"], [38, "m"]], b: [[31, "M"], [38, "m"], [31, "M"], [33, "m"]], melodia: [0, 2, 3, 4, 7, 6, 4, 3, 0, 4, 3, 2, 5, 4, 2, 1],
-      bumbo: [0, 3, 5], caixa: [2, 4, 7], baixo: [0, 5], acorde: [0, 6], agudo: "agogo", solo: "triangle", cama: "square", grave: "sawtooth" },
-    brega: { nome: "Brega", tom: 74, escala: MENOR, a: [[38, "m"], [34, "M"], [29, "M"], [36, "M"]], b: [[31, "m"], [38, "m"], [34, "M"], [33, "M"]], melodia: [5, 4, 3, 5, 3, 2, 1, 3, 2, 1, 0, 2, 4, 5, 7, 6],
-      bumbo: [0, 2, 4, 6], caixa: [2, 6, 7], baixo: [1, 3, 5, 7], acorde: [0, 3, 6], agudo: "chimbal", solo: "square", cama: "sawtooth", grave: "square" },
-    axe: { nome: "Axé", tom: 76, escala: MAIOR, a: [[40, "M"], [33, "M"], [35, "M"], [33, "M"]], b: [[37, "m"], [33, "M"], [40, "M"], [35, "M"]], melodia: [0, 2, 3, 5, 3, 5, 6, 5, 0, 2, 3, 2, 4, 3, 1, 2],
-      bumbo: [0, 3, 4], caixa: [2, 6], baixo: [0, 3, 6, 7], acorde: [1, 3, 6], agudo: "agogo", solo: "triangle", cama: "sawtooth", grave: "sawtooth" },
+    baiao: { nome: "Baião", tom: 69, escala: NORDESTE, a: [[33, "M"], [31, "M"], [38, "M"], [33, "M"]], b: [[38, "M"], [33, "M"], [31, "M"], [33, "M"]],
+      gancho: [4, 4, 5, 6, 5, 5, 4, 4, 2, 2, 4, 2, 1, 1, 0, 0], refrao: [7, 7, 6, 5, 4, 5, 6, 6, 7, 7, 8, 7, 5, 5, 4, 4],
+      grave: [0, 3], tapa: [6], miudo: "ganza", sino: "triangulo", sinoEm: [0, 1, 2, 3, 4, 5, 6, 7], baixo: [0, 3, 4], corda: [2, 5, 7], solo: "sanfona" },
+    funk: { nome: "Funk", tom: 64, escala: MENOR, a: [[28, "m"], [28, "m"], [36, "M"], [35, "m"]], b: [[33, "m"], [28, "m"], [36, "M"], [35, "m"]],
+      gancho: [0, 0, 0, 3, 3, 2, 0, 0, 0, 0, 5, 3, 4, 3, 2, 2], refrao: [5, 5, 4, 5, 7, 7, 5, 5, 4, 4, 3, 4, 5, 3, 2, 2],
+      grave: [0, 3, 6], tapa: [2, 5, 7], miudo: "palma", sino: "agogo", sinoEm: [0, 3, 6], baixo: [0, 3, 6], corda: [4], solo: "marimba" },
+    samba: { nome: "Samba", tom: 72, escala: MAIOR, a: [[36, "M"], [33, "m"], [38, "m"], [31, "M"]], b: [[41, "M"], [36, "M"], [38, "m"], [31, "M"]],
+      gancho: [3, 3, 4, 5, 4, 4, 3, 3, 2, 2, 3, 4, 2, 2, 1, 1], refrao: [7, 7, 6, 5, 6, 5, 4, 4, 5, 5, 6, 7, 5, 4, 3, 3],
+      grave: [2, 6], tapa: [0, 3, 5], miudo: "ganza", sino: "tamborim", sinoEm: [0, 2, 3, 5, 7], baixo: [0, 2, 4, 6], corda: [1, 3, 6], solo: "marimba" },
+    maracatu: { nome: "Maracatu", tom: 62, escala: DORICO, a: [[38, "m"], [38, "m"], [36, "M"], [38, "m"]], b: [[31, "M"], [38, "m"], [36, "M"], [33, "m"]],
+      gancho: [0, 0, 2, 3, 4, 4, 3, 3, 2, 2, 3, 2, 0, 0, 1, 1], refrao: [7, 7, 7, 8, 9, 9, 7, 7, 6, 6, 4, 6, 7, 4, 3, 3],
+      grave: [0, 3, 5], tapa: [2, 7], miudo: "ganza", sino: "agogo", sinoEm: [0, 2, 3, 5, 6], baixo: [0, 3, 5], corda: [4, 6], solo: "sanfona" },
+    axe: { nome: "Axé", tom: 64, escala: MAIOR, a: [[40, "M"], [33, "M"], [35, "M"], [33, "M"]], b: [[37, "m"], [33, "M"], [40, "M"], [35, "M"]],
+      gancho: [2, 2, 3, 4, 3, 3, 2, 2, 5, 5, 4, 3, 4, 4, 3, 3], refrao: [5, 5, 6, 7, 6, 5, 7, 7, 8, 8, 7, 6, 5, 6, 5, 5],
+      grave: [0, 3, 4], tapa: [2, 6], miudo: "palma", sino: "agogo", sinoEm: [0, 2, 4, 5, 7], baixo: [0, 3, 6], corda: [1, 3, 5, 7], solo: "marimba" },
+  };
+  // o que toca em cada parte. O número é a força
+  const CAMADAS = {
+    abre: { palma: 1 }, intro: { palma: 1, miudo: .6, grave: .6 },
+    verso: { grave: 1, tapa: .8, miudo: .7, baixo: .8 }, verso2: { grave: 1, tapa: 1, miudo: .9, sino: .6, baixo: 1, corda: .6 },
+    voa: { corda: .5, sobe: 1 }, gira: { grave: 1, tapa: .9, miudo: .8, baixo: 1, sino: .8 },
+    refrao: { grave: 1.1, tapa: 1.1, miudo: 1, baixo: 1.1, sino: .9, corda: 1, cama: 1 }, ponte: { palma: 1, baixo: .8 },
+    sobe: { grave: .9, miudo: 1, baixo: .8, sobe: 1 }, final: { grave: 1.15, tapa: 1.15, miudo: 1.1, baixo: 1.15, sino: 1, corda: 1.1, cama: 1.2, palma: .8 },
   };
   const acorde = ([baixo, tipo]) => [0, tipo === "m" ? 3 : 4, 7].map((x) => 54 + ((baixo + x - 54) % 12 + 12) % 12).sort((a, b) => a - b);
-  // a nota do toque número i. forte: na batida 1 ou 3, encosta no acorde
-  function nota(M, i, ac, forte) {
-    const d = M.melodia[i % 16], n = M.escala.length; let m = M.tom + M.escala[d % n] + 12 * Math.floor(d / n);
-    if (forte) for (let q = 0; q < 7; q++) { const v = [m - q, m + q].find((x) => ac.some((y) => (x - y) % 12 === 0)); if (v !== undefined) { m = v; break; } }
+  // a nota do toque que está na coluna q. forte: na batida, encosta no acorde
+  function nota(M, q, ac, forte, refrao) {
+    const d = (refrao ? M.refrao : M.gancho)[((q % 16) + 16) % 16], n = M.escala.length; let m = M.tom + M.escala[d % n] + 12 * Math.floor(d / n);
+    if (forte) for (let x = 0; x < 7; x++) { const v = [m - x, m + x].find((y) => ac.some((z) => (y - z) % 12 === 0)); if (v !== undefined) { m = v; break; } }
     return m;
   }
-  const M = { MUSICAS, acorde, nota };
+  const M = { MUSICAS, CAMADAS, acorde, nota };
   if (typeof module !== "undefined" && module.exports) module.exports = M; else raiz.TUNTUM_MUSICAS = M;
 })(this);

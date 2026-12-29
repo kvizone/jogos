@@ -78,7 +78,7 @@ h2 { font-size: 28px; line-height: 36px; font-weight: 800; }
 <path d="M29 25a16 16 0 0 1 32 0v11a5 5 0 0 1-5 5h-22a5 5 0 0 1-5-5z" fill="#FF2E7E" style="filter: drop-shadow(0 0 8px rgba(255,46,126,.7))"/>
 <ellipse cx="41" cy="26" rx="2.600" ry="4.600" fill="#0F0B1E"/><ellipse cx="51" cy="26" rx="2.600" ry="4.600" fill="#0F0B1E"/>
 <path d="M36 48v7M45 48v7M54 48v7" stroke="#FFF6E6" stroke-width="3" stroke-linecap="round"/>
-</svg><p>Toque ao<br>pisar no<br>amarelo</p></div>
+</svg><p>Toque em<br>tudo que for<br>amarelo</p></div>
 <div><svg width="90" height="90" viewBox="0 0 90 90" aria-hidden="true"><rect x="0" y="62" width="27" height="28" rx="8" fill="#5CE1FF" style="filter: drop-shadow(0 0 8px rgba(92,225,255,.6))"/><rect x="63" y="0" width="27" height="16" rx="8" fill="#FF622B" style="filter: drop-shadow(0 0 8px rgba(255,98,43,.6))"/><rect x="63" y="62" width="27" height="28" rx="8" fill="#BE78FF" style="filter: drop-shadow(0 0 8px rgba(190,120,255,.6))"/><path d="M45 86V66M38 73l7-7 7 7" fill="none" stroke="#FFF6E6" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/><g transform="rotate(-14 46 34)"><ellipse cx="28" cy="36" rx="9" ry="5" fill="#FF8DB1" transform="rotate(20 28 36)"/><ellipse cx="64" cy="36" rx="9" ry="5" fill="#FF8DB1" transform="rotate(-20 64 36)"/><path d="M30 34a16 16 0 0 1 32 0v11a5 5 0 0 1-5 5h-22a5 5 0 0 1-5-5z" fill="#FF2E7E" style="filter: drop-shadow(0 0 8px rgba(255,46,126,.7))"/><ellipse cx="43" cy="34" rx="2.600" ry="4.600" fill="#0F0B1E"/><ellipse cx="53" cy="34" rx="2.600" ry="4.600" fill="#0F0B1E"/></g></svg><p>No voo,<br>segure para<br>subir</p></div>
 <div><svg width="90" height="90" viewBox="0 0 90 90" aria-hidden="true">
 <rect x="0" y="31" width="27" height="28" rx="8" fill="#5CE1FF" style="filter: drop-shadow(0 0 8px rgba(92,225,255,.6))"/><rect x="0" y="62" width="27" height="28" rx="8" fill="#275066"/>
@@ -107,9 +107,9 @@ h2 { font-size: 28px; line-height: 36px; font-weight: 800; }
     </div>
   </div>
 </main>
-<script src="motor.js?v=2"></script>
-<script src="fases.js?v=1"></script>
-<script src="musicas.js?v=1"></script>
+<script src="motor.js?v=3"></script>
+<script src="fases.js?v=2"></script>
+<script src="musicas.js?v=2"></script>
 <script src="/jogos/nomes.js"></script>
 <script src="/jogos/easy.js"></script>
 <script src="/jogos/ranking.js?v=5"></script>
@@ -127,13 +127,13 @@ const CONFIG = {
   tremida: 9,          // força da tremida quando cai
   recomeca: 1.1,       // segundos até a próxima música depois de cair (dá tempo de ler os pontos)
 };
-// ?musica=frevo ou ?nivel=5: para testar. Não pede conta e não vale ranking
+// ?musica=samba ou ?nivel=5: para testar. Não pede conta e não vale ranking
 const Q = new URLSearchParams(location.search), DEMO = Q.has("demo"), TESTE = Q.has("musica") || Q.has("nivel");
-const $ = (id) => document.getElementById(id), T = window.TUNTUM, FASES = window.TUNTUM_FASES, { MUSICAS, acorde, nota: notaDaVez } = window.TUNTUM_MUSICAS;
+const $ = (id) => document.getElementById(id), T = window.TUNTUM, FASES = window.TUNTUM_FASES, { MUSICAS, CAMADAS, acorde, nota: notaDaVez } = window.TUNTUM_MUSICAS;
 const calmo = matchMedia("(prefers-reduced-motion: reduce)");
 
 /* ============================================================
-   SORTEIO: as oito músicas tocam todas antes de repetir, e a ordem continua de uma partida para a outra
+   SORTEIO: as músicas tocam todas antes de repetir, e a ordem continua de uma partida para a outra
    ============================================================ */
 const CHAVE = "tuntum_prismo_fila"; let sacola = [], anterior = "", fase = null;
 try { const g = JSON.parse(localStorage.getItem(CHAVE) || "null"); if (g) { sacola = g.sacola.filter((m) => MUSICAS[m]); anterior = g.anterior; } } catch (e) { /* ignora */ }
@@ -174,7 +174,7 @@ function chiado(t, dur, vol, f, tipo, para) {
 const agora = () => ac ? ac.currentTime + .005 : 0;
 const Som = {
   botao() { ligarSom(); nota("triangle", 420, agora(), .08, .25, 0, 620, mestre); },
-  ponto(k) { nota("sine", 1320 * Math.pow(2, Math.min(k, 12) / 12), agora(), .16, .13); },
+  ponto(k) { const M = MUSICAS[fase.ritmo], i = Math.min(k, 9), n = M.escala.length; nota("sine", hz(M.tom + 12 + M.escala[i % n] + 12 * Math.floor(i / n)) * st(fase.tom), agora(), .14, .09); }, // sobe na escala da própria música
   nota(k) { nota("triangle", 1047 * Math.pow(2, [0, 2, 4, 7, 9, 12][k % 6] / 12), agora(), .2, .2); },
   gira(sobe) { nota("sawtooth", sobe ? 140 : 560, agora(), .32, .16, 1600, sobe ? 560 : 140); chiado(agora(), .25, .07, 1800, "bandpass"); },
   voa() { chiado(agora(), .4, .1, 900, "bandpass"); nota("triangle", 330, agora(), .35, .16, 0, 880); },
@@ -182,24 +182,44 @@ const Som = {
 };
 const st = (n) => Math.pow(2, n / 12);
 const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
+/* instrumentos */
+const tambor = (t, v, grave) => { nota("sine", grave ? 120 : 175, t, grave ? .3 : .16, v, 0, grave ? 46 : 95); if (grave) chiado(t, .02, v * .16, 900, "lowpass"); };
+const tapa = (t, v) => { nota("triangle", 330, t, .07, v * .3, 0, 190); chiado(t, .08, v * .2, 1900, "bandpass"); };
+const palma = (t, v) => { chiado(t, .018, v * .2, 1300, "bandpass"); chiado(t + .016, .1, v * .26, 1200, "bandpass"); };
+const corda = (m, k, t, v) => m.forEach((n, i) => nota("triangle", hz(n) * k, t + i * .011, .2, v, 2600)); // cada nota sai um tiquinho depois, como no violão
+function solo(tipo, f, t, v, dura) {
+  if (tipo === "sanfona") { nota("sawtooth", f, t, dura, v * .5, 1700); nota("square", f * 1.004, t, dura, v * .28, 1500); }
+  else { nota("triangle", f, t, dura, v * 1.15); nota("sine", f * 4, t, .06, v * .4); } // marimba: a batida da baqueta e a nota cheia
+  nota("sine", f * 2, t, dura * .6, v * .3);
+}
 function tocarColuna(c, t) {
   if (c < 0 || c > fase.fim) return;
-  const M = MUSICAS[fase.ritmo], k = st(fase.tom), q = c - T.ENTRADA, bloco = Math.floor(q / T.BLOCO), p = ((q % 8) + 8) % 8, h = ((Math.floor(q / 8) % 4) + 4) % 4, meio = bloco >= 6 && bloco < 10, parte = (meio ? M.b : M.a)[h], ac3 = acorde(parte);
-  if (c === fase.fim) { const f = acorde(M.a[0]); [f[0] + 12, f[1] + 12, f[2] + 12, f[0] + 24].forEach((m, i) => nota("triangle", hz(m) * k, t + i * .08, .8, .22)); return; }
-  const col = fase.cols.get(c), voando = fase.tunel.has(c), teto = col && col.lado < 0;
-  if (M.bumbo.includes(p) && !voando || p === 0) nota("sine", 135, t, .24, .72, 0, 44);
-  if (M.caixa.includes(p) && bloco >= 0) chiado(t, .12, voando ? .1 : .2, 1500, "bandpass");
-  if (bloco >= 0 && M.baixo.includes(p)) nota(M.grave, hz(parte[0]) * k, t, .3, M.grave === "triangle" ? .42 : .26, teto ? 900 : 420);
-  if (bloco >= 1) {
-    if (M.agudo === "triangulo") nota("triangle", 5200, t, p % 2 ? .05 : .15, p % 2 ? .035 : .06);
-    else if (M.agudo === "agogo") { if ([0, 2, 3, 5, 6].includes(p)) nota("square", p === 2 || p === 5 ? 1180 : 790, t, .06, .035); }
-    else { chiado(t, .035, p % 2 ? .05 : .09, 7000); if (M.agudo === "ganza") chiado(t + 15 / fase.bpm, .03, .04, 8000); }
+  const M = MUSICAS[fase.ritmo], q = c - T.ENTRADA, bloco = Math.floor(q / T.BLOCO), p = ((q % 8) + 8) % 8, d16 = ((q % 16) + 16) % 16, h = ((Math.floor(q / 8) % 4) + 4) % 4;
+  const parte = fase.partes[Math.max(0, Math.min(fase.partes.length - 1, bloco))], antes = fase.partes[bloco - 1], cheio = parte === "refrao" || parte === "final" || antes === "final" && parte === "gira", ultimo = bloco >= fase.partes.lastIndexOf("sobe") + 1;
+  const Q = CAMADAS[bloco < 1 ? "abre" : parte === "gira" && ultimo ? "final" : parte === "verso" && antes === "verso" ? "verso2" : parte], k = st(fase.tom + (ultimo ? 2 : 0)), prog = cheio || ultimo ? M.b : M.a, da = prog[h], ac3 = acorde(da), meia = COL() * .54; // meia: o contratempo, um pouco atrasado, para balançar
+  if (c === fase.fim) { const f = acorde(M.a[0]); tambor(t, .8, true); [f[0], f[1], f[2], f[0] + 12, f[1] + 12, f[0] + 24].forEach((m, i) => nota("triangle", hz(m) * k, t + i * .06, .9, .2)); return; }
+  const col = fase.cols.get(c), teto = col && col.lado < 0, virada = d16 >= 12 && /refrao|final/.test(fase.partes[bloco + 1] || "") && !cheio;
+  if (Q.palma && (p === 2 || p === 6 || bloco < 0 && p % 2 === 0)) palma(t, .8 * Q.palma);
+  if (Q.grave && !virada && M.grave.includes(p)) tambor(t, (p ? .5 : .66) * Q.grave, true);
+  if (Q.tapa && !virada && M.tapa.includes(p)) tapa(t, Q.tapa);
+  if (Q.miudo) { const v = Q.miudo * (p % 2 ? .035 : .06); chiado(t, .035, v, 6200); chiado(t + meia, .025, v * .6, 7200); }
+  if (Q.sino && M.sinoEm.includes(p)) {
+    if (M.sino === "triangulo") nota("triangle", 5200, t, p % 2 ? .04 : .16, (p % 2 ? .02 : .04) * Q.sino);
+    else if (M.sino === "tamborim") { nota("triangle", 620, t, .05, .09 * Q.sino, 0, 480); chiado(t, .02, .05 * Q.sino, 3500, "bandpass"); }
+    else nota("triangle", p === 0 || p === 3 || p === 6 ? 880 : 1320, t, .09, .06 * Q.sino);
   }
-  if (bloco >= 2 && M.acorde.includes(p)) ac3.forEach((m) => nota(M.cama, hz(m) * k, t, .16, M.cama === "triangle" ? .1 : .05, meio ? 2400 : 1700));
-  // no voo a música respira: só um arpejo
-  if (voando) nota("triangle", hz(ac3[c % 3] + 12) * k, t, .22, .13);
-  // cada toque é uma nota da melodia
-  if (fase.pulos.has(c)) { const f = hz(notaDaVez(M, fase.toques.findIndex((x) => x.c === c) + (fase.melodia & 12), ac3, p % 4 === 0)) * k; nota(teto ? "sawtooth" : M.solo, f, t, .3, M.solo === "triangle" ? .24 : .14, teto ? 1500 : 2600); nota("triangle", f * 2, t, .2, .07); }
+  if (Q.baixo && !virada && M.baixo.includes(p)) { const f = hz(da[0] + (p === 0 ? 0 : p > 4 ? 7 : 12)) * k; nota("triangle", f, t, .26, .4 * Q.baixo); nota("sawtooth", f, t, .16, .07 * Q.baixo, 500); }
+  if (Q.corda && !virada && M.corda.includes(p)) corda(ac3, k, t, .075 * Q.corda);
+  if (Q.cama && p === 0) ac3.forEach((m) => nota("sawtooth", hz(m) * k, t, COL() * 7, .022 * Q.cama, 900));
+  // a subida: um sopro que cresce e o tambor apertando o passo, chamando o refrão
+  if (Q.sobe) { chiado(t, COL() * 1.1, .012 + d16 / 16 * .05, 1200 + d16 * 260, "bandpass"); if (d16 >= 8 && !virada) tambor(t, .2 + d16 * .02); }
+  if (virada) { tapa(t, .7 + (d16 - 12) * .15); tambor(t + COL() * .5, .3 + (d16 - 12) * .08); }
+  if (parte === "voa" && fase.tunel.has(c)) nota("triangle", hz(ac3[c % 3] + 12) * k, t, .22, .12);
+  // cada toque é uma nota da melodia. No refrão ela sobe e ganha uma segunda voz
+  if (fase.pulos.has(c)) {
+    const m = notaDaVez(M, q, ac3, p % 4 === 0, cheio), dura = teto ? .18 : .3; solo(M.solo, hz(m) * k, t, bloco < 1 ? .15 : .2, dura);
+    if (cheio) { const v = ac3.map((x) => x + 12).filter((x) => x < m).pop(); if (v) nota("triangle", hz(v) * k, t, dura, .08); }
+  }
 }
 /* ============================================================
    PARTIDA
@@ -223,7 +243,7 @@ function comecar(segue) { // segue: terminou uma música e vai para a próxima, 
 }
 const CORES = { amarelo: "#ffc629", azul: "#2f6bff", verde: "#3dff8f", ceu: "#5ce1ff", laranja: "#ff622b", lilas: "#be78ff" }, ROSA = "#ff2e7e", ESCURO = "#0f0b1e", CREME = "#fff6e6";
 function estilhacar(x, y, cor, n, forca, sobe = 0) { for (let i = 0; i < n; i++) { const a = i / n * 6.283 + Math.random() * .7, v = forca * (.5 + Math.random() * .7); pedacos.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v + sobe, t: 0, dura: .45 + Math.random() * .35, cor, l: 4 + Math.random() * 6, a: Math.random() * 6, va: (Math.random() - .5) * 16 }); } }
-const supe = (c) => { const k = fase.cols.get(c); return k ? (k.lado > 0 ? k.n : T.ALTO - k.n) : 0; };
+const supe = (c) => { const b = fase.pulos.get(c); if (b && b.bola) return b.alto - (b.lado > 0 ? .5 : -.5); const k = fase.cols.get(c); return k ? (k.lado > 0 ? k.n : T.ALTO - k.n) : 0; };
 
 function aoAcontecer(o, d) {
   if (o === "pulo" || o === "gira" || o === "voa") {
@@ -275,6 +295,7 @@ function medir() {
   dens = Math.min((devicePixelRatio || 1) * e, 2); tela.width = Math.round(W * dens); tela.height = Math.round(H * dens); tela.style.width = W + "px"; tela.style.left = (390 - W) / 2 + "px";
   chao = Math.max(430, Math.round(116 + (H - 190) * .62)); PX = 96 + (W - 390) * .3; sprites = {};
   for (const k in CORES) sprites[k] = fazer(67, (c) => { c.shadowColor = CORES[k]; c.shadowBlur = 15 * dens; c.fillStyle = CORES[k]; c.beginPath(); c.roundRect(14, 14, L, L, 10); c.fill(); });
+  sprites.bola = fazer(68, (c) => { c.shadowColor = CORES.amarelo; c.shadowBlur = 15 * dens; c.strokeStyle = CORES.amarelo; c.lineWidth = 6; c.beginPath(); c.roundRect(17, 17, 34, 34, 11); c.stroke(); c.shadowBlur = 0; c.fillStyle = CORES.amarelo; c.beginPath(); c.roundRect(28, 28, 12, 12, 4); c.fill(); });
   sprites.eu = fazer(90, (c) => { c.shadowColor = ROSA; c.shadowBlur = 18 * dens; c.fillStyle = ROSA; corpo(c, 45, 67); c.fill(); });
 }
 function fazer(t, f) { const c = document.createElement("canvas"); c.width = c.height = Math.ceil(t * dens); const x = c.getContext("2d"); x.scale(dens, dens); f(x); return c; }
@@ -304,6 +325,8 @@ function desenhar(ms) {
     const k = fase.cols.get(c), t = fase.tunel.get(c); if (k) pilha(c, k.lado > 0 ? k.n : T.ALTO - k.n, k.lado, k.cor, k.toque);
     if (t) { pilha(c, t.lo, 1, t.cor); pilha(c, t.hi, -1, t.cor); }
   }
+  // bolas no ar: toque quando ela passar por dentro
+  for (const t of fase.toques) if (t.bola && t.c > a && t.c < b) { const x = px(t.c), y = py(t.alto), v = Math.max(0, 1 - Math.abs(t.c - X) / 4), z = sprites.bola; if (t.c < X - .6) continue; const e = 1 + v * .16 + pulso * .1; g.drawImage(z, x - 34 * e, y - 34 * e, 68 * e, 68 * e); }
   // notinhas do voo
   g.fillStyle = CREME; for (const n of fase.notas) if (n.x > a && n.x < b && !E.pegou(n)) { g.save(); g.translate(px(n.x), py(n.y)); g.rotate(.785 + Math.sin(ms / 300 + n.x) * .25); const s = 13 + pulso * 4; casa(-s / 2, -s / 2, s, 4); g.restore(); }
   for (const q of aneis) if (q.t >= 0) { const v = q.t / .4; g.globalAlpha = 1 - v; g.strokeStyle = q.cor; g.lineWidth = 5 * (1 - v) + 1; const s = L + v * 62; g.beginPath(); g.roundRect(px(q.x) - s / 2, py(q.y) + (q.y > 3.5 ? -L / 2 : L / 2) - s / 2, s, s, 10 + v * 18); g.stroke(); }
@@ -324,7 +347,7 @@ function desenhar(ms) {
   g.globalAlpha = 1; g.restore();
   if (clarao > 0 && mexe) { g.globalAlpha = clarao; g.fillStyle = corClarao; g.fillRect(0, 0, W, H); g.globalAlpha = 1; }
 }
-let pctAntes = -1, fundoAntes = "";
+let parteAntes = "", pctAntes = -1, fundoAntes = "";
 function quadro(ms) {
   requestAnimationFrame(quadro); if ($("tela-jogo").hidden || !E) return;
   const dt = Math.min(.05, Math.max(0, (ms - ultimo) / 1000)); ultimo = ms; andar(dt);
@@ -337,6 +360,8 @@ function quadro(ms) {
   for (const [c, v] of afunda) { const n = v * Math.pow(.002, dt); n < .02 ? afunda.delete(c) : afunda.set(c, n); }
   if (estado === "jogo") { const r = rastro[rastro.length - 1]; if (!r || E.X - r.x > .26) rastro.push({ x: E.X, y: E.y, a: giro }); if (rastro.length > (seguidos > 4 ? 9 : 5)) rastro.shift(); if (E.voo && E.segura && Math.random() < dt * 26) estilhacar(E.X - .4, E.y - .4, CORES.ceu, 1, 1.6, -2); }
   if (estado === "chegou" && confete > 0) { confete -= dt; if (Math.random() < dt * 30) estilhacar(E.X + Math.random() * 6 - 1, 5.5, Object.values(CORES)[Math.floor(Math.random() * 6)], 3, 3); }
+  // entrou no refrão: a tela dá um clarão e um empurrão junto com a música
+  const parte = fase.partes[Math.floor((E.X - T.ENTRADA) / T.BLOCO)] || ""; if (parte !== parteAntes) { if (estado === "jogo" && (parte === "refrao" || parte === "final" && parteAntes === "sobe")) { clarao = .3; corClarao = ROSA; treme = Math.max(treme, .5); estilhacar(E.X + 1, E.y, CREME, 12, 6, 2); } parteAntes = parte; }
   desenhar(ms);
   const p = pontos; if (p !== pctAntes) { const e = $("pct"); if (p > pctAntes) { e.classList.remove("sobe"); void e.offsetWidth; e.classList.add("sobe"); } pctAntes = p; }
   $("barra").style.width = Math.min(100, E.X / fase.fim * 100) + "%";

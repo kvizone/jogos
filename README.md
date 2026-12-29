@@ -20,7 +20,7 @@ Cada jogo fica numa pasta própria, com um `index.html` que roda sozinho no nave
 | Buuuuuh! (a batatinha escorrega por 50 labirintos escuros, e cada um forma um desenho) | `buuuuuh/` | https://www.prismo.space/jogos/buuuuuh/ |
 | Tecladinho (tocar nas cores que descem, no ritmo; em pé; 20 músicas; em teste, sem card na Easy Prismy) | `tecladinho/` | https://www.prismo.space/jogos/tecladinho/ |
 | Tecladinho 2 (nome provisório; peças que caem em um teclado de piano; deitado; 18 músicas; em teste, sem card na Easy Prismy) | `tecladinho2/` | https://www.prismo.space/jogos/tecladinho2/ |
-| Tuntum (pular na batida da música, com voo e gravidade invertida: oito músicas, uma nova a cada queda; em teste, sem card na Easy Prismy) | `tuntum/` | https://www.prismo.space/jogos/tuntum/ |
+| Tuntum (pular na batida da música, com voo e gravidade invertida: cinco músicas, uma nova a cada queda; em teste, sem card na Easy Prismy) | `tuntum/` | https://www.prismo.space/jogos/tuntum/ |
 | Toc da gata (fila de bolinhas estilo Zuma: a gata pega uma da própria fila e joga de volta; em teste, sem card na Easy Prismy) | `toc-da-gata/` | https://www.prismo.space/jogos/toc-da-gata/ |
 | Purr Ball (a gata atira filhotes na fila: três iguais saem, com ratos, novelos, caixas e despertador; estilo Zuma, com a gata; em teste, sem card no site nem no aplicativo) | `purr-ball/` | https://www.prismo.space/jogos/purr-ball/ |
 | Bololô (soltar formas na caixa: duas iguais viram outra, maior; no ar pela Easy Prismy) | `bololo/` | https://www.prismo.space/jogos/bololo/ |
@@ -90,15 +90,17 @@ O Purr Ball tem login e ranking do mês (a melhor partida, em `jogos/purr-ball-A
 
 O Toc da gata (antes Caracol; `caracol/` só redireciona) tem login e ranking do mês (a melhor partida, em `jogos/toc-da-gata-AAAA-MM`). 3 iguais valem 30, 4 valem 60, 5 valem 100 e cada uma a mais soma 50. Se a fila fecha e outro trio some em seguida, vale o dobro, depois o triplo. As regras ficam em `toc-da-gata/motor.js` (velocidade, cores e pontos no `AJUSTE`), e o desenho em `toc-da-gata/jogo.js`. Antes de subir, rode `node toc-da-gata/ferramentas/testes.js`; `node toc-da-gata/ferramentas/simular.js` mede a dificuldade.
 
-O Tuntum tem oito músicas (baião, funk, samba, xote, frevo, maracatu, brega e axé), com login e ranking do mês (a melhor sequência sem cair, em `jogos/tuntum-AAAA-MM`). Caiu: zera e vem outra música. Terminou: segue para a próxima, um nível mais difícil (até o 7), e os pontos passam a valer x2, x3... As oito tocam antes de repetir. Até 28/12/2026 era uma fase por dia, com ranking por porcentagem em `jogos/tuntum-desafio-AAAA-MM-DD`.
+O Tuntum tem cinco músicas durante o teste (baião, funk, samba, maracatu e axé). Caiu: zera e vem outra. Terminou: segue para a próxima, um nível mais difícil e mais rápido (até o 7), e os pontos passam a valer x2, x3... As cinco tocam antes de repetir. O ranking do mês seria em `jogos/tuntum-AAAA-MM`.
 
+- **Partes da música** (`PLANO` no `motor.js`): começa com poucos toques e pouco som, enche no refrão, respira na ponte e volta maior, um tom acima. Cada parte tem a sua quantidade de toques (`FORCA`) e de instrumentos (`CAMADAS` no `musicas.js`).
+- **Toque no ar:** no refrão, alguns amarelos ficam no ar (`bola`). A pessoa toca de novo no meio do pulo.
 - **Pontos** (`CONFIG.pontos`): 10 por toque, 20 se for bem no meio do amarelo, 10 por notinha do voo e 200 por música terminada, tudo vezes o número da música na sequência.
 - `tuntum/motor.js`: monta as fases e cuida das regras. Não desenha nem toca. Mudar `montar()` muda todas as fases já sorteadas, então rode o gerador de novo.
 - `tuntum/musicas.js`: batida, acordes, melodia e som de cada música.
-- `tuntum/fases.js`: 448 fases (8 por música e nível). Gerado por `node tuntum/ferramentas/gerar.js`, que faz um robô jogar cada fase e confere a dificuldade.
+- `tuntum/fases.js`: 280 fases (8 por música e nível). Gerado por `node tuntum/ferramentas/gerar.js`, que faz um robô jogar cada fase e confere a dificuldade.
 - **Ranking desligado** desde 28/12/2026, enquanto está em teste (`CONFIG.ranking: false`): não pede conta e não grava nada. Ao religar, carregue o banco na tela inicial, para não travar na primeira queda.
 - O fundo é liso e a resolução do desenho vai até 2x, para rodar bem em celular simples.
-- `?musica=frevo` e `?nivel=5` são para teste: sem conta e sem ranking.
+- `?musica=samba` e `?nivel=5` são para teste: sem conta e sem ranking.
 
 No Cobogó, cada casa da grade tem 4 quartos, porque uma peça pode ocupar metade dela na diagonal. As peças e a chance de cada uma ficam em `FORMAS`; elas crescem conforme a pessoa fecha linhas (o máximo chega na linha 20), e as três da vez sempre têm um jeito de encaixar. Pontos em `CONFIG.pontosPorLinha`: uma linha vale 10, duas de uma vez 30, três 60. A partida em andamento fica guardada no aparelho.
 
