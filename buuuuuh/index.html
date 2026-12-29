@@ -40,6 +40,9 @@ h1{flex:none;font-size:calc(var(--u)*57);font-weight:800;line-height:calc(var(--
 .voltar svg{width:calc(var(--u)*16);height:calc(var(--u)*26)}
 #num{position:absolute;left:0;right:0;top:calc(var(--u)*32);text-align:center;font-size:calc(var(--u)*46);line-height:calc(var(--u)*52);font-weight:800}
 #brotos{position:absolute;right:calc(var(--u)*16);top:calc(var(--u)*46);height:calc(var(--u)*24)}
+#balao{position:absolute;left:0;top:0;width:calc(var(--u)*210);pointer-events:none;z-index:2}
+#balao[hidden]{display:none}
+#balao span{position:absolute;left:0;right:0;bottom:0;padding:calc(var(--u)*12) calc(var(--u)*14);border-radius:calc(var(--u)*18);background:var(--creme);color:var(--preto);font-size:calc(var(--u)*15);line-height:calc(var(--u)*20);font-weight:600;text-align:center;text-wrap:balance;animation:pula .35s cubic-bezier(.3,1.8,.5,1)}
 #fim{justify-content:flex-end}
 #fim>*{animation:sobe .4s cubic-bezier(.3,1.3,.5,1) backwards}
 @keyframes sobe{from{transform:translateY(40px);opacity:0}}
@@ -94,13 +97,14 @@ h1{flex:none;font-size:calc(var(--u)*57);font-weight:800;line-height:calc(var(--
   <section id="tela-jogo" hidden>
     <div class="barra"><button id="btn-voltar" class="voltar" type="button" aria-label="Parar"><svg viewBox="0 0 16 26" aria-hidden="true"><path d="M13 3L3 13L13 23" fill="none" stroke="#fff6e6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><b id="num" aria-label="Fase">1</b><svg id="brotos" aria-hidden="true"></svg></div>
   </section>
+  <p id="balao" role="status" hidden></p>
   <section id="fim" class="tela" hidden><button id="btn-seguir" class="btn" type="button">Continuar</button></section>
 </main>
 <div id="janela" class="janela" hidden><div class="cartao" role="dialog" aria-modal="true" aria-labelledby="titulo"><h2 id="titulo"></h2><div class="botoes"><button id="btn-continuar" class="btn" type="button">Continuar</button><button id="btn-sair2" class="btn" type="button">Sair</button></div></div></div>
 <script src="/jogos/nomes.js"></script>
 <script src="/jogos/easy.js"></script>
 <script src="/jogos/ranking.js?v=5"></script>
-<script src="mapas.js?v=2"></script>
+<script src="mapas.js?v=3"></script>
 <script>
 "use strict";
 const C={preto:"#171614",creme:"#fff6e6",amarelo:"#ffb11f",rosa:"#f8135b",rosinha:"#ff8db1",verde:"#53d37e",laranja:"#ff472f",ceu:"#8db4ff",lilas:"#c79bff",batata:"#dda05a",bege:"#cdbba7",folha:"#2fae5c",rastro:"#2e2a26",bicho:"#3b3530",sombra:"#4a433c"};
@@ -110,6 +114,7 @@ const CORES={c:C.creme,k:C.ceu,r:C.rosa,v:C.verde,a:C.amarelo,l:C.lilas,o:C.lara
    Quando há dois números, o primeiro vale na fase 1 e o segundo na fase 50.
    ============================================================ */
 const CONFIG={
+  ensina:5,                              // até esta fase: setas, balão da porta fechada e dentes mais lentos
   velocidade:25,                         // casas por segundo da batata
   dente:{espera:[.65,.48],fora:.5},      // segundos até morder, e com os dentes para fora
   bicho:[2.3,3.4],                       // olhos que patrulham, em casas por segundo
@@ -178,6 +183,7 @@ function recomecar(meio){
   f.pegos=f.pegos||f.itens.map(()=>false);f.t=0;f.comecou=false;f.mord=f.dentes.map(()=>-9);f.oleoY=f.ini[1]+8;f.cobra=null;f.vulto=null;f.entrou=0;f.peito=0;
   if(meio&&meio.v===2&&f.chao(meio.x,meio.y)){Object.assign(b,{x:meio.x,y:meio.y,dir:meio.dir,imune:1.5});b.passou=new Map((meio.passou||[]).map(k=>[k,-9]));f.pegos=f.itens.map((_,i)=>!!(meio.pegos||[])[i]);if(f.oleo&&meio.oleo!=null)f.oleoY=b.y+Math.max(5,meio.oleo)}
   f.aberta=f.pegos.every(Boolean);iris.v=calmo?1:0;iris.alvo=1;pintarBrotos();
+  balao(f.oleo&&fase===MAPAS.findIndex(m=>m.oleo)+1&&!meio?"Corra até a saída!":""); // a primeira fase do óleo
 }
 const mostrar=t=>{tela=t;$("tela-inicio").hidden=t!=="inicio";$("tela-jogo").hidden=t==="inicio";$("fim").hidden=true;$("janela").hidden=true};
 function pintarBrotos(novo=-1){const n=f.itens.length,p=n>3?21:27,l=n>3?18:24;$("brotos").setAttribute("viewBox",`0 0 ${n*p} 24`);$("brotos").style.width=`calc(var(--u)*${n*p})`;$("brotos").style.overflow="visible";
@@ -194,7 +200,8 @@ const pos=o=>{const[x,y,d,n]=o,t=(f.t*vale(CONFIG.bicho))%(2*n),k=t<n?t:2*n-t;re
 const inchado=i=>{const c=CONFIG.inchado,cal=vale(c.calmo),tt=cal+c.aviso+c.cheio,t=(f.t+i*.8)%tt;if(t<cal)return{r:.36,e:0};if(t<cal+c.aviso)return{r:.4+.1*lim((t-cal)/c.aviso),e:1};const k=t-cal-c.aviso;return{r:1.42*Math.min(1,k/.09)*Math.min(1,(c.cheio-k)/.09+.3),e:2}};
 const palito=i=>{const[,,,n]=f.palitos[i],v=vale(CONFIG.palito.vel),ciclo=n/v+vale(CONFIG.palito.pausa),t=(f.t+i*.7)%ciclo,h=t*v-.5;return{h,voa:h<n+.4,aviso:ciclo-t<.45,t}}; // h: a ponta, em casas a partir do cuspidor
 const furou=(i,x,y)=>{const[px,py,d]=f.palitos[i],s=palito(i);if(!s.voa)return false;const a=(x-px)*D[d][0]+(y-py)*D[d][1],l=Math.abs((x-px)*D[d][1])+Math.abs((y-py)*D[d][0]);return l<.4&&a<s.h+.3&&a>s.h-1};
-const mordendo=i=>{const k=f.t-f.mord[i]-vale(CONFIG.dente.espera);return k>0&&k<CONFIG.dente.fora};
+const esperaDente=()=>fase<=CONFIG.ensina?1:vale(CONFIG.dente.espera); // nas primeiras fases dá mais tempo de fugir
+const mordendo=i=>{const k=f.t-f.mord[i]-esperaDente();return k>0&&k<CONFIG.dente.fora};
 const perigo=()=>{
   if(b.imune>0)return 0;
   if(f.bichos.some(o=>{const p=pos(o);return Math.hypot(p[0]-b.x,p[1]-b.y)<.62}))return 1;
@@ -233,11 +240,11 @@ function mover(d){
   const[dx,dy]=D[d];b.dir=d;if(!f.chao(b.x+dx,b.y+dy)){Som.erra();b.bate=.6;empurrar(b.x+dx,b.y+dy,d,.5);return}
   let n=1;while(f.chao(b.x+dx*(n+1),b.y+dy*(n+1))&&!(b.x+dx*n===f.fim[0]&&b.y+dy*n===f.fim[1]))n++; // a batata para na porta, aberta ou fechada
   b.combo=f.t-b.parou<.4?b.combo+1:0; // jogadas emendadas sobem a melodia
-  b.mov={d,resta:n,n,x0:b.x,y0:b.y};f.comecou=true;Som.corre(n,b.combo);vibra(6);espirra(b.x-dx*.3,b.y-dy*.3,3,C.sombra,3,-dx*.6,-dy*.6);
+  balao("");b.mov={d,resta:n,n,x0:b.x,y0:b.y};f.comecou=true;Som.corre(n,b.combo);vibra(6);espirra(b.x-dx*.3,b.y-dy*.3,3,C.sombra,3,-dx*.6,-dy*.6);
 }
 function empurrar(x,y,d,forca){const p=f.pecaEm(x,y);if(p){p.emp=forca;p.ed=d}return p}
 function morrer(){
-  if(estado!=="joga")return;estado="morreu";b.t=0;b.risco=null;Som.morre();vibra([40,30,70]);parar(.11);tremer(15);onda(b.x,b.y,.3);cam.soco=.16;
+  if(estado!=="joga")return;estado="morreu";balao("");b.t=0;b.risco=null;Som.morre();vibra([40,30,70]);parar(.11);tremer(15);onda(b.x,b.y,.3);cam.soco=.16;
   for(let i=0;i<11;i++){const a=i/11*6.28+Math.random()*.5,v=5+Math.random()*7;pedacos.push({x:b.x,y:b.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-5,g:Math.random()*6,vg:(Math.random()-.5)*24,cor:i%2?C.amarelo:"#ffc85c"})}
   pedacos.push({x:b.x,y:b.y-.6,vx:(Math.random()-.5)*5,vy:-13,g:0,vg:9,folha:true,cor:C.verde});espirra(b.x,b.y,10,[C.batata,C.amarelo],8);
 }
@@ -247,7 +254,8 @@ function pisou(){
     if(!f.aberta&&f.pegos.every(Boolean)){f.aberta=true;setTimeout(Som.porta,250);onda(f.fim[0],f.fim[1],.6);tremer(5)}});
   if(x0===f.fim[0]&&y0===f.fim[1]){if(f.aberta)ganhar();else if(b.mov.resta<1e-6)faltam()}
 }
-function faltam(){Som.erra();[...$("brotos").children].forEach((g,i)=>{if(!f.pegos[i]){g.classList.remove("falta");void g.getBoundingClientRect();g.classList.add("falta")}})} // porta fechada: mostra lá em cima quais brotos faltam
+const balao=x=>{$("balao").hidden=!x;$("balao").innerHTML=x?`<span>${x}</span>`:""};
+function faltam(){Som.erra();if(fase<=CONFIG.ensina)balao("Pegue todos os brotos para abrir a porta");[...$("brotos").children].forEach((g,i)=>{if(!f.pegos[i]){g.classList.remove("falta");void g.getBoundingClientRect();g.classList.add("falta")}})} // porta fechada: mostra lá em cima quais brotos faltam
 function ganhar(){
   estado="ganhou";b.x=f.fim[0];b.y=f.fim[1];b.mov=null;b.t=0;b.de={...cam};Som.suga();setTimeout(Som.mapa,320);vibra([15,30,15]);parar(.07);onda(b.x,b.y,.3);espirra(b.x,b.y,14,[f.porta,C.creme],9);
   guardar({fase:Math.min(TOTAL+1,fase+1)});if(!TESTE)Ranking.registrar(fase+1);const g=f;
@@ -264,9 +272,9 @@ function passo(dt){
   f.t+=dt;olhar(dt);
   if(b.mov){const m=b.mov,[dx,dy]=D[m.d],a=Math.min(m.resta,CONFIG.velocidade*dt);b.x+=dx*a;b.y+=dy*a;m.resta-=a;const chegou=m.resta<1e-6;if(chegou){b.x=Math.round(b.x);b.y=Math.round(b.y)}b.risco={x0:m.x0,y0:m.y0,x1:b.x,y1:b.y,t:0};pisou();if(estado!=="joga")return;
     if(chegou){b.mov=null;b.bate=.6+Math.min(m.n,8)*.07;b.parou=f.t;Som.bate(m.n);vibra(8+Math.min(m.n,8));const p=empurrar(b.x+dx,b.y+dy,m.d,.5+Math.min(m.n,8)*.1);tremer(1.2+Math.min(m.n,10)*.42,dx,dy);if(p)espirra(b.x+dx*.45,b.y+dy*.45,3+Math.min(m.n,7),escurece(p.cor,.8),4+m.n*.3,-dx*.4,-dy*.4);if(m.n>5)onda(b.x+dx,b.y+dy,.12);
-      f.dentes.forEach(([x,y],i)=>{if(x===b.x&&y===b.y&&f.t-f.mord[i]>vale(CONFIG.dente.espera)+CONFIG.dente.fora){f.mord[i]=f.t;Som.avisa()}});if(fila==null)guardarMeio();
+      f.dentes.forEach(([x,y],i)=>{if(x===b.x&&y===b.y&&f.t-f.mord[i]>esperaDente()+CONFIG.dente.fora){f.mord[i]=f.t;Som.avisa()}});if(fila==null)guardarMeio();
       if(fila!=null){const q=fila;fila=null;mover(q)}}}
-  f.dentes.forEach(([x,y,d],i)=>{const k=f.t-f.mord[i]-vale(CONFIG.dente.espera);if(k>0&&k<=dt){Som.morde();empurrar(x+D[d][0],y+D[d][1],d+2&3,.8);const q=Math.hypot(x-b.x,y-b.y);if(q>.1&&q<3&&f.t-b.parou<.4||b.mov&&q<3){lento=.22;Som.ufa()}}}); // escapou por pouco: câmera lenta
+  f.dentes.forEach(([x,y,d],i)=>{const k=f.t-f.mord[i]-esperaDente();if(k>0&&k<=dt){Som.morde();empurrar(x+D[d][0],y+D[d][1],d+2&3,.8);const q=Math.hypot(x-b.x,y-b.y);if(q>.1&&q<3&&f.t-b.parou<.4||b.mov&&q<3){lento=.22;Som.ufa()}}}); // escapou por pouco: câmera lenta
   f.palitos.forEach((o,i)=>{const s=palito(i);if(s.t<=dt&&Math.hypot(o[0]-b.x,o[1]-b.y)<9){Som.cospe();empurrar(o[0]-D[o[2]][0],o[1]-D[o[2]][1],o[2]+2&3,.7)}});
   if(f.oleo&&f.comecou)f.oleoY=Math.min(f.oleoY-vale(CONFIG.oleo.sobe)*dt,b.y+CONFIG.oleo.longe);
   if(f.linguica)andarCobra(dt);if(f.sombra)andarVulto(dt);
@@ -301,7 +309,7 @@ function pintar(dt){
   // brotos
   f.itens.forEach(([x,y],i)=>{if(f.pegos[i]||!vista(x,y))return;const X=(x+.5)*T,Y=(y+.5)*T+Math.sin(relogio*3+i)*2,perto=1-lim((Math.hypot(x-b.x,y-b.y)-1)/3.5),s=1+Math.max(0,Math.sin(relogio*2+i*2)-.8)*.5+perto*.14;cx.save();cx.translate(X,Y);cx.scale(s,s);cx.rotate(Math.sin(relogio*2.4+i)*.05+(calmo?0:Math.sin(relogio*7)*.09*perto));rr(-T*.36,-T*.36,T*.72,T*.72,T*.22,C.creme);cx.translate(0,51);cx.scale(.55,.55);cx.fillStyle=C.folha;cx.fill(folha2);cx.restore()});
   // dentes: apagados quando dormem; amarelos e com o chão aceso quando vão morder; grandes e com o chão rosa na mordida
-  f.dentes.forEach(([x,y,d],i)=>{if(!vista(x,y))return;const l=luz(Math.hypot(x-b.x,y-b.y));if(l<=0)return;const k=f.t-f.mord[i],es=vale(CONFIG.dente.espera),fo=CONFIG.dente.fora;let h=.15,cor=C.creme,claro=Math.min(.5,l),chao=null;if(k<es){h=.2+.24*k/es+.05*Math.abs(Math.sin(k*26));cor=C.amarelo;claro=1;chao=[C.amarelo,.12+.3*k/es]}else if(k<es+fo){claro=1;chao=[C.rosa,.75];const q=(k-es)/.12;h=.8*(q<1?1-Math.pow(1-q,2)*Math.cos(q*5):1)*Math.min(1,(es+fo-k)/.06+.2)}
+  f.dentes.forEach(([x,y,d],i)=>{if(!vista(x,y))return;const l=luz(Math.hypot(x-b.x,y-b.y));if(l<=0)return;const k=f.t-f.mord[i],es=esperaDente(),fo=CONFIG.dente.fora;let h=.15,cor=C.creme,claro=Math.min(.5,l),chao=null;if(k<es){h=.2+.24*k/es+.05*Math.abs(Math.sin(k*26));cor=C.amarelo;claro=1;chao=[C.amarelo,.12+.3*k/es]}else if(k<es+fo){claro=1;chao=[C.rosa,.75];const q=(k-es)/.12;h=.8*(q<1?1-Math.pow(1-q,2)*Math.cos(q*5):1)*Math.min(1,(es+fo-k)/.06+.2)}
     if(chao){cx.globalAlpha=chao[1];rr(x*T+1,y*T+1,T-2,T-2,T*.2,chao[0]);cx.globalAlpha=1}
     cx.save();cx.translate((x+.5)*T,(y+.5)*T);cx.rotate([Math.PI,-Math.PI/2,0,Math.PI/2][d]);cx.fillStyle=escurece(cor,claro);for(let j=-1;j<2;j++){const X=j*T*.3,B=T*.54,H=h*T;cx.beginPath();cx.moveTo(X-T*.15,B);cx.quadraticCurveTo(X-T*.09,B-H*.8,X,B-H);cx.quadraticCurveTo(X+T*.09,B-H*.8,X+T*.15,B);cx.fill()}cx.restore()});
   // cuspidor de palitos
@@ -327,8 +335,10 @@ function pintar(dt){
   if(f.oleo&&estado!=="ganhou"){const Y=(f.oleoY+.5)*T;cx.fillStyle=C.amarelo;cx.beginPath();cx.moveTo(-3000,Y);for(let x=-10;x<f.W+10;x+=.5)cx.lineTo(x*T,Y+Math.sin(x*.9+relogio*2.4)*5+Math.sin(x*2.1-relogio*3.1)*2);cx.lineTo(6000,Y);cx.lineTo(6000,Y+3000);cx.lineTo(-3000,Y+3000);cx.fill();olhos((mix((f.W-1)/2,b.x,.5)+.5)*T,Y+46,T*.42,C.preto,{dy:-5,abre:pisca(1)})}
   cx.restore();
   // seta para a porta, quando ela está fora da tela
-  if(estado==="joga"){const falta=f.itens.filter((_,i)=>!f.pegos[i]).sort((p,q)=>Math.hypot(p[0]-b.x,p[1]-b.y)-Math.hypot(q[0]-b.x,q[1]-b.y))[0],vai=falta||f.fim,X=mx+(vai[0]-cam.x)*T,Y=my+(vai[1]-cam.y)*T,m=24; // a seta: verde para o broto mais perto que falta, depois para a porta
+  if(estado==="joga"&&fase<=CONFIG.ensina){const falta=f.itens.filter((_,i)=>!f.pegos[i]).sort((p,q)=>Math.hypot(p[0]-b.x,p[1]-b.y)-Math.hypot(q[0]-b.x,q[1]-b.y))[0],vai=falta||f.fim,X=mx+(vai[0]-cam.x)*T,Y=my+(vai[1]-cam.y)*T,m=24; // a seta: verde para o broto mais perto que falta, depois para a porta
     if(X<0||X>larguraU||Y<TOPO||Y>alturaU){const W2=Math.min(mx,195*Math.max(1,larguraU/780))-m,H2=(alturaU-TOPO)/2-m,dx=X-mx,dy=Y-my,k=Math.min(W2/Math.abs(dx||1e-6),H2/Math.abs(dy||1e-6));cx.save();cx.translate(mx+dx*k,my+dy*k);cx.fillStyle=C.preto;cx.beginPath();cx.arc(0,0,19,0,7);cx.fill();cx.rotate(Math.atan2(dy,dx));cx.strokeStyle=falta?C.verde:f.porta;cx.lineWidth=5;cx.lineCap=cx.lineJoin="round";const v=Math.sin(relogio*5)*1.5;cx.beginPath();cx.moveTo(-9+v,0);cx.lineTo(9+v,0);cx.moveTo(1+v,-8);cx.lineTo(9+v,0);cx.lineTo(1+v,8);cx.stroke();cx.restore()}}
+  // balão em cima da batata
+  if(!$("balao").hidden)$("balao").style.transform=`translate(calc(var(--u)*${lim((mx+(b.x-cam.x)*T-117)/(larguraU-234))*(larguraU-234)+12}),calc(var(--u)*${my+(b.y-cam.y)*T-T*.95}))`;
   // a cena abre e fecha como um olho em volta da batata
   if(iris.v<.995){const R=Math.hypot(larguraU,alturaU)*suave(iris.v);cx.fillStyle=C.preto;cx.beginPath();cx.rect(0,0,larguraU,alturaU);{const X=mx+(b.x-cam.x)*T,Y=my+(b.y-cam.y)*T;cx.moveTo(X+R,Y);cx.arc(X,Y,R,0,Math.PI*2,true)};cx.fill("evenodd")}
 }
