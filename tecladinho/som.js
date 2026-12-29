@@ -12,7 +12,7 @@
     sanfona: { o: [["sawtooth", 1, .17, 1], ["sawtooth", 1.012, .15, 1], ["square", 2, .04, 1]], dura: .85, filtro: 3200, alto: 1.8 },
     "8bit": { o: [["square", 1, .22, 1]], dura: .5, alto: 1.6 },
   };
-  // bateria: 16 casas por compasso. K bumbo, S caixa ou palma, H chimbal
+  // bateria: 16 casas por compasso (24 na valsa, que tem 12 passos). K bumbo, S caixa ou palma, H chimbal
   const BATE = {
     house: ["x...x...x...x...", "....x.......x...", "..x...x...x...x."], disco: ["x...x...x...x...", "....x.......x...", "x.xxx.xxx.xxx.xx"],
     funk: ["x..x..x...x.x...", "....x..x....x..x", "x.x.x.x.x.x.x.x."], piseiro: ["x..x..x.x..x..x.", "....x.......x...", "x.xxx.xxx.xxx.xx"],
@@ -20,6 +20,7 @@
     reggaeton: ["x...x...x...x...", "...x..x....x..x.", "x.x.x.x.x.x.x.x."], trap: ["x......x..x.....", "........x.......", "x.x.xxx.x.xxx.xx"],
     bossa: ["x..xx..xx..xx..x", "x..x..x...x..x..", "x.x.x.x.x.x.x.x."], dnb: ["x.........x.....", "....x.......x...", "x.x.x.x.x.x.x.x."],
     jogo: ["x...x...x...x...", "....x.......x...", "..x...x...x...x."], afro: ["x...x...x...x...", "...x..x...x.x...", "x.xxx.xxx.xxx.xx"],
+    valsa: ["x.........x.x...........", "......x...........x.....", "x.x.x.x.x.x.x.x.x.x.x.x."],
     axe: ["x..x..x.x..x..x.", "....x..x..x.x...", "x.xxx.xxx.xxx.xx"], pop: ["x.....x.x.......", "....x.......x...", "x.x.x.x.x.x.x.x."], rock: ["x.....x.x.x.....", "....x.......x...", "x.x.x.x.x.x.x.x."],
   };
   const hz = (m) => 440 * 2 ** ((m - 69) / 12);

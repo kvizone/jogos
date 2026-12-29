@@ -4,7 +4,8 @@
    INÉDITAS (feitas para a PRISMO). Cada compasso tem 8 passos:
      c d e f g a b = de dó a si;  C = dó de cima;  - = continua a nota;  . = pausa
      Forma: A A B A. acordes = um por compasso de cada parte. tr = quantos semitons subir ou descer (só no Tecladinho; o 2 usa tudo em dó)
-   REMIX: melodias em domínio público, na escrita parecida com ABC (1 unidade = 1 passo, 8 por compasso). */
+   REMIX: melodias em domínio público, na escrita parecida com ABC (1 unidade = 1 passo, 8 por compasso).
+     comp = passos por compasso, quando não são 8. acordes = opcional, um a cada "parte" passos; sem isso, o jogo escolhe sozinho. */
 (function (raiz) {
   const INEDITAS = [
     { t: "Sexta à Noite", estilo: "house", timbre: "pluck", tr: 0, acordes: "Am F C G", A: "a.a.C.a.|g.g.a.f.|e.e.g.e.|d.e.d...", B: "C-a.g.a.|C-a.f.g.|e.g.a.g.|d-e-g---" },
@@ -25,6 +26,7 @@
     { t: "Bis", estilo: "house", timbre: "piano", tr: 1, acordes: "Am C G F", A: "a.b.C.b.|g.e.g.e.|d.g.b.g.|a.g.f...", B: "Cb.a.Cb.|g.e.gg..|b.g.bb..|a.C.a..." },
   ];
   const REMIX = [
+    { t: "Noturno Op. 9 nº 2 (remix)", a: "Chopin", estilo: "valsa", timbre: "piano", tom: "Eb", comp: 12, parte: 3, oit: 0, acordes: "Eb Eb Eb Bb Eb Eb Bb Eb C C Fm Fm Bb G Cm Cm Bb Bb Eb Eb Eb Eb Bb Eb C C Fm Fm Bb G Cm Cm Bb Bb Eb Bb Bb Bb F F Cm Bb Eb Eb Bb F Bb Bb Eb F Bb Bb Eb Eb Bb Eb C C Fm Fm Bb G Cm Cm Bb Bb Eb Eb", n: "z11B|g4fgf3e2B|g2cc'2gb3a2g|f3g2de3c3|Bd'c'bgce3z2B|g4fgf3e2B|g2cc'2gb3a2g|f3g2de3c3|Bd'c'bgce4d=e|f3g2ff3c3|eeeedfe3B3|b3=a2gf3d3|e3dcdB=B=Bccd|g4fgf3e2B|g2cc'2gb3a2g|f3g2de3c3|Bd'c'bgce6" },
     { t: "Marcha Turca (remix)", a: "Mozart", estilo: "house", timbre: "piano", tom: "Am", pulso: 1, bar: 8, n: "z4BA^GA|c2z2dcBc|e2z2fe^de|ba^gaba^ga|c'4a2c'2|b2a2g2a2|b2a2g2a2|b2a2g2^f2|e4BA^GA|c2z2dcBc|e2z2fe^de|ba^gaba^ga|c'4a2c'2|b2a2g2a2|b2a2g2a2|b2a2g2^f2|e4e2f2|g2g2agfe|d4e2f2|g2g2agfe|d4c2d2|e2e2fedc|B4c2d2|e2e2fedc|B4z4" },
     { t: "Na Gruta do Rei da Montanha (remix)", a: "Grieg", estilo: "trap", timbre: "pluck", tom: "Am", pulso: 1, bar: 8, n: "A,B,CDECE2|^DB,D2=D_B,D2|A,B,CDECEA|GECEG4|A,B,CDECE2|^DB,D2=D_B,D2|A,B,CDECEA|GECEG4|E^F^GABGB2|c^Gc2BGB2|E^F^GABGB2|c^Gc2B4|E^F^GABGB2|c^Gc2BGB2|E^F^GABGB2|c^Gc2B4" },
     { t: "Can-can (remix)", a: "Offenbach", estilo: "disco", timbre: "piano", tom: "C", pulso: 1, bar: 8, n: "c4|dfed|g2g2|gaef|d2d2|dfed|cc'ba|gfed|c4|dfed|g2g2|gaef|d2d2|dfed|cc'ba|gfed|c4" },
@@ -32,8 +34,8 @@
   ];
 
   const ESCALA = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
-  const ARMADURA = { C: "", Am: "", G: "F", Em: "F", D: "FC", F: "b:B", Bb: "b:BE" };
-  const TONICA = { C: 0, Am: 9, G: 7, Em: 4, D: 2, F: 5, Bb: 10 };
+  const ARMADURA = { C: "", Am: "", G: "F", Em: "F", D: "FC", F: "b:B", Bb: "b:BE", Eb: "b:BEA" };
+  const TONICA = { C: 0, Am: 9, G: 7, Em: 4, D: 2, F: 5, Bb: 10, Eb: 3 };
 
   // texto -> notas { b: início, d: duração, m: altura (MIDI) }, em unidades da escrita
   function notas(mus) {
@@ -75,15 +77,17 @@
 
   // as duas escritas viram a mesma coisa: { titulo, autor, estilo, timbre, passos, notas: [{ s: passo, d: duração, m: altura }], acordes: [[raiz, tipo] por compasso] }
   const GRAU = { c: 60, d: 62, e: 64, f: 65, g: 67, a: 69, b: 71, C: 72 }, RAIZ = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+  const lerAcordes = (t) => t.split(" ").map((a) => [(RAIZ[a[0]] + (a[1] === "b" ? 11 : 0)) % 12, a.endsWith("m") ? "m" : "M"]);
   function inedita(x) {
     const linha = [x.A, x.A, x.B, x.A].join("|").replace(/\|/g, ""), notas = [];
     [...linha].forEach((c, s) => { if (c === "-") notas.at(-1).d++; else if (c !== ".") { if (!GRAU[c]) throw new Error(x.t + ": não entendi " + c); notas.push({ s, d: 1, m: GRAU[c] }); } });
-    const ac = x.acordes.split(" ").map((a) => [RAIZ[a[0]], a.endsWith("m") ? "m" : "M"]);
-    return { titulo: x.t, autor: "", estilo: x.estilo, timbre: x.timbre, tr: x.tr, passos: linha.length, notas, acordes: Array.from({ length: linha.length / 8 }, (_, i) => ac[i % ac.length]) };
+    const ac = lerAcordes(x.acordes);
+    return { titulo: x.t, autor: "", estilo: x.estilo, timbre: x.timbre, tr: x.tr, passos: linha.length, comp: 8, parte: 8, notas, acordes: Array.from({ length: linha.length / 8 }, (_, i) => ac[i % ac.length]) };
   }
   function remix(x) {
-    const l = notas(x), media = l.lista.reduce((a, n) => a + n.m, 0) / l.lista.length; let oit = 12 * Math.round((70 - media) / 12); if (Math.min(...l.lista.map((n) => n.m)) + oit < 55) oit += 12;
-    return { titulo: x.t, autor: x.a, estilo: x.estilo, timbre: x.timbre, tr: 0, passos: Math.ceil(l.fim / 8) * 8, notas: l.lista.map((n) => ({ s: n.b, d: n.d, m: n.m + oit })), acordes: harmonia(x, l) };
+    const comp = x.comp || 8, l = notas(x), media = l.lista.reduce((a, n) => a + n.m, 0) / l.lista.length; let oit = 12 * Math.round((70 - media) / 12); if (Math.min(...l.lista.map((n) => n.m)) + oit < 55) oit += 12;
+    if (x.oit !== undefined) oit = x.oit;
+    return { titulo: x.t, autor: x.a, estilo: x.estilo, timbre: x.timbre, tr: 0, passos: Math.ceil(l.fim / comp) * comp, comp, parte: x.parte || comp, notas: l.lista.map((n) => ({ s: n.b, d: n.d, m: n.m + oit })), acordes: x.acordes ? lerAcordes(x.acordes) : harmonia(x, l) };
   }
   raiz.TECLADINHO = { MUSICAS: [...INEDITAS.map(inedita), ...REMIX.map(remix)] };
   if (typeof module !== "undefined") module.exports = raiz.TECLADINHO;

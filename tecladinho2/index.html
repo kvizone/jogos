@@ -72,8 +72,8 @@ h2 { font: 800 28px/36px Unbounded; } #total { font: 800 60px/72px Unbounded; ma
     <div id="pausa" class="janela" hidden><div class="cartao pequeno" role="dialog" aria-modal="true" aria-labelledby="tp"><div class="l"><h2 id="tp">Pausa</h2><button id="continuar" class="btn" type="button">Continuar</button><button id="encerrar" class="btn s" type="button">Encerrar</button></div></div></div>
   </div>
 </div>
-<script src="/jogos/tecladinho/musicas.js?v=2"></script>
-<script src="/jogos/tecladinho/som.js?v=1"></script>
+<script src="/jogos/tecladinho/musicas.js?v=3"></script>
+<script src="/jogos/tecladinho/som.js?v=2"></script>
 <script src="/jogos/nomes.js"></script>
 <script src="/jogos/easy.js"></script>
 <script src="/jogos/ranking.js?v=5"></script>
@@ -121,7 +121,7 @@ const Som = window.TECLADINHO_SOM.criar(CONFIG.volume), ligarSom = Som.ligar;
 let casa = 0; // próxima meia-batida da bateria a agendar
 function bateria() { // agenda um pouquinho adiante, para não depender do quadro da tela
   const ate = agora + .12 / batida();
-  for (; casa / 2 <= ate; casa++) { const s = casa / 2, f = faixas.find((x) => s >= x.ini - (x.ini ? 0 : 8) && s < x.fim); if (f && s >= -8) Som.bateria(f.estilo, ((casa - f.ini * 2) % 16 + 16) % 16, Math.max(0, (s - agora) * batida())); }
+  for (; casa / 2 <= ate; casa++) { const s = casa / 2, f = faixas.find((x) => s >= x.ini - (x.ini ? 0 : 8) && s < x.fim); if (f && s >= -8) Som.bateria(f.estilo, ((casa - f.ini * 2) % (f.comp * 2) + f.comp * 2) % (f.comp * 2), Math.max(0, (s - agora) * batida())); }
 }
 // baixo e acorde vão junto com a primeira peça tocada em cada meio compasso
 function harmonia(t, quando) { if (!t.acorde || t.meio === ultimoMeio) return; ultimoMeio = t.meio; Som.base(t.acorde, t.tr, quando); }
@@ -170,16 +170,16 @@ function sortear() {
 // música sorteada -> peças. Cada nota da melodia é uma peça, na própria tecla
 function gerar() {
   while (geradoAte < agora + 24) {
-    const qual = sortear(), M = MUSICAS[qual], ini = geradoAte, n = ++tocadas, ac = (s) => ({ acorde: M.acordes[Math.floor(s / 8)], meio: ini + Math.floor(s / 4) * 4, tr: M.tr, timbre: M.timbre });
+    const qual = sortear(), M = MUSICAS[qual], ini = geradoAte, n = ++tocadas, meio = M.comp === 12 ? 3 : 4, ac = (s) => ({ acorde: M.acordes[Math.floor(s / M.parte)], meio: ini + Math.floor(s / meio) * meio, tr: M.tr, timbre: M.timbre });
     const novas = M.notas.map((p) => ({ i: daNota(p.m + M.tr), s: ini + p.s, len: p.d >= 3 ? Math.min(4, p.d) - .3 : 0, pisca: Math.random() * 4, ...ac(p.s) }));
     const longe = (i, de, ate) => novas.every((t) => t.s + Math.max(1, t.len) <= de - .9 || t.s >= ate - .01 || Math.abs(TECLADO[t.i].pos - TECLADO[i].pos) >= 2); // longe das outras peças, para não apertar sem querer
     const sobe = (de, ate, desde) => n < desde ? 0 : Math.min(ate, de + (n - desde) * .05), mao = sobe(CONFIG.maoDe, CONFIG.maoAte, CONFIG.maoNa), dorme = sobe(CONFIG.dormemDe, CONFIG.dormemAte, CONFIG.dormemNa);
-    for (let c = 0; c < M.passos; c += 8) {
-      const x = Math.random(); if (x >= mao + dorme) continue; const b = ini + c + (x < mao ? 0 : sorte([0, 2, 4])), [r, tipo] = M.acordes[c / 8], tons = [0, tipo === "m" ? 3 : 4, 7].map((k) => (((r + M.tr + k) % 12) + 12) % 12);
+    for (let c = 0; c < M.passos; c += M.comp) {
+      const x = Math.random(); if (x >= mao + dorme) continue; const b = ini + c + (x < mao ? 0 : sorte([0, 2, 4])), [r, tipo] = ac(b - ini).acorde, tons = [0, tipo === "m" ? 3 : 4, 7].map((k) => (((r + M.tr + k) % 12) + 12) % 12);
       const op = TECLADO.map((_, i) => i).filter((i) => (x < mao ? tons.includes(TECLADO[i].m % 12) : !TECLADO[i].preta) && longe(i, b, b + 2)); if (!op.length) continue;
       novas.push({ i: sorte(op), s: b, len: 0, pisca: Math.random() * 4, ...ac(b - ini), dorme: x >= mao });
     }
-    pecas.push(...novas); faixas.push({ ini, fim: ini + M.passos, qual, timbre: M.timbre, titulo: M.titulo, autor: M.autor, estilo: M.estilo }); geradoAte = ini + M.passos + CONFIG.intervalo;
+    pecas.push(...novas); faixas.push({ ini, fim: ini + M.passos, qual, timbre: M.timbre, comp: M.comp, titulo: M.titulo, autor: M.autor, estilo: M.estilo }); geradoAte = ini + M.passos + CONFIG.intervalo;
   }
 }
 const faixaAgora = () => faixas.findLast((f) => f.ini <= agora + 4) || faixas[0];

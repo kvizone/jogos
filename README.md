@@ -18,7 +18,7 @@ Cada jogo fica numa pasta própria, com um `index.html` que roda sozinho no nave
 | Blocos 2 (no estilo Easy Prismy, 60 segundos, ganha quem pontua mais; não é o Blocos em pixel art) | `tetris2/` | https://www.prismo.space/jogos/tetris2/ |
 | Fry Fly (a batata escorrega até a saída antes do óleo; quebra-cabeça em fases, no estilo Easy Prismy) | `fry-fly/` | https://www.prismo.space/jogos/fry-fly/ |
 | Buuuuuh! (a batatinha escorrega por 50 labirintos escuros, e cada um forma um desenho) | `buuuuuh/` | https://www.prismo.space/jogos/buuuuuh/ |
-| Tecladinho (tocar nas cores que descem, no ritmo; em pé; 20 músicas; em teste, sem card na Easy Prismy) | `tecladinho/` | https://www.prismo.space/jogos/tecladinho/ |
+| Tecladinho (tocar nas cores que descem, no ritmo; em pé; 21 músicas; em teste, sem card na Easy Prismy) | `tecladinho/` | https://www.prismo.space/jogos/tecladinho/ |
 | Tecladinho 2 (nome provisório; peças que caem em um teclado de piano; deitado; 18 músicas; em teste, sem card na Easy Prismy) | `tecladinho2/` | https://www.prismo.space/jogos/tecladinho2/ |
 | Tuntum (pular na batida da música, com voo e gravidade invertida: cinco músicas, uma nova a cada queda; em teste, sem card na Easy Prismy) | `tuntum/` | https://www.prismo.space/jogos/tuntum/ |
 | Toc da gata (fila de bolinhas estilo Zuma: a gata pega uma da própria fila e joga de volta; em teste, sem card na Easy Prismy) | `toc-da-gata/` | https://www.prismo.space/jogos/toc-da-gata/ |
@@ -158,7 +158,7 @@ Em pé no celular (no computador, a pista fica no meio). Login e ranking do mês
 - **Velocidade:** sobe a cada ponto, sem degrau, de `CONFIG.lenta` até perto de `CONFIG.rapida`. `folegoDaSubida` maior deixa a subida mais lenta.
 - **Dificuldade:** 3 vidas. Dorminhocas a partir da 2ª música (`dormemNa`) e duas peças juntas a partir da 3ª (`duplaNa`).
 - **Linha de referência:** mostra a hora certa de tocar (o pé da peça encosta nela). Não tira vida: o erro continua sendo a peça sair da tela. Altura em `CONFIG.linha`.
-- **Músicas:** `tecladinho/musicas.js`. São 16 inéditas, feitas para a PRISMO, e 4 remixes de melodias em domínio público. A ordem é sorteada, e todas tocam antes de repetir.
+- **Músicas:** `tecladinho/musicas.js`. São 16 inéditas, feitas para a PRISMO, e 5 remixes de melodias em domínio público (a Karla gostou da Gruta do Rei da Montanha e pediu mais clássicas conhecidas). A ordem é sorteada, e todas tocam antes de repetir.
 - **Som:** `tecladinho/som.js` tem os timbres e as batidas (house, funk, piseiro, trap...). Tudo sintetizado, sem gravação.
 - **Para incluir uma música:** acrescente uma linha em `INEDITAS` e rode `node tecladinho/ferramentas/testar-musicas.js`. Depois, suba o número de `musicas.js?v=` nos dois jogos.
 - **Teste:** `tecladinho/?musica=5` toca só a música 5 da lista, sem conta e sem ranking. `?demo` usa um ranking de mentira.
