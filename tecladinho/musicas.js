@@ -1,41 +1,34 @@
-/* Tecladinho: as 30 músicas, todas livres de direitos (tradicionais, ou de autores mortos há mais de 70 anos).
-   A melodia usa uma escrita parecida com a notação ABC:
-     C D E F G A B = oitava do dó central; c d e = uma acima; c' = duas acima; C, = uma abaixo; z = pausa
-     número depois da nota = duração (G2 = o dobro, G/ = metade); ^ sustenido, _ bemol, = natural (valem até a barra)
-     A>B = nota pontuada e a seguinte curta; - liga duas notas iguais; | = compasso
-   tom: armadura e acompanhamento. pulso: quantas unidades cabem em UMA peça do jogo. bar: quantas peças por compasso. */
+/* Tecladinho e Tecladinho 2: as músicas. Usado também por /jogos/tecladinho2/.
+   REGRA: toda nota da melodia é uma peça para a pessoa tocar. O jogo só toca a bateria (som.js).
+
+   INÉDITAS (feitas para a PRISMO). Cada compasso tem 8 passos:
+     c d e f g a b = de dó a si;  C = dó de cima;  - = continua a nota;  . = pausa
+     Forma: A A B A. acordes = um por compasso de cada parte. tr = quantos semitons subir ou descer (só no Tecladinho; o 2 usa tudo em dó)
+   REMIX: melodias em domínio público, na escrita parecida com ABC (1 unidade = 1 passo, 8 por compasso). */
 (function (raiz) {
-  const M = [
-    { t: "Ode à Alegria", a: "Beethoven", tom: "C", pulso: 1, bar: 4, n: "EEFG|GFED|CCDE|E3/2D/2D2|EEFG|GFED|CCDE|D3/2C/2C2|DDEC|DE/2F/2EC|DE/2F/2ED|CDG,2|EEFG|GFED|CCDE|D3/2C/2C2" },
-    { t: "Für Elise", a: "Beethoven", tom: "Am", pulso: 2, bar: 3, n: "z4e^d|e^deB=dc|A2zCEA|B2zE^GB|c2zEe^d|e^deB=dc|A2zCEA|B2zEcB|A2z2e^d|e^deB=dc|A2zCEA|B2zE^GB|c2zEe^d|e^deB=dc|A2zCEA|B2zEcB|A2zBcd|e3Gfe|d3Fed|c3Edc|B2zEe2|e^de^de^d|e^deB=dc|A2zCEA|B2zE^GB|c2zEe^d|e^deB=dc|A2zCEA|B2zEcB|A6" },
-    { t: "Minueto em Sol", a: "Petzold", tom: "G", pulso: 2, bar: 3, n: "d2GABc|d2G2G2|e2cdef|g2G2G2|c2dcBA|B2cBAG|F2GABG|A6|d2GABc|d2G2G2|e2cdef|g2G2G2|c2dcBA|B2cBAG|A2BAGF|G6|b2gabg|a2defd|g2efgd|^c2B^cA2|AB^cdef|g2f2e2|f2A2^c2|d6" },
-    { t: "Cânone em Ré", a: "Pachelbel", tom: "D", pulso: 1, bar: 4, n: "fedc|BABc|dcBA|GFGE|d/c/d/D/C/A/E/F/|D/d/c/B/c/F/A/B/|G/F/E/G/F/E/D/c/|B/A/G/F/E/G/F/E/|D4" },
-    { t: "Marcha Turca", a: "Mozart", tom: "Am", pulso: 4, bar: 2, n: "z4BA^GA|c2z2dcBc|e2z2fe^de|ba^gaba^ga|c'4a2c'2|b2a2g2a2|b2a2g2a2|b2a2g2^f2|e4BA^GA|c2z2dcBc|e2z2fe^de|ba^gaba^ga|c'4a2c'2|b2a2g2a2|b2a2g2a2|b2a2g2^f2|e4e2f2|g2g2agfe|d4e2f2|g2g2agfe|d4c2d2|e2e2fedc|B4c2d2|e2e2fedc|B4z4" },
-    { t: "Pequena Serenata Noturna", a: "Mozart", tom: "G", pulso: 2, bar: 4, n: "G2zDG2zD|GDGBd2z2|c2zAc2zA|cAFAD2z2|G2G3BAG|GFF3AcF|AGG3BAG|GFF3AcF|GGFE/F/GGAG/A/|BBcB/c/d2z2" },
-    { t: "Canção de Ninar", a: "Brahms", tom: "G", pulso: 2, bar: 3, n: "z4BB|d3BB2|d4Bd|g2f3e|e2d2AB|c2A2AB|c4Ac|fed2f2|g4GG|g4ec|d4BG|c2d2e2|d4GG|g4ec|d4BG|cd/c/B2A2|G6" },
-    { t: "O Lago dos Cisnes", a: "Tchaikovsky", tom: "Am", pulso: 4, bar: 2, r: 2, n: "e4ABcd|e3ce3c|e3AcAFc|A6dc|e4ABcd|e3ce3c|e3AcAFc|A8" },
-    { t: "Na Gruta do Rei da Montanha", a: "Grieg", tom: "Am", pulso: 2, bar: 4, n: "A,B,CDECE2|^DB,D2=D_B,D2|A,B,CDECEA|GECEG4|A,B,CDECE2|^DB,D2=D_B,D2|A,B,CDECEA|GECEG4|E^F^GABGB2|c^Gc2BGB2|E^F^GABGB2|c^Gc2B4|E^F^GABGB2|c^Gc2BGB2|E^F^GABGB2|c^Gc2B4" },
-    { t: "Can-can", a: "Offenbach", tom: "C", pulso: 2, bar: 2, n: "c4|dfed|g2g2|gaef|d2d2|dfed|cc'ba|gfed|c4|dfed|g2g2|gaef|d2d2|dfed|cc'ba|gfed|c4" },
-    { t: "Marcha do Toureador", a: "Bizet", tom: "F", pulso: 4, bar: 2, r: 2, n: "c4d3c|A4A4|A3GA3B|A8|B4G3c|A8|F4D3G|C8|G8|GdcBAGAB|A8" },
-    { t: "La donna è mobile", a: "Verdi", tom: "Bb", pulso: 3, bar: 2, compasso: 3, n: "ddd|f3/4e/4c2|ccc|e3/4d/4B2|dcB|B3/4A/4A2|cBG|G3/4F/4F2|ddd|f3/4e/4c2|ccc|e3/4d/4B2|dcB|B3/4A/4A2|cBG|G3/4F/4F2", r: 2 },
-    { t: "Danúbio Azul", a: "Johann Strauss II", tom: "C", pulso: 1, bar: 3, n: "zzC|CEG|G2g|gze|ezC|CEG|G2g|gzf|fzB,|B,DA|A2a|azf|fzB,|B,DA|A2a|aze|ezC|CEG|c2c'|c'zg|gzC|CEG|c2c'|c'za|azD|DFA|A3|A^FG|e3|ecE|E2D|A2G|C3" },
-    { t: "Guilherme Tell", a: "Rossini", tom: "C", pulso: 4, bar: 2, n: "z6GG|G2GGG2GG|c2d2e2GG|G2GGG2GG|c2eed2B2|G2GGG2GG|c2d2e2ce|g4gfed|c2e2c2GG|G2GGG2GG|c2d2e2GG|G2GGG2GG|c2eed2B2|G2GGG2GG|c2d2e2ce|g4gfed|c2e2c4" },
-    { t: "Sinfonia do Novo Mundo", a: "Dvořák", tom: "C", pulso: 2, bar: 2, n: "E3/2G/2G2|E3/2D/2C2|D3/2E/2G3/2E/2|D4|E3/2G/2G2|E3/2D/2C2|D3/2E/2D3/2C/2|C4" , r: 2 },
-    { t: "The Entertainer", a: "Scott Joplin", tom: "C", pulso: 4, bar: 2, n: "z6D^D|Ec2Ec2Ec-|c5c'd'^d'|e'c'd'e'2bd'2|c'6D^D|Ec2Ec2Ec-|c6ag|^fac'e'2d'c'a|d'6D^D|Ec2Ec2Ec-|c5c'd'^d'|e'c'd'e'2bd'2|c'6c'd'|e'c'd'e'2c'd'c'|e'c'd'e'2c'd'c'|e'c'd'e'2bd'2|c'8" },
-    { t: "Noite Feliz", a: "Gruber", tom: "G", pulso: 2, bar: 3, n: "d3ed2|B6|d3ed2|B6|a4a2|f6|g4g2|d6|e4e2|g3fe2|d3ed2|B6|e4e2|g3fe2|d3ed2|B6|a4a2|c'3af2|g6|b6|g2d2B2|d3cA2|G6" },
-    { t: "Jingle Bells", a: "Pierpont", tom: "C", pulso: 1, bar: 4, n: "EEE2|EEE2|EGC>D|E4|FFF>F|FEEE/E/|EDDE|D2G2|EEE2|EEE2|EGC>D|E4|FFF>F|FEEE/E/|GGFD|C4" },
-    { t: "Brilha, Brilha, Estrelinha", a: "tradicional francesa", tom: "C", pulso: 1, bar: 4, n: "CCGG|AAG2|FFEE|DDC2|GGFF|EED2|GGFF|EED2|CCGG|AAG2|FFEE|DDC2" },
-    { t: "Frère Jacques", a: "tradicional francesa", tom: "C", pulso: 1, bar: 4, n: "CDEC|CDEC|EFG2|EFG2|G/A/G/F/EC|G/A/G/F/EC|CG,C2|CG,C2", r: 2 },
-    { t: "Greensleeves", a: "tradicional inglesa", tom: "Em", pulso: 3, bar: 2, n: "z5E|G2AB>cB|A2FD>EF|G2EE>^DE|F3B,2E|G2AB>cB|A2FD>EF|G>FE^D>^C^D|E6|d3d>cB|A2FD>EF|G2EE>^DE|F2^DB,3|d3d>cB|A2FD>EF|G>FE^D>^C^D|E6" },
-    { t: "Amazing Grace", a: "tradicional", tom: "G", pulso: 1, bar: 3, n: "zzD|G2B/G/|B2A|G2E|D2D|G2B/G/|B2A|d3|d2B|d2B/G/|B2A|G2E|D2D|G2B/G/|B2A|G3" },
-    { t: "Oh! Susanna", a: "Stephen Foster", tom: "C", pulso: 1, bar: 4, n: "z3C/D/|EGG>A|GEC>D|EEDC|D3C/D/|EGG>A|GEC>D|EEDD|C4|F2F2|AA2A|GGEC|D3C/D/|EGG>A|GEC>D|EEDD|C4" },
-    { t: "When the Saints", a: "tradicional americana", tom: "C", pulso: 1, bar: 4, n: "zCEF|G4|zCEF|G4|zCEF|G2E2|C2E2|D4|zEED|C3C|E2G2|GF3|zzEF|G2E2|C2D2|C4" },
-    { t: "Ciranda, Cirandinha", a: "tradicional brasileira", tom: "G", pulso: 1, bar: 4, n: "z3D|GGBB|ddcB|AdBA|G2Bd|cBAG|FDcA|BGAF|G3D|GGBB|ddcB|AdBA|G2Bd|cBAG|FDcA|BGAF|G4" },
-    { t: "Atirei o Pau no Gato", a: "tradicional brasileira", tom: "C", pulso: 2, bar: 2, n: "G3F|EDEF|G2G2|G2AG|F2F2|F2GF|E2E2|E2CC|A2A2|A2BA|G2G2|G2EF|GGEF|GFED|C4|c4" },
-    { t: "Amigos de Jó", a: "tradicional brasileira", tom: "C", pulso: 2, bar: 2, n: "z3G|c2BA|G3A|GAGF|E4|G2E2|G2E2|GEGc|e2ed|c3G|AGEG|AGEG|AGAB|c3G|AGEG|AGEG|AGAB|c4" },
-    { t: "A Canoa Virou", a: "tradicional brasileira", tom: "C", pulso: 2, bar: 2, n: "z2GG|G2GF|E2GG|c2cB|A2AA|dddc|BBBA|G2GF|E2GG|G2GF|E2GG|c2cB|A2AA|dddc|BBBA|G2GF|c4" },
-    { t: "Samba Lelê", a: "tradicional brasileira", tom: "C", pulso: 4, bar: 2, n: "CC2EGE2C|D4F4|B,B,2DFD2B,|C4E4|CC2EGE2C|D4F4|B,B,2DFD2B,|C4E4|C2E2C2E2|DF2FF4|B,B,2DFD2B,|CE2EE4|C2E2C2E2|DF2FF4|B,B,2DFD2B,|CE2EC4" },
-    { t: "Caranguejo Não É Peixe", a: "tradicional brasileira", tom: "C", pulso: 2, bar: 2, n: "z3E/F/|GGFE|AA2D/E/|FFED|G3E/F/|GcGE|DAFD|B,GGG|C3E/F/|GGFE|AA2D/E/|F2D2|G3E/F/|GcGE|DAFD|B,GGG|C4" },
+  const INEDITAS = [
+    { t: "Sexta à Noite", estilo: "house", timbre: "pluck", tr: 0, acordes: "Am F C G", A: "a.a.C.a.|g.g.a.f.|e.e.g.e.|d.e.d...", B: "C-a.g.a.|C-a.f.g.|e.g.a.g.|d-e-g---" },
+    { t: "Passinho", estilo: "funk", timbre: "lead", tr: 3, acordes: "Am Am F G", A: "a.aCa.g.|e.ega.e.|f.faf.e.|d.deg-g.", B: "C.CCa.C.|b.bbg.b.|a.aag.f.|e.e.d.c." },
+    { t: "Rolê de Moto", estilo: "piseiro", timbre: "sanfona", tr: 2, acordes: "C G Am F", A: "g.g.e.g.|a.g.d.g.|e.e.c.e.|f.e.d.c.", B: "c.eg.e.g|d.gb.g.b|c.ea.e.a|f.aC-a.." },
+    { t: "Chuva na Janela", estilo: "lofi", timbre: "ep", tr: -2, acordes: "F Em Dm C", A: "a..g..e.|g..e..b.|f..e..d.|e...c...", B: "C..b.a..|b..a.g..|a..g.f..|g---e---" },
+    { t: "Neon", estilo: "synth", timbre: "lead", tr: -3, acordes: "Am F C G", A: "a.e.a.b.|C.b.a.f.|g.e.g.C.|b---g---", B: "e.a.C.a.|f.a.C.a.|e.g.C.g.|d.g.b.g." },
+    { t: "Verão 2099", estilo: "reggaeton", timbre: "marimba", tr: 1, acordes: "Am F C G", A: "a..a..g.|a..f..a.|g..e..g.|d..e..d.", B: "C..C..b.|a..a..g.|e..e..g.|b..a..g." },
+    { t: "Sem Sinal", estilo: "trap", timbre: "sino", tr: -1, acordes: "Am Am F Em", A: "e.ee..a.|g.e...d.|c.cc..f.|e---..b.", B: "a.aaC.a.|g.gga.g.|f.ffa.f.|e.e.b---" },
+    { t: "Café Gelado", estilo: "bossa", timbre: "ep", tr: 0, acordes: "C Am Dm G", A: "e.g..b.g|a.e..c.e|f.a..C.a|b.g..d..", B: "g-e.g-e.|a-e.a-e.|f-d.f-d.|g-b-C---" },
+    { t: "Último Metrô", estilo: "dnb", timbre: "pluck", tr: -4, acordes: "Am G F G", A: "a.C.a.e.|b.g.d.g.|a.f.c.f.|g.a.b.g.", B: "C---a.b.|b---g.a.|a---f.g.|g-a-b---" },
+    { t: "Pixel", estilo: "jogo", timbre: "8bit", tr: 0, acordes: "C F G C", A: "c.e.g.C.|a.f.a.C.|b.g.b.C.|g.e.c...", B: "CgegCgeg|CafaCafa|bgdgbgdg|C.g.e.c." },
+    { t: "Maré Alta", estilo: "afro", timbre: "marimba", tr: -2, acordes: "Am Am Dm F", A: "a..e.a.C|..a.g.e.|d..f.a.d|..e.f.a.", B: "C.a.C.a.|g.e.g.e.|f.d.f.a.|e---...." },
+    { t: "Disco Voador", estilo: "disco", timbre: "piano", tr: 2, acordes: "Dm G C Am", A: "d.f.a.f.|g.b.g.d.|e.g.C.g.|a.g.e...", B: "a.aaC.a.|b.bbg.b.|C.CCg.C.|a-g-e---" },
+    { t: "Catraca", estilo: "axe", timbre: "piano", tr: 3, acordes: "C F C G", A: "g.gag.e.|f.fgf.a.|e.efe.c.|d.e.g...", B: "C.C.b.a.|a.a.g.f.|g.g.f.e.|d.e.g..." },
+    { t: "Modo Avião", estilo: "pop", timbre: "sino", tr: -1, acordes: "F G Em Am", A: "c.f.a.a.|b.a.g.d.|e.g.b.b.|C.b.a...", B: "a-C-a-f-|g-b-g-d-|g-b-g-e-|a---C---" },
+    { t: "Bateria Fraca", estilo: "rock", timbre: "lead", tr: -3, acordes: "C G Am F", A: "ggg.e.g.|ggg.d.g.|aaa.e.a.|aaa.f.a.", B: "C.b.a.g.|b.a.g.d.|C.b.a.e.|f-g-a---" },
+    { t: "Bis", estilo: "house", timbre: "piano", tr: 1, acordes: "Am C G F", A: "a.b.C.b.|g.e.g.e.|d.g.b.g.|a.g.f...", B: "Cb.a.Cb.|g.e.gg..|b.g.bb..|a.C.a..." },
+  ];
+  const REMIX = [
+    { t: "Marcha Turca (remix)", a: "Mozart", estilo: "house", timbre: "piano", tom: "Am", pulso: 1, bar: 8, n: "z4BA^GA|c2z2dcBc|e2z2fe^de|ba^gaba^ga|c'4a2c'2|b2a2g2a2|b2a2g2a2|b2a2g2^f2|e4BA^GA|c2z2dcBc|e2z2fe^de|ba^gaba^ga|c'4a2c'2|b2a2g2a2|b2a2g2a2|b2a2g2^f2|e4e2f2|g2g2agfe|d4e2f2|g2g2agfe|d4c2d2|e2e2fedc|B4c2d2|e2e2fedc|B4z4" },
+    { t: "Na Gruta do Rei da Montanha (remix)", a: "Grieg", estilo: "trap", timbre: "pluck", tom: "Am", pulso: 1, bar: 8, n: "A,B,CDECE2|^DB,D2=D_B,D2|A,B,CDECEA|GECEG4|A,B,CDECE2|^DB,D2=D_B,D2|A,B,CDECEA|GECEG4|E^F^GABGB2|c^Gc2BGB2|E^F^GABGB2|c^Gc2B4|E^F^GABGB2|c^Gc2BGB2|E^F^GABGB2|c^Gc2B4" },
+    { t: "Can-can (remix)", a: "Offenbach", estilo: "disco", timbre: "piano", tom: "C", pulso: 1, bar: 8, n: "c4|dfed|g2g2|gaef|d2d2|dfed|cc'ba|gfed|c4|dfed|g2g2|gaef|d2d2|dfed|cc'ba|gfed|c4" },
+    { t: "Guilherme Tell (remix)", a: "Rossini", estilo: "dnb", timbre: "lead", tom: "C", pulso: 1, bar: 8, n: "z6GG|G2GGG2GG|c2d2e2GG|G2GGG2GG|c2eed2B2|G2GGG2GG|c2d2e2ce|g4gfed|c2e2c2GG|G2GGG2GG|c2d2e2GG|G2GGG2GG|c2eed2B2|G2GGG2GG|c2d2e2ce|g4gfed|c2e2c4" },
   ];
 
   const ESCALA = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
@@ -80,22 +73,18 @@
     });
   }
 
-  // música -> peças do jogo: { s: batida, d: 1 ou 2, notas: [[atraso em batidas, altura], ...] }
-  function montar(mus) {
-    const lidas = notas(mus), P = mus.pulso, pecas = [], media = lidas.lista.reduce((a, n) => a + n.m, 0) / lidas.lista.length, baixa = Math.min(...lidas.lista.map((n) => n.m));
-    let oit = 12 * Math.round((70 - media) / 12); if (baixa + oit < 55) oit += 12; // nada grave demais para o alto-falante do celular
-    const total = Math.ceil(lidas.fim / P - 1e-9), vezes = mus.r || 1; let ult = null;
-    for (let p = 0; p < total; p++) {
-      const aqui = lidas.lista.filter((n) => n.b >= p * P - 1e-9 && n.b < (p + 1) * P - 1e-9).map((n) => [n.b / P - p, n.m + oit, n]);
-      if (!aqui.length) continue;
-      if (aqui[0][0] > 1e-9 && ult && ult.s === p - 1 && ult.d === 1) { ult.d = 2; aqui.forEach(([o, m]) => ult.notas.push([o + 1, m])); } // nota no meio da batida: a peça anterior fica comprida e toca as duas
-      else { const o0 = aqui[0][0]; ult = { s: p, d: 1, notas: aqui.map(([o, m]) => [o - o0, m]) }; pecas.push(ult); const n = aqui.at(-1)[2]; if (aqui.length === 1 && n.b + n.d >= (p + 2) * P - 1e-9) ult.d = 2; }
-    }
-    const h = harmonia(mus, lidas), todas = [], acordes = [];
-    for (let v = 0; v < vezes; v++) { pecas.forEach((q) => todas.push({ ...q, s: q.s + v * total })); for (let i = 0; i < total; i++) if (i % mus.bar === 0) acordes[v * total + i] = h[i / mus.bar]; }
-    return { titulo: mus.t, autor: mus.a, bar: mus.bar, batidas: total * vezes, pecas: todas, acordes };
+  // as duas escritas viram a mesma coisa: { titulo, autor, estilo, timbre, passos, notas: [{ s: passo, d: duração, m: altura }], acordes: [[raiz, tipo] por compasso] }
+  const GRAU = { c: 60, d: 62, e: 64, f: 65, g: 67, a: 69, b: 71, C: 72 }, RAIZ = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+  function inedita(x) {
+    const linha = [x.A, x.A, x.B, x.A].join("|").replace(/\|/g, ""), notas = [];
+    [...linha].forEach((c, s) => { if (c === "-") notas.at(-1).d++; else if (c !== ".") { if (!GRAU[c]) throw new Error(x.t + ": não entendi " + c); notas.push({ s, d: 1, m: GRAU[c] }); } });
+    const ac = x.acordes.split(" ").map((a) => [RAIZ[a[0]], a.endsWith("m") ? "m" : "M"]);
+    return { titulo: x.t, autor: "", estilo: x.estilo, timbre: x.timbre, tr: x.tr, passos: linha.length, notas, acordes: Array.from({ length: linha.length / 8 }, (_, i) => ac[i % ac.length]) };
   }
-
-  raiz.TECLADINHO = { MUSICAS: M, notas, montar };
+  function remix(x) {
+    const l = notas(x), media = l.lista.reduce((a, n) => a + n.m, 0) / l.lista.length; let oit = 12 * Math.round((70 - media) / 12); if (Math.min(...l.lista.map((n) => n.m)) + oit < 55) oit += 12;
+    return { titulo: x.t, autor: x.a, estilo: x.estilo, timbre: x.timbre, tr: 0, passos: Math.ceil(l.fim / 8) * 8, notas: l.lista.map((n) => ({ s: n.b, d: n.d, m: n.m + oit })), acordes: harmonia(x, l) };
+  }
+  raiz.TECLADINHO = { MUSICAS: [...INEDITAS.map(inedita), ...REMIX.map(remix)] };
   if (typeof module !== "undefined") module.exports = raiz.TECLADINHO;
 })(typeof window !== "undefined" ? window : globalThis);

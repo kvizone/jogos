@@ -72,7 +72,8 @@ h2 { font: 800 28px/36px Unbounded; } #total { font: 800 60px/72px Unbounded; ma
     <div id="pausa" class="janela" hidden><div class="cartao pequeno" role="dialog" aria-modal="true" aria-labelledby="tp"><div class="l"><h2 id="tp">Pausa</h2><button id="continuar" class="btn" type="button">Continuar</button><button id="encerrar" class="btn s" type="button">Encerrar</button></div></div></div>
   </div>
 </div>
-<script src="/jogos/tecladinho/musicas.js"></script>
+<script src="/jogos/tecladinho/musicas.js?v=2"></script>
+<script src="/jogos/tecladinho/som.js?v=1"></script>
 <script src="/jogos/nomes.js"></script>
 <script src="/jogos/easy.js"></script>
 <script src="/jogos/ranking.js?v=5"></script>
@@ -82,24 +83,25 @@ h2 { font: 800 28px/36px Unbounded; } #total { font: 800 60px/72px Unbounded; ma
 "use strict";
 /* ============================================================ AJUSTES */
 const CONFIG = {
-  // velocidade: segundos de cada batida. Começa em "lenta" e vai encostando em "rapida" aos poucos, sem degrau
-  lenta: .66, rapida: .3, folegoDaSubida: 520, // folegoDaSubida: maior = demora mais para acelerar
+  // velocidade: segundos de cada passo (8 por compasso). Vai de "lenta" para perto de "rapida" a cada ponto, sem degrau
+  lenta: .4, rapida: .2, folegoDaSubida: 220, // em pontos. Maior = demora mais para acelerar. 75 pontos: .34. 150: .30. 300: .25
   vidas: 3,
-  folego: 2,            // depois de um erro, batidas em que outro erro não tira vida
-  cedo: .75, tarde: .6, // folga do toque, em batidas. "tarde" também é a distância da linha até o teclado, onde a peça some e vira erro
-  intervalo: 3,         // batidas de descanso entre uma música e outra
-  dormemNa: 2, dormemDe: .15, dormemAte: .5,  // dorminhocas a partir da 2ª música, e a chance por compasso
-  maoNa: 3, maoDe: .15, maoAte: .5,           // notas para a outra mão a partir da 3ª música, e a chance por compasso
-  volume: .55,
+  folego: 4,            // depois de um erro, passos em que outro erro não tira vida
+  cedo: 1.4, tarde: 1.1, // folga do toque, em passos. "tarde" também é a distância da linha até o teclado, onde a peça some e vira erro
+  linhas: 5.2,          // quantos passos cabem entre o topo e o teclado
+  intervalo: 8,         // passos de descanso entre uma música e outra
+  dormemNa: 2, dormemDe: .15, dormemAte: .45, // dorminhocas a partir da 2ª música, e a chance por compasso
+  maoNa: 3, maoDe: .12, maoAte: .4,           // notas para a outra mão a partir da 3ª música, e a chance por compasso
+  volume: .6,
 };
 // só entram as músicas que cabem inteiras em uma oitava, de dó a dó. tr = quantos semitons subir, com o mínimo de teclas pretas
 const MUSICAS = window.TECLADINHO.MUSICAS.flatMap((m) => {
-  const a = window.TECLADINHO.notas(m).lista.map((n) => n.m), lo = Math.min(...a), hi = Math.max(...a); let tr = null, pretas = 1e9;
+  const a = m.notas.map((n) => n.m), lo = Math.min(...a), hi = Math.max(...a); let tr = null, pretas = 1e9;
   for (let k = 60 - lo; k + hi <= 72; k++) { const p = a.filter((x) => [1, 3, 6, 8, 10].includes((x + k) % 12)).length; if (p < pretas) { pretas = p; tr = k; } }
   return tr === null ? [] : [{ ...m, tr }];
 });
 // ?musica=3: toca só a música 3 da lista, sem conta e sem ranking.   ?demo: ranking de mentira
-const { montar, notas } = window.TECLADINHO, Q = new URLSearchParams(location.search), TESTE = Q.has("musica") ? Math.max(0, Math.min(MUSICAS.length, +Q.get("musica") || 1) - 1) : null;
+const Q = new URLSearchParams(location.search), TESTE = Q.has("musica") ? Math.max(0, Math.min(MUSICAS.length, +Q.get("musica") || 1) - 1) : null;
 const $ = (id) => document.getElementById(id);
 const BG = "#0F0B1E", CREME = "#FFF6E6";
 const calmo = matchMedia("(prefers-reduced-motion: reduce)");
@@ -114,30 +116,16 @@ const TECLADO = [
 ];
 const daNota = (m) => TECLADO.findIndex((t) => t.m === m);
 
-/* ============================================================ SOM */
-let ac, mestre, ruido;
-function ligarSom() {
-  try {
-    if (!ac) {
-      ac = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: "interactive" });
-      const comp = ac.createDynamicsCompressor(); mestre = ac.createGain(); mestre.gain.value = CONFIG.volume; mestre.connect(comp).connect(ac.destination);
-      ruido = ac.createBuffer(1, ac.sampleRate * .03, ac.sampleRate); const d = ruido.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 3;
-    }
-    if (ac.state !== "running") ac.resume().catch(() => {});
-  } catch (e) { ac = null; }
+/* ============================================================ SOM (som.js). Toda nota sai do dedo da pessoa; o jogo só toca a bateria */
+const Som = window.TECLADINHO_SOM.criar(CONFIG.volume), ligarSom = Som.ligar;
+let casa = 0; // próxima meia-batida da bateria a agendar
+function bateria() { // agenda um pouquinho adiante, para não depender do quadro da tela
+  const ate = agora + .12 / batida();
+  for (; casa / 2 <= ate; casa++) { const s = casa / 2, f = faixas.find((x) => s >= x.ini - (x.ini ? 0 : 8) && s < x.fim); if (f && s >= -8) Som.bateria(f.estilo, ((casa - f.ini * 2) % 16 + 16) % 16, Math.max(0, (s - agora) * batida())); }
 }
-// devolve o abafador: chamar ao soltar a tecla
-function piano(m, forca = 1, dura = 2.4, quando = 0) {
-  if (!ac) return null;
-  const t = ac.currentTime + quando, f = 440 * 2 ** ((m - 69) / 12), saida = ac.createGain(); saida.gain.value = forca; saida.connect(mestre); const os = [];
-  [[1, .42, 1], [2, .2, .7], [3, .1, .5], [4, .06, .36], [5, .03, .28], [6, .02, .2]].forEach(([h, v, q]) => {
-    const o = ac.createOscillator(), g = ac.createGain(), d = dura * q; o.frequency.value = f * h * Math.sqrt(1 + .0004 * h * h);
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .003); g.gain.exponentialRampToValueAtTime(v * .35, t + d * .22); g.gain.exponentialRampToValueAtTime(.0004, t + d);
-    o.connect(g).connect(saida); o.start(t); o.stop(t + d + .05); os.push(o);
-  });
-  const n = ac.createBufferSource(), ng = ac.createGain(); n.buffer = ruido; ng.gain.value = .1; n.connect(ng).connect(saida); n.start(t); // martelo
-  return () => { const x = Math.max(ac.currentTime, t + .16); saida.gain.setTargetAtTime(0, x, .11); os.forEach((o) => { try { o.stop(x + .8); } catch (e) { /* já parou */ } }); };
-}
+// baixo e acorde vão junto com a primeira peça tocada em cada meio compasso
+function harmonia(t, quando) { if (!t.acorde || t.meio === ultimoMeio) return; ultimoMeio = t.meio; Som.base(t.acorde, t.tr, quando); }
+
 /* ============================================================ TELA: sempre deitada. Com o aparelho em pé, a tela inteira gira */
 const cv = $("campo"), g = cv.getContext("2d");
 let S = 1, GW = 844, GH = 390, girada = false, dpr = 1, KW = 105.5, KY = 232, KH = 158, PXB = 70, LY = 190;
@@ -149,7 +137,7 @@ function medir() {
   S = Math.min(L / 844, A / 390); GW = L / S; GH = A / S;
   $("palco").style.transform = `translate(${(L - 844 * S) / 2}px,${(A - 390 * S) / 2}px) scale(${S})`;
   $("parar").style.scale = S; $("parar").style.transformOrigin = "0 0";
-  KW = GW / BRANCAS; KH = Math.min(210, GH * .405); KY = GH - KH; PXB = KY / 3.3; LY = KY - CONFIG.tarde * PXB;
+  KW = GW / BRANCAS; KH = Math.min(210, GH * .405); KY = GH - KH; PXB = KY / CONFIG.linhas; LY = KY - CONFIG.tarde * PXB;
   dpr = Math.min(devicePixelRatio || 1, 2); cv.width = L * dpr; cv.height = A * dpr;
   moldes.clear(); if (estado !== "inicio") pintar();
 }
@@ -166,61 +154,55 @@ function teclaEm(x, y) {
 }
 
 /* ============================================================ PARTIDA */
-let estado = "inicio", agora = 0, pecas = [], faixas = [], tocadas = 0, geradoAte = 0, espera = 0, pontos = 0, vidas = 3, pulo = 0, faiscas = [], treme = 0, tFim = 0, clarao = 0, ultimo = 0, relogio = 0, batidaTocada = -1, perdao = -9;
-let descida = TECLADO.map(() => 0), luz = TECLADO.map(() => 0), noTempo = TECLADO.map(() => 0), ecos = []; // tecla afundada, tecla acesa e acerto na hora, de 0 a 1
+let estado = "inicio", agora = 0, pecas = [], faixas = [], tocadas = 0, geradoAte = 0, espera = 0, pontos = 0, vidas = 3, pulo = 0, faiscas = [], treme = 0, tFim = 0, clarao = 0, ultimo = 0, relogio = 0, perdao = -9, ultimoMeio = null;
+let descida = TECLADO.map(() => 0), luz = TECLADO.map(() => 0), noTempo = TECLADO.map(() => 0); // tecla afundada, tecla acesa e acerto na hora, de 0 a 1
 const dedos = new Map(); // dedo -> { i, para, peca }
-const batida = () => CONFIG.rapida + (CONFIG.lenta - CONFIG.rapida) * Math.exp(-Math.max(0, agora) / CONFIG.folegoDaSubida);
+const batida = () => CONFIG.rapida + (CONFIG.lenta - CONFIG.rapida) * Math.exp(-pontos / CONFIG.folegoDaSubida); // segundos por passo
 const sorte = (l) => l[Math.random() * l.length | 0];
 // sorteio: todas tocam antes de repetir, e a ordem continua de uma partida para a outra
-const CHAVE = "tecladinho2_prismo_fila"; let sacola = [];
+const CHAVE = "tecladinho2_prismo_fila2"; let sacola = [];
 try { sacola = JSON.parse(localStorage.getItem(CHAVE) || "[]").filter((i) => MUSICAS[i]); } catch (e) { /* ignora */ }
 function sortear() {
   if (TESTE !== null) return TESTE;
   if (!sacola.length) { const ultima = faixas.at(-1)?.qual; sacola = MUSICAS.map((_, i) => i); for (let i = sacola.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [sacola[i], sacola[j]] = [sacola[j], sacola[i]]; } if (sacola[0] === ultima) sacola.push(sacola.shift()); }
   const q = sacola.shift(); try { localStorage.setItem(CHAVE, JSON.stringify(sacola)); } catch (e) { /* ignora */ } return q;
 }
-// música -> peças: cada nota vira uma peça na própria tecla. Nota a menos de meia batida da anterior toca sozinha, junto com ela
-function partitura(mus) {
-  const l = notas(mus), P = mus.pulso, total = Math.ceil(l.fim / P - 1e-9), uma = [];
-  for (const n of l.lista) { const s = n.b / P, d = n.d / P, i = daNota(n.m + mus.tr), u = uma.at(-1); if (u && s - u.s < .5 - 1e-6) u.junto.push([s - u.s, i]); else uma.push({ i, s, len: d >= 2 ? Math.min(3, d) - .2 : 0, curta: d < 1, junto: [] }); }
-  return Array.from({ length: mus.r || 1 }, (_, v) => uma.map((p) => ({ ...p, s: p.s + v * total }))).flat();
-}
+// música sorteada -> peças. Cada nota da melodia é uma peça, na própria tecla
 function gerar() {
-  while (geradoAte < agora + 10) {
-    const qual = sortear(), mus = MUSICAS[qual], M = montar(mus), ini = geradoAte, n = ++tocadas, novas = partitura(mus).map((p) => ({ ...p, s: ini + p.s, pisca: Math.random() * 4 }));
-    const longe = (i, de, ate) => novas.every((t) => t.s + Math.max(1, t.len) <= de + .01 || t.s >= ate - .01 || Math.abs(TECLADO[t.i].pos - TECLADO[i].pos) >= 2); // longe das outras peças, para não apertar sem querer
-    const sobe = (de, ate, desde) => n < desde ? 0 : Math.min(ate, de + (n - desde) * .05), todas = TECLADO.map((_, i) => i);
-    for (let c = 0; c < M.batidas; c += 4) {
-      const s0 = ini + c, x = Math.random(), mao = sobe(CONFIG.maoDe, CONFIG.maoAte, CONFIG.maoNa), dorme = sobe(CONFIG.dormemDe, CONFIG.dormemAte, CONFIG.dormemNa);
-      if (x < mao) { const ac = acordeEm({ ...M, tr: mus.tr }, c).slice(1).map((m) => m % 12), op = todas.filter((i) => ac.includes(TECLADO[i].m % 12) && longe(i, s0, s0 + 1)); if (op.length) novas.push({ i: sorte(op), s: s0, len: 0, junto: [], pisca: 1 }); }
-      else if (x < mao + dorme) { const b = s0 + (Math.random() * 3 | 0), op = todas.filter((i) => !TECLADO[i].preta && longe(i, b, b + 1)); if (op.length) novas.push({ i: sorte(op), s: b, len: 0, junto: [], pisca: 0, dorme: true }); }
+  while (geradoAte < agora + 24) {
+    const qual = sortear(), M = MUSICAS[qual], ini = geradoAte, n = ++tocadas, ac = (s) => ({ acorde: M.acordes[Math.floor(s / 8)], meio: ini + Math.floor(s / 4) * 4, tr: M.tr, timbre: M.timbre });
+    const novas = M.notas.map((p) => ({ i: daNota(p.m + M.tr), s: ini + p.s, len: p.d >= 3 ? Math.min(4, p.d) - .3 : 0, pisca: Math.random() * 4, ...ac(p.s) }));
+    const longe = (i, de, ate) => novas.every((t) => t.s + Math.max(1, t.len) <= de - .9 || t.s >= ate - .01 || Math.abs(TECLADO[t.i].pos - TECLADO[i].pos) >= 2); // longe das outras peças, para não apertar sem querer
+    const sobe = (de, ate, desde) => n < desde ? 0 : Math.min(ate, de + (n - desde) * .05), mao = sobe(CONFIG.maoDe, CONFIG.maoAte, CONFIG.maoNa), dorme = sobe(CONFIG.dormemDe, CONFIG.dormemAte, CONFIG.dormemNa);
+    for (let c = 0; c < M.passos; c += 8) {
+      const x = Math.random(); if (x >= mao + dorme) continue; const b = ini + c + (x < mao ? 0 : sorte([0, 2, 4])), [r, tipo] = M.acordes[c / 8], tons = [0, tipo === "m" ? 3 : 4, 7].map((k) => (((r + M.tr + k) % 12) + 12) % 12);
+      const op = TECLADO.map((_, i) => i).filter((i) => (x < mao ? tons.includes(TECLADO[i].m % 12) : !TECLADO[i].preta) && longe(i, b, b + 2)); if (!op.length) continue;
+      novas.push({ i: sorte(op), s: b, len: 0, pisca: Math.random() * 4, ...ac(b - ini), dorme: x >= mao });
     }
-    pecas.push(...novas); faixas.push({ ini, fim: ini + M.batidas, qual, ...M, tr: mus.tr }); geradoAte = ini + M.batidas + CONFIG.intervalo;
+    pecas.push(...novas); faixas.push({ ini, fim: ini + M.passos, qual, timbre: M.timbre, titulo: M.titulo, autor: M.autor, estilo: M.estilo }); geradoAte = ini + M.passos + CONFIG.intervalo;
   }
 }
-// acorde do compasso em que está a batida b da música: [baixo, três notas do meio]
-function acordeEm(M, b) { const [r0, tipo] = M.acordes[Math.floor(b / M.bar) * M.bar], r = (((r0 + M.tr) % 12) + 12) % 12, meio = (x) => 52 + (((r + x - 52) % 12) + 12) % 12; return [36 + r, meio(0), meio(tipo === "m" ? 3 : 4), meio(7)]; }
-const faixaAgora = () => faixas.findLast((f) => f.ini <= agora + 2) || faixas[0];
+const faixaAgora = () => faixas.findLast((f) => f.ini <= agora + 4) || faixas[0];
 function comecar() {
-  ligarSom(); estado = "jogo"; agora = -3; pecas = []; faixas = []; tocadas = 0; geradoAte = 0; pontos = 0; vidas = CONFIG.vidas; faiscas = []; treme = 0; clarao = 0; batidaTocada = -1; perdao = -9; espera = 0; soltarTudo(); [descida, luz, noTempo].forEach((x) => x.fill(0)); ecos = []; gerar();
+  ligarSom(); estado = "jogo"; agora = -8; casa = -16; ultimoMeio = null; pecas = []; faixas = []; tocadas = 0; geradoAte = 0; pontos = 0; vidas = CONFIG.vidas; faiscas = []; treme = 0; clarao = 0; perdao = -9; espera = 0; soltarTudo(); [descida, luz, noTempo].forEach((x) => x.fill(0)); gerar();
   $("tela-inicio").hidden = $("janela").hidden = $("pausa").hidden = $("veu").hidden = true; cv.hidden = $("parar").hidden = false; ultimo = performance.now();
 }
 function apertar(id, i, arrastando = false) {
   soltar(id); if (estado !== "jogo") return;
   const cand = pecas.filter((t) => t.i === i && !t.ok && !t.foi && t.s - agora < CONFIG.cedo && agora - t.s < CONFIG.tarde && !(arrastando && t.dorme));
   const t = cand.reduce((a, b) => !a || Math.abs(b.s - agora) < Math.abs(a.s - agora) ? b : a, null);
-  const dedo = { i, para: piano(TECLADO[i].m, t ? 1 : .5), peca: null }; dedos.set(id, dedo);
+  const dedo = { i, para: Som.nota(TECLADO[i].m, t ? t.timbre : faixaAgora().timbre, t && !t.dorme ? 1 : .4, 0, t && t.len ? 1.8 : 1), peca: null }; dedos.set(id, dedo);
   if (!t) return;
-  if (t.dorme) { if (Math.abs(t.s - agora) < .6) { t.acordou = 1; errar(t); } return; }
-  t.ok = true; luz[i] = 1; pontos++; pulo = 1; if (Math.abs(t.s - agora) < .25) noTempo[i] = 1;
-  t.junto.forEach(([atraso, j], k) => { piano(TECLADO[j].m, .9, 2.4, Math.max(.06 * (k + 1), (t.s + atraso - agora) * batida())); ecos.push([t.s + atraso, j]); }); // no tempo da música
+  if (t.dorme) { if (Math.abs(t.s - agora) < 1) { t.acordou = 1; errar(t); } return; }
+  t.ok = true; luz[i] = 1; pontos++; pulo = 1; if (Math.abs(t.s - agora) < .4) noTempo[i] = 1;
+  harmonia(t, 0);
   if (t.len) { t.presa = true; dedo.peca = t; }
   estourar(i, 9); try { navigator.vibrate?.(8); } catch (e) { /* sem vibração */ }
 }
 function soltar(id) { const d = dedos.get(id); if (!d) return; d.para?.(); if (d.peca) d.peca.presa = false; dedos.delete(id); }
 const soltarTudo = () => { for (const id of [...dedos.keys()]) soltar(id); };
 function errar(t) {
-  t.foi = true; if (agora < perdao) return; perdao = agora + CONFIG.folego; vidas--; treme = 1; piano(38, .6, .7); piano(39, .6, .7); try { navigator.vibrate?.(70); } catch (e) { /* sem vibração */ }
+  t.foi = true; if (agora < perdao) return; perdao = agora + CONFIG.folego; vidas--; treme = 1; Som.erro(); try { navigator.vibrate?.(70); } catch (e) { /* sem vibração */ }
   if (vidas <= 0) { estado = "caiu"; tFim = 0; soltarTudo(); }
 }
 function estourar(i, n) {
@@ -244,19 +226,14 @@ function andar(dt) {
   faiscas = faiscas.filter((f) => f.vida > 0);
   if (estado === "caiu") { tFim += dt; if (tFim > 1.1) acabar(); return; }
   if (espera > 0) { espera -= dt; return; } // respiro ao voltar da pausa
-  agora += dt / batida(); gerar();
-  const b = Math.floor(agora);
-  if (b > batidaTocada && b >= 0) { // acompanhamento: baixo no primeiro tempo, acorde depois
-    batidaTocada = b; const f = faixas.find((x) => b >= x.ini && b < x.fim);
-    if (f) { const k = b - f.ini, a = acordeEm(f, k), q = k % f.bar; if (q === 0) piano(a[0], .4); else if (f.bar !== 4 || q === 2) a.slice(1).forEach((m) => piano(m, .13, 1.4)); if (k === 0 && f.ini > 0) clarao = 1; }
-  }
-  ecos = ecos.filter(([s, i]) => agora < s || !(luz[i] = .8));
+  agora += dt / batida(); gerar(); bateria();
+  if (faixas.some((f) => f.ini > 0 && agora >= f.ini && agora - dt / batida() < f.ini)) clarao = 1; // começou outra música
   for (const t of pecas) {
     if (t.presa && agora >= t.s + t.len) { t.presa = false; t.cheia = true; estourar(t.i, 14); for (const d of dedos.values()) if (d.peca === t) d.peca = null; }
     if (!t.ok && !t.foi && !t.dorme && agora - t.s >= CONFIG.tarde) { errar(t); if (estado !== "jogo") return; }
   }
-  while (faixas.length > 1 && faixas[1].ini <= agora - 4) faixas.shift();
-  pecas = pecas.filter((t) => agora < t.s + t.len + 1.2);
+  while (faixas.length > 1 && faixas[1].ini <= agora - 6) faixas.shift();
+  pecas = pecas.filter((t) => agora < t.s + t.len + 2);
 }
 
 /* ============================================================ DESENHO */
@@ -275,14 +252,14 @@ function sono(x, y, s, cor) { g.strokeStyle = cor; g.lineWidth = .34 * s; g.line
 const caixa = (x, y, w, h, r, cor) => { g.fillStyle = cor; g.beginPath(); g.roundRect(x, y, w, h, r); g.fill(); };
 function pintarPeca(t) {
   const { cor, preta } = TECLADO[t.i], tinta = cor[0] === "#2F6BFF" ? CREME : BG, w = largTecla(t.i) - (preta ? 4 : 12), x = centro(t.i) - w / 2;
-  const alta = t.len ? t.len * PXB : t.curta ? PXB * .44 : PXB * .8, y = LY - (t.s - agora) * PXB - alta, ox = centro(t.i), s = preta ? 7 : 9;
+  const alta = t.len ? t.len * PXB : PXB * .84, y = LY - (t.s - agora) * PXB - alta, ox = centro(t.i), s = preta ? 7 : 9;
   if (y > KY || y + alta < -30) return;
   if (t.dorme) { if (t.acordou) { bloco(x + (calmo.matches ? 0 : Math.sin(relogio * 60) * 4 * treme), y, w, alta, cor[0], true); olhos(ox, y + alta / 2, s * 1.2, tinta); } else { bloco(x, y, w, alta, cor[1], false); sono(ox, y + alta / 2, s, CREME); } return; }
   if (t.foi) { bloco(x, y, w, alta, cor[1], false); return; }
   if (t.ok && !t.len) return; // tocada: vira faísca
   if (t.ok && !t.presa) { if (!t.cheia) bloco(x, y, w, alta, cor[1], false); return; }
   bloco(x, y, w, alta, cor[0], true);
-  const oy = Math.min(y + alta - (t.len ? 28 : alta / 2), KY - 18); if (oy > y + 10) olhos(ox, oy, t.curta ? s * .8 : s, tinta, t.presa ? .45 : (relogio + t.pisca) % 4 < .12 ? .12 : 1);
+  const oy = Math.min(y + alta - (t.len ? 28 : alta / 2), KY - 18); if (oy > y + 10) olhos(ox, oy, s * .85, tinta, t.presa ? .45 : (relogio + t.pisca) % 4 < .12 ? .12 : 1);
 }
 function pintar() {
   const f = S * dpr; g.setTransform(f, 0, 0, f, 0, 0); g.fillStyle = BG; g.fillRect(0, 0, GW, GH);
@@ -290,7 +267,7 @@ function pintar() {
   for (let i = 0; i < BRANCAS; i++) { caixa(i * KW + 2, -30, KW - 4, KY + 26, 14, "#171129"); if (luz[i]) { g.globalAlpha = luz[i] * .22; caixa(i * KW + 2, -30, KW - 4, KY + 26, 14, TECLADO[i].cor[0]); g.globalAlpha = 1; } }
   // linha de referência: atrás das peças; acende na cor da peça que está chegando
   caixa(4, LY - 2, GW - 8, 5, 2.5, "rgba(255,246,230,.8)");
-  for (const t of pecas) { const f = t.ok || t.foi || t.dorme ? 0 : 1 - Math.abs(t.s - agora) / .8, w = largTecla(t.i) - (TECLADO[t.i].preta ? 4 : 12); if (f > 0) { g.globalAlpha = f; caixa(centro(t.i) - w / 2, LY - 3, w, 7, 3.5, TECLADO[t.i].cor[0]); g.globalAlpha = 1; } }
+  for (const t of pecas) { const f = t.ok || t.foi || t.dorme ? 0 : 1 - Math.abs(t.s - agora) / 1.3, w = largTecla(t.i) - (TECLADO[t.i].preta ? 4 : 12); if (f > 0) { g.globalAlpha = f; caixa(centro(t.i) - w / 2, LY - 3, w, 7, 3.5, TECLADO[t.i].cor[0]); g.globalAlpha = 1; } }
   g.save(); g.beginPath(); g.rect(-20, -40, GW + 40, KY + 40); g.clip();
   for (const t of pecas) if (!TECLADO[t.i].preta) pintarPeca(t);
   for (const t of pecas) if (TECLADO[t.i].preta) pintarPeca(t);
@@ -320,8 +297,8 @@ function pintar() {
   g.save(); g.translate(GW / 2, 25); const e = 1 + pulo * .14; g.scale(e, e); g.fillStyle = CREME; g.font = "800 32px Unbounded, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(pontos, 0, 0); g.restore();
   const fx = faixaAgora(), andou = Math.max(0, Math.min(1, (agora - fx.ini) / (fx.fim - fx.ini)));
   caixa(GW / 2 - 90, 46, 180, 7, 3.5, "#2A2347"); caixa(GW / 2 - 90, 46, Math.max(7, 180 * andou), 7, 3.5, ROSA[0]);
-  const some = Math.min(1, (agora - fx.ini + 2) * 2, (fx.ini + 6 - agora) / 1.5); // nome da música, só no começo dela
-  if (some > 0) { g.globalAlpha = some; g.font = "600 13px Unbounded, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; const nome = fx.titulo + (fx.autor.startsWith("tradicional") ? "" : ", " + fx.autor), w = g.measureText(nome).width + 26; caixa(GW / 2 - w / 2, 58, w, 26, 13, "rgba(15,11,30,.86)"); g.fillStyle = CREME; g.fillText(nome, GW / 2, 71.5); g.globalAlpha = 1; }
+  const some = Math.min(1, (agora - fx.ini + 4), (fx.ini + 12 - agora) / 3); // nome da música, só no começo dela
+  if (some > 0) { g.globalAlpha = some; g.font = "600 13px Unbounded, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; const nome = fx.titulo, w = g.measureText(nome).width + 26; caixa(GW / 2 - w / 2, 58, w, 26, 13, "rgba(15,11,30,.86)"); g.fillStyle = CREME; g.fillText(nome, GW / 2, 71.5); g.globalAlpha = 1; }
   for (let i = 0; i < CONFIG.vidas; i++) { const x = GW - 124 + i * 36, viva = i < vidas; caixa(x, 13, 31, 28, 9, viva ? "#FFC629" : "#3A3160"); if (viva) olhos(x + 15.5, 27, 5, BG); else sono(x + 15.5, 26, 5, CREME); }
 }
 function quadro(t) {

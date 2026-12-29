@@ -1,13 +1,13 @@
-// node tecladinho/ferramentas/testar-musicas.js  -> confere a escrita e a montagem das músicas
-const { MUSICAS, notas, montar } = require("../musicas.js"); let ruim = 0; const erro = (m, t) => { ruim++; console.log("ERRO", m.t, "|", t); };
-if (new Set(MUSICAS.map((m) => m.t)).size !== MUSICAS.length) erro({ t: "lista" }, "título repetido");
+// node tecladinho/ferramentas/testar-musicas.js  -> confere as músicas
+global.window = {}; require("../som.js"); const { TIMBRE, BATE } = window.TECLADINHO_SOM, { MUSICAS } = require("../musicas.js");
+let ruim = 0; const erro = (m, t) => { ruim++; console.log("ERRO", m.titulo, "|", t); };
+if (new Set(MUSICAS.map((m) => m.titulo)).size !== MUSICAS.length) erro({ titulo: "lista" }, "título repetido");
+for (const [n, p] of Object.entries(BATE)) if (p.some((x) => x.length !== 16)) erro({ titulo: n }, "bateria sem 16 casas");
 for (const m of MUSICAS) {
-  const n = notas(m), tam = m.compasso || m.bar * m.pulso, x = montar(m), al = x.pecas.flatMap((p) => p.notas.map((q) => q[1]));
-  n.barras.forEach(([a, b], i) => { const d = b - a; if (Math.abs(d - tam) > 1e-6) erro(m, `compasso ${i + 1} tem ${d}, devia ter ${tam}`); });
-  if (n.lista.length * (m.r || 1) !== al.length) erro(m, `entraram ${n.lista.length} notas e saíram ${al.length}`);
-  if (Math.min(...al) < 52 || Math.max(...al) > 91) erro(m, `altura fora do piano: ${Math.min(...al)} a ${Math.max(...al)}`);
-  x.pecas.forEach((p, i) => { const s = x.pecas[i + 1]; if (s && s.s < p.s + p.d) erro(m, `peças em cima uma da outra na batida ${p.s}`); if (p.notas[0][0] !== 0) erro(m, "peça sem nota no toque"); });
-  if (!x.acordes[0]) erro(m, "sem acorde");
-  console.log(m.t.padEnd(30), String(x.pecas.length).padStart(3), "peças", String(x.batidas).padStart(3), "batidas", String(x.pecas.filter((p) => p.d > 1).length).padStart(3), "compridas ", Math.min(...al) + "-" + Math.max(...al));
+  const al = m.notas.map((n) => n.m + m.tr), lo = Math.min(...al), hi = Math.max(...al);
+  if (m.passos % 8) erro(m, "compasso incompleto"); if (m.acordes.length !== m.passos / 8) erro(m, `${m.acordes.length} acordes para ${m.passos / 8} compassos`);
+  if (!TIMBRE[m.timbre] || !BATE[m.estilo]) erro(m, "timbre ou bateria não existe"); if (lo < 52 || hi > 91) erro(m, `altura ${lo} a ${hi}`);
+  m.notas.forEach((n, i) => { const p = m.notas[i + 1]; if (!Number.isInteger(n.s) || !Number.isInteger(n.d)) erro(m, `nota fora do passo em ${n.s}`); if (p && p.s < n.s + n.d) erro(m, `notas juntas em ${n.s}`); });
+  console.log(m.titulo.padEnd(36), m.estilo.padEnd(10), String(m.notas.length).padStart(4), "notas", String(m.passos).padStart(4), "passos", (m.notas.length / m.passos).toFixed(2), lo + "-" + hi, "vão", hi - lo);
 }
 console.log(MUSICAS.length, "músicas,", ruim, "erros"); process.exit(ruim ? 1 : 0);
