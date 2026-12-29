@@ -96,6 +96,8 @@ O Tuntum tem oito músicas (baião, funk, samba, xote, frevo, maracatu, brega e 
 - `tuntum/motor.js`: monta as fases e cuida das regras. Não desenha nem toca. Mudar `montar()` muda todas as fases já sorteadas, então rode o gerador de novo.
 - `tuntum/musicas.js`: batida, acordes, melodia e som de cada música.
 - `tuntum/fases.js`: 448 fases (8 por música e nível). Gerado por `node tuntum/ferramentas/gerar.js`, que faz um robô jogar cada fase e confere a dificuldade.
+- **Ranking desligado** desde 28/12/2026, enquanto está em teste (`CONFIG.ranking: false`): não pede conta e não grava nada. Ao religar, carregue o banco na tela inicial, para não travar na primeira queda.
+- O fundo é liso e a resolução do desenho vai até 2x, para rodar bem em celular simples.
 - `?musica=frevo` e `?nivel=5` são para teste: sem conta e sem ranking.
 
 No Cobogó, cada casa da grade tem 4 quartos, porque uma peça pode ocupar metade dela na diagonal. As peças e a chance de cada uma ficam em `FORMAS`; elas crescem conforme a pessoa fecha linhas (o máximo chega na linha 20), e as três da vez sempre têm um jeito de encaixar. Pontos em `CONFIG.pontosPorLinha`: uma linha vale 10, duas de uma vez 30, três 60. A partida em andamento fica guardada no aparelho.

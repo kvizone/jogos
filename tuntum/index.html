@@ -93,7 +93,7 @@ h2 { font-size: 28px; line-height: 36px; font-weight: 800; }
     <img class="marca" src="img/prismo.svg" alt="prismo" width="104" height="24" />
   </section>
   <section id="tela-jogo" class="tela" hidden>
-    <canvas id="campo" role="img" aria-label="Uma pecinha corre sobre um equalizador. Toque na tela ou aperte a barra de espaço para pular."></canvas>
+    <canvas id="campo" role="img" aria-label="Uma pecinha corre sobre colunas coloridas. Toque na tela ou aperte a barra de espaço para pular."></canvas>
     <div id="pct" aria-label="Pontos">0</div>
     <div id="trilho"><div id="barra"></div></div>
     <button class="voltar" type="button" id="btn-parar" aria-label="Parar"></button>
@@ -122,6 +122,7 @@ const CONFIG = {
   textos: { caiu: "Tropeçou!", recorde: "Novo recorde!" },
   // pontos. Tudo é multiplicado pelo número da música na sequência: na 2ª música vale x2, na 3ª x3...
   pontos: { toque: 10, noPonto: 20, nota: 10, chegou: 200 }, // noPonto: acertou bem no meio do amarelo
+  ranking: false,      // em teste: não pede conta, não grava e não mostra ranking. true liga de volta (e recoloque o Tuntum no RANKS_EASY do aplicativo)
   volume: .8,
   tremida: 9,          // força da tremida quando cai
   recomeca: 1.1,       // segundos até a próxima música depois de cair (dá tempo de ler os pontos)
@@ -238,7 +239,7 @@ function aoAcontecer(o, d) {
     estado = "caiu"; parado = 0; treme = 1; seguidos = 0; vibrar([25, 30, 45]);
     if (saida && ac) { saida.gain.setValueAtTime(1, ac.currentTime); saida.gain.linearRampToValueAtTime(0, ac.currentTime + .06); saida = null; } Som.cai();
     estilhacar(E.X, Math.max(-1, E.y), ROSA, 14, 7.5, 2); estilhacar(E.X, Math.max(-1, E.y), CREME, 5, 5, 2);
-    fechou(); letras.push({ fixo: true, t: 0, dura: 1.1, txt: bateu ? T1.recorde : pontos.toLocaleString("pt-BR") });
+    fechou(); letras = letras.filter((q) => !q.fixo); if (pontos) letras.push({ fixo: true, t: 0, dura: 1.1, txt: bateu ? T1.recorde : pontos.toLocaleString("pt-BR") });
   } else if (o === "fim") {
     estado = "chegou"; parado = 0; confete = 1; somar(CONFIG.pontos.chegou); letras.push({ fixo: true, t: 0, dura: 1.4, txt: "+" + CONFIG.pontos.chegou * musica }); vibrar([20, 40, 20, 40, 60]);
     for (let i = 0; i < 5; i++) estilhacar(E.X + i * 1.4 - 1.5, 2 + i % 3, Object.values(CORES)[i], 9, 7, 3);
@@ -271,7 +272,7 @@ function medir() {
   const p = $("palco"); p.style.height = H + "px"; p.style.transform = `scale(${e}) translate(-50%, -50%)`;
   // a janela do final é fixa, mas dentro do palco: precisa cobrir a tela inteira
   const j = $("janela").style, sx = (w / e - 390) / 2, sy = (h / e - H) / 2; j.inset = `${-sy}px ${-sx}px`;
-  dens = Math.min((devicePixelRatio || 1) * e, 3); tela.width = Math.round(W * dens); tela.height = Math.round(H * dens); tela.style.width = W + "px"; tela.style.left = (390 - W) / 2 + "px";
+  dens = Math.min((devicePixelRatio || 1) * e, 2); tela.width = Math.round(W * dens); tela.height = Math.round(H * dens); tela.style.width = W + "px"; tela.style.left = (390 - W) / 2 + "px";
   chao = Math.max(430, Math.round(116 + (H - 190) * .62)); PX = 96 + (W - 390) * .3; sprites = {};
   for (const k in CORES) sprites[k] = fazer(67, (c) => { c.shadowColor = CORES[k]; c.shadowBlur = 15 * dens; c.fillStyle = CORES[k]; c.beginPath(); c.roundRect(14, 14, L, L, 10); c.fill(); });
   sprites.eu = fazer(90, (c) => { c.shadowColor = ROSA; c.shadowBlur = 18 * dens; c.fillStyle = ROSA; corpo(c, 45, 67); c.fill(); });
@@ -287,11 +288,6 @@ function desenhar(ms) {
   g.setTransform(dens, 0, 0, dens, 0, 0); g.clearRect(0, 0, W, H); g.save(); g.beginPath(); g.rect(0, 116, W, H - 116 - 60); g.clip();
   if (treme > 0 && mexe) g.translate((Math.random() - .5) * treme * CONFIG.tremida, (Math.random() - .5) * treme * CONFIG.tremida);
   const a = Math.floor(X - PX / P - 1), b = Math.ceil(X + (W - PX) / P + 1), cima = Math.ceil((chao - 116) / P), baixo = Math.ceil((H - 60 - chao) / P);
-  // o fundo é um equalizador apagado, que acende na batida
-  for (let c = a; c <= b; c++) {
-    const nivel = 2 + 3.2 * Math.abs(Math.sin(c * 1.7) * Math.sin(c * .6 + Math.floor(X / 2) * 1.3)) + pulso * 1.6;
-    for (let r = -baixo + 1; r <= cima; r++) { g.fillStyle = r > 0 && r < nivel ? `rgba(120, 100, 220, ${.09 + pulso * .09})` : "rgba(120, 100, 220, .065)"; casa(px(c) - L / 2, py(r)); }
-  }
   // pilha de quadradinhos: a ponta brilha, o resto vai apagando
   function pilha(c, r, lado, cor, toque) {
     const x = px(c), d = (afunda.get(c) || 0) * 9 * lado, topo = lado > 0 ? py(r) + d : py(r) - L + d - 5, n = lado > 0 ? baixo + r : cima - r + 1;
@@ -351,7 +347,7 @@ function quadro(ms) {
    RANKING DO MÊS (../ranking.js): vale a melhor sequência sem cair
    ============================================================ */
 const T1 = CONFIG.textos;
-const Ranking = TESTE ? null : window.PRISMO_RANKING.criar({ id: "tuntum", login: true, quantos: 10, exemplo: [["BIA", 6840], ["TOMAS", 5120], ["NINA", 3970], ["LEO", 2860], ["RAFA", 2310], ["DUDA", 1640], ["IVO", 980], ["MEL", 720], ["ZECA", 460], ["LIA", 210]], som: () => Som.botao() });
+const Ranking = TESTE || !CONFIG.ranking ? null : window.PRISMO_RANKING.criar({ id: "tuntum", login: true, quantos: 10, exemplo: [["BIA", 6840], ["TOMAS", 5120], ["NINA", 3970], ["LEO", 2860], ["RAFA", 2310], ["DUDA", 1640], ["IVO", 980], ["MEL", 720], ["ZECA", 460], ["LIA", 210]], som: () => Som.botao() });
 /* ============================================================
    TELAS E BOTÕES
    ============================================================ */
