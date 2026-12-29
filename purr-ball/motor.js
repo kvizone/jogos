@@ -8,16 +8,17 @@
   const AJUSTE = {
     // o que cada fase traz: gatos na fila, tipos de gato, velocidade e quantos de cada bola especial
     fases: [
-      { n: 14, tipos: 4, vel: 8 },
-      { n: 17, tipos: 4, vel: 11, rato: 3, novo: "rato" },
-      { n: 20, tipos: 5, vel: 16, rato: 2, novo: "siames" },
-      { n: 24, tipos: 5, vel: 23, rato: 3, novelo: 4, novo: "novelo" },
-      { n: 28, tipos: 6, vel: 31, rato: 3, novelo: 3, novo: "tricolor" },
-      { n: 32, tipos: 6, vel: 40, rato: 3, novelo: 3, caixa: 5, novo: "caixa" },
-      { n: 36, tipos: 7, vel: 50, rato: 4, novelo: 4, caixa: 4, novo: "pelado" },
-      { n: 40, tipos: 7, vel: 60, rato: 4, novelo: 4, caixa: 5, relogio: 3, novo: "relogio" },
+      { n: 14, tipos: 4, vel: 10 },
+      { n: 17, tipos: 4, vel: 13.5, rato: 3, novo: "rato" },
+      { n: 20, tipos: 5, vel: 19.5, rato: 2, novo: "siames" },
+      { n: 24, tipos: 5, vel: 28, rato: 3, novelo: 4, novo: "novelo" },
+      { n: 28, tipos: 6, vel: 36, rato: 3, novelo: 3, novo: "tricolor" },
+      { n: 32, tipos: 6, vel: 44, rato: 3, novelo: 3, caixa: 5, novo: "caixa" },
+      { n: 36, tipos: 7, vel: 51, rato: 4, novelo: 4, caixa: 4, novo: "pelado" },
+      { n: 40, tipos: 7, vel: 58, rato: 4, novelo: 4, caixa: 5, relogio: 3, novo: "relogio" },
     ],
-    depois: { n: 4, vel: 11, especiais: .5 }, // da fase 9 em diante, quanto sobe a cada fase
+    depois: { n: 4, vel: 8, especiais: .5 }, // da fase 9 em diante, quanto sobe a cada fase
+    encolhe: { comeca: 4, ritmo: .005, minimo: .35 }, // depois de 4 segundos por gato da fase, a caixinha vem vindo pelo caminho: perde 0,5% dele por segundo, até sobrar 35%
     par: .45,            // chance de o gato novo repetir o anterior (nunca chegam três iguais)
     ajuda: [1, .65, .05, 0], // chance de vir um gato que já tem dupla: no começo, o mínimo, quanto cai por fase e o empurrão no fim da fase
     chega: .3,           // a fila entra correndo até esta parte da trilha
@@ -26,9 +27,10 @@
     pontosRato: 50,      // por rato espantado pelo trio. Rato que nasceu de um tiro vale 0, para ninguém ganhar ponto criando rato
     pontosEspecial: 20,  // por gato que o cachorro leva e por rato que o queijo atrai
     embalo: 20,          // do 3º acerto seguido em diante: 20, 40, 60... até 200
-    segundoSalvo: 10,    // bônus no fim da fase por segundo abaixo do tempo de referência
-    referencia: 2.4,     // segundos por gato da fase
-    cota: 4, resto: .1,  // depois de tirar 4 vezes os gatos da fase, trio e cachorro valem só 10%. Senão compensa enrolar sem terminar a fase
+    bonusFase: 100,      // terminar a fase vale isto vezes o número dela
+    segundoSalvo: 15,    // e mais isto por segundo abaixo do tempo de referência
+    referencia: 3.4,     // segundos por gato da fase
+    cota: 2.5, resto: .1, // depois de tirar 2,5 vezes os gatos da fase, trio e cachorro valem só 10%. Senão compensa enrolar sem terminar a fase
     maxRatos: 6,         // acima disso o rato atingido não se multiplica
     alarme: 2.6,         // quanto dura a correria do despertador
     correria: 5,         // quantas vezes mais rápido
@@ -70,7 +72,7 @@
       const lado = ax >= GATA.x ? 1 : -1, ox = GATA.x + lado * OMBRO; let dx = (ax - ox) * lado, dy = ay - ALTURA; const d = Math.hypot(dx, dy) || 1; dx = Math.max(.5, dx / d); dy /= d; const e = Math.hypot(dx, dy);
       const px = ox + lado * dx / e * BRACO, py = ALTURA + dy / e * BRACO; return { lado, px, py, x: px + lado * 15, y: py + 14 };
     }
-    return { nome, P, FIM, GATA, em, mao, porta: [Math.max(45, Math.min(345, em(FIM + 13)[0])), em(FIM + 13)[1]] }; // porta: onde fica a caixinha de transporte
+    return { nome, P, FIM, GATA, em, mao, S, porta: (s = FIM) => { const p = em(s + 13); return [Math.max(45, Math.min(345, p[0])), Math.max(134, p[1])]; } }; // porta: onde fica a caixinha de transporte
   }
   const MAPAS = ORDEM.map(tracar), ENTRA = 40; // antes de ENTRA o gato está fora da tela
 
@@ -79,7 +81,7 @@
     const j = { fila: [], chegando: [], pontos: 0, tempo: 0, tempoFase: 0, fase, estado: "aviso", t: 0, tiros: [], agora: null, proximo: null, recarga: 0, seguidos: 0, alarme: 0, eventos: [], fim: false, margem: 0,
       conta: { tiros: 0, trios: 0, maiorCadeia: 0, maiorEmbalo: 0, gatos: 0, ratos: 0, nasceram: 0 }, tirados: 0 };
     // o caminho desta fase. A velocidade acompanha o tamanho dele, para a fase não ficar mais fácil só porque o caminho é mais longo
-    let em, FIM, mao; const abrirMapa = () => { j.mapa = MAPAS[(j.fase - 1) % MAPAS.length]; ({ em, FIM, mao } = j.mapa); }; abrirMapa();
+    let em, FIM, mao; const abrirMapa = () => { j.mapa = MAPAS[(j.fase - 1) % MAPAS.length]; ({ em, FIM, mao } = j.mapa); j.fimAgora = FIM; }; /* fimAgora: onde a caixinha está. Vem para trás quando a fase demora */ abrirMapa();
     const onde = (b) => { if (b.lido !== b.s) { b.lido = b.s; b.xy = em(b.s); } return b.xy; };
     let ids = 1, juntas = [], correndo = true, desdeEspecial = 0, guardado = null;
     const avisa = (tipo, d = {}) => j.eventos.push({ tipo, ...d });
@@ -128,7 +130,7 @@
     j.trocar = () => { if (j.estado !== "jogo" || j.fim || !j.agora || !j.proximo) return false; [j.agora, j.proximo] = [j.proximo, j.agora]; avisa("troca"); return true; };
 
     /* ---- mira e tiro ---- */
-    function bateEm(x, y) { let m = -1, d = 40; for (let i = 0; i < j.fila.length; i++) { const b = j.fila[i]; if (b.some || b.s < ENTRA || b.s > FIM - 4) continue; const p = onde(b), e = Math.hypot(p[0] - x, p[1] - y); if (e < d) { d = e; m = i; } } return m; }
+    function bateEm(x, y) { let m = -1, d = 40; for (let i = 0; i < j.fila.length; i++) { const b = j.fila[i]; if (b.some || b.s < ENTRA || b.s > j.fimAgora - 4) continue; const p = onde(b), e = Math.hypot(p[0] - x, p[1] - y); if (e < d) { d = e; m = i; } } return m; }
     const fora = (x, y) => x < -30 - j.margem || x > 420 + j.margem || y < -90 || y > 850;
     // o que o tiro acertaria. A tela não mostra: só os testes e o simulador usam
     j.mirar = (ax, ay) => {
@@ -178,9 +180,14 @@
     j.velocidade = () => {
       const f = j.fila.length ? j.fila[0].s / FIM : 0, v = j.dados().vel * FIM / MAPAS[0].FIM;
       if (correndo && f < A.chega && j.chegando.length) return 900;
-      correndo = false; if (j.alarme > 0) return v * (f > .9 ? 1 : A.correria);
-      return (f > .86 ? v * .7 : v) + (j.chegando.length ? Math.max(0, A.perto - f) * 900 : 0);
+      correndo = false; if (j.alarme > 0) return v * (f * FIM > j.fimAgora * .9 ? 1 : A.correria);
+      return (f * FIM > j.fimAgora * .86 ? v * .7 : v) + (j.chegando.length ? Math.max(0, A.perto - f) * 900 : 0);
     };
+    // a caixinha vem vindo pelo caminho: quem demora fica com menos espaço
+    function encolher() {
+      const E = A.encolhe, u = 1 - Math.max(0, j.tempoFase - E.comeca * j.dados().n) * E.ritmo; if (u >= 1) return;
+      if (j.fimAgora === FIM) avisa("encolheu"); j.fimAgora = FIM * Math.max(E.minimo, u);
+    }
     const colada = (i) => Math.abs(j.fila[i].s - j.fila[i + 1].s - D) < 1.5;
     function passoFila(dt) {
       const f = j.fila, v = j.velocidade() * dt; if (j.alarme > 0) { j.alarme -= dt; if (j.alarme <= 0) avisa("dormiram"); }
@@ -221,9 +228,9 @@
         const c = f.filter((b) => b.t === "caixa"); if (c.length) { c.forEach((b) => { b.t = "gato"; b.nova = j.tempo; avisa("abriu", { s: b.s, k: b.k }); }); conferirMunicao(); }
         else { f.forEach((b, i) => Object.assign(b, { some: 1e-6, vez: i, nivel: 1, grupo: f[0].id, jeito: "corre" })); avisa("fugiram", { de: f.filter((b) => b.t === "rato").map((b) => em(b.s)) }); }
       }
-      if (f[0] && !f[0].some && f[0].s >= FIM) { j.fim = true; j.estado = "fim"; j.tiros = []; guardado = null; return avisa("caiu"); }
+      if (f[0] && !f[0].some && f[0].s >= j.fimAgora) { j.fim = true; j.estado = "fim"; j.tiros = []; guardado = null; return avisa("caiu"); }
       if (!f.length && !j.chegando.length) {
-        const sobra = Math.max(0, j.dados().n * A.referencia - j.tempoFase), bonus = Math.round(sobra * A.segundoSalvo); somar(bonus);
+        const sobra = Math.max(0, j.dados().n * A.referencia - j.tempoFase), bonus = A.bonusFase * j.fase + Math.round(sobra * A.segundoSalvo); somar(bonus);
         j.estado = "limpou"; j.t = 0; j.alarme = 0; guardado = null; j.tiros = []; avisa("limpou", { bonus, fase: j.fase, tempo: j.tempoFase });
       }
     }
@@ -232,7 +239,7 @@
       if (j.fim) return; j.t += dt;
       if (j.estado === "aviso") { if (j.t >= A.aviso) j.comecarFase(); return; }
       if (j.estado === "limpou") { if (j.t >= A.limpou) { j.estado = "aviso"; j.t = 0; j.fase++; abrirMapa(); j.agora = j.proximo = null; avisa("fase", { fase: j.fase }); } return; }
-      j.tempo += dt; j.tempoFase += dt; passoTiros(dt); passoFila(dt);
+      j.tempo += dt; j.tempoFase += dt; encolher(); passoTiros(dt); passoFila(dt);
     };
     j.A = A; return j;
   }

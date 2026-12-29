@@ -8,6 +8,7 @@ const TEXTOS = {
     caixa: ["Caixa", "Junte três gatos ao lado para abrir"], pelado: ["Pelado", "Chegou o último gato"], relogio: ["Despertador", "Não atire nele! Ele acorda todo mundo"],
   },
   depois: "Mais rápido!",
+  encolheu: "A caixinha está vindo! Termine a fase",
   cota: "Termine a fase! Agora o trio vale menos",
   dica: { queijo: "Queijo! Atrai todos os ratos", cachorro: { laranja: "Caramelo! Leva todos os laranjas", preto: "Cachorro preto! Leva todos os pretos", branco: "Cachorro branco! Leva todos os brancos" } },
 };
@@ -136,6 +137,7 @@ function ouvir() {
     case "comecou": $("aviso").hidden = true; break;
     case "atirou": jogou = relogio; vibrar(8); if (e.t === "gato") { Som.miau(e.k); Som.joga(); if (tiros++ % 4 === 0) { const l = e.lado; efeito(.7, (u) => letreiro("miau", G0.x - l * 46, 306, 100, quica(u * 5), u > .7 ? (1 - u) / .3 : 1)); } } else { Som.joga(); $("dica").hidden = true; dicaAte = -9; } break;
     case "pegou": pegou = relogio; if (j.agora && j.agora.t !== "gato") { const d = TEXTOS.dica[j.agora.t]; mostrarDica(typeof d === "string" ? d : d[j.agora.k]); } break;
+    case "encolheu": mostrarDica(TEXTOS.encolheu); Som.perigo(); break;
     case "cota": mostrarDica(TEXTOS.cota); break;
     case "troca": Som.troca(); pegou = relogio; vibrar(6); break;
     case "entrou": Som.entra(); break;
@@ -162,33 +164,36 @@ function ouvir() {
 function mostrarDica(t) { $("dica").textContent = t; $("dica").hidden = false; dicaAte = relogio + 2.6; }
 function passo(dt) {
   relogio += dt; j.passo(dt); ouvir(); if (dicaAte > 0 && relogio > dicaAte) { dicaAte = -9; $("dica").hidden = true; }
-  if (!j.fim) { if (j.fila[0] && j.estado === "jogo" && j.fila[0].s > TR.FIM * .86 && relogio > bateu) { bateu = relogio + .6; Som.perigo(); } }
+  if (!j.fim) { if (j.fila[0] && j.estado === "jogo" && j.fila[0].s > j.fimAgora * .86 && relogio > bateu) { bateu = relogio + .6; Som.perigo(); } }
   else { // a fila corre inteira para dentro da caixinha
-    corre = Math.min(2200, corre + 1300 * dt); for (const b of j.fila) b.s += corre * dt; const n = j.fila.filter((b) => b.s > TR.FIM + 10).length; if (n > engolidas) { if (n - engolidas > 1 || n % 2) Som.engole(); engolidas = n; }
+    corre = Math.min(2200, corre + 1300 * dt); for (const b of j.fila) b.s += corre * dt; const n = j.fila.filter((b) => b.s > j.fimAgora + 10).length; if (n > engolidas) { if (n - engolidas > 1 || n % 2) Som.engole(); engolidas = n; }
     if (caiu > 0 && relogio - caiu > 2) { caiu = -1; mostrarFim(); }
   }
   // pose da gata: a pata do lado da mira segura o filhote
-  const m = TR.mao(mira.x, mira.y), lx = (m.px - G0.x) / G0.k + 180, ly = (m.py - G0.y) / G0.k + 560, f = Math.max(0, 1 - (relogio - jogou) / .16) * 34, a = Math.atan2(mira.y - m.y, mira.x - m.x), h = { ...SAPECA, ...(j.fim ? SUSTO : humor && relogio < humorAte ? humor : null) }, frente = j.fila[0] ? j.fila[0].s / TR.FIM : 0;
+  const m = TR.mao(mira.x, mira.y), lx = (m.px - G0.x) / G0.k + 180, ly = (m.py - G0.y) / G0.k + 560, f = Math.max(0, 1 - (relogio - jogou) / .16) * 34, a = Math.atan2(mira.y - m.y, mira.x - m.x), h = { ...SAPECA, ...(j.fim ? SUSTO : humor && relogio < humorAte ? humor : null) }, frente = j.fila[0] ? j.fila[0].s / j.fimAgora : 0;
   if (frente > .86 && !j.fim && relogio > humorAte) Object.assign(h, { mk: -.5, mo: .25, den: 0, ld: -20, le: -28, bd: -8, be: -8 });
   if (h.ex === undefined) { const D = { dx: 268, dy: 505, df: 1, ex: 92, ey: 505, ef: 1 }; if (m.lado > 0) { D.dx = lx + Math.cos(a) * f; D.dy = ly + Math.sin(a) * f; D.db = -.4; } else { D.ex = lx + Math.cos(a) * f; D.ey = ly + Math.sin(a) * f; D.eb = -.4; } Object.assign(h, D); }
   h.px = lim((mira.x - G0.x) / 160, -1, 1) * 12; h.py = lim((mira.y - 400) / 260, -1, 1) * 11; if (!h.hr) h.hr = lim((mira.x - G0.x) / 160, -1, 1) * 6; gJogo.estado(h); gJogo.passo(dt);
 }
 function pintarFundo() {
-  fundo = document.createElement("canvas"); const antes = g; papel(fundo, LARG, ALT); A.raios(0, 0, LARG, ALT, OX + G0.x, OY + 420, A.VD, A.VD2); g.translate(OX, OY);
-  g.strokeStyle = A.TR; g.lineWidth = 57; g.lineCap = g.lineJoin = "round"; g.beginPath(); { const p = TR.em(-OX - 60); g.moveTo(p[0], p[1]); }; for (const p of TR.P) g.lineTo(p[0], p[1]); g.stroke(); g = antes;
+  fundo = document.createElement("canvas"); const antes = g; papel(fundo, LARG, ALT); A.raios(0, 0, LARG, ALT, OX + G0.x, OY + 420, A.VD, A.VD2); g = antes;
+}
+function caminho() { // só até onde a caixinha está: quando ela vem vindo, o caminho some atrás dela
+  g.strokeStyle = A.TR; g.lineWidth = 57; g.lineCap = g.lineJoin = "round"; g.beginPath(); let p = TR.em(-OX - 60); g.moveTo(p[0], p[1]);
+  for (let i = 0; i < TR.P.length && TR.S[i] <= j.fimAgora; i++) g.lineTo(TR.P[i][0], TR.P[i][1]); p = TR.em(j.fimAgora); g.lineTo(p[0], p[1]); g.stroke();
 }
 function peca(b, i) {
-  if (b.some) return; let e = 1, [x, y] = TR.em(b.s); if (b.s > TR.FIM) e = 1 - (b.s - TR.FIM) / 26; if (e <= 0 || x < -OX - 40 || x > 430 + OX) return;
+  if (b.some) return; let e = 1, [x, y] = TR.em(b.s); if (b.s > j.fimAgora) e = 1 - (b.s - j.fimAgora) / 26; if (e <= 0 || x < -OX - 40 || x > 430 + OX) return;
   const n = b.nova === undefined ? 9 : j.tempo - b.nova; if (n < .35) e *= 1 + .3 * Math.sin(lim(n / .35) * Math.PI) * (1 - n / .35); if (b.de && n < .1) { x = mix(b.de[0], x, n / .1); y = mix(b.de[1], y, n / .1); }
   const bal = CALMO ? 0 : .07 * Math.sin(b.s / 34 + b.id), v = j.alarme > 0 ? (CALMO ? 0 : .12 * Math.sin(relogio * 40 + b.id)) : bal; let s;
   if (b.t === "rato") s = PECA.rato(); else if (b.t === "relogio") s = PECA.relogio(); else if (b.t === "caixa") s = PECA.caixa(); else if (b.preso) s = PECA.novelo(b.k);
-  else { const perto = b.s > TR.FIM * .86; s = PECA.gato(b.k, j.alarme > 0 || j.fim || perto && i < 2 ? "susto" : n < .5 || perto ? "n" : "dorme"); }
+  else { const perto = b.s > j.fimAgora * .86; s = PECA.gato(b.k, j.alarme > 0 || j.fim || perto && i < 2 ? "susto" : n < .5 || perto ? "n" : "dorme"); }
   por(s, x, y, e, v);
 }
 function municao(q, x, y, e, alto) { if (!q) return; if (q.t === "queijo") por(PECA.queijo(20), x, y + 6, e, -.1); else if (q.t === "cachorro") por(PECA.cao(q.k, 20), x, y, e); else por(alto ? PECA.rosto(q.k) : PECA.pend(q.k), x, y, e); }
 function desenharJogo() {
   const cv = $("mesa"); papel(cv, LARG, ALT); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(fundo, 0, 0); const k = U * DPR; g.setTransform(k, 0, 0, k, OX * k, OY * k);
-  const f0 = j.fila[0] ? j.fila[0].s / TR.FIM : 0, perigo = j.estado !== "limpou" && f0 > .86; A.vet(TR.porta[0] + (perigo && !CALMO ? 1.6 * Math.sin(relogio * 38) : 0), TR.porta[1], .76 * (perigo && !CALMO ? 1 + .03 * Math.sin(relogio * 9) : 1));
+  const f0 = j.fila[0] ? j.fila[0].s / j.fimAgora : 0, perigo = j.estado !== "limpou" && f0 > .86, porta = TR.porta(j.fimAgora); caminho(); A.vet(porta[0] + (perigo && !CALMO ? 1.6 * Math.sin(relogio * 38) : 0), porta[1], .76 * (perigo && !CALMO ? 1 + .03 * Math.sin(relogio * 9) : 1));
   const jogando = j.estado === "jogo";
   for (let i = j.fila.length - 1; i >= 0; i--) peca(j.fila[i], i);
   const m = TR.mao(mira.x, mira.y);
