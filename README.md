@@ -18,8 +18,8 @@ Cada jogo fica numa pasta própria, com um `index.html` que roda sozinho no nave
 | Blocos 2 (no estilo Easy Prismy, 60 segundos, ganha quem pontua mais; não é o Blocos em pixel art) | `tetris2/` | https://www.prismo.space/jogos/tetris2/ |
 | Fry Fly (a batata escorrega até a saída antes do óleo; quebra-cabeça em fases, no estilo Easy Prismy) | `fry-fly/` | https://www.prismo.space/jogos/fry-fly/ |
 | Buuuuuh! (a batatinha escorrega por 50 labirintos escuros, e cada um forma um desenho) | `buuuuuh/` | https://www.prismo.space/jogos/buuuuuh/ |
-| Escala (ex-Tecladinho; tocar nas cores que descem, no ritmo; em pé; 5 colunas; 7 clássicas; em teste, sem card na Easy Prismy) | `escala/` | https://www.prismo.space/jogos/escala/ |
-| Pianinho (ex-Tecladinho 2; peças que caem em um teclado de piano com teclas pretas; deitado; 7 clássicas; em teste, sem card na Easy Prismy) | `pianinho/` | https://www.prismo.space/jogos/pianinho/ |
+| Escala (ex-Tecladinho; tocar nas cores que descem, no ritmo; em pé; 5 colunas; 7 clássicas; em teste: aparece no aplicativo, sem card na Easy Prismy) | `escala/` | https://www.prismo.space/jogos/escala/ |
+| Pianinho (ex-Tecladinho 2; peças que caem em um teclado de piano com teclas pretas; deitado; 7 clássicas; em teste: aparece no aplicativo, sem card na Easy Prismy) | `pianinho/` | https://www.prismo.space/jogos/pianinho/ |
 | Tuntum (pular na batida da música, com voo e gravidade invertida: cinco músicas, uma nova a cada queda; em teste, sem card na Easy Prismy) | `tuntum/` | https://www.prismo.space/jogos/tuntum/ |
 | Toc da gata (fila de bolinhas estilo Zuma: a gata pega uma da própria fila e joga de volta; em teste, sem card na Easy Prismy) | `toc-da-gata/` | https://www.prismo.space/jogos/toc-da-gata/ |
 | Purr Ball (a gata atira filhotes na fila: três iguais saem, com ratos, novelos, caixas e despertador; estilo Zuma, com a gata; em teste, sem card no site nem no aplicativo) | `purr-ball/` | https://www.prismo.space/jogos/purr-ball/ |
@@ -156,7 +156,7 @@ Em pé no celular (no computador, a pista fica no meio). Login e ranking do mês
 - **Regra da Karla (28/12/2026):** toda nota é uma peça que a pessoa toca. O jogo não toca nota nenhuma sozinho, só a bateria. O baixo e o acorde saem junto com a peça tocada.
 - **Pontos:** 1 por peça acertada, comprida ou não. Vale a melhor partida do mês. O ranking mostra 10 (`quantos: 10` no `ranking.js`; nos outros jogos continua 5).
 - **Velocidade:** sobe a cada ponto, sem degrau, de `CONFIG.lenta` até perto de `CONFIG.rapida`. `folegoDaSubida` maior deixa a subida mais lenta.
-- **Dificuldade:** 3 vidas. Dorminhocas a partir da 2ª música (`dormemNa`) e duplas desde a 1ª, a cada meio compasso (`duplaDe`, `duplaAte`), unidas por um risco.
+- **Dificuldade:** 3 vidas. Dorminhocas a partir da 2ª música (`dormemNa`) e duplas desde a 1ª, a cada meio compasso (`duplaDe`, `duplaAte`), sem risco ligando as peças (a Karla pediu para tirar).
 - **Linha de referência:** mostra a hora certa de tocar (o pé da peça encosta nela). Não tira vida: o erro continua sendo a peça sair da tela. Altura em `CONFIG.linha`.
 - **Músicas:** `escala/musicas.js`. São 7 clássicas em domínio público com batida nova: Na Gruta do Rei da Montanha, Korobeiniki, Für Elise, Quinta Sinfonia, Primavera, The Entertainer e Pequena Serenata Noturna. Sucesso atual só entra com licença. A ordem é sorteada, e todas tocam antes de repetir. As anteriores estão no histórico (commit `c044d47`).
 - **Som:** `escala/som.js` tem os timbres e as batidas (house, funk, piseiro, trap...). Tudo sintetizado, sem gravação.
@@ -165,7 +165,7 @@ Em pé no celular (no computador, a pista fica no meio). Login e ranking do mês
 
 ## Pianinho
 
-Versão mais difícil, deitada, com um teclado de dó a mi (10 brancas e 7 pretas). Regras, login, pontos, vidas e pausa iguais aos do Escala, com ranking próprio (`jogos/pianinho-AAAA-MM`).
+Versão mais difícil, deitada, com um teclado de dó a mi (10 brancas e 7 pretas). São 5 vidas (no Escala, 3). Regras, login, pontos e pausa iguais aos do Escala, com ranking próprio (`jogos/pianinho-AAAA-MM`).
 
 - Cada nota cai na própria tecla. Apertar uma tecla sem peça só toca a nota, sem punição.
 - A distância da linha até o teclado é a folga para atraso (`CONFIG.tarde`, em passos): quando a peça chega ao teclado, vira erro.

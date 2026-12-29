@@ -249,7 +249,6 @@ function pintar() {
   // linha de referência: atrás das peças; acende na cor da peça que está chegando
   const ly = linha(); caixa(4, ly - 2, GW - 8, 5, 2.5, "rgba(255,246,230,.8)");
   for (const t of pecas) { const f = t.ok || t.foi || t.dorme ? 0 : 1 - Math.abs(t.s - agora) / 1.3; if (f > 0) { g.globalAlpha = f; caixa(t.i * CW + 5, ly - 3, CW - 10, 7, 3.5, COR[t.i][0]); g.globalAlpha = 1; } }
-  for (const t of pecas) if (t.par && !t.ok && !t.foi && !t.par.ok && !t.par.foi) { const a = Math.min(t.i, t.par.i), z = Math.max(t.i, t.par.i), y = base(t) - (PXB - 6) / 2; if (y > -20 && y < GH + 20) caixa((a + .5) * CW, y - 4, (z - a) * CW, 8, 4, "rgba(255,246,230,.55)"); } // risco que une a dupla
   for (const t of pecas) pintarPeca(t);
   for (let i = 0; i < COLUNAS; i++) if (noTempo[i]) { const e = 1 - noTempo[i]; g.globalAlpha = noTempo[i]; caixa(i * CW + 5 - e * 8, ly - 3 - e * 7, CW - 10 + e * 16, 7 + e * 14, 3.5 + e * 7, CREME); g.globalAlpha = 1; } // acertou bem na hora
   for (const p of faiscas) { g.save(); g.globalAlpha = Math.min(1, p.vida * 1.5); g.translate(p.x, p.y); g.rotate(p.g); const r = p.r * p.vida; caixa(-r, -r, 2 * r, 2 * r, r * .5, p.cor); g.restore(); }

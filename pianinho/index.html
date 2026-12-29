@@ -85,7 +85,7 @@ h2 { font: 800 28px/36px Unbounded; } #total { font: 800 60px/72px Unbounded; ma
 const CONFIG = {
   // velocidade: segundos de cada passo (8 por compasso). Vai de "lenta" para perto de "rapida" a cada ponto, sem degrau
   lenta: .4, rapida: .2, folegoDaSubida: 220, // em pontos. Maior = demora mais para acelerar. 75 pontos: .34. 150: .30. 300: .25
-  vidas: 3,
+  vidas: 5,
   folego: 4,            // depois de um erro, passos em que outro erro não tira vida
   cedo: 1.4, tarde: 1.1, // folga do toque, em passos. "tarde" também é a distância da linha até o teclado, onde a peça some e vira erro
   linhas: 5.2,          // quantos passos cabem entre o topo e o teclado
@@ -274,7 +274,6 @@ function pintar() {
   caixa(4, LY - 2, GW - 8, 5, 2.5, "rgba(255,246,230,.8)");
   for (const t of pecas) { const f = t.ok || t.foi || t.dorme ? 0 : 1 - Math.abs(t.s - agora) / 1.3, w = largTecla(t.i) - (TECLADO[t.i].preta ? 4 : 12); if (f > 0) { g.globalAlpha = f; caixa(centro(t.i) - w / 2, LY - 3, w, 7, 3.5, TECLADO[t.i].cor[0]); g.globalAlpha = 1; } }
   g.save(); g.beginPath(); g.rect(-20, -40, GW + 40, KY + 40); g.clip();
-  for (const t of pecas) if (t.par && !t.ok && !t.foi && !t.par.ok && !t.par.foi) { const a = centro(t.i), z = centro(t.par.i); caixa(Math.min(a, z), LY - (t.s - agora) * PXB - PXB * .42 - 3, Math.abs(a - z), 6, 3, "rgba(255,246,230,.55)"); } // risco que une a dupla
   for (const t of pecas) if (!TECLADO[t.i].preta) pintarPeca(t);
   for (const t of pecas) if (TECLADO[t.i].preta) pintarPeca(t);
   g.restore();
@@ -305,7 +304,7 @@ function pintar() {
   caixa(GW / 2 - 90, 46, 180, 7, 3.5, "#2A2347"); caixa(GW / 2 - 90, 46, Math.max(7, 180 * andou), 7, 3.5, ROSA[0]);
   const some = Math.min(1, (agora - fx.ini + 4), (fx.ini + 12 - agora) / 3); // nome da música, só no começo dela
   if (some > 0) { g.globalAlpha = some; g.font = "600 13px Unbounded, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; const nome = fx.titulo, w = g.measureText(nome).width + 26; caixa(GW / 2 - w / 2, 58, w, 26, 13, "rgba(15,11,30,.86)"); g.fillStyle = CREME; g.fillText(nome, GW / 2, 71.5); g.globalAlpha = 1; }
-  for (let i = 0; i < CONFIG.vidas; i++) { const x = GW - 124 + i * 36, viva = i < vidas; caixa(x, 13, 31, 28, 9, viva ? "#FFC629" : "#3A3160"); if (viva) olhos(x + 15.5, 27, 5, BG); else sono(x + 15.5, 26, 5, CREME); }
+  for (let i = 0; i < CONFIG.vidas; i++) { const x = GW - 16 - (CONFIG.vidas - i) * 36, viva = i < vidas; caixa(x, 13, 31, 28, 9, viva ? "#FFC629" : "#3A3160"); if (viva) olhos(x + 15.5, 27, 5, BG); else sono(x + 15.5, 26, 5, CREME); }
 }
 function quadro(t) {
   requestAnimationFrame(quadro); const dt = Math.min(.05, (t - ultimo) / 1000); ultimo = t;
