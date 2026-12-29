@@ -1,11 +1,12 @@
 // Tuntum: monta as fases e cuida das regras. Não desenha nem toca nada.
-// O jogo (index.html) e o gerador de desafios (ferramentas/gerar.js) usam este mesmo arquivo.
+// O jogo (index.html) e o gerador de fases (ferramentas/gerar.js) usam este mesmo arquivo.
+// Cada música é um ritmo com a sua batida, acordes e melodia (musicas.js).
 // Atenção: mudar montar() muda TODAS as fases já sorteadas. Depois rode: node tuntum/ferramentas/gerar.js
 //
 // Medidas: X em colunas (2 colunas = 1 batida); altura em quadradinhos, contada do chão. O teto fica a ALTO quadradinhos.
 (function (raiz) {
   "use strict";
-  const ALTO = 6, ENTRADA = 4, BLOCO = 16, BLOCOS = 10;
+  const ALTO = 6, ENTRADA = 4, BLOCO = 16, BLOCOS = 13;
   const FOLGA = 0.22;      // quanto dá para errar antes ou depois do amarelo, em colunas
   const PULO = 1.6;        // altura do pulo
   const NO_PONTO = 0.17;   // toque perfeito
@@ -26,15 +27,20 @@
     funk: { medio: [[0, 3, 6, 12], [0, 6, 10, 12]], dificil: [[0, 3, 6, 10, 12, 14], [0, 3, 6, 8, 10, 12]] },
     samba: { medio: [[0, 3, 7, 12], [2, 5, 8, 12]], dificil: [[0, 3, 5, 7, 10, 12, 14], [0, 3, 5, 8, 10, 13]] },
     xote: { medio: [[0, 4, 6, 8, 12], [0, 6, 8, 14]], dificil: [[0, 4, 6, 8, 12, 14], [0, 2, 4, 8, 10, 12]] },
+    frevo: { medio: [[0, 2, 6, 8, 12], [0, 4, 7, 12]], dificil: [[0, 2, 4, 7, 10, 12, 14], [0, 2, 6, 8, 10, 13]] },
+    maracatu: { medio: [[0, 5, 8, 13], [0, 3, 6, 11]], dificil: [[0, 3, 5, 8, 11, 13], [0, 3, 6, 9, 11, 14]] },
+    brega: { medio: [[0, 4, 7, 10, 12], [0, 3, 6, 10]], dificil: [[0, 2, 4, 7, 10, 12], [0, 3, 6, 8, 11, 14]] },
+    axe: { medio: [[0, 3, 6, 10, 13], [0, 4, 8, 11]], dificil: [[0, 3, 6, 8, 11, 13], [0, 3, 5, 8, 10, 13]] },
   };
+  const ANDA = { baiao: 0, funk: 6, samba: -2, xote: -7, frevo: 9, maracatu: -5, brega: 4, axe: 2 }; // cada um tem a sua pressa, em batidas por minuto
   const NOMES = Object.keys(RITMOS), CORES = ["azul", "verde", "ceu", "laranja", "lilas"];
 
-  // nivel: 1 (segunda, mais leve) a 7 (domingo, mais difícil)
-  function montar(semente, nivel) {
+  // nivel: 1 (mais leve) a 7 (mais difícil)
+  function montar(semente, nivel, ritmo) {
     const r = sorte(semente), um = (l) => l[Math.floor(r() * l.length)];
-    const ritmo = um(NOMES), bpm = [104, 108, 112, 116, 120, 125, 130][nivel - 1] + Math.floor(r() * 5) - 2;
-    const surpresas = r() < .5 ? { 3: "voa", 6: "gira" } : { 3: "gira", 6: "voa" };
-    if (nivel >= 6) surpresas[8] = r() < .5 ? "voa" : "gira";
+    const bpm = [104, 108, 112, 116, 120, 125, 130][nivel - 1] + ANDA[ritmo] + Math.floor(r() * 5) - 2;
+    const surpresas = r() < .5 ? { 3: "voa", 6: "gira", 9: "voa" } : { 3: "gira", 6: "voa", 9: "gira" };
+    if (nivel >= 6) surpresas[11] = r() < .5 ? "voa" : "gira";
 
     // 1. onde ficam os toques
     const toques = []; let livre = 0, volta = false;
@@ -130,6 +136,6 @@
     return E;
   }
 
-  const M = { ALTO, ENTRADA, BLOCO, FOLGA, sorte, montar, partida, pe };
+  const M = { NOMES, ALTO, ENTRADA, BLOCO, FOLGA, sorte, montar, partida, pe };
   if (typeof module !== "undefined" && module.exports) module.exports = M; else raiz.TUNTUM = M;
 })(this);

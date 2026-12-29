@@ -1,12 +1,11 @@
-// Sorteia os desafios do dia do Tuntum e grava tuntum/desafios.js.   Uso: node tuntum/ferramentas/gerar.js [quantos]
+// Sorteia as fases do Tuntum e grava tuntum/fases.js.   Uso: node tuntum/ferramentas/gerar.js [quantas por música e nível]
 // Cada fase é conferida de dois jeitos:
 //   1. um robô joga a fase inteira, com o motor de verdade. Se ele não chega ao fim, a fase vai fora
-//   2. a chance de uma pessoa com bom ritmo terminar em uma tentativa precisa cair na faixa do dia da semana
+//   2. a chance de uma pessoa com bom ritmo terminar em uma tentativa precisa cair na faixa do nível
 const fs = require("fs"), path = require("path"), M = require("../motor.js");
-const QUANTOS = +process.argv[2] || 730;
-const PRIMEIRO = Date.UTC(2026, 11, 27) / 864e5; // um domingo
-// faixa de chance por nível (1 = segunda ... 7 = domingo)
-const FAIXA = [0, [.50, .70], [.42, .58], [.34, .50], [.27, .42], [.21, .34], [.15, .26], [.09, .19]];
+const QUANTAS = +process.argv[2] || 8;
+// faixa de chance por nível, do 1 (mais leve) ao 7
+const FAIXA = [0, [.42, .66], [.33, .52], [.25, .42], [.18, .33], [.13, .25], [.08, .18], [.04, .12]];
 const ERRO_MS = 70; // quanto a pessoa simulada erra o tempo do toque (desvio padrão)
 
 const erf = (x) => { const t = 1 / (1 + .3275911 * x), y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - .284496736) * t + .254829592) * t * Math.exp(-x * x); return y; };
@@ -46,16 +45,18 @@ function chance(f, r) {
 module.exports = { robo, chance, chanceVoo };
 if (require.main !== module) return;
 
-const lista = [], notas = {}, r = M.sorte(18), fora = { robo: 0, faixa: 0 }; let s = 1;
-for (let d = 0; d < QUANTOS; d++) {
-  const nivel = d % 7 === 0 ? 7 : d % 7, [a, b] = FAIXA[nivel];
-  for (let t = 0; ; t++, s++) {
-    if (t > 400) throw new Error("nível " + nivel + ": nenhuma fase na faixa");
-    const f = M.montar(s, nivel); if (!robo(f)) { fora.robo++; continue; }
-    const p = chance(f, r); if (p < a || p > b) { fora.faixa++; continue; }
-    lista.push(s++); (notas[nivel] = notas[nivel] || []).push([p, f.toques.length, f.bpm, f.ritmo]); break;
-  }
+const fases = {}, r = M.sorte(18); let fora = 0;
+for (let nivel = 1; nivel <= 7; nivel++) {
+  const [a, b] = FAIXA[nivel], l = []; fases[nivel] = {};
+  M.NOMES.forEach((ritmo, q) => {
+    const boas = []; for (let s = nivel * 1e5 + q * 1e4; boas.length < QUANTAS; s++) {
+      if (s % 1e4 > 3000) throw new Error(ritmo + " nível " + nivel + ": não achei fases na faixa");
+      const f = M.montar(s, nivel, ritmo); if (!robo(f)) { fora++; continue; } const p = chance(f, r); if (p < a || p > b) { fora++; continue; }
+      boas.push(s); l.push([p, f.toques.length, f.bpm, f.fim * 30 / f.bpm]);
+    }
+    fases[nivel][ritmo] = boas;
+  });
+  const m = (i) => l.reduce((x, y) => x + y[i], 0) / l.length; console.log("nível", nivel, "| termina", Math.round(m(0) * 100) + "% das tentativas |", Math.round(m(1)), "toques |", Math.round(m(2)), "bpm |", Math.round(m(3)), "segundos");
 }
-fs.writeFileSync(path.join(__dirname, "../desafios.js"), `// Gerado por ferramentas/gerar.js. Uma semente por dia, a partir de 27/12/2026 (domingo). Não edite à mão.\nwindow.TUNTUM_DESAFIOS = { primeiroDia: ${PRIMEIRO}, lista: ${JSON.stringify(lista)} };\n`);
-console.log(lista.length, "desafios. Fora:", fora);
-for (const n in notas) { const l = notas[n], m = (i) => l.reduce((x, y) => x + y[i], 0) / l.length; console.log("nível", n, "| termina", Math.round(m(0) * 100) + "% das tentativas |", Math.round(m(1)), "toques |", Math.round(m(2)), "bpm |", [...new Set(l.map((x) => x[3]))].join(" ")); }
+fs.writeFileSync(path.join(__dirname, "../fases.js"), "// Gerado por ferramentas/gerar.js: sementes por nível e por música. Não edite à mão.\nwindow.TUNTUM_FASES = " + JSON.stringify(fases) + ";\n");
+console.log("Fora:", fora);

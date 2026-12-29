@@ -82,8 +82,8 @@ h2 { font: 800 28px/36px Unbounded; } #total { font: 800 60px/72px Unbounded; ma
 "use strict";
 /* ============================================================ AJUSTES */
 const CONFIG = {
-  // velocidade: segundos entre uma peça e a próxima. Começa em "lenta" e vai encostando em "rapida" aos poucos, sem degrau
-  lenta: .64, rapida: .22, folegoDaSubida: 420, // folegoDaSubida: maior = demora mais para acelerar
+  // velocidade: segundos entre uma peça e a próxima. Começa em "lenta" e vai encostando em "rapida" a cada ponto, sem degrau
+  lenta: .64, rapida: .22, folegoDaSubida: 150, // em pontos. Maior = demora mais para acelerar. 30 pontos: .56. 75: .47. 150: .37. 300: .28
   vidas: 3,
   folego: 2,            // depois de um erro, batidas em que outro erro não tira vida
   linhas: 4.2,          // quantas peças cabem na altura da tela
@@ -144,7 +144,7 @@ const local = (e) => girada ? [e.clientY / S, (innerWidth - e.clientX) / S] : [e
 /* ============================================================ PARTIDA */
 let estado = "inicio", agora = 0, pecas = [], faixas = [], tocadas = 0, geradoAte = 0, espera = 0, pontos = 0, vidas = 3, pulo = 0, faiscas = [], treme = 0, tFim = 0, clarao = 0, ultimo = 0, relogio = 0, batidaTocada = -1, perdao = -9, anterior = -1;
 const luz = [0, 0, 0, 0], noTempo = [0, 0, 0, 0], dedos = new Map(); // dedo -> { para, peca }
-const batida = () => CONFIG.rapida + (CONFIG.lenta - CONFIG.rapida) * Math.exp(-Math.max(0, agora) / CONFIG.folegoDaSubida);
+const batida = () => CONFIG.rapida + (CONFIG.lenta - CONFIG.rapida) * Math.exp(-pontos / CONFIG.folegoDaSubida);
 const linha = () => GH * CONFIG.linha, base = (t) => linha() - (t.s - agora) * PXB, altura = (t) => t.d * PXB - 6; // pé da peça; na hora certa ele encosta na linha
 const sorte = (l) => l[Math.random() * l.length | 0];
 // sorteio: as 30 tocam todas antes de repetir, e a ordem continua de uma partida para a outra

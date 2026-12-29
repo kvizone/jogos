@@ -4,8 +4,8 @@
 (function (raiz) {
   "use strict";
   const AJUSTE = {
-    velocidade: 15,      // unidades por segundo no começo
-    acelera: .24,        // quanto a velocidade sobe a cada segundo de partida
+    velocidade: 16,      // unidades por segundo no começo
+    acelera: 1.15,       // quanto a velocidade sobe com os pontos: soma isto vezes a raiz dos pontos (100 pontos = +11, 1.000 = +36, 5.000 = +81)
     cores: [[0, 4], [900, 5]], // a partir de quantos pontos entra mais uma cor
     par: .3,             // chance de a bolinha nova repetir a cor da anterior (nunca chegam três iguais)
     perto: .34,          // a fila corre até esta parte da trilha, para nunca ficar vazia
@@ -54,7 +54,7 @@
 
     const colada = (i) => Math.abs(j.fila[i].s - j.fila[i + 1].s - D) < 1.5; // a bolinha i encosta na de trás
     const velocidade = () => {
-      const f = j.fila.length ? j.fila[0].s / FIM : 0, v = A.velocidade + A.acelera * j.tempo;
+      const f = j.fila.length ? j.fila[0].s / FIM : 0, v = A.velocidade + A.acelera * Math.sqrt(j.pontos);
       return (f > .87 ? v * .75 : v) + Math.max(0, A.perto - f) * (j.tempo < 3 ? 1900 : 520);
     };
 

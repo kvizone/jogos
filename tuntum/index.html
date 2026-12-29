@@ -26,23 +26,18 @@ button:focus-visible { outline: 3px solid var(--creme); outline-offset: 3px; }
 .capa { flex: none; display: block; width: 390px; height: 243px; margin: 0 -24px; }
 .voltar { position: absolute; z-index: 1; display: grid; place-items: center; width: 44px; height: 44px; }
 #tela-inicio .voltar { left: 14px; top: 14px; border-radius: 50%; background: #0f0b1e; }
-#dia { font-size: 13px; line-height: 18px; margin-bottom: 4px; }
 h1 { font-size: 57px; font-weight: 800; line-height: 66px; letter-spacing: -.02em; }
 .passos { flex: none; width: 362px; margin: 0 -10px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; text-align: center; font-size: 13px; line-height: 18px; }
 .passos svg { overflow: visible; }
 .passos p { margin-top: 8px; }
 .aviso-nome { color: #ff8db1 !important; margin-bottom: 8px; }
 .marca { flex: none; display: block; width: 104px; height: 24px; }
-#semana { flex: none; display: flex; gap: 6px; margin-bottom: 14px; }
-#semana button { width: 43px; height: 44px; border-radius: 14px; background: #2a2347; font-size: 14px; }
-#semana [aria-pressed="true"] { background: var(--verde); color: #0f0b1e; }
 #campo { position: absolute; top: 0; height: 100%; touch-action: none; }
 #pct { position: absolute; left: 60px; top: 28px; width: 270px; text-align: center; font-size: 40px; line-height: 52px; font-weight: 800; letter-spacing: -.02em; pointer-events: none; }
 #pct.sobe { animation: sobe .25s; }
 @keyframes sobe { 40% { transform: scale(1.12); } }
 #trilho { position: absolute; left: 24px; top: 92px; width: 342px; height: 10px; border-radius: 5px; background: #2a2347; pointer-events: none; }
 #barra { min-width: 10px; width: 0; height: 10px; border-radius: 5px; background: var(--rosa); box-shadow: 0 0 14px rgba(255, 46, 126, .8); }
-#recorde { position: absolute; top: -4px; width: 4px; height: 18px; margin-left: -2px; border-radius: 2px; background: var(--creme); }
 #tela-jogo .voltar { left: 9px; top: 32px; }
 #tela-jogo .marca { position: absolute; bottom: 22px; pointer-events: none; }
 .janela { position: fixed; inset: 0; z-index: 5; display: grid; place-items: center; background: rgba(15, 11, 30, .66); }
@@ -50,7 +45,6 @@ h1 { font-size: 57px; font-weight: 800; line-height: 66px; letter-spacing: -.02e
 @keyframes surge { from { transform: translateY(40px) scale(.96); opacity: 0; } }
 h2 { font-size: 28px; line-height: 36px; font-weight: 800; }
 #total { margin-top: 4px; font-size: 50px; line-height: 60px; font-weight: 800; letter-spacing: -.02em; color: #ff5c98; text-shadow: 0 0 22px rgba(255, 46, 126, .7); }
-#quedas { font-size: 14px; line-height: 20px; }
 #ranking li.eu { color: #0f0b1e; box-shadow: 0 0 18px rgba(61, 255, 143, .45); }
 #ranking .recado button { background: var(--vazio) !important; }
 .botoes { width: 100%; display: flex; gap: 10px; margin-top: 16px; }
@@ -75,7 +69,6 @@ h2 { font-size: 28px; line-height: 36px; font-weight: 800; }
 <path d="M352 62q6 7 12 0M370 62q6 7 12 0" fill="none" stroke="#0F0B1E" stroke-width="3.5" stroke-linecap="round"/>
 </svg>
     <div class="folga"></div>
-    <p id="dia"></p>
     <h1>tuntum</h1>
     <div class="folga"></div>
     <div class="passos">
@@ -92,18 +85,17 @@ h2 { font-size: 28px; line-height: 36px; font-weight: 800; }
 <rect x="63" y="31" width="27" height="28" rx="8" fill="#3DFF8F" style="filter: drop-shadow(0 0 8px rgba(61,255,143,.6))"/><rect x="63" y="62" width="27" height="28" rx="8" fill="#1E5A45"/>
 <g transform="rotate(14 45 62)"><path d="M32 58a13 13 0 0 1 26 0v11a5 5 0 0 1-5 5h-16a5 5 0 0 1-5-5z" fill="#FF2E7E" style="filter: drop-shadow(0 0 8px rgba(255,46,126,.7))"/><path d="M37 59q3 4 6 0M47 59q3 4 6 0" fill="none" stroke="#0F0B1E" stroke-width="2.200" stroke-linecap="round"/></g>
 <path d="M45 8v18M38 20l7 7 7-7" fill="none" stroke="#FFF6E6" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/>
-</svg><p>Caiu no vão,<br>volta para<br>o começo</p></div>
+</svg><p>Caiu, muda<br>a música e<br>zera tudo</p></div>
     </div>
     <div class="folga" style="flex-grow:2"></div>
-    <div id="semana" role="group" aria-label="Dia da semana" hidden></div>
     <button id="btn-jogar" class="btn" type="button">Jogar</button>
     <div class="folga" style="flex-grow:1.6"></div>
     <img class="marca" src="img/prismo.svg" alt="prismo" width="104" height="24" />
   </section>
   <section id="tela-jogo" class="tela" hidden>
     <canvas id="campo" role="img" aria-label="Uma pecinha corre sobre um equalizador. Toque na tela ou aperte a barra de espaço para pular."></canvas>
-    <div id="pct">0%</div>
-    <div id="trilho"><div id="barra"></div><i id="recorde" hidden></i></div>
+    <div id="pct" aria-label="Pontos">0</div>
+    <div id="trilho"><div id="barra"></div></div>
     <button class="voltar" type="button" id="btn-parar" aria-label="Parar"></button>
     <img class="marca" src="img/prismo.svg" alt="" width="104" height="24" />
   </section>
@@ -111,13 +103,13 @@ h2 { font-size: 28px; line-height: 36px; font-weight: 800; }
     <div class="cartao" role="dialog" aria-modal="true" aria-labelledby="titulo-fim">
       <h2 id="titulo-fim"></h2>
       <p id="total"></p>
-      <p id="quedas" hidden></p>
       <div class="botoes"><button id="btn-denovo" class="btn" type="button">Jogar de novo</button><button id="btn-sair" class="btn" type="button" data-voltar>Sair</button></div>
     </div>
   </div>
 </main>
-<script src="motor.js"></script>
-<script src="desafios.js"></script>
+<script src="motor.js?v=2"></script>
+<script src="fases.js?v=1"></script>
+<script src="musicas.js?v=1"></script>
 <script src="/jogos/nomes.js"></script>
 <script src="/jogos/easy.js"></script>
 <script src="/jogos/ranking.js?v=5"></script>
@@ -127,41 +119,32 @@ h2 { font-size: 28px; line-height: 36px; font-weight: 800; }
    AJUSTES. As regras (pulo, voo, folga do toque) e os trechos das fases ficam no motor.js
    ============================================================ */
 const CONFIG = {
-  textos: { dia: "Desafio do dia, ", fim: "Arrasou!", caiu: "Tropeçou!", semQueda: "sem cair", queda: "queda", quedas: "quedas" },
+  textos: { caiu: "Tropeçou!", recorde: "Novo recorde!" },
+  // pontos. Tudo é multiplicado pelo número da música na sequência: na 2ª música vale x2, na 3ª x3...
+  pontos: { toque: 10, noPonto: 20, nota: 10, chegou: 200 }, // noPonto: acertou bem no meio do amarelo
   volume: .8,
   tremida: 9,          // força da tremida quando cai
-  recomeca: .7,        // segundos até recomeçar depois de cair
+  recomeca: 1.1,       // segundos até a próxima música depois de cair (dá tempo de ler os pontos)
 };
-// ?semana: escolher qualquer fase da primeira semana, para testar. Não pede conta, não guarda e não vale ranking.   ?dia=5: abre o desafio 5
-const Q = new URLSearchParams(location.search), DEMO = Q.has("demo"), SEMANA = Q.has("semana") || Q.has("dia");
-const $ = (id) => document.getElementById(id), T = window.TUNTUM, D = window.TUNTUM_DESAFIOS;
+// ?musica=frevo ou ?nivel=5: para testar. Não pede conta e não vale ranking
+const Q = new URLSearchParams(location.search), DEMO = Q.has("demo"), TESTE = Q.has("musica") || Q.has("nivel");
+const $ = (id) => document.getElementById(id), T = window.TUNTUM, FASES = window.TUNTUM_FASES, { MUSICAS, acorde, nota: notaDaVez } = window.TUNTUM_MUSICAS;
 const calmo = matchMedia("(prefers-reduced-motion: reduce)");
 
 /* ============================================================
-   DESAFIO DO DIA (vira à meia-noite de Brasília)
+   SORTEIO: as oito músicas tocam todas antes de repetir, e a ordem continua de uma partida para a outra
    ============================================================ */
-const diaAgora = () => Math.floor((Date.now() - 10800000) / 864e5);
-let dia = diaAgora(), numero = 0, fase = null;
-function escolher(n) {
-  const t = D.lista.length; numero = ((n % t) + t) % t;
-  fase = T.montar(D.lista[numero], numero % 7 === 0 ? 7 : numero % 7);
+const CHAVE = "tuntum_prismo_fila"; let sacola = [], anterior = "", fase = null;
+try { const g = JSON.parse(localStorage.getItem(CHAVE) || "null"); if (g) { sacola = g.sacola.filter((m) => MUSICAS[m]); anterior = g.anterior; } } catch (e) { /* ignora */ }
+function sortear() {
+  if (!sacola.length) { sacola = T.NOMES.slice(); for (let i = sacola.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [sacola[i], sacola[j]] = [sacola[j], sacola[i]]; } if (sacola[0] === anterior) sacola.push(sacola.shift()); }
+  anterior = sacola.shift(); try { localStorage.setItem(CHAVE, JSON.stringify({ sacola, anterior })); } catch (e) { /* ignora */ }
+  return anterior;
 }
-const nomeDoDia = (d) => { const x = new Date(d * 864e5); return x.getUTCDate() + " " + ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"][x.getUTCMonth()]; };
-// o que a pessoa já fez hoje, guardado no aparelho
-const CHAVE = "tuntum_prismo_hoje"; let hoje = null, chave = ""; // cada conta tem o seu: tuntum_prismo_hoje:NOME
-const chaveDaConta = () => { const n = window.PRISMO_NOMES ? window.PRISMO_NOMES.meuNome() : ""; return n ? CHAVE + ":" + n : CHAVE; };
-function abrirDia() {
-  dia = diaAgora(); if (!SEMANA) escolher(dia - D.primeiroDia);
-  chave = chaveDaConta();
-  try {
-    if (chave !== CHAVE && !SEMANA && !DEMO) { const v = localStorage.getItem(CHAVE); if (v) { if (!localStorage.getItem(chave)) localStorage.setItem(chave, v); localStorage.removeItem(CHAVE); } } // de quando não separava por conta
-    hoje = SEMANA || DEMO ? null : JSON.parse(localStorage.getItem(chave) || "null");
-  } catch (e) { hoje = null; }
-  if (!hoje || hoje.dia !== dia) hoje = { dia, melhor: 0, quedas: 0, fim: false };
-  $("dia").textContent = SEMANA ? "Teste, fase " + numero : CONFIG.textos.dia + nomeDoDia(dia);
+function novaFase() {
+  const nivel = Math.min(7, musica + (TESTE ? Math.max(0, (+Q.get("nivel") || 1) - 1) : 0)), m = MUSICAS[Q.get("musica")] ? Q.get("musica") : sortear(), l = FASES[nivel][m];
+  fase = T.montar(l[Math.floor(Math.random() * l.length)], nivel, m);
 }
-function guardar() { if (!SEMANA && !DEMO) try { localStorage.setItem(chave, JSON.stringify(hoje)); } catch (e) { /* ignora */ } }
-
 /* ============================================================
    SOM (Web Audio, sempre ligado). A música é tocada coluna por coluna, no relógio do áudio
    ============================================================ */
@@ -197,51 +180,46 @@ const Som = {
   cai() { nota("sawtooth", 330, agora(), .45, .24, 1200, 60, mestre); chiado(agora(), .3, .22, 500, "lowpass", mestre); },
 };
 const st = (n) => Math.pow(2, n / 12);
-const BAIXO = [55, 43.65, 65.41, 49], ACORDE = [[220, 261.6, 329.6], [220, 261.6, 349.2], [196, 261.6, 329.6], [196, 246.9, 293.7]];
-const MELODIA = [440, 523.3, 587.3, 659.3, 784, 659.3, 587.3, 523.3, 440, 587.3, 784, 880, 784, 659.3, 523.3, 587.3];
-// em 8 colunas (4 batidas): bumbo, caixa, baixo, acorde. Cada ritmo do motor.js tem o seu
-const BATIDAS = {
-  baiao: { bumbo: [0, 3], caixa: [6], baixo: [0, 3, 6], acorde: [2, 5], agudo: "triangulo" },
-  funk: { bumbo: [0, 3, 6], caixa: [4, 7], baixo: [0, 3, 6], acorde: [2], agudo: "chimbal" },
-  samba: { bumbo: [2, 6], caixa: [0, 3, 5], baixo: [0, 2, 6], acorde: [1, 4, 7], agudo: "ganza" },
-  xote: { bumbo: [0, 4], caixa: [2, 6], baixo: [0, 3, 4], acorde: [2, 6, 7], agudo: "triangulo" },
-};
+const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
 function tocarColuna(c, t) {
   if (c < 0 || c > fase.fim) return;
-  const k = st(fase.tom), q = c - T.ENTRADA, bloco = Math.floor(q / T.BLOCO), p = ((q % 8) + 8) % 8, h = ((Math.floor(q / 8) % 4) + 4) % 4, b = BATIDAS[fase.ritmo];
-  if (c === fase.fim) { [440, 523.3, 659.3, 880, 1047].forEach((f, i) => nota("triangle", f * k, t + i * .08, .8, .22)); return; }
+  const M = MUSICAS[fase.ritmo], k = st(fase.tom), q = c - T.ENTRADA, bloco = Math.floor(q / T.BLOCO), p = ((q % 8) + 8) % 8, h = ((Math.floor(q / 8) % 4) + 4) % 4, meio = bloco >= 6 && bloco < 10, parte = (meio ? M.b : M.a)[h], ac3 = acorde(parte);
+  if (c === fase.fim) { const f = acorde(M.a[0]); [f[0] + 12, f[1] + 12, f[2] + 12, f[0] + 24].forEach((m, i) => nota("triangle", hz(m) * k, t + i * .08, .8, .22)); return; }
   const col = fase.cols.get(c), voando = fase.tunel.has(c), teto = col && col.lado < 0;
-  if (b.bumbo.includes(p) && !voando || p === 0) nota("sine", 135, t, .24, .72, 0, 44);
-  if (b.caixa.includes(p) && bloco >= 0) chiado(t, .12, voando ? .1 : .22, 1500, "bandpass");
-  if (bloco >= 0 && b.baixo.includes(p)) nota("sawtooth", BAIXO[h] * k, t, .3, .28, teto ? 900 : 420);
+  if (M.bumbo.includes(p) && !voando || p === 0) nota("sine", 135, t, .24, .72, 0, 44);
+  if (M.caixa.includes(p) && bloco >= 0) chiado(t, .12, voando ? .1 : .2, 1500, "bandpass");
+  if (bloco >= 0 && M.baixo.includes(p)) nota(M.grave, hz(parte[0]) * k, t, .3, M.grave === "triangle" ? .42 : .26, teto ? 900 : 420);
   if (bloco >= 1) {
-    if (b.agudo === "triangulo") nota("triangle", 5200, t, p % 2 ? .05 : .15, p % 2 ? .035 : .06);
-    else { chiado(t, .035, p % 2 ? .05 : .09, 7000); if (b.agudo === "ganza") chiado(t + 15 / fase.bpm, .03, .04, 8000); }
+    if (M.agudo === "triangulo") nota("triangle", 5200, t, p % 2 ? .05 : .15, p % 2 ? .035 : .06);
+    else if (M.agudo === "agogo") { if ([0, 2, 3, 5, 6].includes(p)) nota("square", p === 2 || p === 5 ? 1180 : 790, t, .06, .035); }
+    else { chiado(t, .035, p % 2 ? .05 : .09, 7000); if (M.agudo === "ganza") chiado(t + 15 / fase.bpm, .03, .04, 8000); }
   }
-  if (bloco >= 2 && b.acorde.includes(p)) ACORDE[h].forEach((f) => nota("sawtooth", f * k, t, .16, .055, 1700));
+  if (bloco >= 2 && M.acorde.includes(p)) ac3.forEach((m) => nota(M.cama, hz(m) * k, t, .16, M.cama === "triangle" ? .1 : .05, meio ? 2400 : 1700));
   // no voo a música respira: só um arpejo
-  if (voando) nota("triangle", ACORDE[h][c % 3] * 2 * k, t, .22, .13);
+  if (voando) nota("triangle", hz(ac3[c % 3] + 12) * k, t, .22, .13);
   // cada toque é uma nota da melodia
-  if (fase.pulos.has(c)) { const f = MELODIA[(fase.toques.findIndex((x) => x.c === c) + fase.melodia) % 16] * k; nota(teto ? "sawtooth" : "square", f, t, .3, .15, teto ? 1500 : 2600); nota("triangle", f * 2, t, .2, .08); }
+  if (fase.pulos.has(c)) { const f = hz(notaDaVez(M, fase.toques.findIndex((x) => x.c === c) + (fase.melodia & 12), ac3, p % 4 === 0)) * k; nota(teto ? "sawtooth" : M.solo, f, t, .3, M.solo === "triangle" ? .24 : .14, teto ? 1500 : 2600); nota("triangle", f * 2, t, .2, .07); }
 }
-
 /* ============================================================
    PARTIDA
    ============================================================ */
-let E = null, estado = "inicio", tempo = 0, inicioAudio = 0, prox = 0, ultimo = 0, parado = 0, seguidos = 0, colhidas = 0;
+let E = null, estado = "inicio", tempo = 0, inicioAudio = 0, prox = 0, ultimo = 0, parado = 0, seguidos = 0, colhidas = 0, pontos = 0, musica = 1, melhor = 0, bateu = false; // musica: qual da sequência sem cair. melhor: a melhor sequência desde que abriu o jogo
 const COL = () => 30 / fase.bpm;
 // efeitos na tela
 let giro = 0, amassa = 0, treme = 0, clarao = 0, corClarao = "#fff", rastro = [], pedacos = [], aneis = [], letras = [], afunda = new Map(), confete = 0;
 function vibrar(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) { /* ignora */ } }
 
-function comecar() {
+function somar(p) { pontos += p * musica; pintarPontos(); }
+function pintarPontos() { $("pct").textContent = pontos.toLocaleString("pt-BR"); }
+function comecar(segue) { // segue: terminou uma música e vai para a próxima, com os pontos
+  if (segue) musica++; else { musica = 1; pontos = 0; }
+  novaFase(); pintarPontos();
   if (saida) { saida.disconnect(); saida = null; }
   E = T.partida(fase, aoAcontecer); tempo = -.12; prox = 0; parado = 0; seguidos = 0; colhidas = 0; giro = 0; amassa = 0; treme = 0; clarao = 0;
   rastro = []; pedacos = []; aneis = []; letras = []; afunda = new Map(); confete = 0;
   if (ac) { saida = ac.createGain(); saida.connect(mestre); inicioAudio = ac.currentTime + .12; }
-  estado = "jogo"; ultimo = performance.now(); pintarRecorde();
+  estado = "jogo"; ultimo = performance.now(); letras.push({ fixo: true, t: -.2, dura: 1.9, txt: MUSICAS[fase.ritmo].nome + (musica > 1 ? "  x" + musica : "") }); // o nome da música, e quanto os pontos valem nela
 }
-function pintarRecorde() { const r = $("recorde"); r.hidden = !(hoje.melhor > 0 && hoje.melhor < 100); r.style.left = hoje.melhor + "%"; }
 const CORES = { amarelo: "#ffc629", azul: "#2f6bff", verde: "#3dff8f", ceu: "#5ce1ff", laranja: "#ff622b", lilas: "#be78ff" }, ROSA = "#ff2e7e", ESCURO = "#0f0b1e", CREME = "#fff6e6";
 function estilhacar(x, y, cor, n, forca, sobe = 0) { for (let i = 0; i < n; i++) { const a = i / n * 6.283 + Math.random() * .7, v = forca * (.5 + Math.random() * .7); pedacos.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v + sobe, t: 0, dura: .45 + Math.random() * .35, cor, l: 4 + Math.random() * 6, a: Math.random() * 6, va: (Math.random() - .5) * 16 }); } }
 const supe = (c) => { const k = fase.cols.get(c); return k ? (k.lado > 0 ? k.n : T.ALTO - k.n) : 0; };
@@ -249,27 +227,29 @@ const supe = (c) => { const k = fase.cols.get(c); return k ? (k.lado > 0 ? k.n :
 function aoAcontecer(o, d) {
   if (o === "pulo" || o === "gira" || o === "voa") {
     const y = supe(d.c); aneis.push({ x: d.c, y, t: 0, cor: CORES.amarelo }); estilhacar(d.c, y, CORES.amarelo, 7, 4.5); amassa = -.24;
+    somar(d.noPonto ? CONFIG.pontos.noPonto : CONFIG.pontos.toque);
     if (d.noPonto) { seguidos++; Som.ponto(seguidos); aneis.push({ x: d.c, y, t: -.06, cor: CREME }); if (seguidos % 5 === 0) { letras.push({ x: d.c, y: E.y + E.lado, t: 0, txt: "x" + seguidos }); vibrar(12); } } else seguidos = 0;
     if (o === "gira") { Som.gira(E.ar.lado < 0); clarao = .16; corClarao = CORES.lilas; vibrar(15); treme = Math.max(treme, .25); }
     if (o === "voa") { Som.voa(); clarao = .14; corClarao = CORES.ceu; }
   } else if (o === "pulinho") amassa = -.16;
   else if (o === "pousa") { amassa = .24; for (const [q, f] of [[0, 1], [-1, .5], [1, .5]]) afunda.set(d.c + q, f); estilhacar(d.c, supe(d.c), CREME, 4, 2.4); }
-  else if (o === "nota") { Som.nota(colhidas++); estilhacar(d.x, d.y, CREME, 6, 3.6); }
+  else if (o === "nota") { Som.nota(colhidas++); somar(CONFIG.pontos.nota); estilhacar(d.x, d.y, CREME, 6, 3.6); }
   else if (o === "morreu") {
     estado = "caiu"; parado = 0; treme = 1; seguidos = 0; vibrar([25, 30, 45]);
     if (saida && ac) { saida.gain.setValueAtTime(1, ac.currentTime); saida.gain.linearRampToValueAtTime(0, ac.currentTime + .06); saida = null; } Som.cai();
     estilhacar(E.X, Math.max(-1, E.y), ROSA, 14, 7.5, 2); estilhacar(E.X, Math.max(-1, E.y), CREME, 5, 5, 2);
-    if (!hoje.fim) hoje.quedas++; const p = porcento(); if (p > hoje.melhor) hoje.melhor = p; guardar();
+    fechou(); letras.push({ fixo: true, t: 0, dura: 1.1, txt: bateu ? T1.recorde : pontos.toLocaleString("pt-BR") });
   } else if (o === "fim") {
-    estado = "chegou"; parado = 0; confete = 1; hoje.melhor = 100; hoje.fim = true; guardar(); registrar(); vibrar([20, 40, 20, 40, 60]);
+    estado = "chegou"; parado = 0; confete = 1; somar(CONFIG.pontos.chegou); letras.push({ fixo: true, t: 0, dura: 1.4, txt: "+" + CONFIG.pontos.chegou * musica }); vibrar([20, 40, 20, 40, 60]);
     for (let i = 0; i < 5; i++) estilhacar(E.X + i * 1.4 - 1.5, 2 + i % 3, Object.values(CORES)[i], 9, 7, 3);
   }
 }
-const porcento = () => Math.max(0, Math.min(100, Math.floor(E.X / fase.fim * 100)));
+// acabou a sequência: guarda a melhor e manda para o ranking
+function fechou() { bateu = melhor > 0 && pontos > melhor; melhor = Math.max(melhor, pontos); if (Ranking && pontos > 0) Ranking.registrar(pontos); }
 
 function andar(dt) {
   if (estado === "caiu") { parado += dt; if (parado > CONFIG.recomeca) comecar(); return; }
-  if (estado === "chegou") { parado += dt; if (parado > 1.5) mostrarFim(); return; }
+  if (estado === "chegou") { parado += dt; if (parado > 1.5) comecar(true); return; }
   if (estado !== "jogo") return;
   tempo += dt;
   if (ac && ac.state === "running") {
@@ -328,8 +308,6 @@ function desenhar(ms) {
     const k = fase.cols.get(c), t = fase.tunel.get(c); if (k) pilha(c, k.lado > 0 ? k.n : T.ALTO - k.n, k.lado, k.cor, k.toque);
     if (t) { pilha(c, t.lo, 1, t.cor); pilha(c, t.hi, -1, t.cor); }
   }
-  // recorde do dia: um risco no lugar mais longe
-  if (hoje.melhor > 0 && hoje.melhor < 100) { const x = px((hoje.melhor + 1) / 100 * fase.fim); if (x > 0 && x < W) { g.fillStyle = "rgba(255, 246, 230, .32)"; g.beginPath(); g.roundRect(x - 2, 124, 4, H - 200, 2); g.fill(); } }
   // notinhas do voo
   g.fillStyle = CREME; for (const n of fase.notas) if (n.x > a && n.x < b && !E.pegou(n)) { g.save(); g.translate(px(n.x), py(n.y)); g.rotate(.785 + Math.sin(ms / 300 + n.x) * .25); const s = 13 + pulso * 4; casa(-s / 2, -s / 2, s, 4); g.restore(); }
   for (const q of aneis) if (q.t >= 0) { const v = q.t / .4; g.globalAlpha = 1 - v; g.strokeStyle = q.cor; g.lineWidth = 5 * (1 - v) + 1; const s = L + v * 62; g.beginPath(); g.roundRect(px(q.x) - s / 2, py(q.y) + (q.y > 3.5 ? -L / 2 : L / 2) - s / 2, s, s, 10 + v * 18); g.stroke(); }
@@ -346,7 +324,7 @@ function desenhar(ms) {
     g.restore();
   }
   for (const q of pedacos) { g.globalAlpha = Math.max(0, 1 - q.t / q.dura); g.fillStyle = q.cor; g.save(); g.translate(px(q.x), py(q.y)); g.rotate(q.a); casa(-q.l / 2, -q.l / 2, q.l, 2.5); g.restore(); }
-  for (const q of letras) { const v = q.t / .8; g.globalAlpha = 1 - v * v; g.fillStyle = CREME; g.font = "800 26px Unbounded, sans-serif"; g.textAlign = "center"; g.fillText(q.txt, px(q.x), py(q.y + 1 + v * 1.2)); }
+  for (const q of letras) { if (q.t < 0) continue; const v = q.t / (q.dura || .8); g.globalAlpha = 1 - v * v; g.fillStyle = CREME; g.font = "800 26px Unbounded, sans-serif"; g.textAlign = "center"; q.fixo ? g.fillText(q.txt, W / 2, 172) : g.fillText(q.txt, px(q.x), py(q.y + 1 + v * 1.2)); }
   g.globalAlpha = 1; g.restore();
   if (clarao > 0 && mexe) { g.globalAlpha = clarao; g.fillStyle = corClarao; g.fillRect(0, 0, W, H); g.globalAlpha = 1; }
 }
@@ -359,49 +337,45 @@ function quadro(ms) {
   const alvo = E.voo ? -E.vy * .55 : E.lado < 0 || E.ar && E.ar.lado < 0 ? Math.PI : 0, a = E.ar, extra = a && a.tipo === "pulo" ? ((E.X - a.de) / (a.ate - a.de) - .5) * .34 * a.lado : 0;
   if (a && a.tipo === "gira") { const v = Math.min(1, (E.X - a.de) / (a.ate - a.de)); giro = (a.l0 < 0 ? Math.PI : 0) + v * Math.PI; if (v > .98) giro = a.lado < 0 ? Math.PI : 0; } else giro += (alvo + extra - giro) * Math.min(1, dt * 22);
   for (const q of pedacos) { q.t += dt; q.x += q.vx * dt; q.y += q.vy * dt; q.vy -= 13 * dt; q.a += q.va * dt; } pedacos = pedacos.filter((q) => q.t < q.dura);
-  for (const q of aneis) q.t += dt; aneis = aneis.filter((q) => q.t < .4); for (const q of letras) q.t += dt; letras = letras.filter((q) => q.t < .8);
+  for (const q of aneis) q.t += dt; aneis = aneis.filter((q) => q.t < .4); for (const q of letras) q.t += dt; letras = letras.filter((q) => q.t < (q.dura || .8));
   for (const [c, v] of afunda) { const n = v * Math.pow(.002, dt); n < .02 ? afunda.delete(c) : afunda.set(c, n); }
   if (estado === "jogo") { const r = rastro[rastro.length - 1]; if (!r || E.X - r.x > .26) rastro.push({ x: E.X, y: E.y, a: giro }); if (rastro.length > (seguidos > 4 ? 9 : 5)) rastro.shift(); if (E.voo && E.segura && Math.random() < dt * 26) estilhacar(E.X - .4, E.y - .4, CORES.ceu, 1, 1.6, -2); }
   if (estado === "chegou" && confete > 0) { confete -= dt; if (Math.random() < dt * 30) estilhacar(E.X + Math.random() * 6 - 1, 5.5, Object.values(CORES)[Math.floor(Math.random() * 6)], 3, 3); }
   desenhar(ms);
-  const p = porcento(); if (p !== pctAntes) { pctAntes = p; const e = $("pct"); e.textContent = p + "%"; if (p && p % 25 === 0) { e.classList.remove("sobe"); void e.offsetWidth; e.classList.add("sobe"); } }
+  const p = pontos; if (p !== pctAntes) { const e = $("pct"); if (p > pctAntes) { e.classList.remove("sobe"); void e.offsetWidth; e.classList.add("sobe"); } pctAntes = p; }
   $("barra").style.width = Math.min(100, E.X / fase.fim * 100) + "%";
-  const f = FUNDOS[Math.max(0, Math.floor((E.X - T.ENTRADA) / T.BLOCO / 2)) % FUNDOS.length]; if (f !== fundoAntes) { fundoAntes = f; document.body.style.backgroundColor = f; }
+  const f = FUNDOS[Math.max(0, Math.floor((E.X - T.ENTRADA) / T.BLOCO / 2) + T.NOMES.indexOf(fase.ritmo)) % FUNDOS.length]; if (f !== fundoAntes) { fundoAntes = f; document.body.style.backgroundColor = f; }
 }
 
 /* ============================================================
-   RANKING DO DIA (../ranking.js): quem chegou vem antes, com menos quedas primeiro; depois, quem foi mais longe
+   RANKING DO MÊS (../ranking.js): vale a melhor sequência sem cair
    ============================================================ */
-const T1 = CONFIG.textos, quedasTxt = (n) => n ? n + " " + (n === 1 ? T1.queda : T1.quedas) : T1.semQueda;
-const valor = () => hoje.fim ? 20000 - Math.min(9000, hoje.quedas) : hoje.melhor * 100;
-const Ranking = SEMANA ? null : window.PRISMO_RANKING.criar({ id: "tuntum", login: true, diario: true, texto: (p) => p > 10000 ? quedasTxt(20000 - p) : Math.floor(p / 100) + "%", exemplo: [["BIA", 19996], ["TOMAS", 19989], ["NINA", 8700], ["LEO", 6200], ["RAFA", 4100]], som: () => Som.botao() });
-function registrar() { if (Ranking && valor() > 0) Ranking.registrar(valor(), new Date(hoje.dia * 864e5).toISOString().slice(0, 10)); }
-
+const T1 = CONFIG.textos;
+const Ranking = TESTE ? null : window.PRISMO_RANKING.criar({ id: "tuntum", login: true, quantos: 10, exemplo: [["BIA", 6840], ["TOMAS", 5120], ["NINA", 3970], ["LEO", 2860], ["RAFA", 2310], ["DUDA", 1640], ["IVO", 980], ["MEL", 720], ["ZECA", 460], ["LIA", 210]], som: () => Som.botao() });
 /* ============================================================
    TELAS E BOTÕES
    ============================================================ */
 function mostrar(t) { for (const k of ["inicio", "jogo"]) $("tela-" + k).hidden = k !== t; if (t === "inicio") document.body.style.backgroundColor = fundoAntes = ""; }
 function jogar() {
-  if (dia !== diaAgora() || chave !== chaveDaConta()) abrirDia(); ligarSom(); if (document.activeElement) document.activeElement.blur();
+  ligarSom(); if (document.activeElement) document.activeElement.blur();
   $("janela").hidden = true; mostrar("jogo"); medir(); comecar();
   if (!history.state || !history.state.partida) history.pushState({ partida: true }, ""); // o voltar do celular abre o resultado antes de sair
 }
 function mostrarFim() {
-  if (saida && estado !== "chegou") { saida.disconnect(); saida = null; }
-  $("titulo-fim").textContent = estado === "chegou" ? T1.fim : T1.caiu; estado = "fim"; registrar();
-  $("total").textContent = hoje.melhor + "%"; $("quedas").hidden = !hoje.fim; $("quedas").textContent = quedasTxt(hoje.quedas);
+  if (saida) { saida.disconnect(); saida = null; } estado = "fim";
+  $("titulo-fim").textContent = T1.caiu; $("total").textContent = pontos.toLocaleString("pt-BR");
   $("janela").hidden = false; $("btn-denovo").focus({ preventScroll: true }); if (Ranking) Ranking.mostrar();
 }
-function parar() { if (estado !== "jogo" && estado !== "caiu") return; const p = estado === "jogo" ? porcento() : 0; if (p && !hoje.fim) hoje.quedas++; /* parar no meio conta como queda, senão dá para fugir dela */ if (p > hoje.melhor) hoje.melhor = p; guardar(); mostrarFim(); }
+// parar vale como cair: fecha a sequência com os pontos que tem
+function parar() { if (estado !== "jogo" && estado !== "caiu" && estado !== "chegou") return; if (estado !== "caiu") fechou(); mostrarFim(); }
 let indo = false;
 function sair() {
-  if (SEMANA) { history.state && history.state.partida ? history.back() : 0; $("janela").hidden = true; mostrar("inicio"); estado = "inicio"; return; }
   if (indo) return; if (!history.state || !history.state.partida) { window.EASY_PRISMY.sair(); return; }
   indo = true; history.back(); setTimeout(() => window.EASY_PRISMY.sair(), 400);
 }
 addEventListener("popstate", () => { if (indo) { window.EASY_PRISMY.sair(); return; } parar(); });
 document.querySelectorAll(".voltar").forEach((b) => { b.innerHTML = '<svg width="14" height="22" viewBox="0 0 16 26" aria-hidden="true"><path d="M13 3L3 13l10 10" fill="none" stroke="#fff6e6" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'; });
-document.querySelectorAll("[data-voltar]").forEach((b) => b.addEventListener("click", () => { Som.botao(); if (SEMANA && estado === "inicio") window.EASY_PRISMY.sair(); else sair(); }));
+document.querySelectorAll("[data-voltar]").forEach((b) => b.addEventListener("click", () => { Som.botao(); sair(); }));
 $("btn-parar").addEventListener("click", () => { Som.botao(); parar(); });
 $("btn-jogar").addEventListener("click", () => { ligarSom(); if (Ranking) Ranking.jogar(jogar); else { Som.botao(); jogar(); } });
 $("btn-denovo").addEventListener("click", () => { Som.botao(); jogar(); });
@@ -411,24 +385,16 @@ $("tela-jogo").addEventListener("pointerdown", (e) => { if (e.target.closest("bu
 for (const o of ["pointerup", "pointercancel"]) addEventListener(o, (e) => { if (e.pointerId === dedo) { dedo = null; if (E) E.soltar(); } });
 const TECLAS = [" ", "ArrowUp", "Enter"];
 addEventListener("keydown", (e) => {
-  if (estado !== "jogo" && estado !== "caiu") return; if (e.key === "Escape") { parar(); return; }
+  if (!["jogo", "caiu", "chegou"].includes(estado)) return; if (e.key === "Escape") { parar(); return; }
   if (TECLAS.includes(e.key) && !e.target.closest("button")) { e.preventDefault(); if (!e.repeat && estado === "jogo") E.tocar(); }
 });
 addEventListener("keyup", (e) => { if (TECLAS.includes(e.key) && E) E.soltar(); });
-// trocou de aplicativo: a música para e a fase recomeça quando a pessoa volta, sem contar queda
-document.addEventListener("visibilitychange", () => {
-  if (document.hidden) { if (estado === "jogo") { const p = porcento(); if (p > hoje.melhor) { hoje.melhor = p; guardar(); } } if (estado === "jogo" || estado === "caiu") { registrar(); if (saida) { saida.disconnect(); saida = null; } if (ac) ac.suspend(); } }
-  else { if (ac) ac.resume(); if (estado === "jogo" || estado === "caiu") comecar(); else if (estado === "inicio" && dia !== diaAgora()) abrirDia(); }
-});
+// trocou de aplicativo: a sequência fecha com os pontos que tem, senão daria para fugir da queda
+document.addEventListener("visibilitychange", () => { if (document.hidden) { parar(); if (ac) ac.suspend(); } else if (ac) ac.resume(); });
 addEventListener("pageshow", (e) => { if (e.persisted) location.reload(); });
 addEventListener("resize", () => { if (!document.activeElement.matches("input")) medir(); });
 document.addEventListener("contextmenu", (e) => { if (!e.target.closest("input")) e.preventDefault(); });
-if (SEMANA) {
-  const i = Q.has("dia") ? Math.max(0, +Q.get("dia") || 0) : 1; escolher(i);
-  if (!Q.has("dia")) { $("semana").hidden = false; $("semana").innerHTML = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"].map((n, k) => `<button type="button" data-n="${k + 1}" aria-pressed="${k === 0}" aria-label="${n}">${n[0]}</button>`).join("");
-    $("semana").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; Som.botao(); escolher(+b.dataset.n); abrirDia(); for (const o of $("semana").children) o.setAttribute("aria-pressed", o === b); }); }
-}
-abrirDia(); medir(); requestAnimationFrame(quadro);
+medir(); requestAnimationFrame(quadro);
 </script>
 </body>
 </html>
