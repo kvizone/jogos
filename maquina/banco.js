@@ -106,22 +106,11 @@ export async function bancoFirebase(opcoes = {}) {
   const db = fs.getFirestore(app);
   const refMaq = fs.doc(db, 'maquina', 'estado');
   const refEu = () => fs.doc(db, 'pessoas', auth.currentUser.uid);
-  const colPegadas = fs.collection(db, 'maquina', 'estado', 'pegadas');
 
   let paraDeOuvirEu = null;
   const ouvintesEu = new Set(), ouvintesConta = new Set();
   let eu = null;
 
-  async function garantirPessoa(tentativa = 0) {
-    const snap = await fs.getDoc(refEu());
-    if (!snap.exists()) await fs.setDoc(refEu(), { ...pessoaNova(), criado: fs.serverTimestamp() });
-    else {
-      const r = recargaDevida(snap.data());
-      // o relógio do aparelho pode estar uns segundos na frente do servidor bem na virada do dia:
-      // se a recarga for recusada, tenta de novo daqui a pouco em vez de deixar a pessoa sem ficha
-      if (r) await fs.updateDoc(refEu(), r).catch(() => { if (tentativa < 6) setTimeout(() => garantirPessoa(tentativa + 1).catch(() => {}), 10000); });
-    }
-  }
   const refNome = k => fs.doc(db, 'nomes', k || '-');
   async function reservarNome(apelido, antigo) {
     const k = chaveNome(apelido), ka = chaveNome(antigo), uid = auth.currentUser.uid;
@@ -132,18 +121,48 @@ export async function bancoFirebase(opcoes = {}) {
     }
     if (ka && ka !== k) await fs.deleteDoc(refNome(ka)).catch(() => {});
   }
-  let nomeConferido = false;
+  // Contas criadas antes da reserva de nomes: reserva o nome, se estiver livre. Confere uma vez por mês em cada aparelho, e não a cada visita
+  function conferirNome() {
+    const CH = 'prismo-nome-conferido', marca = auth.currentUser.uid + ':' + chaveNome(eu.apelido) + ':' + Math.floor(hoje() / 30);
+    try { if (localStorage.getItem(CH) === marca) return; } catch { /* sem armazenamento: confere no banco */ }
+    reservarNome(eu.apelido, '').then(() => { try { localStorage.setItem(CH, marca); } catch { /* ignora */ } }).catch(() => {});
+  }
+  // A ficha da pessoa é lida uma vez, por quem fica ouvindo. A mesma leitura serve para criar a ficha de quem é novo e para a recarga do dia.
+  let nomeConferido = '', ligada = null, falha = '';   // ligada: { uid, primeira (promessa da primeira leitura) }
+  function desligarEu() { paraDeOuvirEu?.(); paraDeOuvirEu = null; ligada = null; }
   function ouvirEu() {
-    paraDeOuvirEu?.();
-    paraDeOuvirEu = fs.onSnapshot(refEu(), s => {
-      eu = s.exists() ? s.data() : null;
+    const uid = auth.currentUser.uid; if (ligada?.uid === uid) return ligada.primeira;
+    desligarEu(); let chegou, quebrou, criando = false, recargas = 0, esperando = false; const essa = ligada = { uid };
+    essa.primeira = new Promise((ok, nao) => { chegou = ok; quebrou = nao; }); essa.primeira.catch(() => {});
+    const mostrar = d => {
+      eu = d; falha = '';
       if (eu && auth.currentUser && !auth.currentUser.isAnonymous) {
         lembrarMeuNome(eu.apelido);
-        // contas criadas antes da reserva de nomes: reserva o nome na primeira visita (se ainda estiver livre)
-        if (!nomeConferido && eu.apelido) { nomeConferido = true; reservarNome(eu.apelido, '').catch(() => {}); }
+        if (eu.apelido && nomeConferido !== uid) { nomeConferido = uid; conferirNome(); }
       }
-      ouvintesEu.forEach(f => f(eu));
-    }, e => { falha = e?.code || 'erro'; });
+      chegou(); ouvintesEu.forEach(f => f(eu));
+    };
+    const caiu = e => { falha = e?.code || 'erro'; if (ligada === essa) desligarEu(); quebrou(e); };
+    // o relógio do aparelho pode estar uns segundos na frente do servidor bem na virada do dia:
+    // se a recarga for recusada, tenta de novo daqui a pouco em vez de deixar a pessoa sem ficha
+    const recarregar = (d, r) => {
+      esperando = true; recargas++;
+      fs.updateDoc(refEu(), r).then(() => { esperando = false; }).catch(() => {
+        if (ligada !== essa) return; mostrar(d);
+        if (recargas < 7) setTimeout(() => { if (ligada !== essa) return; const n = eu && recargaDevida(eu); if (n) recarregar(eu, n); else esperando = false; }, 10000);
+      });
+    };
+    paraDeOuvirEu = fs.onSnapshot(refEu(), s => {
+      if (ligada !== essa) return;
+      if (!s.exists()) {
+        if (s.metadata?.fromCache || criando) return;   // sem internet não quer dizer que a pessoa não tem ficha
+        criando = true; fs.setDoc(refEu(), { ...pessoaNova(), criado: fs.serverTimestamp() }).catch(caiu); return;
+      }
+      const d = s.data(), r = recargaDevida(d);
+      if (r && !esperando) return recarregar(d, r);   // a ficha recarregada chega em seguida por aqui mesmo
+      if (r && eu === null) return; mostrar(d);
+    }, caiu);
+    return essa.primeira;
   }
   const conta = () => {
     const u = auth.currentUser;
@@ -153,16 +172,15 @@ export async function bancoFirebase(opcoes = {}) {
   await new Promise(ok => { const pare = authM.onAuthStateChanged(auth, () => { pare(); ok(); }); });
   if (!auth.currentUser && anonimo) await authM.signInAnonymously(auth);
   // sessão antiga ou ficha que não abre não pode travar o login: segue em frente e deixa a pessoa entrar de novo
-  let falha = '';
-  const fichaPronta = async () => { try { await Promise.race([garantirPessoa(), new Promise((_, n) => setTimeout(() => n(Object.assign(new Error('demorou'), { code: 'demorou' })), 6000))]); falha = ''; } catch (e) { falha = e?.code || e?.message || 'erro'; console.warn('ficha da conta:', falha); } };
-  if (auth.currentUser) { await fichaPronta(); ouvirEu(); }
+  const fichaPronta = async () => { try { await Promise.race([ouvirEu(), new Promise((_, n) => setTimeout(() => n(Object.assign(new Error('demorou'), { code: 'demorou' })), 6000))]); falha = ''; } catch (e) { falha = e?.code || e?.message || 'erro'; console.warn('ficha da conta:', falha); } };
+  if (auth.currentUser) await fichaPronta();
   authM.onAuthStateChanged(auth, async u => {
     if (!u) {
-      paraDeOuvirEu?.(); paraDeOuvirEu = null; eu = null; ouvintesEu.forEach(f => f(null)); ouvintesConta.forEach(f => f(null));
+      desligarEu(); eu = null; ouvintesEu.forEach(f => f(null)); ouvintesConta.forEach(f => f(null));
       if (anonimo) await authM.signInAnonymously(auth);
       return;
     }
-    await fichaPronta(); if (!auth.currentUser) return; ouvirEu(); ouvintesConta.forEach(f => f(conta()));
+    await fichaPronta(); if (!auth.currentUser) return; ouvintesConta.forEach(f => f(conta()));
   });
 
   // bichinhos novos: quem abrir a máquina primeiro coloca os que ainda não chegaram
@@ -174,9 +192,8 @@ export async function bancoFirebase(opcoes = {}) {
 
   // O estado da máquina é lido ao abrir, ao jogar e ao voltar para a tela, e não ao vivo:
   // ao vivo, cada jogada de uma pessoa gastava uma leitura do banco para cada pessoa com a máquina aberta.
-  const ouvintesMaq = new Set(), ouvintesPeg = new Set(); let maq = null, pegada, leuEm = 0, lendo = null;
+  const ouvintesMaq = new Set(); let maq = null, leuEm = 0, lendo = null;
   const mudouMaq = m => { maq = m; ouvintesMaq.forEach(f => f(structuredClone(m))); };
-  const mudouPeg = p => { pegada = p; ouvintesPeg.forEach(f => f(p)); };
   function lerMaquina() {
     return lendo ||= (async () => {
       let ruim = null;
@@ -188,9 +205,6 @@ export async function bancoFirebase(opcoes = {}) {
         } catch (e) { ruim = e; await new Promise(r => setTimeout(r, 1500)); }
       }
       if (ruim) { if (!maq) ouvintesMaq.forEach(f => f(null)); return; }
-      await fs.getDocs(fs.query(colPegadas, fs.orderBy('quando', 'desc'), fs.limit(1))).then(s => {
-        const d = s.docs[0]?.data(); mudouPeg(d ? { apelido: d.apelido, tipo: d.tipo, quando: d.quando?.toMillis?.() || Date.now() } : null);
-      }).catch(() => {});
     })().finally(() => { lendo = null; });
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden && ouvintesMaq.size && Date.now() - leuEm > 60000) lerMaquina(); });
@@ -203,7 +217,7 @@ export async function bancoFirebase(opcoes = {}) {
     eu: () => eu,
     aoMudarConta(f) { ouvintesConta.add(f); f(conta()); return () => ouvintesConta.delete(f); },
     aoMudarMaquina(f) { ouvintesMaq.add(f); if (maq) f(structuredClone(maq)); else lerMaquina(); return () => ouvintesMaq.delete(f); },
-    aoNovaPegada(f) { ouvintesPeg.add(f); if (pegada !== undefined) f(pegada); return () => ouvintesPeg.delete(f); },
+    aoNovaPegada() {},   // não existe mais: fica vazio para quem ainda está com a página antiga aberta
     // gasta 1 ficha. Devolve se a garra vem forte.
     async jogar() {
       let agora = null;
@@ -235,10 +249,9 @@ export async function bancoFirebase(opcoes = {}) {
         }
         t.update(refMaq, { [`estoque.${leva}`]: m.estoque[leva] - 1 }); agora = { ...m, estoque: { ...m.estoque, [leva]: m.estoque[leva] - 1 } };
         t.update(refEu(), { forte: false, ganhas: p.ganhas + 1, pegouDia: hoje(), pegasHoje: pegasHoje(p) + 1, ultimo: leva, [`colecao.${leva}`]: (p.colecao?.[leva] || 0) + 1 });
-        t.set(fs.doc(colPegadas), { apelido: p.apelido || '', tipo: leva, quando: fs.serverTimestamp() });
         return { tipo: leva, trocou: leva !== tipo };
       });
-      leuEm = Date.now(); mudouMaq(agora); mudouPeg({ apelido: eu?.apelido || '', tipo: r.tipo, quando: Date.now() }); return r;
+      leuEm = Date.now(); mudouMaq(agora); return r;
     },
     async somarTempo(seg) { if (eu) await fs.updateDoc(refEu(), { tempo: (eu.tempo || 0) + seg }).catch(() => {}); },
     async mudarApelido(apelido) {
@@ -284,8 +297,9 @@ export async function bancoFirebase(opcoes = {}) {
         await fs.deleteDoc(fs.doc(db, 'cadastros', auth.currentUser.uid)).catch(() => {});
         const k = chaveNome(eu?.apelido);
         if (k) await fs.deleteDoc(refNome(k)).catch(() => {});
+        desligarEu();   // senão a ficha apagada seria criada de novo
         await fs.deleteDoc(refEu()); await authM.deleteUser(auth.currentUser); lembrarMeuNome('');
-      } catch (e) { throw new Recusa(traduzErroAuth(e)); }
+      } catch (e) { if (auth.currentUser) ouvirEu(); throw new Recusa(traduzErroAuth(e)); }
     },
   };
 }
@@ -295,10 +309,10 @@ export async function bancoFirebase(opcoes = {}) {
 // ======================================================================
 export async function bancoDemo() {
   const CH = 'maquina-demo-v4';
-  const base = () => ({ maquina: { estoque: { gata: 5, madame: 4, pitu: 5, urso: 2, capivara: 2, sapo: 2, raposa: 2, pinguim: 2, polvo: 2, axolote: 2, abelha: 2, dino: 2, tubarao: 2, caranguejo: 2, coruja: 2, tartaruga: 2, preguica: 2, ...Object.fromEntries(BICHARADA.map(k => [k, 2])) }, jogadas: 0 }, pessoas: {}, contas: {}, atual: 'anon-1', pegadas: [{ apelido: 'Bia', tipo: 'gata', quando: Date.now() - 180e3 }] });
+  const base = () => ({ maquina: { estoque: { gata: 5, madame: 4, pitu: 5, urso: 2, capivara: 2, sapo: 2, raposa: 2, pinguim: 2, polvo: 2, axolote: 2, abelha: 2, dino: 2, tubarao: 2, caranguejo: 2, coruja: 2, tartaruga: 2, preguica: 2, ...Object.fromEntries(BICHARADA.map(k => [k, 2])) }, jogadas: 0 }, pessoas: {}, contas: {}, atual: 'anon-1' });
   let D; try { D = JSON.parse(localStorage.getItem(CH)) || base(); } catch { D = base(); }
   const salvar = () => { try { localStorage.setItem(CH, JSON.stringify(D)); } catch {} };
-  const ouvEu = new Set(), ouvConta = new Set(), ouvMaq = new Set(), ouvPeg = new Set();
+  const ouvEu = new Set(), ouvConta = new Set(), ouvMaq = new Set();
   const eu = () => D.pessoas[D.atual];
   function garantir() {
     if (!D.pessoas[D.atual]) D.pessoas[D.atual] = pessoaNova();
@@ -306,7 +320,7 @@ export async function bancoDemo() {
     salvar();
   }
   const conta = () => { const c = Object.entries(D.contas).find(([, v]) => v.uid === D.atual); return { uid: D.atual, anonima: !c, email: c ? c[0] : '' }; };
-  const avisar = () => { const e = structuredClone(eu()); ouvEu.forEach(f => f(e)); ouvMaq.forEach(f => f(structuredClone(D.maquina))); ouvPeg.forEach(f => f(D.pegadas[0] || null)); };
+  const avisar = () => { const e = structuredClone(eu()); ouvEu.forEach(f => f(e)); ouvMaq.forEach(f => f(structuredClone(D.maquina))); };
   const espera = (ms = 250) => new Promise(r => setTimeout(r, ms));
   garantir();
   // site e máquina (iframe) são páginas diferentes: quando uma muda, a outra fica sabendo
@@ -316,7 +330,6 @@ export async function bancoDemo() {
     aoMudarEu(f) { ouvEu.add(f); f(structuredClone(eu())); return () => ouvEu.delete(f); },
     aoMudarConta(f) { ouvConta.add(f); f(conta()); return () => ouvConta.delete(f); },
     aoMudarMaquina(f) { ouvMaq.add(f); f(structuredClone(D.maquina)); return () => ouvMaq.delete(f); },
-    aoNovaPegada(f) { ouvPeg.add(f); f(D.pegadas[0] || null); return () => ouvPeg.delete(f); },
     async jogar() {
       await espera(); const p = eu(), m = D.maquina;
       if (fechadaHoje(p)) throw new Recusa('fechada');
@@ -331,7 +344,6 @@ export async function bancoDemo() {
       let leva = tipo; if (!(m.estoque[leva] > 0)) leva = TIPOS_VALIDOS.find(k => m.estoque[k] > 0);
       if (!leva) throw new Recusa('alguemPegou');
       m.estoque[leva]--; p.forte = false; p.ganhas++; p.pegasHoje = pegasHoje(p) + 1; p.pegouDia = hoje(); p.ultimo = leva; p.colecao[leva] = (p.colecao[leva] || 0) + 1;
-      D.pegadas.unshift({ apelido: p.apelido, tipo: leva, quando: Date.now() }); D.pegadas.length = Math.min(D.pegadas.length, 5);
       salvar(); avisar(); return { tipo: leva, trocou: leva !== tipo };
     },
     async somarTempo(seg) { eu().tempo += seg; salvar(); avisar(); },

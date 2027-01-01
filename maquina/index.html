@@ -45,7 +45,7 @@ button:disabled { cursor: default; }
 .gira { position: absolute; left: 50%; bottom: 14px; translate: -50% 0; padding: 7px 14px; border-radius: 99px; background: rgba(23,22,20,.6); color: var(--c); font: 600 13px/1.2 var(--i); white-space: nowrap; transition: opacity .4s; }
 .gira.some, .em-jogo .gira { opacity: 0; }
 .pe { padding: 16px 20px calc(18px + env(safe-area-inset-bottom)); text-align: center; font: 500 14.5px/1.4 var(--i); color: var(--tx2); }
-.pe p { margin: 0; } #ultima { margin-bottom: 14px; } #regra { margin-top: 12px; }
+.pe p { margin: 0; } #regra { margin-top: 12px; }
 .pe > div { width: 100%; max-width: 460px; margin: 0 auto; }
 .fechada h2 { margin: 0 0 4px; font-size: 20px; line-height: 1.2; font-weight: 600; color: var(--k); }
 .contagem { font: 600 34px/1.2 Unbounded, system-ui; color: var(--az); margin: 4px 0 12px; font-variant-numeric: tabular-nums; }
@@ -216,7 +216,7 @@ dialog#colecao { width: min(480px, 100vw); height: 100dvh; max-height: 100dvh; m
   </header>
   <div class="vaga" id="vaga"><div class="carregando" id="carregando">Ligando a máquina...</div><span class="gira" id="gira">Arraste para girar</span></div>
   <div class="pe" id="pe">
-    <div id="jogavel"><p id="ultima" aria-live="polite">&nbsp;</p><button class="btn" id="principal" type="button" disabled>Carregando...</button><p id="regra"></p></div>
+    <div id="jogavel"><button class="btn" id="principal" type="button" disabled>Carregando...</button><p id="regra"></p></div>
     <div class="fechada" id="fechada" hidden></div>
   </div>
   <div class="tempo" id="timer" aria-hidden="true"><i></i><span id="timer-n">20 s</span></div>
@@ -263,18 +263,17 @@ dialog#colecao { width: min(480px, 100vw); height: 100dvh; max-height: 100dvh; m
 <script type="module">
 import { criarCena } from './cena.js?v=32';
 import { tocar, motorLigado, vibrar } from './som.js';
-import { REGRAS, Recusa, hoje, proximaMeiaNoite, TIPOS_VALIDOS, NOMES, ARTIGO, limiteDoDia, pegasHoje, fechadaHoje, BICHARADA, numeroDe } from './banco.js?v=31';
+import { REGRAS, Recusa, hoje, proximaMeiaNoite, TIPOS_VALIDOS, NOMES, ARTIGO, limiteDoDia, pegasHoje, fechadaHoje, BICHARADA, numeroDe } from './banco.js?v=32';
 import { sorteDe } from './sortes.js?v=28';
-import { iniciarConta, contaLembrada, imgBichinho, avatarDe, corAvatar, temCoroa, COROA, AVATARES } from './conta.js?v=31';
+import { iniciarConta, contaLembrada, imgBichinho, avatarDe, corAvatar, temCoroa, COROA, AVATARES } from './conta.js?v=32';
 
 const $ = id => document.getElementById(id);
 const q = new URLSearchParams(location.search);
 const embutida = q.has('embed');
-const UM = Object.fromEntries(Object.entries(ARTIGO).map(([t, a]) => [t, a === 'a' ? 'uma' : 'um']));
 const TEMPO_MIRA = 20;
 const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 let eu = null, maquina = null, conta = null, fase = 'pronto', jogadaAtual = null, pendente = null;
-let tiqueTampa = null, timerAviso = null, relogioMira = null, fimMira = 0, ultimaPegada = null;
+let tiqueTampa = null, timerAviso = null, relogioMira = null, fimMira = 0;
 let boasVindasVista = (() => { try { return !!localStorage.getItem('maquina-boasvindas'); } catch { return false; } })();
 
 // embutida no site: o "‹ prismo" fecha a máquina em vez de sair da página
@@ -331,17 +330,6 @@ B.aoMudarMaquina(m => {
   else for (const t of TIPOS_VALIDOS) for (let i = (local[t] || 0) - (m.estoque?.[t] || 0); i > 0; i--) cena.remover(t);
   atualizar();
 });
-function haQuanto(ms) {
-  const s = Math.max(0, (Date.now() - ms) / 1000);
-  if (s < 60) return 'agorinha'; if (s < 3600) return `há ${Math.floor(s / 60)} min`;
-  if (s < 86400) return `há ${Math.floor(s / 3600)} h`; return `há ${Math.floor(s / 86400)} dia${s >= 172800 ? 's' : ''}`;
-}
-B.aoNovaPegada(p => { ultimaPegada = p; mostrarUltima(); });
-function mostrarUltima() {
-  const p = ultimaPegada;
-  $('ultima').textContent = p ? `${p.apelido || 'Alguém'} pegou ${UM[p.tipo] || 'um'} ${NOMES[p.tipo] || 'bichinho'} ${haQuanto(p.quando)}` : 'Ninguém pegou nada ainda. Seja a primeira pessoa!';
-}
-setInterval(mostrarUltima, 30e3);
 
 // ---------- eu, fichas e conta ----------
 const FICHA = '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="22" r="17" fill="#c97f00"/><circle cx="20" cy="19" r="17" fill="#ffb11f"/><path d="M20 9l3 7 7 .7-5.300 4.800 1.600 7.200L20 25l-6.300 3.700 1.600-7.200L10 16.700l7-.7z" fill="#fff6e6"/></svg>';

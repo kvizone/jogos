@@ -43,7 +43,7 @@ Todos os jogos usam o mesmo projeto do Firebase, `prismo-jogos`, e cada um grava
 
 - `jogos/<id-do-jogo>/ranking` — pontuações (nos jogos com ranking do mês, a pasta é `<id-do-jogo>-AAAA-MM`)
 - `jogos/<id-do-jogo>/mural` — recados
-- `maquina/estado` — estoque da máquina (`estoque` por bichinho) e contador de `jogadas`. Encher pelo console do Firebase. Os bichinhos pegos ficam em `maquina/estado/pegadas`.
+- `maquina/estado` — estoque da máquina (`estoque` por bichinho) e contador de `jogadas`. Encher pelo console do Firebase. A lista `maquina/estado/pegadas` (quem pegou o quê) não é mais usada desde 01/2027.
 - `pessoas/<uid>` — fichas, coleção, nome de usuário, avatar e tempo de máquina de cada pessoa (login anônimo ou e-mail e senha).
 - `jogos/sinuca/salas/<código>` — partidas da Tacada em dois aparelhos (nomes, última tacada e como a mesa ficou). A sala aceita jogadas por 1 dia.
 - `jogos/wobble-pad/galeria` — desenhos da Wobble Pad (GIF pequeno em texto, campos `nome`, `gif`, `w`, `h`, `quando`). A página pública fica em `wobble-pad/galeria/`.
