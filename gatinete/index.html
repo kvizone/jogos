@@ -465,7 +465,13 @@
       const { setDoc, doc, serverTimestamp, getDoc } = b.fs;
       const ref = doc(colecaoDoMes(b), nome), antes = await marcaAntes(ref, getDoc, pts), novo = { nome, pontos: Math.round(pts), semana: chaveMes(), quando: serverTimestamp() };
       // só grava se for melhor que a marca que a pessoa já tem (vale a melhor pontuação)
-      if (!antes.exists() || Number(antes.data().pontos) < novo.pontos) await gravarMarca(ref, novo, setDoc);
+      if (!antes.exists() || Number(antes.data().pontos) < novo.pontos) {
+        try { await gravarMarca(ref, novo, setDoc); }
+        catch (e) {   // se o banco ainda estiver com a regra antiga (até 99.999), entra com o teto dela e o resto fica guardado para tentar de novo
+          if (novo.pontos > 99999 && e && e.code === "permission-denied" && !(antes.exists() && Number(antes.data().pontos) >= 99999)) await setDoc(ref, { ...novo, pontos: 99999 });
+          throw e;
+        }
+      }
       let lista; try { lista = await carregarRanking(); } catch (e) { return 0; }   // salvou, só não deu para saber a posição
       const top = comMinha(lista, nome, pts); juntarMinha(location.pathname + "[]", nome, pts);
       const i = top.findIndex((x) => x.nome === nome);
@@ -702,7 +708,7 @@
     function zerarPlacar() { return { peixes: 0, pulos: 0, saltos: 0, manobras: 0, metros: 0, fugas: 0, carona: 0, pPeixes: 0, pPulos: 0, pSaltos: 0, pManobras: 0, pFugas: 0 }; }
     function pontosTotal() {
       const p = placar;
-      return Math.min(99999, Math.round((p.pGrind || 0) + (p.pTriz || 0) + (p.pLimpos || 0) + p.pPeixes + p.pPulos + p.pSaltos + p.pManobras + p.pFugas + p.carona * CONFIG.pontos.caronaPorSeg + Math.floor(p.metros) * CONFIG.pontos.metro));
+      return Math.min(999999, Math.round((p.pGrind || 0) + (p.pTriz || 0) + (p.pLimpos || 0) + p.pPeixes + p.pPulos + p.pSaltos + p.pManobras + p.pFugas + p.carona * CONFIG.pontos.caronaPorSeg + Math.floor(p.metros) * CONFIG.pontos.metro));
     }
 
     function reiniciarMundo(menu) {
@@ -970,7 +976,7 @@
       el.style.left = joy.ox * U + "px"; el.style.top = joy.oy * U + "px";
       k.style.transform = `translate(calc(-50% + ${joy.x * 11 * U}px), calc(-50% + ${joy.y * 11 * U}px))`;
     }
-    function joyPadrao() { joy.ox = 34 + SL; joy.oy = A - 24; joy.x = 0; joy.y = 0; posJoy(); }
+    function joyPadrao() { joy.ox = 34 + SL; joy.oy = A / 2; joy.x = 0; joy.y = 0; posJoy(); }
     function pontoPalco(e) { const r = palco.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * L, y: (e.clientY - r.top) / r.height * A }; }
     palco.addEventListener("pointerdown", (e) => {
       if (estado === "pausa") { if (!e.target.closest("button")) retomar(); return; }
