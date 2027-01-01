@@ -41,7 +41,7 @@ Cada jogo fica numa pasta própria, com um `index.html` que roda sozinho no nave
 
 Todos os jogos usam o mesmo projeto do Firebase, `prismo-jogos`, e cada um grava na sua própria pasta dentro do Firestore:
 
-- `jogos/<id-do-jogo>/ranking` — pontuações (com a semana, pra ranking semanal)
+- `jogos/<id-do-jogo>/ranking` — pontuações (nos jogos com ranking do mês, a pasta é `<id-do-jogo>-AAAA-MM`)
 - `jogos/<id-do-jogo>/mural` — recados
 - `maquina/estado` — estoque da máquina (`estoque` por bichinho) e contador de `jogadas`. Encher pelo console do Firebase. Os bichinhos pegos ficam em `maquina/estado/pegadas`.
 - `pessoas/<uid>` — fichas, coleção, nome de usuário, avatar e tempo de máquina de cada pessoa (login anônimo ou e-mail e senha).
@@ -129,7 +129,7 @@ A **Easy Prismy** (`easy-prismy/`) só lê o banco, não grava nada:
 
 Os três de desafio do dia (Linguiça, Ladrilho e Queeeeen!) têm dois endereços: `<jogo>/` abre o desafio do dia, que termina com o ranking em uma janelinha, e `<jogo>/?livre` abre o jogo livre, sem nome e sem ranking, com quantas partidas a pessoa quiser. O jogo livre não sorteia desafios que ainda vão cair no próximo ano.
 
-Ranking leve (desde 15/12/2026): cada nome tem um registro por período, que é sobrescrito a cada partida, então vale a última pontuação. O jogo lê só as 20 melhores e guarda a lista por 2 minutos no aparelho. Os rankings semanais e o da Tacada usam o índice composto `semana` + `pontos` da coleção `ranking`, criado no console do Firebase.
+Ranking leve (desde 15/12/2026): cada nome tem um registro por período, que é sobrescrito a cada partida, então vale a última pontuação. O jogo lê só as 20 melhores e guarda a lista por 2 minutos no aparelho. O ranking da Tacada usa o índice composto `semana` + `pontos` da coleção `ranking`, criado no console do Firebase.
 
 As regras de segurança estão em `firestore.rules`: todo mundo lê, só dá pra criar registro no formato certo, ninguém edita ou apaga pelo jogo. Pra apagar um recado ou pontuação, use o console do Firebase.
 

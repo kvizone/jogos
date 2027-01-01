@@ -159,7 +159,7 @@
       <input id="nome-jogador" class="degrau" maxlength="12" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="Digite aqui">
       <p id="nome-aviso" role="alert"></p>
       <button id="btn-jogar" class="btn degrau" type="button">Jogar</button>
-      <div class="topo-ranking"><h2 id="t-ranking">Ranking da semana</h2><span id="selo-reset"></span></div>
+      <div class="topo-ranking"><h2 id="t-ranking">Ranking do mês</h2><span id="selo-reset"></span></div>
       <ol id="lista-ranking" aria-labelledby="t-ranking"><li class="vazio">Carregando…</li></ol>
       <p class="rodape">Feito por <a href="https://prismo.space" target="_blank" rel="noopener">PRISMO</a> · <a href="https://www.instagram.com/prismo_studio" target="_blank" rel="noopener">@prismo_studio</a></p>
     </div>
@@ -1213,8 +1213,8 @@
     }
 
     // ============================================================
-    // BANCO — ranking da semana (maior pontuação vence)
-    //   jogos/<idDoJogo>/ranking/<doc> { nome, pontos, semana, quando }
+    // BANCO — ranking do mês (maior pontuação vence)
+    //   jogos/<idDoJogo>-<ano>-<mês>/ranking/<nome> { nome, pontos, semana, quando }
     // ============================================================
     const banco = { fs: null, db: null, pronto: null };
     function conectarBanco() {
@@ -1231,15 +1231,9 @@
       return banco.pronto;
     }
 
-    function inicioDaSemana(d = new Date()) {
-      const x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
-      x.setDate(x.getDate() - ((x.getDay() + 6) % 7));
-      return x;
-    }
-    function chaveSemana() {
-      const s = inicioDaSemana();
-      return s.getFullYear() + "-" + String(s.getMonth() + 1).padStart(2, "0") + "-" + String(s.getDate()).padStart(2, "0");
-    }
+    // Cada mês tem a sua pasta (jogos/<id>-AAAA-MM), então zera sozinho no dia 1º. O campo "semana" do banco guarda o primeiro dia do mês.
+    function chaveMes(d = new Date()) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-01"; }
+    function colecaoDoMes(b, mes) { return b.fs.collection(b.db, "jogos", CONFIG.idDoJogo + "-" + mes.slice(0, 7), "ranking"); }
 
     const LOCAL_RANKING = "ruiva-ranking-v1";
     function lerLocal() { try { return JSON.parse(localStorage.getItem(LOCAL_RANKING) || "[]"); } catch (e) { return []; } }
@@ -1269,13 +1263,13 @@
       RANKING_GUARDADO.clear();
       try { Object.keys(sessionStorage).filter((k) => k.startsWith("rk:")).forEach((k) => sessionStorage.removeItem(k)); } catch (e) { /* ignora */ }
     }
-    async function carregarRankingSemanaDoBanco() {
-      const semana = chaveSemana();
+    async function carregarRankingMesDoBanco() {
+      const semana = chaveMes();
       const b = await conectarBanco();
       if (!b && FIREBASE_CONFIG.apiKey) throw new Error("semConexao");
       if (b) {
         const { collection, query, where, orderBy, limit, getDocs } = b.fs;
-        const snap = await getDocs(query(collection(b.db, "jogos", CONFIG.idDoJogo, "ranking"), where("semana", "==", semana), orderBy("pontos", "desc"), limit(20)));
+        const snap = await getDocs(query(colecaoDoMes(b, semana), orderBy("pontos", "desc"), limit(20)));
         return ultimaPorNome(snap.docs.map((d) => {
           const x = d.data();
           return { nome: String(x.nome || ""), pontos: Number(x.pontos) || 0, quando: x.quando && x.quando.toMillis ? x.quando.toMillis() : 0 };
@@ -1283,20 +1277,20 @@
       }
       return ultimaPorNome(lerLocal().filter((x) => x.semana === semana)).slice(0, 10);
     }
-    async function carregarRankingSemana(...args) {
+    async function carregarRankingMes(...args) {
       const chave = location.pathname + JSON.stringify(args), g = rankingGuardado(chave);
       if (g) return g;
-      const lista = await carregarRankingSemanaDoBanco(...args); guardarRanking(chave, lista); return lista;
+      const lista = await carregarRankingMesDoBanco(...args); guardarRanking(chave, lista); return lista;
     }
 
     async function salvarPontuacao(nome, pts) {
       if (window.PRISMO_NOMES && !(await window.PRISMO_NOMES.checar(nome)).livre) throw new Error("nomeReservado");
-      const semana = chaveSemana();
+      const semana = chaveMes();
       const b = await conectarBanco();
       if (!b && FIREBASE_CONFIG.apiKey) throw new Error("semConexao");
       if (b) {
         const { collection, doc, setDoc, serverTimestamp, getDoc } = b.fs;
-        const ref = doc(collection(b.db, "jogos", CONFIG.idDoJogo, "ranking"), semana + "_" + nome), antes = await getDoc(ref), novo = { nome, pontos: Math.round(pts), semana, quando: serverTimestamp() };
+        const ref = doc(colecaoDoMes(b, semana), nome), antes = await getDoc(ref), novo = { nome, pontos: Math.round(pts), semana, quando: serverTimestamp() };
         // só grava se for melhor que a marca que a pessoa já tem (vale a melhor pontuação)
         if (!antes.exists() || melhorPorNome([{ nome, pontos: Number(antes.data().pontos), quando: 0 }, { nome, pontos: novo.pontos, quando: 1 }])[0].quando === 1) await setDoc(ref, novo);
       } else {
@@ -1313,9 +1307,7 @@
     }
 
     function textoReset() {
-      const prox = inicioDaSemana();
-      prox.setDate(prox.getDate() + 7);
-      const ms = prox - new Date();
+      const a = new Date(), ms = new Date(a.getFullYear(), a.getMonth() + 1, 1) - a;
       const d = Math.floor(ms / 86400000), h = Math.floor((ms % 86400000) / 3600000);
       return d > 0 ? "zera em " + d + "d " + h + "h" : "zera em " + h + "h";
     }
@@ -1325,8 +1317,8 @@
       document.getElementById("selo-reset").textContent = textoReset();
       const vazio = (msg) => { ol.innerHTML = ""; const li = document.createElement("li"); li.className = "vazio"; li.textContent = msg; ol.appendChild(li); };
       try {
-        const top = await carregarRankingSemana();
-        if (!top.length) return vazio("Ninguém jogou esta semana ainda.");
+        const top = await carregarRankingMes();
+        if (!top.length) return vazio("Ninguém jogou este mês ainda.");
         ol.innerHTML = "";
         top.forEach((item, i) => {
           const li = document.createElement("li");

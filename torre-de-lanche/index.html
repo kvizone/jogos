@@ -240,7 +240,7 @@
       textos: {
         jogar: "JOGAR",
         deNovo: "JOGAR DE NOVO",
-        ranking: "RANKING DA SEMANA",
+        ranking: "RANKING DO MÊS",
         inicio: "INÍCIO",
         novoRecorde: "NOVO RECORDE!",
         camadas: "CAMADAS",
@@ -250,7 +250,7 @@
         dica: "TOQUE PARA SOLTAR",
         pontos: "PONTOS",
         fim: "A torre caiu",
-        vazio: "Ninguém empilhou nesta semana. Seja o primeiro!",
+        vazio: "Ninguém empilhou neste mês. Seja o primeiro!",
         carregando: "Carregando…",
         erro: "Não deu para carregar o ranking",
         tentar: "TENTAR DE NOVO",
@@ -261,9 +261,9 @@
     };
 
     /* ============================================================
-       RANKING DA SEMANA (Firebase, projeto prismo-jogos)
-         jogos/<idDoJogo>/ranking/<doc> { nome, pontos, semana, quando }
-       Maior pontuação vence. Zera toda segunda.
+       RANKING DO MÊS (Firebase, projeto prismo-jogos)
+         jogos/<idDoJogo>-<ano>-<mês>/ranking/<nome> { nome, pontos, semana, quando }
+       Maior pontuação vence. Zera no dia 1º.
        A chave web é pública por natureza: quem protege o banco
        são as regras do Firestore. Sem internet, usa este aparelho.
        ============================================================ */
@@ -276,7 +276,7 @@
       messagingSenderId: "490223082751",
       appId: "1:490223082751:web:ece7be688abff928a840ca"
     };
-    const CHAVE_RANKING = "torre_lanche_prismo_ranking_semana";
+    const CHAVE_RANKING = "torre_lanche_prismo_ranking_mes";
     const CHAVE_RECORDE = "torre_lanche_prismo_recorde";
     const CHAVE_MUDO = "torre_lanche_prismo_mudo";
 
@@ -295,19 +295,11 @@
       return banco.pronto;
     }
 
-    function inicioDaSemana(d = new Date()) {
-      const x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
-      x.setDate(x.getDate() - ((x.getDay() + 6) % 7));
-      return x;
-    }
-    function chaveSemana() {
-      const s = inicioDaSemana();
-      return s.getFullYear() + "-" + String(s.getMonth() + 1).padStart(2, "0") + "-" + String(s.getDate()).padStart(2, "0");
-    }
+    // Cada mês tem a sua pasta (jogos/<id>-AAAA-MM), então zera sozinho no dia 1º. O campo "semana" do banco guarda o primeiro dia do mês.
+    function chaveMes(d = new Date()) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-01"; }
+    function colecaoDoMes(b, mes) { return b.fs.collection(b.db, "jogos", ID_DO_JOGO + "-" + mes.slice(0, 7), "ranking"); }
     function textoReset() {
-      const prox = inicioDaSemana();
-      prox.setDate(prox.getDate() + 7);
-      const ms = prox - new Date();
+      const a = new Date(), ms = new Date(a.getFullYear(), a.getMonth() + 1, 1) - a;
       const d = Math.floor(ms / 86400000), h = Math.floor((ms % 86400000) / 3600000);
       return d > 0 ? "ZERA EM " + d + "D " + h + "H" : "ZERA EM " + h + "H";
     }
@@ -341,12 +333,12 @@
       return melhorPorNome(lista.concat([{ nome, pontos: Math.round(pts), quando: Date.now() }])).slice(0, 10);
     }
     async function carregarRankingDoBanco() {
-      const semana = chaveSemana();
+      const semana = chaveMes();
       const b = await conectarBanco();
       if (!b && FIREBASE_CONFIG.apiKey) throw new Error("semConexao");
       if (b) {
         const { collection, query, where, orderBy, limit, getDocs } = b.fs;
-        const snap = await getDocs(query(collection(b.db, "jogos", ID_DO_JOGO, "ranking"), where("semana", "==", semana), orderBy("pontos", "desc"), limit(20)));
+        const snap = await getDocs(query(colecaoDoMes(b, semana), orderBy("pontos", "desc"), limit(20)));
         return ultimaPorNome(snap.docs.map((d) => {
           const x = d.data();
           return { nome: String(x.nome || ""), pontos: Number(x.pontos) || 0, quando: x.quando && x.quando.toMillis ? x.quando.toMillis() : 0 };
@@ -362,12 +354,12 @@
 
     async function salvarPontuacao(nome, pts) {
       if (window.PRISMO_NOMES && !(await window.PRISMO_NOMES.checar(nome)).livre) throw new Error("nomeReservado");
-      const semana = chaveSemana();
+      const semana = chaveMes();
       const b = await conectarBanco();
       if (!b && FIREBASE_CONFIG.apiKey) throw new Error("semConexao");
       if (b) {
         const { collection, doc, setDoc, serverTimestamp, getDoc } = b.fs;
-        const ref = doc(collection(b.db, "jogos", ID_DO_JOGO, "ranking"), semana + "_" + nome), antes = await getDoc(ref), novo = { nome, pontos: Math.round(pts), semana, quando: serverTimestamp() };
+        const ref = doc(colecaoDoMes(b, semana), nome), antes = await getDoc(ref), novo = { nome, pontos: Math.round(pts), semana, quando: serverTimestamp() };
         // só grava se for melhor que a marca que a pessoa já tem (vale a melhor pontuação)
         if (!antes.exists() || melhorPorNome([{ nome, pontos: Number(antes.data().pontos), quando: 0 }, { nome, pontos: novo.pontos, quando: 1 }])[0].quando === 1) await setDoc(ref, novo);
       } else {
