@@ -156,7 +156,7 @@
     </div>
   </div>
 
-  <script src="/jogos/nomes.js"></script>
+  <script src="/jogos/nomes.js?v=2"></script>
   <script src="/jogos/easy.js"></script>
   <script src="desafios.js"></script>
   <script>
@@ -389,7 +389,7 @@
         lista.push({ nome, pontos: meus }); lista.sort((a, b) => b.pontos - a.pontos);
         return { lista: lista.slice(0, 5), eu: { nome, pontos: meus, pos: lista.findIndex((x) => x.nome === nome) + 1 } };
       }
-      if (rankingLido && Date.now() - rankingLido.t < 120000) return rankingLido;
+      if (rankingLido && Date.now() - rankingLido.t < 300000) return rankingLido;
       const b = await conectarBanco(), f = b.fs, col = f.collection(b.db, "jogos", CONFIG.idDoJogo + "-" + dataISO(), "ranking");
       if (!hoje.salvo && !hoje.desistiu) {
         if (window.PRISMO_NOMES && !(await window.PRISMO_NOMES.checar(nome)).livre) throw new Error("nomeReservado");
@@ -397,7 +397,7 @@
         if (!antes.exists() || Number(antes.data().pontos) < meus) await f.setDoc(ref, { nome, pontos: meus, semana: dataISO(), quando: f.serverTimestamp() });
         hoje.salvo = true; guardarHoje();
       }
-      const snap = await f.getDocs(f.query(col, f.orderBy("pontos", "desc"), f.limit(20)));
+      const snap = await f.getDocs(f.query(col, f.orderBy("pontos", "desc"), f.limit(5)));
       const lista = snap.docs.map((d) => { const x = d.data({ serverTimestamps: "estimate" }); return { nome: String(x.nome || ""), pontos: Number(x.pontos) || 0, quando: x.quando && x.quando.toMillis ? x.quando.toMillis() : 0 }; })
         .sort((a, c) => (c.pontos - a.pontos) || (a.quando - c.quando)); // empate: fica na frente quem fez primeiro
       if (hoje.desistiu) return rankingLido = { t: Date.now(), lista: lista.slice(0, 5), eu: null };

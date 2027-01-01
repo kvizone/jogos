@@ -129,7 +129,7 @@ A **Easy Prismy** (`easy-prismy/`) só lê o banco, não grava nada:
 
 Os três de desafio do dia (Linguiça, Ladrilho e Queeeeen!) têm dois endereços: `<jogo>/` abre o desafio do dia, que termina com o ranking em uma janelinha, e `<jogo>/?livre` abre o jogo livre, sem nome e sem ranking, com quantas partidas a pessoa quiser. O jogo livre não sorteia desafios que ainda vão cair no próximo ano.
 
-Ranking leve (desde 15/12/2026): cada nome tem um registro por período, que é sobrescrito a cada partida, então vale a última pontuação. O jogo lê só as 20 melhores e guarda a lista por 2 minutos no aparelho. O ranking da Tacada usa o índice composto `semana` + `pontos` da coleção `ranking`, criado no console do Firebase.
+Ranking leve (desde 15/12/2026): cada nome tem um registro por período, que é sobrescrito a cada partida, então vale a última pontuação. O jogo lê só as linhas que mostra (10, ou 5 nos de desafio), guarda a lista por 5 minutos na aba e, depois de gravar, coloca a pontuação nova na lista sem ler de novo. Quem não bate a própria marca não gasta leitura nem gravação (`lerMarca` e `gravarMarca`, em `nomes.js`). O Cat Robot e o Life Snake usam o `placar.js`. O ranking da Tacada usa o índice composto `semana` + `pontos` da coleção `ranking`, criado no console do Firebase.
 
 As regras de segurança estão em `firestore.rules`: todo mundo lê, só dá pra criar registro no formato certo, ninguém edita ou apaga pelo jogo. Pra apagar um recado ou pontuação, use o console do Firebase.
 

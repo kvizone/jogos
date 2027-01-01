@@ -150,15 +150,15 @@ input.treme { animation: treme .4s; box-shadow: 0 0 0 calc(var(--u) * 3) var(--r
     async function buscar() {
       if (DEMO) { const c = minha(), l = exemplo.map(([nome, pontos]) => ({ nome, pontos, quando: 0 })); if (total(c)) l.push({ nome: c.nome, pontos: total(c), quando: 1 }); return montar(l.sort(ordem)); }
       await enviar(); const c = minha(), { fs: f, db } = await conectar(), col = f.collection(db, "jogos", pasta(c), "ranking");
-      if (!lido || lido.mes !== c.mes || Date.now() - lido.t > 60000) {
-        const s = await f.getDocs(f.query(col, f.orderBy("pontos", "desc"), f.limit(20)));
+      if (!lido || lido.mes !== c.mes || Date.now() - lido.t > 300000) {
+        const s = await f.getDocs(f.query(col, f.orderBy("pontos", "desc"), f.limit(quantos)));
         lido = { mes: c.mes, t: Date.now(), lista: s.docs.map((d) => { const x = d.data({ serverTimestamps: "estimate" }); return { nome: String(x.nome || ""), pontos: Number(x.pontos) || 0, quando: x.quando && x.quando.toMillis ? x.quando.toMillis() : 0 }; }) };
       }
       const m = lido.lista.find((x) => x.nome === c.nome);
       if (c.pontos && (!m || m.pontos < c.pontos)) lido.lista = lido.lista.filter((x) => x !== m).concat({ nome: c.nome, pontos: c.pontos, quando: Date.now() });
       lido.lista.sort(ordem);
       const r = montar(lido.lista);
-      if (r.eu && r.eu.pos > 19) r.eu.pos = (await f.getCountFromServer(f.query(col, f.where("pontos", ">", r.eu.pontos)))).data().count + 1;
+      if (r.eu && r.eu.pos > quantos) r.eu.pos = (await f.getCountFromServer(f.query(col, f.where("pontos", ">", r.eu.pontos)))).data().count + 1;
       return r;
     }
     function montar(lista) { const i = lista.findIndex((x) => x.nome === jogador); return { lista: lista.slice(0, quantos), eu: i < 0 ? null : { ...lista[i], pos: i + 1 } }; }

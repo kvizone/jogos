@@ -134,7 +134,7 @@ dialog h2 { font-size: 19px; line-height: 1.25; font-weight: 800; margin-bottom:
 <dialog id="d-desiste" aria-labelledby="desiste-fala"><canvas id="desiste-gata" aria-hidden="true"></canvas><h2 id="desiste-fala"></h2><div class="dois"><button id="desiste-nao" class="btn menor principal" type="button">CONTINUAR</button><button id="desiste-sim" class="btn menor" type="button">DESISTIR</button></div></dialog>
 <dialog id="d-promo"><h2>O peão vira o quê?</h2><div class="quatro"><button type="button" data-p="q" aria-label="Rainha"><img src="img/wq.webp" alt="" /></button><button type="button" data-p="r" aria-label="Torre"><img src="img/wr.webp" alt="" /></button><button type="button" data-p="b" aria-label="Bispo"><img src="img/wb.webp" alt="" /></button><button type="button" data-p="n" aria-label="Cavalo"><img src="img/wn.webp" alt="" /></button></div></dialog>
 
-<script src="/jogos/nomes.js"></script>
+<script src="/jogos/nomes.js?v=2"></script>
 <!-- mudou falas.js, gata.js, motor.js ou chess.js? troque o ?v= dele, senão o navegador usa o arquivo antigo -->
 <script src="chess.js?v=06a57002"></script>
 <script src="gata.js?v=de049b51"></script>
@@ -165,19 +165,20 @@ const Rank = (() => {
     return banco;
   }
   const col = (b) => b.fs.collection(b.db, "jogos", CONFIG.idDoJogo + "-" + mes(), "ranking");
-  const guardado = () => { try { const c = JSON.parse(sessionStorage.getItem(CH) || "null"); return c && c.mes === mes() && Date.now() - c.t < 120000 ? c.lista : null; } catch (e) { return null; } };
+  const guardado = () => { try { const c = JSON.parse(sessionStorage.getItem(CH) || "null"); return c && c.mes === mes() && Date.now() - c.t < 300000 ? c.lista : null; } catch (e) { return null; } };
   const guardar = (lista) => { try { sessionStorage.setItem(CH, JSON.stringify({ t: Date.now(), mes: mes(), lista })); } catch (e) { /* ignora */ } };
   const local = () => { try { return JSON.parse(localStorage.getItem(LOCAL) || "[]"); } catch (e) { return []; } };
   async function ler() {
     if (TESTE) return local().sort((a, b) => b.pontos - a.pontos).slice(0, 10);
     const g = guardado(); if (g) return g;
-    return prazo((async () => { const b = await conectar(), { query, orderBy, limit, getDocs } = b.fs, s = await getDocs(query(col(b), orderBy("pontos", "desc"), limit(20))); const l = s.docs.map((d) => ({ nome: String(d.data().nome || ""), pontos: Number(d.data().pontos) || 0 })).slice(0, 10); guardar(l); return l; })(), 9000);
+    return prazo((async () => { const b = await conectar(), { query, orderBy, limit, getDocs } = b.fs, s = await getDocs(query(col(b), orderBy("pontos", "desc"), limit(10))); const l = s.docs.map((d) => ({ nome: String(d.data().nome || ""), pontos: Number(d.data().pontos) || 0 })).slice(0, 10); guardar(l); return l; })(), 9000);
   }
   async function salvar(nome, pontos) {
     if (TESTE) { const l = local(), i = l.findIndex((x) => x.nome === nome); if (i < 0) l.push({ nome, pontos }); else l[i].pontos = Math.max(l[i].pontos, pontos); localStorage.setItem(LOCAL, JSON.stringify(l)); return; }
     if (window.PRISMO_NOMES && !(await window.PRISMO_NOMES.checar(nome)).livre) throw new Error("nomeReservado");
-    await prazo((async () => { const b = await conectar(), { doc, getDoc, setDoc, serverTimestamp } = b.fs, r = doc(col(b), nome), a = await getDoc(r); if (!a.exists() || Number(a.data().pontos) < pontos) await setDoc(r, { nome, pontos, semana: mes() + "-01", quando: serverTimestamp() }); })(), 12000);
-    try { sessionStorage.removeItem(CH); } catch (e) { /* ignora */ }
+    await prazo((async () => { const b = await conectar(), { doc, getDoc, setDoc, serverTimestamp } = b.fs, r = doc(col(b), nome), N = window.PRISMO_NOMES || {}, a = await (N.lerMarca ? N.lerMarca(r, getDoc, pontos, (x, y) => x > y) : getDoc(r)); if (!a.exists() || Number(a.data().pontos) < pontos) await (N.gravarMarca || ((ref, d, g) => g(ref, d)))(r, { nome, pontos, semana: mes() + "-01", quando: serverTimestamp() }, setDoc); })(), 12000);
+    // coloca a marca na lista guardada, sem ler o banco de novo
+    try { const c = JSON.parse(sessionStorage.getItem(CH) || "null"); if (c && c.mes === mes()) { const m = c.lista.find((x) => x.nome === nome); if (!m || m.pontos < pontos) c.lista = c.lista.filter((x) => x !== m).concat({ nome, pontos }).sort((x, y) => y.pontos - x.pontos).slice(0, 10); sessionStorage.setItem(CH, JSON.stringify(c)); } } catch (e) { /* ignora */ }
   }
   return { ler, salvar, pontos: (seg) => Math.max(1, 90000 - Math.max(1, Math.floor(seg))), tempo: (p) => relogio(90000 - p) };
 })();

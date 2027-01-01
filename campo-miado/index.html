@@ -273,7 +273,7 @@
     <p id="aviso" role="status" hidden></p>
   </div>
 
-  <script src="/jogos/nomes.js"></script>
+  <script src="/jogos/nomes.js?v=2"></script>
   <script>
     /* ============================================================
        CONFIG: tamanhos, textos e falas da Pitú
@@ -390,13 +390,13 @@
       return dias > 0 ? "ZERA EM " + dias + "D " + horas + "H" : "ZERA EM " + horas + "H";
     }
     function melhorPorNome(lista) { const ord = lista.slice().sort((a, b) => (b.pontos - a.pontos) || ((a.quando || 0) - (b.quando || 0))); const mapa = new Map(); for (const i of ord) if (!mapa.has(i.nome)) mapa.set(i.nome, i); return [...mapa.values()]; }
-    // Ranking leve: lê só o topo, guarda por 2 minutos no aparelho e vale a melhor pontuação de cada nome.
+    // Ranking leve: lê só o topo, guarda por 5 minutos no aparelho e vale a melhor pontuação de cada nome.
     function ultimaPorNome(lista) { return melhorPorNome(lista); }
     const RANKING_GUARDADO = new Map();
     function rankingGuardado(chave) {
       let c = RANKING_GUARDADO.get(chave);
       if (!c) { try { c = JSON.parse(sessionStorage.getItem("rk:" + chave) || "null"); } catch (e) { c = null; } }
-      return c && Date.now() - c.t < 120000 ? c.lista : null;
+      return c && Date.now() - c.t < 300000 ? c.lista : null;
     }
     function guardarRanking(chave, lista) {
       const c = { t: Date.now(), lista }; RANKING_GUARDADO.set(chave, c);
@@ -406,6 +406,15 @@
       RANKING_GUARDADO.clear();
       try { Object.keys(sessionStorage).filter((k) => k.startsWith("rk:")).forEach((k) => sessionStorage.removeItem(k)); } catch (e) { /* ignora */ }
     }
+    // confere a marca da pessoa gastando o mínimo de leituras (../nomes.js)
+    const marcaAntes = (ref, getDoc, pts) => window.PRISMO_NOMES && window.PRISMO_NOMES.lerMarca ? window.PRISMO_NOMES.lerMarca(ref, getDoc, pts, (a, b) => a > b) : getDoc(ref);
+    const gravarMarca = (ref, dados, setDoc) => window.PRISMO_NOMES && window.PRISMO_NOMES.gravarMarca ? window.PRISMO_NOMES.gravarMarca(ref, dados, setDoc) : setDoc(ref, dados);
+    // coloca a pontuação nova na lista guardada, sem ler o banco de novo e sem mudar a hora em que ela foi lida
+    function juntarMinha(chave, nome, pts) {
+      let c = RANKING_GUARDADO.get(chave); if (!c) { try { c = JSON.parse(sessionStorage.getItem("rk:" + chave) || "null"); } catch (e) { c = null; } } if (!c) return;
+      c.lista = melhorPorNome(c.lista.concat([{ nome, pontos: Math.round(pts), quando: Date.now() }])).slice(0, 10); RANKING_GUARDADO.set(chave, c);
+      try { sessionStorage.setItem("rk:" + chave, JSON.stringify(c)); } catch (e) { /* ignora */ }
+    }
     // põe a pontuação nova na lista que já tem, sem ler o banco de novo
     function comMinha(lista, nome, pts) {
       return melhorPorNome(lista.concat([{ nome, pontos: Math.round(pts), quando: Date.now() }])).slice(0, 10);
@@ -414,7 +423,7 @@
       const { pasta } = pastaRanking(m), b = await conectarBanco();
       if (b) {
         const { query, orderBy, limit, getDocs, collection } = b.fs;
-        const snap = await getDocs(query(collection(b.db, "jogos", pasta, "ranking"), orderBy("pontos", "desc"), limit(20)));
+        const snap = await getDocs(query(collection(b.db, "jogos", pasta, "ranking"), orderBy("pontos", "desc"), limit(10)));
         return ultimaPorNome(snap.docs.map((d) => { const x = d.data(); return { nome: String(x.nome || ""), pontos: Number(x.pontos) || 0, quando: x.quando && x.quando.toMillis ? x.quando.toMillis() : 0 }; })).slice(0, 10);
       }
       throw new Error("semConexao");
@@ -427,11 +436,11 @@
     async function salvarPontuacao({ m, nome, pts, pasta, semana }) {
       if (window.PRISMO_NOMES && !(await window.PRISMO_NOMES.checar(nome)).livre) throw new Error("nomeReservado");
       const b = await conectarBanco(); if (!b) throw new Error("semConexao");
-      { const { setDoc, doc, serverTimestamp, collection, getDoc } = b.fs; const ref = doc(collection(b.db, "jogos", pasta, "ranking"), nome), antes = await getDoc(ref), novo = { nome, pontos: Math.round(pts), semana, quando: serverTimestamp() };
+      { const { setDoc, doc, serverTimestamp, collection, getDoc } = b.fs; const ref = doc(collection(b.db, "jogos", pasta, "ranking"), nome), antes = await marcaAntes(ref, getDoc, pts), novo = { nome, pontos: Math.round(pts), semana, quando: serverTimestamp() };
         // só grava se for melhor que a marca que a pessoa já tem (vale a melhor pontuação)
-        if (!antes.exists() || melhorPorNome([{ nome, pontos: Number(antes.data().pontos), quando: 0 }, { nome, pontos: novo.pontos, quando: 1 }])[0].quando === 1) await setDoc(ref, novo); }
+        if (!antes.exists() || melhorPorNome([{ nome, pontos: Number(antes.data().pontos), quando: 0 }, { nome, pontos: novo.pontos, quando: 1 }])[0].quando === 1) await gravarMarca(ref, novo, setDoc); }
       const top = comMinha(await carregarRanking(m), nome, pts), i = top.findIndex((x) => x.nome === nome);
-      esquecerRankings(); return i >= 0 ? i + 1 : 0;
+      juntarMinha(location.pathname + JSON.stringify([m]), nome, pts); return i >= 0 ? i + 1 : 0;
     }
     let nomeDaVez = "";
     function lerNomeGuardado() { try { return localStorage.getItem("prismo-nome") || nomeDaVez; } catch (e) { return nomeDaVez; } }

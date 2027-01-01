@@ -168,7 +168,7 @@
   </main>
   <div id="pausa" class="janela" hidden><div class="cartao" role="dialog" aria-modal="true" aria-labelledby="titulo-pausa"><h2 id="titulo-pausa" style="font-size:calc(var(--u)*28);line-height:calc(var(--u)*36);font-weight:800">Pausa</h2><div class="botoes"><button id="btn-continuar" class="btn" type="button">Continuar</button><button class="btn" type="button" data-sair>Sair</button></div></div></div>
   <div id="janela" class="janela" hidden><div class="cartao" role="dialog" aria-modal="true" aria-labelledby="titulo-fim"><h2 id="titulo-fim">Tempo!</h2><p id="total"></p><ol id="ranking" aria-live="polite"></ol><div class="botoes"><button id="btn-denovo" class="btn" type="button">Jogar de novo</button><button class="btn" type="button" data-sair>Sair</button></div></div></div>
-  <script src="/jogos/nomes.js"></script>
+  <script src="/jogos/nomes.js?v=2"></script>
   <script src="/jogos/easy.js"></script>
   <script>
     "use strict";
@@ -426,7 +426,7 @@
       return banco.pronto;
     }
     const comPrazo = (p, ms) => Promise.race([p, new Promise((_, nao) => setTimeout(() => nao(new Error("tempo esgotado")), ms))]);
-    let lido = null; // { mes, t, lista (as 20 melhores) }
+    let lido = null; // { mes, t, lista (as 5 melhores) }
     // devolve { lista: os 5 primeiros, eu: { pos, nome, pontos } }
     async function buscarRanking(nome, pontos) {
       const mes = dataISO().slice(0, 7), ordem = (a, b) => (b.pontos - a.pontos) || (a.quando - b.quando); // empate: na frente quem fez primeiro
@@ -437,7 +437,7 @@
       };
       const resposta = async (lista, contar) => {
         const i = lista.findIndex((x) => x.nome === nome);
-        const eu = i >= 0 && (i < 19 || !contar) ? { ...lista[i], pos: i + 1 } : pontos ? { nome, pontos, pos: contar ? await contar() : lista.length + 1 } : null;
+        const eu = i >= 0 && (i < 5 || !contar) ? { ...lista[i], pos: i + 1 } : pontos ? { nome, pontos, pos: contar ? await contar() : lista.length + 1 } : null;
         return { lista: lista.slice(0, 5), eu };
       };
       if (DEMO) return resposta(juntar([["BIA", 4650], ["TOMAS", 3900], ["NINA", 3250], ["LEO", 2700], ["RAFA", 2150], ["DUDA", 1600], ["IVO", 900]].map(([n, p]) => ({ nome: n, pontos: p, quando: 0 }))));
@@ -450,12 +450,12 @@
         if (tinha < pontos) await f.setDoc(ref, { nome, pontos, semana: dataISO(), quando: f.serverTimestamp() });
         pontos = Math.max(pontos, tinha); guardar(MELHOR, { mes, nome, pontos });
       }
-      if (!lido || lido.mes !== mes || Date.now() - lido.t > 120000) {
-        const snap = await f.getDocs(f.query(col, f.orderBy("pontos", "desc"), f.limit(20)));
+      if (!lido || lido.mes !== mes || Date.now() - lido.t > 300000) {
+        const snap = await f.getDocs(f.query(col, f.orderBy("pontos", "desc"), f.limit(5)));
         lido = { mes, t: Date.now(), lista: snap.docs.map((d) => { const x = d.data({ serverTimestamps: "estimate" }); return { nome: String(x.nome || ""), pontos: Number(x.pontos) || 0, quando: x.quando && x.quando.toMillis ? x.quando.toMillis() : 0 }; }).sort(ordem) };
       }
       lido.lista = juntar(lido.lista);
-      const cheia = lido.lista.length >= 20;
+      const cheia = lido.lista.length >= 5;
       return resposta(lido.lista, cheia ? async () => (await f.getCountFromServer(f.query(col, f.where("pontos", ">", pontos)))).data().count + 1 : null);
     }
 

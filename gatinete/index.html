@@ -301,7 +301,7 @@
   </div>
   <div id="girar" hidden><img src="img/gata1.png" alt="" />Vire o celular<small>O Gatinete é jogado com o celular deitado.</small></div>
 
-  <script src="/jogos/nomes.js"></script>
+  <script src="/jogos/nomes.js?v=2"></script>
   <script>
   "use strict";
   (() => {
@@ -413,13 +413,13 @@
       return [...mapa.values()];
     }
 
-    // Ranking leve: lê só o topo, guarda por 2 minutos no aparelho e vale a melhor pontuação de cada nome.
+    // Ranking leve: lê só o topo, guarda por 5 minutos no aparelho e vale a melhor pontuação de cada nome.
     function ultimaPorNome(lista) { return melhorPorNome(lista); }
     const RANKING_GUARDADO = new Map();
     function rankingGuardado(chave) {
       let c = RANKING_GUARDADO.get(chave);
       if (!c) { try { c = JSON.parse(sessionStorage.getItem("rk:" + chave) || "null"); } catch (e) { c = null; } }
-      return c && Date.now() - c.t < 120000 ? c.lista : null;
+      return c && Date.now() - c.t < 300000 ? c.lista : null;
     }
     function guardarRanking(chave, lista) {
       const c = { t: Date.now(), lista }; RANKING_GUARDADO.set(chave, c);
@@ -429,6 +429,15 @@
       RANKING_GUARDADO.clear();
       try { Object.keys(sessionStorage).filter((k) => k.startsWith("rk:")).forEach((k) => sessionStorage.removeItem(k)); } catch (e) { /* ignora */ }
     }
+    // confere a marca da pessoa gastando o mínimo de leituras (../nomes.js)
+    const marcaAntes = (ref, getDoc, pts) => window.PRISMO_NOMES && window.PRISMO_NOMES.lerMarca ? window.PRISMO_NOMES.lerMarca(ref, getDoc, pts, (a, b) => a > b) : getDoc(ref);
+    const gravarMarca = (ref, dados, setDoc) => window.PRISMO_NOMES && window.PRISMO_NOMES.gravarMarca ? window.PRISMO_NOMES.gravarMarca(ref, dados, setDoc) : setDoc(ref, dados);
+    // coloca a pontuação nova na lista guardada, sem ler o banco de novo e sem mudar a hora em que ela foi lida
+    function juntarMinha(chave, nome, pts) {
+      let c = RANKING_GUARDADO.get(chave); if (!c) { try { c = JSON.parse(sessionStorage.getItem("rk:" + chave) || "null"); } catch (e) { c = null; } } if (!c) return;
+      c.lista = melhorPorNome(c.lista.concat([{ nome, pontos: Math.round(pts), quando: Date.now() }])).slice(0, 10); RANKING_GUARDADO.set(chave, c);
+      try { sessionStorage.setItem("rk:" + chave, JSON.stringify(c)); } catch (e) { /* ignora */ }
+    }
     // põe a pontuação nova na lista que já tem, sem ler o banco de novo
     function comMinha(lista, nome, pts) {
       return melhorPorNome(lista.concat([{ nome, pontos: Math.round(pts), quando: Date.now() }])).slice(0, 10);
@@ -436,7 +445,7 @@
     async function carregarRankingDoBanco() {
       const b = await conectarBanco(); if (!b) throw new Error("sem conexão");
       const { query, orderBy, limit, getDocsFromServer } = b.fs;   // direto do servidor: sem internet dá erro, em vez de parecer vazio
-      const snap = await getDocsFromServer(query(colecaoDoMes(b), orderBy("pontos", "desc"), limit(20)));
+      const snap = await getDocsFromServer(query(colecaoDoMes(b), orderBy("pontos", "desc"), limit(10)));
       return ultimaPorNome(snap.docs.map((d) => {
         const x = d.data();
         return { nome: String(x.nome || ""), pontos: Number(x.pontos) || 0, quando: x.quando && x.quando.toMillis ? x.quando.toMillis() : 0 };
@@ -454,11 +463,11 @@
       if (window.PRISMO_NOMES && !(await window.PRISMO_NOMES.checar(nome)).livre) throw new Error("nomeReservado");
       const b = await conectarBanco(); if (!b) throw new Error("sem conexão");
       const { setDoc, doc, serverTimestamp, getDoc } = b.fs;
-      const ref = doc(colecaoDoMes(b), nome), antes = await getDoc(ref), novo = { nome, pontos: Math.round(pts), semana: chaveMes(), quando: serverTimestamp() };
+      const ref = doc(colecaoDoMes(b), nome), antes = await marcaAntes(ref, getDoc, pts), novo = { nome, pontos: Math.round(pts), semana: chaveMes(), quando: serverTimestamp() };
       // só grava se for melhor que a marca que a pessoa já tem (vale a melhor pontuação)
-      if (!antes.exists() || Number(antes.data().pontos) < novo.pontos) await setDoc(ref, novo);
+      if (!antes.exists() || Number(antes.data().pontos) < novo.pontos) await gravarMarca(ref, novo, setDoc);
       let lista; try { lista = await carregarRanking(); } catch (e) { return 0; }   // salvou, só não deu para saber a posição
-      const top = comMinha(lista, nome, pts); esquecerRankings();
+      const top = comMinha(lista, nome, pts); juntarMinha(location.pathname + "[]", nome, pts);
       const i = top.findIndex((x) => x.nome === nome);
       return i >= 0 ? i + 1 : 0;
     }

@@ -40,5 +40,16 @@
     setTimeout(function () { el.remove(); }, 5000);
   }
 
-  window.PRISMO_NOMES = { checar: checar, chave: chave, meuNome: meuNome, avisar: avisar, MSG: MSG };
+  // Marca da pessoa, para não perguntar ao banco à toa. Quem já tem uma marca melhor nesta aba não gasta leitura nem gravação.
+  // ref: documento do ranking. melhor(nova, antiga): diz se a nova vence. Se pode vencer, confere no banco de verdade.
+  function marcaDe(ref) { try { var m = JSON.parse(sessionStorage.getItem("mk:" + ref.path) || "null"); return m && Date.now() - m.t < 21600000 ? m.p : null; } catch (e) { return null; } }
+  function anotar(ref, p) { try { sessionStorage.setItem("mk:" + ref.path, JSON.stringify({ p: p, t: Date.now() })); } catch (e) { /* ignora */ } }
+  function lerMarca(ref, getDoc, pts, melhor) {
+    var p = marcaDe(ref);
+    if (p !== null && !melhor(Math.round(pts), p)) return Promise.resolve({ exists: function () { return true; }, data: function () { return { pontos: p }; } });
+    return getDoc(ref).then(function (s) { if (s.exists()) anotar(ref, Number(s.data().pontos)); return s; });
+  }
+  function gravarMarca(ref, dados, setDoc) { return setDoc(ref, dados).then(function () { anotar(ref, dados.pontos); }); }
+
+  window.PRISMO_NOMES = { lerMarca: lerMarca, gravarMarca: gravarMarca, checar: checar, chave: chave, meuNome: meuNome, avisar: avisar, MSG: MSG };
 })();
