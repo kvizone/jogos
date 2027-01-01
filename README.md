@@ -5,7 +5,7 @@ Cada jogo fica numa pasta própria, com um `index.html` que roda sozinho no nave
 | Jogo | Pasta | Link |
 |---|---|---|
 | Tacada (sinuca em 3D: Treino, Torneio com ranking e 2 jogadores na mesma tela ou em dois aparelhos) | `sinuca/` | https://www.prismo.space/jogos/sinuca/ |
-| Stop (em teste, fora do site e sem banco: as salas só funcionam no mesmo aparelho, com jogadores de teste) | `stop/` | https://www.prismo.space/jogos/stop/ |
+| Stop (de 2 a 8 pessoas, com sala por código; ainda sem banco: as salas só funcionam no mesmo aparelho) | `stop/` | https://www.prismo.space/jogos/stop/ |
 | **Easy Prismy** (página principal dos minijogos: banner com calendário, desafios do dia e jogue à vontade; no ar pelo link, sem card na home do site) | `easy-prismy/` | https://www.prismo.space/jogos/easy-prismy/ |
 | Ladrilho (desafio do dia: cobrir a grade com retângulos do tamanho certo; em teste, fora do site) | `ladrilho/` | https://www.prismo.space/jogos/ladrilho/ |
 | Linguiça (desafio do dia: ligar os números em ordem e preencher a grade; em teste, fora do site) | `linguica/` | https://www.prismo.space/jogos/linguica/ |
