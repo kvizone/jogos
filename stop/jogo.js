@@ -4,7 +4,7 @@ import { Rede } from "./rede.js?v=2";
 const CONFIG = {
   nome: "Stop",
   idDoJogo: "stop",
-  categorias: ["Nome", "Animal", "Cor", "FVL", "Objeto", "Lugar", "Nome de drag", "Cor de esmalte", "Filme/série/novela", "Artista/famoso"],
+  categorias: ["Nome", "Animal", "Cor", "FVL", "Objeto", "Lugar", "Nome de drag", "Cor de esmalte", "Filme/série/novela", "Banda/cantor", "Artista/famoso"],
   letras: "ABCDEFGIJLMNOPRSTUVZ",        // sem H, K, Q, W, X, Y. A ordem é a mesma da roda em img/roda.webp
   letrasCodigo: "ABCDEFGHJMNPRSTUVZ",    // sem O, I e L
   rodadas: [5, 8, 12], segundos: [60, 90, 120],
