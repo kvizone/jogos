@@ -334,6 +334,7 @@
     }
     function fechar() {
       travado = true; hoje.fim = true; valeu = nivelNaUrl ? 0 : nivel; Ranking.registrar(valeu); // com ?nivel=5 é teste, não conta
+      hoje.subiu = nivel < ULTIMO; subirNivel(); // já sobe aqui: a pessoa pode sair antes de a janela abrir
       desenharGrade(true); Som.fechou(7); vibrar([20, 40, 20, 40, 60]);
       setTimeout(() => { if (tela === "jogo") mostrarFim(); }, 1900);
     }
@@ -365,7 +366,7 @@
       $("grade").innerHTML = hoje.desistiu || hoje.perdeu ? chao(casas, N, PASSO, VAO, 8, { fechado: true }) : gigante("");
     }
     function mostrarFim() {
-      const x = CONFIG.textos, ganhou = !hoje.desistiu && !hoje.perdeu, subiu = ganhou && nivel < ULTIMO, fora = T - mancha(casas).size; if (ganhou) subirNivel();
+      const x = CONFIG.textos, subiu = !!hoje.subiu, fora = T - mancha(casas).size;
       Ranking.mostrar(valeu);
       $("tela-jogo").classList.add("acabou-jogo");
       $("titulo-fim").textContent = hoje.desistiu ? x.desistiu : hoje.perdeu ? x.acabou : x.fechou;

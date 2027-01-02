@@ -327,6 +327,7 @@
     function fechar(n) {
       travado = true; gesto = null; relogio(); hoje.fim = true; hoje.seg = Math.max(1, Math.round(hoje.seg));
       valeu = nivelNaUrl ? 0 : nivel; Ranking.registrar(valeu); // com ?nivel=5 é teste, não conta
+      hoje.subiu = nivel < ULTIMO; subirNivel(); // já sobe aqui: a pessoa pode sair antes de a janela abrir
       $("relogio").textContent = tempoTexto(hoje.seg); $("btn-desfazer").disabled = $("btn-dica").disabled = true;
       desenharGrade(true); Som.fechou(n); vibrar([20, 40, 20, 40, 60]);
       setTimeout(() => { if (tela === "jogo") mostrarFim(); }, 1900);
@@ -385,7 +386,7 @@
       $("grade").innerHTML = Array.from({ length: T }, (_, c) => quadradinho(...xy(c), LADO, 0, 12)).join("");
     }
     function mostrarFim() {
-      const x = CONFIG.textos, subiu = !hoje.desistiu && nivel < ULTIMO; if (!hoje.desistiu) subirNivel();
+      const x = CONFIG.textos, subiu = !!hoje.subiu;
       Ranking.mostrar(valeu);
       $("tela-jogo").classList.add("acabou-jogo");
       $("titulo-fim").textContent = hoje.desistiu ? x.desistiu : x.fechou;

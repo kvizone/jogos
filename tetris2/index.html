@@ -426,6 +426,26 @@
       return banco.pronto;
     }
     const comPrazo = (p, ms) => Promise.race([p, new Promise((_, nao) => setTimeout(() => nao(new Error("tempo esgotado")), ms))]);
+    // pontos que ainda não entraram no ranking: { "AAAA-MM|NOME": pontos }. Se a pessoa sair antes ou ficar sem internet, vão na próxima visita
+    const FALTA = "tetris2_prismo_falta";
+    function anotar(nome, pontos) {
+      const mes = dataISO().slice(0, 7), g = ler(MELHOR), antes = g && g.mes === mes && g.nome === nome ? g.pontos : 0, k = mes + "|" + nome, falta = ler(FALTA) || {};
+      if (!nome || pontos <= Math.max(antes, falta[k] || 0)) return;
+      falta[k] = pontos; guardar(FALTA, falta);
+    }
+    let gravacao = Promise.resolve(); // uma por vez
+    function enviar() { const p = gravacao.then(gravar); gravacao = p.catch(() => {}); return p; }
+    async function gravar() {
+      const tirar = (k, v) => { const f = ler(FALTA) || {}; if (f[k] === v) { delete f[k]; guardar(FALTA, f); } };
+      for (const [k, valor] of Object.entries(ler(FALTA) || {})) {
+        const [mes, nome] = k.split("|"), { fs: f, db } = await conectarBanco();
+        if (window.PRISMO_NOMES && !(await window.PRISMO_NOMES.checar(nome)).livre) { if (nome !== jogador) { tirar(k, valor); continue; } throw new Error("nomeReservado"); }
+        const ref = f.doc(f.collection(db, "jogos", CONFIG.idDoJogo + "-" + mes, "ranking"), nome), la = await f.getDoc(ref), tinha = la.exists() ? Number(la.data().pontos) || 0 : 0;
+        if (tinha < valor) await f.setDoc(ref, { nome, pontos: valor, semana: dataISO(), quando: f.serverTimestamp() });
+        if (mes === dataISO().slice(0, 7)) guardar(MELHOR, { mes, nome, pontos: Math.max(valor, tinha) });
+        tirar(k, valor);
+      }
+    }
     let lido = null; // { mes, t, lista (as 5 melhores) }
     // devolve { lista: os 5 primeiros, eu: { pos, nome, pontos } }
     async function buscarRanking(nome, pontos) {
@@ -441,15 +461,9 @@
         return { lista: lista.slice(0, 5), eu };
       };
       if (DEMO) return resposta(juntar([["BIA", 4650], ["TOMAS", 3900], ["NINA", 3250], ["LEO", 2700], ["RAFA", 2150], ["DUDA", 1600], ["IVO", 900]].map(([n, p]) => ({ nome: n, pontos: p, quando: 0 }))));
-      const guardada = ler(MELHOR), antes = guardada && guardada.mes === mes && guardada.nome === nome ? guardada.pontos : 0, novo = pontos > antes;
-      pontos = Math.max(pontos, antes);
+      await enviar();
+      const guardada = ler(MELHOR); if (guardada && guardada.mes === mes && guardada.nome === nome) pontos = Math.max(pontos, guardada.pontos);
       const b = await conectarBanco(), f = b.fs, col = f.collection(b.db, "jogos", CONFIG.idDoJogo + "-" + mes, "ranking");
-      if (novo) {
-        if (window.PRISMO_NOMES && !(await window.PRISMO_NOMES.checar(nome)).livre) throw new Error("nomeReservado");
-        const ref = f.doc(col, nome), la = await f.getDoc(ref), tinha = la.exists() ? Number(la.data().pontos) || 0 : 0;
-        if (tinha < pontos) await f.setDoc(ref, { nome, pontos, semana: dataISO(), quando: f.serverTimestamp() });
-        pontos = Math.max(pontos, tinha); guardar(MELHOR, { mes, nome, pontos });
-      }
       if (!lido || lido.mes !== mes || Date.now() - lido.t > 300000) {
         const snap = await f.getDocs(f.query(col, f.orderBy("pontos", "desc"), f.limit(5)));
         lido = { mes, t: Date.now(), lista: snap.docs.map((d) => { const x = d.data({ serverTimestamps: "estimate" }); return { nome: String(x.nome || ""), pontos: Number(x.pontos) || 0, quando: x.quando && x.quando.toMillis ? x.quando.toMillis() : 0 }; }).sort(ordem) };
@@ -479,7 +493,7 @@
       $("janela").hidden = $("pausa").hidden = true; $("grade").classList.remove("escondida"); $("efeitos").innerHTML = ""; mostrar("jogo"); pintarPontos(); pintarPilha(); pintarBarra(); novaPeca();
     }
     function acabou() {
-      const minha = partida; rodando = false; gesto = null; soltarTudo(); peca = null; $("peca").innerHTML = ""; assentar(); pintarPilha(true); vibrar([60, 50, 120]); Som.fim();
+      const minha = partida; rodando = false; anotar(jogador, pontos); enviar().catch(() => { /* a janela do final tenta de novo */ }); gesto = null; soltarTudo(); peca = null; $("peca").innerHTML = ""; assentar(); pintarPilha(true); vibrar([60, 50, 120]); Som.fim();
       setTimeout(() => { if (partida === minha) mostrarFim(); }, 1000);
     }
     function pausar() { if (!rodando || pausado) return; pausado = true; gesto = null; soltarTudo(); $("pausa").hidden = false; $("grade").classList.add("escondida"); $("btn-continuar").focus({ preventScroll: true }); }
@@ -581,6 +595,7 @@
 
     $("chao").innerHTML = Array.from({ length: COLS * ROWS }, (_, i) => `<rect x="${i % COLS * P + 1.4}" y="${Math.floor(i / COLS) * P + 1.4}" width="${P - 2.8}" height="${P - 2.8}" rx="6" fill="${C.vazio}"/>`).join("");
     medir(); desenharInicio(); campo.value = bonito(limparNome(lerNome()));
+    if (!DEMO && Object.keys(ler(FALTA) || {}).length) enviar().catch(() => { /* fica para a próxima */ }); // sobrou da última visita
     let antes = 0; requestAnimationFrame(function quadro(t) { const dt = Math.min(.1, (t - (antes || t)) / 1000); antes = t; for (let i = 0; i < 3; i++) atualizar(dt / 3); requestAnimationFrame(quadro); });
   </script>
 </body>
