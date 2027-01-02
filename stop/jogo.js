@@ -314,16 +314,15 @@ function telaPata(nova) {
 function contagem() { const c = $("#conta"); if (!c) return; const n = Math.max(1, Math.ceil((sala.paraEm + CONFIG.msStop - 300 - Rede.agora()) / 1000)); if (n === contaAnt) return; if (contaAnt !== null) Som.conta(n); contaAnt = n; c.textContent = n; c.classList.remove("b"); void c.offsetWidth; c.classList.add("b"); }
 
 /* ============ CONFERIR ============ */
-// uma tela por jogador, com todas as respostas dele. sala.cat é a posição do jogador na lista
+// uma tela por categoria, com a resposta de cada jogador. sala.cat é a posição da categoria na lista
 function telaConferir(nova) {
-  const l = jogou(sala.rodada), i = Math.min(sala.cat, l.length - 1), j = l[i], ult = i >= l.length - 1, meu = (respDe(uid) || {}).contra || [], rolo = $(".rola") && !nova ? $(".rola").scrollTop : 0;
-  if (!j) { if (mando()) poeSala({ estado: "placar" }); return; }
-  const frase = FALAS_CONFERIR[Math.floor(dado(codigo + sala.rodada) * 7 + i) % FALAS_CONFERIR.length], eu = j.id === uid;
-  if (!troca(`<div class="tela"><div class="top">${SAIR}<span>${i + 1} de ${l.length}</span></div><div class="faixa"><div class="oct">${letraDe()}</div>${av(j, 46)}<b style="${tam(j.nome, 24, app.clientWidth - 196)}">${esc(j.nome)}</b></div>
-    <div class="rola"><div class="fs">${sala.categorias.map(cat => { const a = julga(sala.rodada, cat)[j.id], k = j.id + "|" + cat, on = meu.includes(k);
-      return `<div class="rs ${a.pts ? "" : "nao"}"><div class="m"><small>${esc(cat)}</small>${a.t ? `<b class="${a.t.length > 13 ? "med" : ""}">${esc(a.t)}</b>` : '<span class="vz">Em branco</span>'}</div><span class="pt">${a.pts}</span>${!a.boa ? '<span class="eu"></span>' : eu ? `<span class="eu">${a.v ? `${a.v} de ${a.de}` : "Você"}</span>` : `<button class="nv ${on ? "on" : ""}" aria-pressed="${on}" data-k="${esc(k)}">Não vale${a.v ? `<b>${a.v} de ${a.de}</b>` : ""}</button>`}</div>`; }).join("")}</div></div>
-    ${fala(frase)}${mando() ? `<button class="bt" id="prox">${ult ? "Ver placar" : "Próximo"}</button>` : espera()}</div>`)) return;
-  $(".rola").scrollTop = rolo; ligaSair(); if (nova) { Som.toque(); surge($$(".rs"), x => x * 40); }
+  const n = sala.categorias.length, i = Math.min(sala.cat, n - 1), cat = sala.categorias[i], ult = i === n - 1, r = julga(sala.rodada, cat), meu = (respDe(uid) || {}).contra || [], rolo = $(".rola") && !nova ? $(".rola").scrollTop : 0;
+  const frase = FALAS_CONFERIR[Math.floor(dado(codigo + sala.rodada) * 7 + i) % FALAS_CONFERIR.length];
+  if (!troca(`<div class="tela"><div class="top">${SAIR}<span>${i + 1} de ${n}</span></div><div class="faixa"><div class="oct">${letraDe()}</div><b style="${tam(cat, 26, app.clientWidth - 136)}">${esc(cat)}</b></div>
+    <div class="rola"><div class="fs">${jogou(sala.rodada).map(j => { const a = r[j.id], k = j.id + "|" + cat, on = meu.includes(k);
+      return `<div class="rs ${a.pts ? "" : "nao"}">${av(j, 42)}<div class="m"><small>${esc(j.nome)}</small>${a.t ? `<b class="${a.t.length > 13 ? "med" : ""}">${esc(a.t)}</b>` : '<span class="vz">Em branco</span>'}</div><span class="pt">${a.pts}</span>${!a.boa ? '<span class="eu"></span>' : j.id === uid ? `<span class="eu">${a.v ? `${a.v} de ${a.de}` : "Você"}</span>` : `<button class="nv ${on ? "on" : ""}" aria-pressed="${on}" data-k="${esc(k)}">Não vale${a.v ? `<b>${a.v} de ${a.de}</b>` : ""}</button>`}</div>`; }).join("")}</div></div>
+    ${fala(frase)}${mando() ? `<button class="bt" id="prox">${ult ? "Ver placar" : "Próxima"}</button>` : espera()}</div>`)) return;
+  $(".rola").scrollTop = rolo; ligaSair(); if (nova) { Som.toque(); surge($$(".rs"), x => x * 60); }
   $$("[data-k]").forEach(b => b.onclick = () => { const k = b.dataset.k, tem = meu.includes(k); tem ? Som.toque() : Som.ruim(); Rede.gravar(codigo, "r/" + sala.rodada + "_" + uid, { uid, rodada: sala.rodada, partida: sala.partida, contra: tem ? meu.filter(x => x !== k) : [...meu, k] }); });
   if (mando()) $("#prox").onclick = () => { if (!cedo()) ult ? fechaRodada() : poeSala({ cat: i + 1 }); };
 }

@@ -134,7 +134,7 @@ img{display:block;user-select:none;-webkit-user-drag:none;pointer-events:none}
 
 /* conferir e placar */
 .faixa{background:var(--azul);color:var(--creme);border-radius:22px;padding:11px 16px;display:flex;align-items:center;gap:14px;flex:none}.faixa .oct{width:58px;height:58px;font-size:32px}.faixa b{line-height:1.1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rs{display:flex;align-items:center;gap:10px;background:#fff;border-radius:20px;padding:8px 10px 8px 16px;flex:none;min-height:60px}
+.rs{display:flex;align-items:center;gap:10px;background:#fff;border-radius:20px;padding:8px 10px 8px 11px;flex:none;min-height:62px}
 .rs .m{flex:1;min-width:0}.rs .m small{display:block;font-size:11.5px;color:var(--cinza)}.rs .m b{font-size:17px;overflow-wrap:anywhere;line-height:1.15;display:block}.rs .m b.med{font-size:14px}
 .rs.nao .m b{text-decoration:line-through;color:#857c70}.rs .vz{color:#857c70}
 .rs .pt{font-weight:800;font-size:17px;color:#117a3b;min-width:24px;text-align:right}.rs.nao .pt{color:#857c70}
