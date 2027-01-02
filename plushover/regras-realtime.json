@@ -79,6 +79,8 @@
       }
     },
     "stop": {
+      ".indexOn": "sala/criadaEm",
+      ".read": "auth != null && query.orderByChild === 'sala/criadaEm' && query.endAt < now - 21600000 && query.limitToFirst <= 20",
       "$cod": {
         ".read": "auth != null && $cod.matches(/^[A-Z]{4}$/)",
         ".write": "auth != null && $cod.matches(/^[A-Z]{4}$/) && (!newData.exists() || !data.child('sala').exists() || data.child('sala/criadaEm').val() < now - 21600000)",

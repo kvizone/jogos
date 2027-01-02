@@ -1,16 +1,16 @@
-import { Rede } from "./rede.js?v=2";
+import { Rede } from "./rede.js?v=3";
 
 /* ============ CONFIG ============ */
 const CONFIG = {
-  nome: "Stop",
-  idDoJogo: "stop",
   categorias: ["Nome", "Animal", "Cor", "FVL", "Objeto", "Lugar", "Nome de drag", "Cor de esmalte", "Filme/série/novela", "Banda/cantor", "Artista/famoso"],
+  marcadas: 6,                           // quantas já vêm escolhidas, na ordem acima
   letras: "ABCDEFGIJLMNOPRSTUVZ",        // sem H, K, Q, W, X, Y. A ordem é a mesma da roda em img/roda.webp
   letrasCodigo: "ABCDEFGHJMNPRSTUVZ",    // sem O, I e L
   rodadas: [5, 8, 12], segundos: [60, 90, 120],
   minJogadores: 2, maxJogadores: 8, minCategorias: 3,
+  msAusente: 15000, msEsquece: 60000,    // sem sinal por 15 s: ausente. Mais 1 minuto: sai da sala (e volta sozinho se reaparecer)
   msRoleta: 3600, msLetra: 1300, msStop: 3300, msTempo: 2000,
-  url: /(prismo\.space|workers\.dev)$/.test(location.hostname) ? location.origin + location.pathname : ""   // endereço que vai no convite
+  url: /prismo\.space$/.test(location.hostname) ? location.origin + location.pathname : ""   // endereço que vai no convite
 };
 const FALAS_CONFERIR = ["Vocês inventaram isso agora?", "Eu vi. Não comento.", "Isso existe mesmo?", "Aceito recurso em peixe.", "Já multei por menos.", "Alguém aqui colou.", "Vou fingir que não li."];
 const FALAS_PLACAR = ["O último lugar lava a louça.", "Quem está em último pode culpar o teclado.", "A liderança subiu à cabeça.", "Ainda dá tempo de estudar o alfabeto.", "Anotei tudo na prancheta."];
@@ -54,9 +54,14 @@ const vibra = p => { try { navigator.vibrate && navigator.vibrate(p); } catch {}
 let uid; try { uid = sessionStorage.getItem("stopUid") || Math.random().toString(36).slice(2, 10); sessionStorage.setItem("stopUid", uid); } catch { uid = Math.random().toString(36).slice(2, 10); }
 const guarda = (k, v) => { try { v === null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v); } catch {} };
 const pega = k => { try { return sessionStorage.getItem(k) || ""; } catch { return ""; } };
-let codigo = null, sala = null, jogadores = [], respostas = [], vista = "", relogio = null, ocupado = false, agendado = false, nJog = 0;
+let codigo = null, sala = null, jogadores = [], respostas = [], vista = "", relogio = null, ocupado = false, agendado = false, nJog = 0, desde = 0;
 const vivos = () => jogadores.filter(j => !j.saiu);
 const euSou = () => jogadores.find(j => j.id === uid);
+// quem está com o jogo aberto agora. Quem fecha a página ou perde a internet fica ausente, sem perder o lugar
+const ausente = j => j.id !== uid && Rede.agora() - (j.visto || 0) > CONFIG.msAusente;
+const presentes = () => vivos().filter(j => !ausente(j));
+const some = {}, sumido = (j, ms) => ausente(j) && some[j.id] && Rede.agora() - some[j.id] > ms;
+const cedo = () => Date.now() - desde < 600;   // segura o segundo toque de quem toca duas vezes no mesmo lugar
 const mando = () => !!sala && sala.anfitriao === uid;
 const nomeDe = id => (jogadores.find(j => j.id === id) || {}).nome || "";
 const respDe = (id, n = sala.rodada) => respostas.find(r => r.uid === id && r.rodada === n);
@@ -67,6 +72,8 @@ const poeSala = v => Rede.gravar(codigo, "sala", v);
 const av = (j, s, feliz, fundo) => { const [p, cor] = PERS[j.av % 8]; return `<span class="av" style="width:${s}px;height:${s}px;background:${fundo || cor}"><img src="${cara(p, feliz)}" alt=""></span>`; };
 // a coroa é de quem venceu partidas nesta sala; da segunda em diante, com o número
 const comCoroa = (j, a) => j.coroas ? `<span class="cc">${a}<img class="coroa" src="img/coroa.webp" alt="Partidas vencidas: ${j.coroas}">${j.coroas > 1 ? `<i>${j.coroas}</i>` : ""}</span>` : a;
+// letra menor para nome comprido, até caber na largura (px)
+const tam = (n, base, larg) => { const t = Math.min(base, larg / (n.length * .92)); return `font-size:${Math.max(9, t).toFixed(1)}px${t < 9 ? ";letter-spacing:-.06em" : ""}`; };
 const OK = '<svg class="ok" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#53d37e"/><path d="M6.5 12.5l3.6 3.6 7.4-7.8" fill="none" stroke="#171614" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const SAIR = '<button class="ic" id="sair" aria-label="Sair da sala"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#171614" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M9 8l-4 4 4 4M5 12h9"/></svg></button>';
 const raios = (cor, n = 18) => { let p = ""; for (let i = 0; i < n; i++) { const a = i * 2 * Math.PI / n, b = a + Math.PI / n; p += `M50,50L${50 + Math.cos(a) * 75},${50 + Math.sin(a) * 75}L${50 + Math.cos(b) * 75},${50 + Math.sin(b) * 75}Z`; } return `<svg class="raios" viewBox="0 0 100 100" aria-hidden="true"><path d="${p}" fill="${cor}"/></svg>`; };
@@ -82,8 +89,9 @@ function pergunta(t, sim) {
 }
 
 /* ============ INÍCIO ============ */
+const salaDoLink = () => (new URLSearchParams(location.search).get("sala") || "").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 4);
 function telaInicio(erro = "") {
-  vista = "inicio"; const q = (new URLSearchParams(location.search).get("sala") || location.hash.slice(1)).toUpperCase().replace(/[^A-Z]/g, "").slice(0, 4);
+  vista = "inicio"; const q = salaDoLink();
   ultima = ""; app.innerHTML = `<div class="tela"><div class="rola" style="padding-top:2px">
     <div class="capa"><img class="fundo" src="img/capa-fundo.webp" alt=""><div class="palco" role="img" aria-label="Stop"><img class="lm" src="img/letra-m.webp" alt=""><img class="la" src="img/letra-a.webp" alt=""><img src="img/capa-corpo.webp" alt=""><div class="placa"><img src="img/capa-placa.webp" alt=""><img src="img/capa-mao.svg" alt=""></div><img class="cab aberta" src="img/capa-cabeca.webp" alt=""><img class="pisca" src="img/capa-pisca.webp" alt=""></div><img class="logo" src="img/prismo-logo.svg" alt="PRISMO"></div>
     <div><label class="lb" for="nome">Nome</label><input class="campo" id="nome" maxlength="10" placeholder="Digite aqui" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done" style="margin-top:6px"></div>
@@ -108,15 +116,15 @@ function telaInicio(erro = "") {
 const falhou = e => { console.error(e); return /permission/i.test(e && (e.code + e.message)) ? "As salas ainda não foram liberadas." : "Sem conexão. Tente de novo."; };
 async function criarSala(nome) {
   let c; do c = Array.from({ length: 4 }, () => sorteia([...CONFIG.letrasCodigo])).join(""); while (await Rede.existe(c));
-  await Rede.gravar(c, "sala", { criadaEm: Rede.agora(), anfitriao: uid, estado: "espera", partida: 1, categorias: [...CONFIG.categorias], rodadas: 5, segundos: 90, rodada: 0, letras: [], cat: 0 });
+  await Rede.gravar(c, "sala", { criadaEm: Rede.agora(), anfitriao: uid, estado: "espera", partida: 1, categorias: CONFIG.categorias.slice(0, CONFIG.marcadas), rodadas: 5, segundos: 90, rodada: 0, letras: [], cat: 0 });
   await Rede.gravar(c, "j/" + uid, { nome, av: 0, entrou: Rede.agora(), visto: Rede.agora(), saiu: false });
-  assumir(c);
+  assumir(c); Rede.limpaVelhas();
 }
 async function entrarNa(c, nome) {
   if (!(await Rede.existe(c))) return "Não achei essa sala. Confira o código.";
   const d = Rede.ler(c);
   // quem fechou a página e voltou com o mesmo nome retoma o próprio lugar, até no meio da partida
-  if (!d.jogadores.some(j => j.id === uid)) { const v = d.jogadores.find(j => norm(j.nome) === norm(nome) && (j.saiu || Rede.agora() - j.visto > 15000)); if (v) { uid = v.id; guarda("stopUid", uid); await Rede.gravar(c, "j/" + uid, { visto: Rede.agora(), saiu: false }); assumir(c); return ""; } }
+  if (!d.jogadores.some(j => j.id === uid)) { const v = d.jogadores.find(j => norm(j.nome) === norm(nome) && (j.saiu || ausente(j))); if (v) { uid = v.id; guarda("stopUid", uid); await Rede.gravar(c, "j/" + uid, { visto: Rede.agora(), saiu: false }); assumir(c); return ""; } }
   const eu = d.jogadores.find(j => j.id === uid), l = d.jogadores.filter(j => !j.saiu);
   if (!eu || eu.saiu) {
     if (d.sala.estado !== "espera") return "A partida já começou. Espere a próxima.";
@@ -127,24 +135,28 @@ async function entrarNa(c, nome) {
   assumir(c); return "";
 }
 const vagaAv = l => { for (let i = 0; i < 8; i++) if (!l.some(j => j.av === i)) return i; return 0; };
-function assumir(c) { codigo = c; vista = ""; nJog = 0; guarda("stopSala", c); Rede.entrar(c, muda); clearInterval(relogio); relogio = setInterval(tique, 200); muda(); }
-async function sair() {
-  const c = codigo; clearInterval(relogio); Rede.sair(); codigo = null; guarda("stopSala", null);
-  const outro = jogadores.filter(j => !j.saiu && j.id !== uid).sort((a, b) => a.entrou - b.entrou)[0];
-  if (sala && sala.anfitriao === uid && outro) await Rede.gravar(c, "sala", { anfitriao: outro.id });
-  await Rede.gravar(c, "j/" + uid, { saiu: true }); if (!outro) await Rede.apagar(c, "");
-  sala = null; jogadores = []; respostas = []; history.replaceState(null, "", location.pathname); telaInicio();
+function assumir(c) {
+  codigo = c; vista = ""; nJog = 0; guarda("stopSala", c); Rede.entrar(c, muda, uid); clearInterval(relogio); relogio = setInterval(tique, 200);
+  history.replaceState(history.state, "", location.pathname); if (!history.state || !history.state.stop) history.pushState({ stop: 1 }, "");   // o botão Voltar do celular pergunta antes de sair
+  muda();
+}
+function larga(erro) { clearInterval(relogio); Rede.sair(); codigo = sala = null; jogadores = []; respostas = []; guarda("stopSala", null); if (history.state && history.state.stop) history.back(); telaInicio(erro); }
+addEventListener("popstate", () => { if (!codigo) return; history.pushState({ stop: 1 }, ""); pergunta("Sair da sala?", sair); });
+function sair() {   // a tela muda na hora; o aviso para os outros vai em seguida, mesmo que a internet demore
+  const c = codigo, dono = mando(), outros = vivos().filter(j => j.id !== uid && !sumido(j, CONFIG.msEsquece)), outro = outros.find(j => !ausente(j)) || outros[0]; larga();
+  const manda = p => p.catch(e => console.error(e)); if (!outro) return void manda(Rede.apagar(c, ""));
+  if (dono) manda(Rede.gravar(c, "sala", { anfitriao: outro.id })); manda(Rede.gravar(c, "j/" + uid, { saiu: true }));
 }
 
 /* ============ PONTOS ============ */
-// uma resposta só cai se todos os outros jogadores da sala votarem "Não vale"
+// uma resposta só cai se todos os outros jogadores presentes votarem "Não vale".
+// Quando a conferência acaba, o que caiu fica gravado em t["#"], e os pontos da rodada não mudam mais se alguém sair
+const jogou = n => jogadores.filter(j => (respDe(j.id, n) || {}).t);
 function julga(n, cat) {
-  const L = letraDe(n), out = {}, votos = {}, ok = [];
-  const na = jogadores.filter(j => respostas.some(r => r.uid === j.id && r.rodada === n));
-  respostas.filter(r => r.rodada === n).forEach(r => (r.contra || []).forEach(k => { if (k.endsWith("|" + cat)) (votos[k.split("|")[0]] ||= []).push(r.uid); }));
-  for (const j of na) {
-    const t = ((respDe(j.id, n) || {}).t || {})[cat] || "", outros = na.filter(x => x.id !== j.id && !x.saiu), v = outros.filter(x => (votos[j.id] || []).includes(x.id)).length;
-    const boa = serve(t, L), corta = v > 0 && v === outros.length; out[j.id] = { t, v, de: outros.length, pts: 0, boa, corta }; if (boa && !corta) ok.push([j.id, norm(t)]);
+  const L = letraDe(n), out = {}, ok = [], rs = respostas.filter(r => r.rodada === n);
+  for (const j of jogou(n)) {
+    const r = respDe(j.id, n).t, t = r[cat] || "", outros = presentes().filter(x => x.id !== j.id), v = outros.filter(x => rs.some(y => y.uid === x.id && (y.contra || []).includes(j.id + "|" + cat))).length;
+    const boa = serve(t, L), corta = r["#"] ? r["#"].includes(cat) : v > 0 && v === outros.length; out[j.id] = { t, v, de: outros.length, pts: 0, boa, corta }; if (boa && !corta) ok.push([j.id, norm(t)]);
   }
   ok.forEach(([u, t]) => out[u].pts = ok.filter(x => x[1] === t).length > 1 ? 5 : 10);
   return out;
@@ -157,12 +169,19 @@ function placar() {
 }
 
 /* ============ ATUALIZA ============ */
+const ordem = (a, b) => a.entrou - b.entrou || (a.id < b.id ? -1 : 1);
+function desempata() { // duas pessoas entraram no mesmo instante: quem chegou depois troca de bichinho e de nome
+  const eu = euSou(); if (!eu || eu.saiu || sala.estado !== "espera") return; const l = vivos(), antes = l.slice(0, l.indexOf(eu)), v = {};
+  if (antes.some(j => j.av === eu.av)) { const a = vagaAv(l); if (!l.some(j => j.av === a)) v.av = a; }
+  if (antes.some(j => norm(j.nome) === norm(eu.nome))) { let i = 2; do v.nome = eu.nome.slice(0, 8).trim() + " " + i++; while (l.some(j => norm(j.nome) === norm(v.nome))); }
+  if (v.av !== undefined || v.nome) Rede.gravar(codigo, "j/" + uid, v);
+}
 function muda() { if (agendado) return; agendado = true; queueMicrotask(() => { agendado = false; le(); }); }
 function le() {
   if (!codigo) return; const d = Rede.ler(codigo);
-  if (!d.sala) { clearInterval(relogio); Rede.sair(); codigo = null; guarda("stopSala", null); telaInicio("A sala foi encerrada."); return; }
-  sala = d.sala; jogadores = d.jogadores.filter(j => !j.teste).sort((a, b) => a.entrou - b.entrou); respostas = d.respostas.filter(r => r.partida === sala.partida);
-  const n = vivos().length; if (sala.estado === "espera" && n > nJog && nJog) Som.entrou(); nJog = n; desenha();
+  if (!d.sala) return larga("A sala foi encerrada.");
+  sala = d.sala; jogadores = d.jogadores.sort(ordem); respostas = d.respostas.filter(r => r.partida === sala.partida);
+  const n = vivos().length; if (sala.estado === "espera" && n > nJog && nJog) Som.entrou(); nJog = n; desempata(); desenha();
 }
 function fase() { // o que mostrar agora
   if (sala.estado !== "rodada") return sala.estado; const t = Rede.agora();
@@ -170,19 +189,24 @@ function fase() { // o que mostrar agora
 }
 function desenha() {
   if (!sala) return; const f = fase(), k = f + sala.partida + "-" + sala.rodada + (f === "conferir" ? "-" + sala.cat : "");
-  const nova = k !== vista; vista = k;
+  const nova = k !== vista; vista = k; if (nova) desde = Date.now();
   ({ espera: telaSala, roleta: telaRoleta, rodada: telaRodada, pata: telaPata, conferir: telaConferir, placar: telaPlacar, fim: telaFim })[f](nova);
 }
 function tique() {
   if (!codigo || !sala) return; const t = Rede.agora(), eu = euSou();
-  if (!eu || eu.saiu) return; if (t - eu.visto > 6000) Rede.gravar(codigo, "j/" + uid, { visto: t });
+  if (!eu) return;
+  if (eu.saiu) { if (vivos().length >= CONFIG.maxJogadores) return larga("A sala está cheia."); return void Rede.gravar(codigo, "j/" + uid, { visto: t, saiu: false }); }   // tinha sumido e voltou
+  if (t - eu.visto > 6000) Rede.gravar(codigo, "j/" + uid, { visto: t });
+  for (const j of jogadores) if (!ausente(j)) delete some[j.id]; else some[j.id] ||= t;
   const f = fase(); if (vista.slice(0, f.length) !== f) desenha(); else if (f === "rodada") pulso(); else if (f === "pata") contagem();
-  // o anfitrião sumiu: o próximo da lista assume
-  if (!mando()) { const h = jogadores.find(j => j.id === sala.anfitriao); const lim = sala.estado === "espera" ? 75000 : 25000; if (!h || h.saiu || t - h.visto > lim) { const p = vivos().filter(j => j.id !== sala.anfitriao && t - j.visto < 15000)[0]; if (p && p.id === uid) poeSala({ anfitriao: uid }); } return; }
+  // o tempo acabou ou alguém gritou stop: o anfitrião avança; se ele não responder, outra pessoa faz isso logo depois
+  const h = jogadores.find(j => j.id === sala.anfitriao), fila = presentes().filter(j => j.id !== sala.anfitriao), vez = mando() ? 0 : 1500 + 700 * fila.indexOf(eu);
   if (sala.estado === "rodada") {
-    if (!sala.paraEm) { const q = respostas.filter(r => r.rodada === sala.rodada && r.stop).sort((a, b) => a.stop - b.stop)[0]; if (q) poeSala({ paraEm: t, por: q.uid }); else if (t >= sala.fimEm) poeSala({ paraEm: t, por: "" }); }
-    else if (t >= sala.paraEm + (sala.por ? CONFIG.msStop : CONFIG.msTempo)) poeSala({ estado: "conferir", cat: 0 });
+    if (!sala.paraEm) { if (t >= sala.fimEm + vez) poeSala({ paraEm: t, por: "" }); }
+    else if (t >= sala.paraEm + (sala.por ? CONFIG.msStop : CONFIG.msTempo) + vez) poeSala({ estado: "conferir", cat: 0 });
   }
+  if (!mando()) { if ((!h || h.saiu || sumido(h, sala.estado === "espera" ? CONFIG.msEsquece : 4000)) && fila[0] === eu) poeSala({ anfitriao: uid }); return; }
+  for (const j of vivos()) if (sumido(j, CONFIG.msEsquece)) Rede.gravar(codigo, "j/" + j.id, { saiu: true });
 }
 
 /* ============ SALA ============ */
@@ -202,12 +226,12 @@ function telaSala(nova) {
 </div><div id="pe" style="flex:none"></div></div>`; ligaSair(); ligaSala(m);
   }
   const seg = (n, op, v) => `<div style="flex:1"><div class="lb" style="padding-left:4px">${n}</div><div class="seg">${op.map(x => `<button data-${n.toLowerCase()}="${x}" class="${x === v ? "on" : ""}" ${m ? "" : "disabled"}>${x}</button>`).join("")}</div></div>`;
-  const lug = l.map(j => `<div data-id="${j.id}">${comCoroa(j, av(j, 54))}<span class="nm">${esc(j.nome)}</span></div>`);
+  const lug = l.map(j => `<div data-id="${j.id}"${ausente(j) ? ' class="fora"' : ""}>${comCoroa(j, av(j, 54))}<span class="nm" style="${tam(j.nome, 11.5, (app.clientWidth - 56) / 4)}">${esc(j.nome)}</span></div>`);
   parte("dono", "Sala de " + esc(nomeDe(sala.anfitriao))); parte("quantos", `${l.length} de ${CONFIG.maxJogadores}`);
   if (parte("lug", lug.join(""))) $$("#lug [data-id]").forEach(e => { if (!chegou.has(e.dataset.id)) { chegou.add(e.dataset.id); e.classList.add("entra"); } });
   parte("segs", seg("Rodadas", CONFIG.rodadas, sala.rodadas) + seg("Segundos", CONFIG.segundos, sala.segundos));
   parte("chips", m ? CONFIG.categorias.map(c => { const on = sala.categorias.includes(c); return `<button class="chip ${on ? "on" : ""}" aria-pressed="${on}" data-cat="${esc(c)}">${esc(c)}</button>`; }).join("") + extras().map(c => `<button class="chip on" data-cat="${esc(c)}" aria-label="Tirar ${esc(c)}">${esc(c)}<b>×</b></button>`).join("") : sala.categorias.map(c => `<span class="chip on">${esc(c)}</span>`).join(""));
-  const falta = l.length < CONFIG.minJogadores; parte("pe", m ? `<button class="bt" id="comecar" ${falta ? "disabled" : ""}>${falta ? "Faltam jogadores" : "Começar"}</button>` : espera());
+  const falta = presentes().length < CONFIG.minJogadores; parte("pe", m ? `<button class="bt" id="comecar" ${falta ? "disabled" : ""}>${falta ? "Faltam jogadores" : "Começar"}</button>` : espera());
 }
 function ligaSala(m) {
   $("#copiar").onclick = async e => { const b = e.currentTarget, link = `Vamos jogar Stop? Entre com o código ${codigo}` + (CONFIG.url ? `: ${CONFIG.url}?sala=${codigo}` : ""); Som.toque(); try { await navigator.clipboard.writeText(link); } catch { const i = document.createElement("textarea"); i.value = link; document.body.append(i); i.select(); try { document.execCommand("copy"); } catch {} i.remove(); } b.textContent = "Copiado!"; setTimeout(() => { if (b.isConnected) b.textContent = "Copiar convite"; }, 1500); };
@@ -218,7 +242,7 @@ function ligaSala(m) {
     if (d.cat) { const n = [...CONFIG.categorias.filter(x => sala.categorias.includes(x) !== (x === d.cat)), ...extras().filter(x => x !== d.cat)]; if (n.length < CONFIG.minCategorias) return treme(b); Som.toque(); poeSala({ categorias: n }); }
     else if (d.rodadas) { Som.toque(); poeSala({ rodadas: +d.rodadas }); }
     else if (d.segundos) { Som.toque(); poeSala({ segundos: +d.segundos }); }
-    else if (b.id === "comecar") { Som.toque(); proximaRodada(1); }
+    else if (b.id === "comecar" && !cedo()) { Som.toque(); proximaRodada(1); }
   };
   const campo = $("#outra"); campo.onfocus = () => setTimeout(() => campo.scrollIntoView({ block: "center" }), 300);
   $("#mais").onsubmit = e => {
@@ -255,7 +279,7 @@ function telaRoleta(nova) {
 let salvaT = 0, segAnt = -1;
 function telaRodada(nova) {
   if (!nova) return; const L = letraDe(), meu = (respDe(uid) || {}).t || {}; segAnt = -1;
-  ultima = ""; app.innerHTML = `<div class="tela" id="jogo"><div class="cab"><div class="oct" aria-label="Letra ${L}">${L}</div><div class="rel" id="rel"><div><b id="tempo"></b><span class="so-sem">Rodada ${sala.rodada} de ${sala.rodadas}</span></div><div class="barra"><i id="fio"></i></div></div><button class="stopp" id="stop2" aria-label="Stop">STOP!<small></small></button></div>
+  ultima = ""; app.innerHTML = `<div class="tela" id="jogo"><div class="cab">${SAIR.replace('class="ic"', 'class="ic so-sem"')}<div class="oct" aria-label="Letra ${L}">${L}</div><div class="rel" id="rel"><div><b id="tempo"></b><span class="so-sem">Rodada ${sala.rodada} de ${sala.rodadas}</span></div><div class="barra"><i id="fio"></i></div></div><button class="stopp" id="stop2" aria-label="Stop">STOP!<small></small></button></div>
     <div class="rola"><div class="fs" style="padding-top:3px">${sala.categorias.map((c, i) => `<label class="f ${c.length > 8 ? "longa" : ""}"><span>${esc(c)}</span><input data-i="${i}" maxlength="34" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="words" enterkeyhint="next" value="${esc(meu[c] || "")}"><em class="av2" style="font-style:normal">Começa com ${L}</em>${OK}</label>`).join("")}</div></div>
     <button class="bt ro so-sem" id="stop" disabled>STOP!</button></div>`;
   const cs = $$(".f input"); let foco = 0; $(".rola").addEventListener("touchmove", () => clearTimeout(foco), { passive: true }); // se o dedo já está rolando, a tela não puxa de volta
@@ -267,13 +291,13 @@ function telaRodada(nova) {
     i.onkeydown = e => { if (e.key !== "Enter") return; e.preventDefault(); const p = [...cs.slice(x + 1), ...cs.slice(0, x)].find(y => !serve(y.value, L)); p ? p.focus() : i.blur(); };
   });
   for (const s of ["#stop", "#stop2"]) { $(s).onpointerdown = e => e.preventDefault(); $(s).onclick = gritaStop; }
-  Rede.gravar(codigo, "r/" + sala.rodada + "_" + uid, { uid, rodada: sala.rodada, partida: sala.partida }); botao(); pulso(); teclado();
+  Rede.gravar(codigo, "r/" + sala.rodada + "_" + uid, { uid, rodada: sala.rodada, partida: sala.partida, t: meu }); ligaSair(); botao(); pulso(); teclado();
   if (matchMedia("(hover:hover) and (pointer:fine)").matches) cs[0].focus();
 }
 const lerCampos = () => Object.fromEntries($$(".f input").map(i => [sala.categorias[+i.dataset.i], i.value.trim()]));
-function salva(extra = {}) { clearTimeout(salvaT); if (!sala || !$("#jogo") || sala.estado !== "rodada") return; if (sala.paraEm && !extra.fecha) return; const { fecha, type, ...x } = extra; return Rede.gravar(codigo, "r/" + sala.rodada + "_" + uid, { uid, rodada: sala.rodada, partida: sala.partida, t: lerCampos(), ...(x.stop ? x : {}) }); }
+function salva(fecha) { clearTimeout(salvaT); if (!sala || !$("#jogo") || sala.estado !== "rodada" || (sala.paraEm && fecha !== true)) return; Rede.gravar(codigo, "r/" + sala.rodada + "_" + uid, { uid, rodada: sala.rodada, partida: sala.partida, t: lerCampos() }); }
 function botao() { const L = letraDe(), n = $$(".f input").filter(i => serve(i.value, L)).length, tudo = n === sala.categorias.length; $("#stop").disabled = !tudo; const b = $("#stop2"); b.classList.toggle("vale", tudo); $("small", b).textContent = n + " de " + sala.categorias.length; }
-function gritaStop() { const L = letraDe(); if (sala.paraEm || $$(".f input").some(i => !serve(i.value, L))) return; $("#stop").disabled = true; salva({ stop: Rede.agora() }); }
+function gritaStop() { const L = letraDe(); if (sala.paraEm || $$(".f input").some(i => !serve(i.value, L))) return; $("#stop").disabled = true; salva(); poeSala({ paraEm: Rede.agora(), por: uid }); }
 function pulso() {
   const t = $("#tempo"); if (!t) return; const ms = Math.max(0, sala.fimEm - Rede.agora()), s = Math.ceil(ms / 1000); $("#fio").style.transform = `scaleX(${ms / sala.segundos / 1000})`;
   if (s === segAnt) return; segAnt = s; t.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; $("#rel").classList.toggle("pouco", s <= 10); if (s <= 10 && s > 0) Som.pressa();
@@ -282,7 +306,7 @@ function pulso() {
 /* ============ STOP ============ */
 let contaAnt = null;
 function telaPata(nova) {
-  if (!nova) return; if ($("#jogo")) salva({ fecha: 1 }); document.activeElement && document.activeElement.blur(); contaAnt = null;
+  if (!nova) return; if ($("#jogo")) salva(true); document.activeElement && document.activeElement.blur(); contaAnt = null;
   const q = jogadores.find(j => j.id === sala.por);
   ultima = ""; app.innerHTML = `<div class="cheia pata novo" style="background:var(--rosa)">${raios("#ff4a82")}<div class="bra"><img src="img/pata.webp" alt=""></div><div class="titulo"><img src="img/t-${q ? "stop" : "tempo"}.webp" alt="${q ? "Stop!" : "Tempo!"}"></div><div class="base">${q ? `<div class="quem">${av(q, 54, true)}<span>${esc(q.nome)} parou!</span></div><div class="conta" id="conta"></div>` : ""}</div></div>`;
   Som.stop(); vibra([90, 40, 140]); contagem();
@@ -290,25 +314,32 @@ function telaPata(nova) {
 function contagem() { const c = $("#conta"); if (!c) return; const n = Math.max(1, Math.ceil((sala.paraEm + CONFIG.msStop - 300 - Rede.agora()) / 1000)); if (n === contaAnt) return; if (contaAnt !== null) Som.conta(n); contaAnt = n; c.textContent = n; c.classList.remove("b"); void c.offsetWidth; c.classList.add("b"); }
 
 /* ============ CONFERIR ============ */
+// uma tela por jogador, com todas as respostas dele. sala.cat é a posição do jogador na lista
 function telaConferir(nova) {
-  const i = Math.min(sala.cat, sala.categorias.length - 1), cat = sala.categorias[i], r = julga(sala.rodada, cat), meu = (respDe(uid) || {}).contra || [], ult = i === sala.categorias.length - 1, rolo = $(".rola") && !nova ? $(".rola").scrollTop : 0;
-  const l = jogadores.filter(j => r[j.id]), frase = FALAS_CONFERIR[Math.floor(dado(codigo + sala.rodada) * 7 + i) % FALAS_CONFERIR.length];
-  if (!troca(`<div class="tela"><div class="top">${SAIR}<span>${i + 1} de ${sala.categorias.length}</span></div><div class="faixa"><div class="oct">${letraDe()}</div><b class="${cat.length > 12 ? "g" : ""}">${esc(cat)}</b></div>
-    <div class="rola"><div class="fs">${l.map((j, x) => { const a = r[j.id], k = j.id + "|" + cat, on = meu.includes(k), nao = !a.pts;
-      return `<div class="rs ${nao ? "nao" : ""} ${nova ? "entra" : ""}" style="animation-delay:${x * 60}ms">${av(j, 42)}<div class="m"><small>${esc(j.nome)}</small>${a.t ? `<b class="${a.t.length > 13 ? "med" : ""}">${esc(a.t)}</b>` : '<span class="vz">Em branco</span>'}</div><span class="pt">${a.pts}</span>${j.id === uid ? `<span class="eu">${a.v ? `${a.v} de ${a.de}` : "Você"}</span>` : a.boa ? `<button class="nv ${on ? "on" : ""}" aria-pressed="${on}" data-k="${esc(k)}">Não vale${a.v ? `<b>${a.v} de ${a.de}</b>` : ""}</button>` : '<span class="eu"></span>'}</div>`; }).join("")}</div></div>
-    ${fala(frase)}${mando() ? `<button class="bt" id="prox">${ult ? "Ver placar" : "Próxima"}</button>` : espera()}</div>`)) return;
-  $(".rola").scrollTop = rolo; ligaSair(); if (nova) Som.toque();
-  $$("[data-k]").forEach(b => b.onclick = () => { const k = b.dataset.k, tem = meu.includes(k); tem ? Som.toque() : Som.ruim(); Rede.gravar(codigo, "r/" + sala.rodada + "_" + uid, { contra: tem ? meu.filter(x => x !== k) : [...meu, k] }); });
-  if (mando()) $("#prox").onclick = () => poeSala(ult ? { estado: "placar" } : { cat: i + 1 });
+  const l = jogou(sala.rodada), i = Math.min(sala.cat, l.length - 1), j = l[i], ult = i >= l.length - 1, meu = (respDe(uid) || {}).contra || [], rolo = $(".rola") && !nova ? $(".rola").scrollTop : 0;
+  if (!j) { if (mando()) poeSala({ estado: "placar" }); return; }
+  const frase = FALAS_CONFERIR[Math.floor(dado(codigo + sala.rodada) * 7 + i) % FALAS_CONFERIR.length], eu = j.id === uid;
+  if (!troca(`<div class="tela"><div class="top">${SAIR}<span>${i + 1} de ${l.length}</span></div><div class="faixa"><div class="oct">${letraDe()}</div>${av(j, 46)}<b style="${tam(j.nome, 24, app.clientWidth - 196)}">${esc(j.nome)}</b></div>
+    <div class="rola"><div class="fs">${sala.categorias.map(cat => { const a = julga(sala.rodada, cat)[j.id], k = j.id + "|" + cat, on = meu.includes(k);
+      return `<div class="rs ${a.pts ? "" : "nao"}"><div class="m"><small>${esc(cat)}</small>${a.t ? `<b class="${a.t.length > 13 ? "med" : ""}">${esc(a.t)}</b>` : '<span class="vz">Em branco</span>'}</div><span class="pt">${a.pts}</span>${!a.boa ? '<span class="eu"></span>' : eu ? `<span class="eu">${a.v ? `${a.v} de ${a.de}` : "Você"}</span>` : `<button class="nv ${on ? "on" : ""}" aria-pressed="${on}" data-k="${esc(k)}">Não vale${a.v ? `<b>${a.v} de ${a.de}</b>` : ""}</button>`}</div>`; }).join("")}</div></div>
+    ${fala(frase)}${mando() ? `<button class="bt" id="prox">${ult ? "Ver placar" : "Próximo"}</button>` : espera()}</div>`)) return;
+  $(".rola").scrollTop = rolo; ligaSair(); if (nova) { Som.toque(); surge($$(".rs"), x => x * 40); }
+  $$("[data-k]").forEach(b => b.onclick = () => { const k = b.dataset.k, tem = meu.includes(k); tem ? Som.toque() : Som.ruim(); Rede.gravar(codigo, "r/" + sala.rodada + "_" + uid, { uid, rodada: sala.rodada, partida: sala.partida, contra: tem ? meu.filter(x => x !== k) : [...meu, k] }); });
+  if (mando()) $("#prox").onclick = () => { if (!cedo()) ult ? fechaRodada() : poeSala({ cat: i + 1 }); };
+}
+const surge = (l, ms) => l.forEach((e, x) => { e.classList.add("entra"); e.style.animationDelay = ms(x) + "ms"; });
+function fechaRodada() {
+  const n = sala.rodada, l = jogou(n), caiu = Object.fromEntries(l.map(j => [j.id, []])); for (const c of sala.categorias) { const r = julga(n, c); for (const u in r) if (r[u].corta) caiu[u].push(c); }
+  for (const j of l) Rede.gravar(codigo, "r/" + n + "_" + j.id, { t: { ...respDe(j.id, n).t, "#": caiu[j.id] } }); poeSala({ estado: "placar" });
 }
 
 /* ============ PLACAR E FIM ============ */
-const linha = (j, s, um) => `<div class="pl ${um ? "um" : ""}"><b class="n">${j.pos}</b>${s > 40 ? comCoroa(j, av(j, s, um, um ? "#FFF6E6" : "")) : av(j, s)}<b class="q">${esc(j.nome)}</b>${s > 40 ? `<span class="g">+${j.ult}</span>` : ""}<b class="t">${j.tot}</b></div>`;
+const linha = (j, s, um) => `<div class="pl ${um ? "um" : ""}"><b class="n">${j.pos}</b>${s > 40 ? comCoroa(j, av(j, s, um, um ? "#FFF6E6" : "")) : av(j, s)}<div class="q"><b>${esc(j.nome)}</b>${s > 40 ? `<span class="g">+${j.ult}</span>` : ""}</div><b class="t">${j.tot}</b></div>`;
 function telaPlacar(nova) {
   const p = placar(), ult = sala.rodada >= sala.rodadas;
-  if (!troca(`<div class="tela"><div class="top">${SAIR}<span>Rodada ${sala.rodada} de ${sala.rodadas}</span></div><h1 style="font-size:32px;padding-left:4px">Placar</h1><div class="rola" style="margin-top:-12px;padding-top:16px"><div class="fs">${p.map((j, i) => `<div class="${nova ? "entra" : ""}" style="animation-delay:${(p.length - i) * 90}ms">${linha(j, 46, j.pos === 1 && j.tot > 0)}</div>`).join("")}</div></div>
+  if (!troca(`<div class="tela"><div class="top">${SAIR}<span>Rodada ${sala.rodada} de ${sala.rodadas}</span></div><h1 style="font-size:32px;padding-left:4px">Placar</h1><div class="rola" style="margin-top:-12px;padding-top:16px"><div class="fs">${p.map(j => linha(j, 46, j.pos === 1 && j.tot > 0)).join("")}</div></div>
     ${fala(FALAS_PLACAR[Math.floor(dado(codigo) * 5 + sala.rodada) % FALAS_PLACAR.length])}${mando() ? `<button class="bt" id="prox">${ult ? "Finalizar" : "Próxima rodada"}</button>` : espera()}</div>`)) return;
-  ligaSair(); if (nova) Som.entrou(); if (mando()) $("#prox").onclick = () => { Som.toque(); ult ? encerra() : proximaRodada(sala.rodada + 1); };
+  ligaSair(); if (nova) { Som.entrou(); surge($$(".pl"), x => (p.length - x) * 90); } if (mando()) $("#prox").onclick = () => { if (cedo()) return; Som.toque(); ult ? encerra() : proximaRodada(sala.rodada + 1); };
 }
 async function encerra() { // quem venceu a partida ganha uma coroa. No empate, todos do primeiro lugar ganham
   if (sala.estado !== "placar") return; for (const j of placar().filter(j => j.pos === 1 && j.tot > 0)) await Rede.gravar(codigo, "j/" + j.id, { coroas: (j.coroas || 0) + 1 });
@@ -317,9 +348,9 @@ async function encerra() { // quem venceu a partida ganha uma coroa. No empate, 
 function telaFim(nova) {
   const p = placar(), topo = p.filter(j => j.pos === 1), cores = ["#FFB11F", "#8fd3ff", "#ff8fb4"], alt = [46, 37, 29], lado = ["35%", "4%", "66%"];
   const chave = p.map(j => j.id).join() + sala.anfitriao; if (!nova && $("#podio") && $("#podio").dataset.k === chave) return;
-  ultima = ""; app.innerHTML = `<div class="tela fim"><div class="podio" id="podio" data-k="${chave}">${raios("#7fe39f").replace('class="raios"', 'class="raios" style="top:60%"')}<h1>${topo.length > 1 ? "Empate!" : esc(topo[0] ? topo[0].nome : "") + " venceu!"}</h1>${p.slice(0, 3).map((j, i) => `<div class="bl ${j.pos === 1 ? "p1" : ""}" style="left:${lado[i]};height:${alt[j.pos - 1] || 31}%;background:${cores[j.pos - 1]};animation-delay:${[.5, .25, 0][i]}s"><div class="per"><img src="${cara(PERS[j.av][0], j.pos === 1)}" alt="">${j.pos === 1 ? '<img class="cor" style="top:${{ gata: -5, pitu: -8, pamonha: -19, madame: -20, capivara: -24, sapo: -5, polvo: -17, axolote: -4 }[PERS[j.av][0]]}%" src="img/coroa.webp" alt="">' : ""}</div><b>${j.pos}</b><span>${esc(j.nome)}</span><span>${j.tot}</span></div>`).join("")}<canvas id="conf"></canvas></div>
+  ultima = ""; app.innerHTML = `<div class="tela fim"><div class="podio" id="podio" data-k="${chave}">${raios("#7fe39f").replace('class="raios"', 'class="raios" style="top:60%"')}<h1>${topo.length > 1 ? "Empate!" : esc(topo[0] ? topo[0].nome : "") + " venceu!"}</h1>${p.slice(0, 3).map((j, i) => `<div class="bl ${j.pos === 1 ? "p1" : ""}" style="left:${lado[i]};height:${alt[j.pos - 1] || 31}%;background:${cores[j.pos - 1]};animation-delay:${[.5, .25, 0][i]}s"><div class="per"><img src="${cara(PERS[j.av][0], j.pos === 1)}" alt="">${j.pos === 1 ? '<img class="cor" style="top:${{ gata: -5, pitu: -8, pamonha: -19, madame: -20, capivara: -24, sapo: -5, polvo: -17, axolote: -4 }[PERS[j.av][0]]}%" src="img/coroa.webp" alt="">' : ""}</div><b>${j.pos}</b><span style="${tam(j.nome, 14, app.clientWidth * .3 - 16)}">${esc(j.nome)}</span><span>${j.tot}</span></div>`).join("")}<canvas id="conf"></canvas></div>
     <div class="resto">${p.slice(3).map(j => linha(j, 34)).join("")}</div>${mando() ? '<button class="bt" id="denovo">Jogar de novo</button>' : espera()}<button class="bt cl p" id="sai">Sair</button></div>`;
-  $("#sai").onclick = () => { Som.toque(); sair(); }; if (mando()) $("#denovo").onclick = async () => { Som.toque(); await poeSala({ estado: "espera", partida: sala.partida + 1, rodada: 0, letras: [], cat: 0 }); Rede.apagar(codigo, "r/"); };
+  $("#sai").onclick = () => { Som.toque(); sair(); }; if (mando()) $("#denovo").onclick = async () => { if (cedo()) return; Som.toque(); await poeSala({ estado: "espera", partida: sala.partida + 1, rodada: 0, letras: [], cat: 0 }); Rede.apagar(codigo, "r/"); };
   if (nova) { Som.fim(); vibra([60, 60, 120]); } confete();
 }
 function confete() {
@@ -342,6 +373,7 @@ addEventListener("focusout", () => setTimeout(teclado, 60));
 ["roda", "miolo", "seta", "guarda-corpo", "guarda-braco", "guarda-cabeca", "guarda-ve", "pata", "t-stop", "t-tempo", "busto", "busto-pisca", "coroa", "p-madame"].forEach(n => { new Image().src = `img/${n}.webp`; }); PERS.forEach(([p]) => { new Image().src = cara(p); new Image().src = cara(p, true); });
 telaInicio();
 // recarregou a página no meio do jogo: volta para a mesma sala
-const volta = pega("stopSala"); if (volta) (async () => {
-  ocupado = true; try { if (await Rede.existe(volta) && Rede.ler(volta).jogadores.some(j => j.id === uid && !j.saiu)) assumir(volta); else guarda("stopSala", null); } catch (e) { console.error(e); } finally { ocupado = false; }
+const volta = pega("stopSala"), convite = salaDoLink(); if (volta) (async () => {
+  ocupado = true; try { const la = await Rede.existe(volta) && Rede.ler(volta).jogadores.some(j => j.id === uid);
+    if (la && (!convite || convite === volta)) assumir(volta); else { guarda("stopSala", null); if (la) await Rede.gravar(volta, "j/" + uid, { saiu: true }); } } catch (e) { console.error(e); } finally { ocupado = false; }
 })();
