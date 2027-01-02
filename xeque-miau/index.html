@@ -218,7 +218,7 @@ for (const e of ["touchend", "click"]) document.addEventListener(e, () => Som.ok
 /* ===== MOTOR no worker ===== */
 const Motor = (() => {
   let w = null, id = 0; const esp = new Map();
-  try { w = new Worker("motor.js?v=5553a858"); w.onmessage = (e) => { const f = esp.get(e.data.id); esp.delete(e.data.id); if (f) f(e.data.r); }; w.onerror = () => { w = null; esp.forEach((f) => f(null)); esp.clear(); }; } catch (e) { w = null; }
+  try { w = new Worker("motor.js?v=a35c3a92"); w.onmessage = (e) => { const f = esp.get(e.data.id); esp.delete(e.data.id); if (f) f(e.data.r); }; w.onerror = () => { w = null; esp.forEach((f) => f(null)); esp.clear(); }; } catch (e) { w = null; }
   return (m) => new Promise((ok) => { if (!w) { ok(null); return; } const i = ++id; esp.set(i, ok); w.postMessage({ ...m, id: i }); setTimeout(() => { if (esp.delete(i)) ok(null); }, 12000); });
 })();
 

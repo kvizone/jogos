@@ -155,15 +155,22 @@
   function notas(prof) { return legais().map((m) => { fazer(m); const v = -buscar(prof - 1, -INF, INF, 1, false); desfazer(m); return { m, v }; }).sort((x, y) => y.v - x.v); }
   function texto(m) { const pr = m >> 14 & 7; return { from: nome(m & 127), to: nome(m >> 7 & 127), promotion: pr ? LETRAS[pr] : undefined }; }
 
-  // Nível único, médio: enxerga 2 lances e todas as trocas. O sorteio faz cada partida sair diferente e deixa
-  // passar um erro de vez em quando. anteriores = posições já vistas (para não ficar repetindo lance quando está ganhando).
+  // Nível único, para uma pessoa comum conseguir ganhar. Ela enxerga 2 lances e as trocas, mas se distrai como gente:
+  // às vezes joga o lance que parece bom na hora, sem reparar na resposta. Ganhando ela relaxa; perdendo presta mais atenção.
+  // anteriores = posições já vistas (para não ficar repetindo lance quando está ganhando).
+  const DISTRAI = { folgada: 0.7, ganhando: 0.52, igual: 0.4, perdendo: 0.3, perde: 480 };   // chance de se distrair e o máximo que entrega de uma vez (um cavalo ou uma torre, nunca a rainha de graça)
   function jogar(fen, anteriores) {
     preparar(anteriores); carregar(fen); limite = 0; TT.clear();
     let fase = 0; for (let c = 0; c < 128; c++) if (!(c & 0x88) && Math.abs(B[c]) > 1 && Math.abs(B[c]) < 6) fase++;
     const L = notas(fase <= 4 ? 4 : 2); if (!L.length) return null; if (L[0].v > MATE - 200) return texto(L[0].m);
-    const acaba = fase <= 4 && L[0].v > 350;                       // final ganho: joga sério para dar o mate
-    if (!acaba && Math.random() < 0.12) { const alguns = L.filter((x) => x.v > L[0].v - 260); return texto(alguns[Math.floor(Math.random() * alguns.length)].m); }
-    const solto = acaba ? 4 : +(fen.split(" ")[5] || 1) <= 5 ? 90 : 70;
+    const topo = L[0].v, lance = +(fen.split(" ")[5] || 1);
+    const acaba = fase <= 4 && topo > 350;                         // final ganho: joga sério para dar o mate
+    const chance = lance <= 4 ? 0 : topo > 600 ? DISTRAI.folgada : topo > 200 ? DISTRAI.ganhando : topo < -200 ? DISTRAI.perdendo : DISTRAI.igual;
+    if (!acaba && Math.random() < chance) {
+      const visto = L.filter((x) => x.v > topo - DISTRAI.perde).map((x) => { fazer(x.m); const v = -avaliar(); desfazer(x.m); return { m: x.m, v: v + Math.random() * 120 }; });
+      return texto(visto.sort((x, y) => y.v - x.v)[0].m);
+    }
+    const solto = acaba ? 4 : 110;
     return texto(L.map((x) => ({ m: x.m, v: x.v + (Math.random() - 0.5) * solto })).sort((x, y) => y.v - x.v)[0].m);
   }
   // quanto o lance da pessoa piorou a posição, em centésimos de peão, e a nota final para ela
