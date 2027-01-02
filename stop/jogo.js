@@ -1,4 +1,4 @@
-import { Rede } from "./rede.js";
+import { Rede } from "./rede.js?v=2";
 
 /* ============ CONFIG ============ */
 const CONFIG = {
@@ -98,13 +98,14 @@ function telaInicio(erro = "") {
   cod.oninput = () => { $("#erro").hidden = true; pinta(); }; cod.onfocus = cod.onblur = pinta; cod.value = q; pinta();
   const diz = (t, el) => { const e = $("#erro"); if (el === cod) { e.hidden = false; e.textContent = t; setTimeout(() => e.scrollIntoView({ block: "nearest" }), 60); } const x = el === cod ? $(".cod") : el; x.classList.remove("treme"); void x.offsetWidth; x.classList.add("treme"); Som.ruim(); el.focus(); };
   const lerNome = () => { const n = nome.value.trim().replace(/\s+/g, " ").toUpperCase(); if (!n) { diz("", nome); return null; } guarda("stopNome", n); return n; };
-  $("#criar").onclick = async () => { const n = lerNome(); if (!n || ocupado) return; ocupado = true; Som.toque(); try { await criarSala(n); } finally { ocupado = false; } };
+  $("#criar").onclick = async () => { const n = lerNome(); if (!n || ocupado) return; ocupado = true; Som.toque(); const b = $("#criar"); b.textContent = "Abrindo a sala"; try { await criarSala(n); } catch (e) { b.textContent = "Criar sala"; diz(falhou(e), cod); } finally { ocupado = false; } };
   $("#entrar").onclick = async () => {
     const n = lerNome(); if (!n || ocupado) return; const c = cod.value; if (c.length < 4) return diz("O código tem 4 letras.", cod);
-    ocupado = true; try { const e = await entrarNa(c, n); if (e) diz(e, cod); } finally { ocupado = false; }
+    ocupado = true; const b = $("#entrar"); b.textContent = "Entrando"; try { const e = await entrarNa(c, n); if (e) diz(e, cod); } catch (e) { diz(falhou(e), cod); } finally { ocupado = false; b.textContent = "Entrar na sala"; }
   };
   nome.onkeydown = e => { if (e.key === "Enter") nome.blur(); }; cod.onkeydown = e => { if (e.key === "Enter") { cod.blur(); $("#entrar").click(); } };
 }
+const falhou = e => { console.error(e); return /permission/i.test(e && (e.code + e.message)) ? "As salas ainda não foram liberadas." : "Sem conexão. Tente de novo."; };
 async function criarSala(nome) {
   let c; do c = Array.from({ length: 4 }, () => sorteia([...CONFIG.letrasCodigo])).join(""); while (await Rede.existe(c));
   await Rede.gravar(c, "sala", { criadaEm: Rede.agora(), anfitriao: uid, estado: "espera", partida: 1, categorias: [...CONFIG.categorias], rodadas: 5, segundos: 90, rodada: 0, letras: [], cat: 0 });
@@ -112,8 +113,11 @@ async function criarSala(nome) {
   assumir(c);
 }
 async function entrarNa(c, nome) {
-  if (!(await Rede.existe(c))) return "Não achei essa sala. Nesta versão de teste, ela só abre no mesmo aparelho de quem criou.";
-  const d = Rede.ler(c), eu = d.jogadores.find(j => j.id === uid), l = d.jogadores.filter(j => !j.saiu);
+  if (!(await Rede.existe(c))) return "Não achei essa sala. Confira o código.";
+  const d = Rede.ler(c);
+  // quem fechou a página e voltou com o mesmo nome retoma o próprio lugar, até no meio da partida
+  if (!d.jogadores.some(j => j.id === uid)) { const v = d.jogadores.find(j => norm(j.nome) === norm(nome) && (j.saiu || Rede.agora() - j.visto > 15000)); if (v) { uid = v.id; guarda("stopUid", uid); await Rede.gravar(c, "j/" + uid, { visto: Rede.agora(), saiu: false }); assumir(c); return ""; } }
+  const eu = d.jogadores.find(j => j.id === uid), l = d.jogadores.filter(j => !j.saiu);
   if (!eu || eu.saiu) {
     if (d.sala.estado !== "espera") return "A partida já começou. Espere a próxima.";
     if (l.length >= CONFIG.maxJogadores) return "A sala está cheia.";
@@ -174,7 +178,7 @@ function tique() {
   if (!eu || eu.saiu) return; if (t - eu.visto > 6000) Rede.gravar(codigo, "j/" + uid, { visto: t });
   const f = fase(); if (vista.slice(0, f.length) !== f) desenha(); else if (f === "rodada") pulso(); else if (f === "pata") contagem();
   // o anfitrião sumiu: o próximo da lista assume
-  if (!mando()) { const h = jogadores.find(j => j.id === sala.anfitriao); if (!h || h.saiu || t - h.visto > 75000) { const p = vivos().filter(j => j.id !== sala.anfitriao && t - j.visto < 75000)[0]; if (p && p.id === uid) poeSala({ anfitriao: uid }); } return; }
+  if (!mando()) { const h = jogadores.find(j => j.id === sala.anfitriao); const lim = sala.estado === "espera" ? 75000 : 25000; if (!h || h.saiu || t - h.visto > lim) { const p = vivos().filter(j => j.id !== sala.anfitriao && t - j.visto < 15000)[0]; if (p && p.id === uid) poeSala({ anfitriao: uid }); } return; }
   if (sala.estado === "rodada") {
     if (!sala.paraEm) { const q = respostas.filter(r => r.rodada === sala.rodada && r.stop).sort((a, b) => a.stop - b.stop)[0]; if (q) poeSala({ paraEm: t, por: q.uid }); else if (t >= sala.fimEm) poeSala({ paraEm: t, por: "" }); }
     else if (t >= sala.paraEm + (sala.por ? CONFIG.msStop : CONFIG.msTempo)) poeSala({ estado: "conferir", cat: 0 });
@@ -335,7 +339,9 @@ addEventListener("scroll", () => { if (scrollY) scrollTo(0, 0); }); if (vv) { vv
 addEventListener("focusout", () => setTimeout(teclado, 60));
 
 /* ============ COMEÇO ============ */
-Rede.limpaVelhas();
 ["roda", "miolo", "seta", "guarda-corpo", "guarda-braco", "guarda-cabeca", "guarda-ve", "pata", "t-stop", "t-tempo", "busto", "busto-pisca", "coroa", "p-madame"].forEach(n => { new Image().src = `img/${n}.webp`; }); PERS.forEach(([p]) => { new Image().src = cara(p); new Image().src = cara(p, true); });
-const volta = pega("stopSala"), dv = volta && Rede.ler(volta), ev = dv && dv.sala && dv.jogadores.find(j => j.id === uid && !j.saiu);
-if (ev) assumir(volta); else { guarda("stopSala", null); telaInicio(); }
+telaInicio();
+// recarregou a página no meio do jogo: volta para a mesma sala
+const volta = pega("stopSala"); if (volta) (async () => {
+  ocupado = true; try { if (await Rede.existe(volta) && Rede.ler(volta).jogadores.some(j => j.id === uid && !j.saiu)) assumir(volta); else guarda("stopSala", null); } catch (e) { console.error(e); } finally { ocupado = false; }
+})();

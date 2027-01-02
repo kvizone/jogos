@@ -8,22 +8,44 @@
         "info": {
           ".write": "auth != null && $cod.matches(/^[A-Z]{4}$/) && ((data.child('dono').val() === auth.uid && (!newData.exists() || newData.child('dono').val() === auth.uid)) || (newData.child('dono').val() === auth.uid && (!data.exists() || data.child('criada').val() < now - 7200000)))",
           ".validate": "newData.hasChildren(['dono', 'criada', 'fase'])",
-          "dono": { ".validate": "newData.isString() && newData.val().length < 60" },
-          "criada": { ".validate": "newData.isNumber() && newData.val() <= now" },
-          "fase": { ".validate": "newData.isString() && newData.val().matches(/^(sala|corre|fim)$/)" },
-          "largada": { ".validate": "newData.isNumber()" },
-          "pista": { ".validate": "newData.isNumber()" },
-          "$outro": { ".validate": false }
+          "dono": {
+            ".validate": "newData.isString() && newData.val().length < 60"
+          },
+          "criada": {
+            ".validate": "newData.isNumber() && newData.val() <= now"
+          },
+          "fase": {
+            ".validate": "newData.isString() && newData.val().matches(/^(sala|corre|fim)$/)"
+          },
+          "largada": {
+            ".validate": "newData.isNumber()"
+          },
+          "pista": {
+            ".validate": "newData.isNumber()"
+          },
+          "$outro": {
+            ".validate": false
+          }
         },
         "vagas": {
           "$n": {
             ".write": "auth != null && $n.matches(/^[0-4]$/) && root.child('salas/' + $cod + '/info').exists() && ((!data.exists() && newData.child('uid').val() === auth.uid) || (data.child('uid').val() === auth.uid && (!newData.exists() || newData.child('uid').val() === auth.uid)) || (!newData.exists() && root.child('salas/' + $cod + '/info/dono').val() === auth.uid))",
             ".validate": "newData.hasChildren(['uid', 'nome', 'bicho'])",
-            "uid": { ".validate": "newData.isString() && newData.val().length < 60" },
-            "nome": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 14" },
-            "bicho": { ".validate": "newData.isString() && newData.val().length <= 20" },
-            "roupa": { ".validate": "newData.isString() && newData.val().length <= 90" },
-            "$outro": { ".validate": false }
+            "uid": {
+              ".validate": "newData.isString() && newData.val().length < 60"
+            },
+            "nome": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 14"
+            },
+            "bicho": {
+              ".validate": "newData.isString() && newData.val().length <= 20"
+            },
+            "roupa": {
+              ".validate": "newData.isString() && newData.val().length <= 90"
+            },
+            "$outro": {
+              ".validate": false
+            }
           }
         },
         "pos": {
@@ -37,13 +59,139 @@
           "$id": {
             ".write": "auth != null && !data.exists() && newData.child('de').isString() && root.child('salas/' + $cod + '/vagas/' + newData.child('de').val() + '/uid').val() === auth.uid",
             ".validate": "newData.hasChildren(['de', 'tipo', 'dado'])",
-            "de": { ".validate": "newData.isString() && newData.val().matches(/^[0-4]$/)" },
-            "tipo": { ".validate": "newData.isString() && newData.val().length <= 12" },
-            "dado": { ".validate": "newData.isString() && newData.val().length <= 60" },
-            "$outro": { ".validate": false }
+            "de": {
+              ".validate": "newData.isString() && newData.val().matches(/^[0-4]$/)"
+            },
+            "tipo": {
+              ".validate": "newData.isString() && newData.val().length <= 12"
+            },
+            "dado": {
+              ".validate": "newData.isString() && newData.val().length <= 60"
+            },
+            "$outro": {
+              ".validate": false
+            }
           }
         },
-        "$outro": { ".validate": false }
+        "$outro": {
+          ".validate": false
+        }
+      }
+    },
+    "stop": {
+      "$cod": {
+        ".read": "auth != null && $cod.matches(/^[A-Z]{4}$/)",
+        ".write": "auth != null && $cod.matches(/^[A-Z]{4}$/) && (!newData.exists() || !data.child('sala').exists() || data.child('sala/criadaEm').val() < now - 21600000)",
+        "sala": {
+          ".write": "auth != null && $cod.matches(/^[A-Z]{4}$/) && data.exists() && newData.exists()",
+          ".validate": "newData.hasChildren(['criadaEm', 'anfitriao', 'estado'])",
+          "criadaEm": {
+            ".validate": "newData.isNumber() && newData.val() <= now + 60000 && (!data.exists() || newData.val() === data.val() || data.val() < now - 21600000)"
+          },
+          "anfitriao": {
+            ".validate": "newData.isString() && newData.val().length <= 20"
+          },
+          "estado": {
+            ".validate": "newData.isString() && newData.val().matches(/^(espera|rodada|conferir|placar|fim)$/)"
+          },
+          "categorias": {
+            ".validate": "newData.isString() && newData.val().length <= 1500"
+          },
+          "letras": {
+            ".validate": "newData.isString() && newData.val().length <= 400"
+          },
+          "por": {
+            ".validate": "newData.isString() && newData.val().length <= 20"
+          },
+          "partida": {
+            ".validate": "newData.isNumber()"
+          },
+          "rodadas": {
+            ".validate": "newData.isNumber()"
+          },
+          "segundos": {
+            ".validate": "newData.isNumber()"
+          },
+          "rodada": {
+            ".validate": "newData.isNumber()"
+          },
+          "cat": {
+            ".validate": "newData.isNumber()"
+          },
+          "sorteioEm": {
+            ".validate": "newData.isNumber()"
+          },
+          "inicioEm": {
+            ".validate": "newData.isNumber()"
+          },
+          "fimEm": {
+            ".validate": "newData.isNumber()"
+          },
+          "paraEm": {
+            ".validate": "newData.isNumber()"
+          },
+          "$outro": {
+            ".validate": false
+          }
+        },
+        "j": {
+          "$id": {
+            ".write": "auth != null && $cod.matches(/^[A-Z]{4}$/) && root.child('stop/' + $cod + '/sala/criadaEm').exists() && $id.length <= 20 && newData.exists()",
+            ".validate": "newData.hasChildren(['nome', 'av', 'entrou'])",
+            "nome": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 12"
+            },
+            "av": {
+              ".validate": "newData.isNumber()"
+            },
+            "entrou": {
+              ".validate": "newData.isNumber()"
+            },
+            "visto": {
+              ".validate": "newData.isNumber()"
+            },
+            "coroas": {
+              ".validate": "newData.isNumber()"
+            },
+            "saiu": {
+              ".validate": "newData.isBoolean()"
+            },
+            "$outro": {
+              ".validate": false
+            }
+          }
+        },
+        "r": {
+          ".write": "auth != null && $cod.matches(/^[A-Z]{4}$/) && !newData.exists()",
+          "$id": {
+            ".write": "auth != null && $cod.matches(/^[A-Z]{4}$/) && root.child('stop/' + $cod + '/sala/criadaEm').exists() && $id.length <= 26 && newData.exists()",
+            ".validate": "newData.hasChildren(['uid', 'rodada', 'partida'])",
+            "uid": {
+              ".validate": "newData.isString() && newData.val().length <= 20"
+            },
+            "rodada": {
+              ".validate": "newData.isNumber()"
+            },
+            "partida": {
+              ".validate": "newData.isNumber()"
+            },
+            "stop": {
+              ".validate": "newData.isNumber()"
+            },
+            "t": {
+              ".validate": "newData.isString() && newData.val().length <= 4000"
+            },
+            "contra": {
+              ".validate": "newData.isString() && newData.val().length <= 6000"
+            },
+            "$outro": {
+              ".validate": false
+            }
+          }
+        },
+        "$outro": {
+          ".validate": false
+        }
       }
     }
   }
